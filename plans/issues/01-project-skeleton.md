@@ -22,7 +22,7 @@ Create (paths from the repo root):
 - `sim/time_config.gd` (class `TimeConfig`), `data/time_config.tres`
 - `sim/seabed.gd` (class `Seabed`)
 - `sim/geo_util.gd` (class `GeoUtil`)
-- `data/text/en.csv` (+ the `.translation` import Godot generates)
+- `data/text/en.csv` (+ the `en.en.translation` import Godot generates; it is git-ignored and rebuilt by `--import`)
 - `world/world.tscn`, `world/world.gd` (empty play scene, set as main scene)
 - `boat/`, `ui/`, `audio/`, `shaders/`, `tests/` folders (each with a `.gdkeep` empty file until used)
 - `addons/gut/` (GUT test framework, step 6)
@@ -88,7 +88,9 @@ Ticket 54 replaces the stub bodies with real region data behind exactly this API
 class_name GeoUtil extends RefCounted
 static var origin_lat_deg: float = 15.0
 static var origin_lon_deg: float = -61.0
-static func to_latlon(p: Vector2) -> Vector2     # returns (lat_deg, lon_deg)
+static func to_latlon(p: Vector2) -> Vector2     # returns (lat_deg, lon_deg); Vector2 is single precision (~1e-6 deg, ~0.1 m)
+static func to_lat_deg(p: Vector2) -> float      # double-precision latitude, use when precision matters
+static func to_lon_deg(p: Vector2) -> float      # double-precision longitude
 static func from_latlon(lat_deg: float, lon_deg: float) -> Vector2
 ```
 
@@ -137,7 +139,7 @@ If the file is missing or fails to parse, start from an empty ConfigFile and sav
   - `display/window/size/viewport_width = 1280`, `viewport_height = 800`, stretch mode `canvas_items`, aspect `expand`.
   - Rendering method Forward+ (the Deck runs it); `rendering/textures/canvas_textures/default_texture_filter` linear.
   - Autoloads in this order: `Game`, `Clock`, `Settings`, `Events` (paths under `res://autoload/`).
-  - `internationalization/locale/translations` includes `res://data/text/en.translation`; fallback locale `en`.
+  - `internationalization/locale/translations` includes `res://data/text/en.en.translation` (Godot 4 names CSV imports `<file>.<locale>.translation`); fallback locale `en`.
 - **Two clocks** (the core time rule of the game, used by every later ticket):
   - `Clock.sim_time` is real seconds of play. Physics, waves, wind gust noise, sea-state ramps, fuel burn, engine hours, hold timers, hoist and reef timers, auto-sail retries and the ship's log read it.
   - `Clock.game_time` is game seconds since day 1 00:00 and advances `day_rate` game seconds per real second (12 in Cruise, so one game day = 2 real hours; 1 in Learn). Sun, moon, sky, weather steps, tides, markets, contracts and forecasts read it.
@@ -194,7 +196,7 @@ Run tools/check.sh before every merge. Never edit poc/ (old proof of concept, re
 
 `tests/test_seabed.gd`: `depth(Vector2(123, -456))` = 50; with `depth_override` set to a slope function, `depth()` returns its value, and clearing it returns 50; `bottom(...)` = SAND; `holding_factor` returns the five values above.
 
-`tests/test_geo_util.gd`: `to_latlon(Vector2.ZERO)` = (15, −61); a point 1852 m north (`Vector2(0, -1852)`) gives latitude 15 + 1852/110574 within 1e-9; round trip `from_latlon(to_latlon(p))` = p within 1 mm for 10 random points within 20 km.
+`tests/test_geo_util.gd`: `to_latlon(Vector2.ZERO)` = (15, −61); a point 1852 m north (`Vector2(0, -1852)`) gives `to_lat_deg` = 15 + 1852/110574 within 1e-9 (and `to_latlon(...).x` within 2e-6, single precision); round trip `from_latlon(to_lat_deg(p), to_lon_deg(p))` = p within 1 mm, and via the Vector2 `to_latlon` within 0.5 m, for 10 random points within 20 km.
 
 `tests/test_time_config.gd`: loading `res://data/time_config.tres` gives every default value listed in section 4; `Game.set_seed("1234")` → 1234, `Game.set_seed("abc")` → `hash("abc")`.
 
@@ -213,8 +215,8 @@ None (no physics or visuals yet).
 
 ## 10. Done when
 
-- [ ] PoC committed as "Proof of concept snapshot" and tagged `poc-final`; PoC lives in `poc/` with `.gdignore`.
-- [ ] `godot --path .` opens the placeholder scene with no errors or warnings in the output.
-- [ ] All interfaces above exist with static types.
-- [ ] `tools/check.sh` prints `CHECK PASSED`.
-- [ ] Ticket status set to done in `plans/issues/README.md`; squash-merged into main as "#01 Project skeleton, Clock, TimeConfig, stub Seabed, check script".
+- [x] PoC committed as "Proof of concept snapshot" and tagged `poc-final`; PoC lives in `poc/` with `.gdignore`.
+- [x] `godot --path .` opens the placeholder scene with no errors or warnings in the output.
+- [x] All interfaces above exist with static types.
+- [x] `tools/check.sh` prints `CHECK PASSED`.
+- [x] Ticket status set to done in `plans/issues/README.md`; squash-merged into main as "#01 Project skeleton, Clock, TimeConfig, stub Seabed, check script".

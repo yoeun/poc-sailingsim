@@ -1,0 +1,32 @@
+extends GutTest
+
+
+func after_each() -> void:
+	Game.set_seed("1234")
+
+
+func test_defaults_from_tres() -> void:
+	var c: TimeConfig = load("res://data/time_config.tres") as TimeConfig
+	assert_not_null(c)
+	assert_eq(c.cruise_day_rate, 12.0)
+	assert_eq(c.learn_day_rate, 1.0)
+	assert_eq(c.passage_speeds, [2, 4, 8, 16] as Array[int])
+	assert_eq(c.passage_allowed, true)
+	assert_eq(c.passage_stop_shoal_m, 300.0)
+	assert_eq(c.weather_step_game_h, 3.0)
+	assert_eq(c.skip_targets, [&"sunrise", &"midday", &"sunset", &"nightfall"] as Array[StringName])
+	assert_eq(c.start_time_game_h, 8.0)
+	assert_eq(c.start_day_of_year, 60)
+	assert_eq(c.moon_phase_day1, 0.25)
+
+
+func test_seed_digits() -> void:
+	Game.set_seed("1234")
+	assert_eq(Game.seed, 1234)
+
+
+func test_seed_text() -> void:
+	Game.set_seed("abc")
+	assert_eq(Game.seed, hash("abc"))
+	Game.set_seed("trade winds")
+	assert_eq(Game.seed, hash("trade winds"))

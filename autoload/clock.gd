@@ -1,0 +1,65 @@
+extends Node
+## The two game clocks. sim_time = real seconds of play, game_time = game seconds since day 1 00:00.
+
+signal day_changed(day: int)
+
+const CONFIG_PATH := "res://data/time_config.tres"
+
+var config: TimeConfig
+var sim_time: float = 0.0
+var game_time: float = 0.0
+var day_rate: float = 12.0
+var passage_factor: int = 1
+var paused: bool = false
+
+
+func _ready() -> void:
+	config = load(CONFIG_PATH) as TimeConfig
+	if config == null:
+		config = TimeConfig.new()
+	set_mode(&"cruise")
+
+
+func set_mode(mode: StringName) -> void:
+	if mode == &"learn":
+		day_rate = config.learn_day_rate
+	else:
+		day_rate = config.cruise_day_rate
+
+
+func advance(real_dt: float) -> void:
+	if paused:
+		return
+	var day_before: int = day()
+	var scaled: float = real_dt * float(passage_factor)
+	sim_time += scaled
+	game_time += scaled * day_rate
+	var day_after: int = day()
+	if day_after > day_before:
+		day_changed.emit(day_after)
+
+
+func time_of_day() -> float:
+	return fmod(game_time / 3600.0, 24.0)
+
+
+func day() -> int:
+	return int(game_time / 86400.0) + 1
+
+
+func set_start(_day_of_year_unused: int, hour: float) -> void:
+	game_time = hour * 3600.0
+	sim_time = 0.0
+
+
+func skip_game_seconds(s: float) -> void:
+	game_time += s
+
+
+func to_dict() -> Dictionary:
+	return {"sim_time": sim_time, "game_time": game_time}
+
+
+func from_dict(d: Dictionary) -> void:
+	sim_time = float(d.get("sim_time", 0.0))
+	game_time = float(d.get("game_time", 0.0))
