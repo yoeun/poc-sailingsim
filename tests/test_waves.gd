@@ -1,0 +1,155 @@
+extends GutTest
+
+const KN: float = 0.514444
+
+var _rng := RandomNumberGenerator.new()
+
+
+func before_each() -> void:
+	Waves.sea_scale = 1.0
+	Waves.sea_dir = Vector2(0, 1)
+	Waves.shelter_fn = Callable()
+	Waves.time = 0.0
+	_rng.seed = 42
+
+
+func after_all() -> void:
+	before_each()
+
+
+func _rand_p() -> Vector2:
+	return Vector2(_rng.randf_range(-300.0, 300.0), _rng.randf_range(-300.0, 300.0))
+
+
+func _target(tws: float) -> float:
+	var c: WaterConfig = Waves.cfg()
+	return clampf(pow(tws / c.ref_wind_mps, c.wind_exponent), c.sea_scale_min, c.sea_scale_max)
+
+
+## GDScript port of the vertex displacement in shaders/ocean.gdshader, fed the same uniforms.
+func _shader_disp(p: Vector2, t: float) -> Vector3:
+	var steep: float = Waves.cfg().steepness
+	var out := Vector3.ZERO
+	for w: Vector4 in Waves.components_now():
+		var d := Vector2(w.x, w.y)
+		var a: float = w.z
+		var k: float = 6.2831853 / w.w
+		var om: float = sqrt(9.81 * k)
+		var f: float = k * d.dot(p) - om * t
+		var h: float = minf(steep / (4.0 * k), a)
+		out += Vector3(d.x * h * cos(f), a * sin(f), d.y * h * cos(f))
+	return out
+
+
+func test_surface_consistency() -> void:
+	for scale: float in [1.0, 7.0]:
+		Waves.sea_scale = scale
+		var worst: float = 0.0
+		for i in 100:
+			var p := _rand_p()
+			Waves.time = _rng.randf_range(0.0, 600.0)
+			var q: Vector2 = Waves.rest_point(p)
+			var d: Vector3 = Waves.displacement(q)
+			worst = maxf(worst, (q + Vector2(d.x, d.z)).distance_to(p))
+		assert_lt(worst, 0.01, "sea_scale %s worst %s m" % [scale, worst])
+
+
+func test_shader_parity() -> void:
+	for scale: float in [1.0, 7.0]:
+		Waves.sea_scale = scale
+		for i in 100:
+			var p := _rand_p()
+			Waves.time = _rng.randf_range(0.0, 600.0)
+			var a: float = Waves.displacement(p).y
+			var b: float = _shader_disp(p, Waves.time).y
+			assert_almost_eq(b, a, 0.01)
+
+
+func test_velocity_matches_derivative() -> void:
+	Waves.sea_scale = 2.0
+	for i in 20:
+		var p := _rand_p()
+		var t: float = _rng.randf_range(0.0, 600.0)
+		Waves.time = t
+		var v: Vector3 = Waves.velocity(p)
+		Waves.time = t + 0.001
+		var d1: Vector3 = Waves.displacement(p)
+		Waves.time = t - 0.001
+		var d0: Vector3 = Waves.displacement(p)
+		var fd: Vector3 = (d1 - d0) / 0.002
+		assert_lt((v - fd).length(), 0.01 * maxf(fd.length(), 0.01), "v %s fd %s" % [v, fd])
+
+
+func test_normal_near_flat() -> void:
+	Waves.sea_scale = 0.15
+	for i in 20:
+		Waves.time = _rng.randf_range(0.0, 600.0)
+		var n: Vector3 = Waves.normal(_rand_p())
+		assert_lt(rad_to_deg(n.angle_to(Vector3.UP)), 3.0)
+
+
+func test_shallow_factor() -> void:
+	assert_eq(Waves.shallow_factor(100.0, 34.0), 1.0)
+	assert_almost_eq(Waves.shallow_factor(2.0, 34.0), 0.354, 0.001)
+	assert_almost_eq(Waves.shallow_factor(2.0, 34.0), tanh(TAU / 34.0 * 2.0), 1e-9)
+	assert_eq(Waves.shallow_factor(0.0, 34.0), 0.0)
+
+
+func test_sea_state_ramp() -> void:
+	for i in 7200:
+		Waves.update_sea_state(1.0 / 60.0, 14.0, 0.0)
+	assert_almost_eq(Waves.sea_scale, 1.0 + 3.0 * (1.0 - exp(-1.0)), 0.02)
+
+
+func test_clamp() -> void:
+	assert_almost_eq(_target(0.0), 0.15, 1e-9)
+	assert_almost_eq(_target(30.0), 7.0, 1e-9)
+	Waves.sea_scale = 0.15
+	Waves.update_sea_state(1e6, 0.0, 0.0)
+	assert_almost_eq(Waves.sea_scale, 0.15, 1e-6)
+	Waves.update_sea_state(1e6, 30.0, 0.0)
+	assert_almost_eq(Waves.sea_scale, 7.0, 1e-6)
+
+
+func test_sea_direction() -> void:
+	Waves.sea_dir = Vector2(1, 0)
+	var t: float = 0.0
+	while Waves.sea_dir.distance_to(Vector2(0, 1)) > 1e-4 and t < 100.0:
+		Waves.update_sea_state(1.0 / 60.0, 7.0, 0.0)
+		t += 1.0 / 60.0
+	assert_almost_eq(t, 45.0, 1.0)
+	assert_almost_eq(Waves.sea_dir.x, 0.0, 1e-3)
+	assert_almost_eq(Waves.sea_dir.y, 1.0, 1e-3)
+	for i in 600:
+		Waves.update_sea_state(1.0 / 60.0, 7.0, 0.0)
+	assert_almost_eq(Waves.sea_dir.y, 1.0, 1e-3)
+
+
+func test_significant_wave_height() -> void:
+	var winds: Array[float] = [6.0, 12.0, 18.0, 23.0]
+	var expect: Array[float] = [0.2, 0.6, 1.2, 2.0]
+	for i in winds.size():
+		Waves.sea_scale = _target(winds[i] * KN)
+		var n: int = 6000
+		var s: float = 0.0
+		var s2: float = 0.0
+		for j in n:
+			Waves.time = j * 0.1
+			var h: float = Waves.height(Vector2.ZERO)
+			s += h
+			s2 += h * h
+		var mean: float = s / n
+		var hs: float = 4.0 * sqrt(maxf(s2 / n - mean * mean, 0.0))
+		assert_almost_eq(hs, expect[i], expect[i] * 0.25, "%s kn Hs %s m" % [winds[i], hs])
+
+
+func test_peak_period() -> void:
+	var winds: Array[float] = [6.0, 12.0, 18.0, 23.0]
+	var lo: Array[float] = [2.0, 3.0, 4.0, 5.0]
+	for i in winds.size():
+		Waves.sea_scale = _target(winds[i] * KN)
+		var longest: float = 0.0
+		for w: Vector4 in Waves.components_now():
+			longest = maxf(longest, w.w)
+		var period: float = sqrt(TAU * longest / Waves.G)
+		assert_between(period, lo[i] - 0.1, lo[i] + 1.1, "%s kn period %s s" % [winds[i], period])

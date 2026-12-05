@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WaterConfig" format=3]
+
+[ext_resource type="Script" path="res://sim/water_config.gd" id="1_wc"]
+
+[resource]
+script = ExtResource("1_wc")
+steepness = 0.55
+ref_wind_mps = 7.0
+wind_exponent = 2.0
+sea_scale_min = 0.15
+sea_scale_max = 7.0
+amp_scale = 0.67
+wavelength_scale = 0.8
+sea_scale_tau_s = 120.0
+sea_dir_turn_rate = 0.0349066
+components = Array[Vector3]([Vector3(0, 0.35, 34), Vector3(0.5, 0.2, 19), Vector3(-0.6, 0.12, 11), Vector3(1.1, 0.07, 9)])

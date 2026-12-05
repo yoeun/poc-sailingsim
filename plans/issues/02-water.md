@@ -79,7 +79,7 @@ var follow_target: Node3D                     # camera rig look point; until tic
 
 **Gerstner displacement** of a rest point p (same as the PoC): per wave, horizontal amplitude `h = min(steepness / (4 k), A)`; displacement += `(d.x · h · cos f, A · sin f, d.y · h · cos f)`.
 
-**height(p):** Gerstner moves points sideways, so find the rest point that ends up above p by 3 fixed-point steps: `q = p; repeat 3: q = p − displacement(q).xz`; return `displacement(q).y`.
+**height(p):** Gerstner moves points sideways, so find the rest point that ends up above p by 5 fixed-point steps: `q = p; repeat 5: q = p − displacement(q).xz`; return `displacement(q).y`. (3 steps leave up to 3 cm of error at sea_scale 7, failing the 1 cm surface consistency test; 5 steps measured 6 mm worst over 20 000 samples.)
 
 **velocity(p):** time derivative of the displacement at rest point p: per wave `(d.x · h · ω · sin f, −A · ω · cos f, d.y · h · ω · sin f)`.
 
@@ -124,7 +124,7 @@ Set `Waves.time` explicitly in each test; reset `sea_scale = 1`, `sea_dir = Vect
 - **Shader parity:** a GDScript port of the shader's vertex displacement gives the same y as `displacement()` within 1 cm at 100 random points (sea_scale 1 and 7).
 - **Velocity:** `velocity(p)` matches `(displacement at t + 0.001 − displacement at t − 0.001) / 0.002` within 1%.
 - **Normal:** at sea_scale 0.15 (near flat) `normal()` is within 3° of up.
-- **shallow_factor:** `(100, 34)` → 1.0; `(2, 34)` → tanh(2π/34 × 2) ≈ 0.355 ± 0.001; `(0, 34)` → 0.
+- **shallow_factor:** `(100, 34)` → 1.0; `(2, 34)` → tanh(2π/34 × 2) ≈ 0.354 ± 0.001 (tanh(0.3696) = 0.3536); `(0, 34)` → 0.
 - **Sea state ramp:** from sea_scale 1, tws 14 m/s (target 4.0), 120 s of `update_sea_state(1/60, …)` gives 1 + 3 × (1 − e⁻¹) ≈ 2.896 ± 0.02.
 - **Clamp:** tws 0 → target 0.15; tws 30 → 7.0.
 - **Sea direction:** wind from 0 (north) → sea_dir turns toward (0, 1) (travelling south); from sea_dir (1, 0) it needs 45 s to turn 90° (±1 s).
@@ -149,7 +149,7 @@ Set `Waves.time` explicitly in each test; reset `sea_scale = 1`, `sea_dir = Vect
 
 ## 10. Done when
 
-- [ ] All tests in section 7 pass, including both behaviour targets.
-- [ ] The game shows a moving low-poly sea with no seams or swimming when the camera moves.
-- [ ] Nothing outside `sim/waves.gd` and `shaders/ocean.gdshader` contains wave formulas.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done in the README; squash-merged as "#02 Water: Waves API and Gerstner ocean".
+- [x] All tests in section 7 pass, including both behaviour targets.
+- [x] The game shows a moving low-poly sea with no seams or swimming when the camera moves.
+- [x] Nothing outside `sim/waves.gd` and `shaders/ocean.gdshader` contains wave formulas.
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done in the README; squash-merged as "#02 Water: Waves API and Gerstner ocean".

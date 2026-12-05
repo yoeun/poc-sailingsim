@@ -1,0 +1,130 @@
+// Low-poly Gerstner ocean. The displacement must match Waves.displacement() in sim/waves.gd
+// (tests/test_waves.gd ports it and checks parity). World.xz is the wave rest point.
+shader_type spatial;
+render_mode cull_disabled, diffuse_lambert, specular_schlick_ggx;
+
+uniform vec2 wave_dirs[4];
+uniform float wave_amp[4];
+uniform float wave_len[4];
+uniform float steepness = 0.55;
+uniform float time = 0.0;
+uniform bool far = false;
+uniform float far_fade_m = 2000.0;
+
+uniform float default_depth = 50.0;
+uniform bool depth_tex_enabled = false;
+uniform sampler2D depth_tex : filter_linear, repeat_disable;
+uniform vec4 depth_rect = vec4(0.0, 0.0, 1.0, 1.0); // x, z, width, height (m)
+
+uniform vec3 deep_color : source_color = vec3(0.043, 0.310, 0.478); // #0b4f7a, >= 40 m
+uniform vec3 mid_color : source_color = vec3(0.114, 0.561, 0.702); // #1d8fb3, 10 m
+uniform vec3 shallow_color : source_color = vec3(0.310, 0.820, 0.773); // #4fd1c5, 3 m
+uniform vec3 sand_color : source_color = vec3(0.902, 0.847, 0.659); // #e6d8a8, 0 m
+uniform vec3 sky_color : source_color = vec3(0.749, 0.890, 0.961); // #bfe3f5
+
+const float G = 9.81;
+const float TWO_PI = 6.2831853;
+
+varying vec3 v_world;
+varying float v_height;
+
+vec3 gerstner_disp(vec2 p) {
+	vec3 o = vec3(0.0);
+	for (int i = 0; i < 4; i++) {
+		float a = wave_amp[i];
+		if (a <= 0.0) {
+			continue;
+		}
+		vec2 d = wave_dirs[i];
+		float k = TWO_PI / wave_len[i];
+		float om = sqrt(G * k);
+		float f = k * dot(d, p) - om * time;
+		float h = min(steepness / (4.0 * k), a);
+		o += vec3(d.x * h * cos(f), a * sin(f), d.y * h * cos(f));
+	}
+	return o;
+}
+
+// Analytic normal of the displaced surface at rest point p.
+vec3 gerstner_normal(vec2 p) {
+	vec3 tx = vec3(1.0, 0.0, 0.0);
+	vec3 tz = vec3(0.0, 0.0, 1.0);
+	for (int i = 0; i < 4; i++) {
+		float a = wave_amp[i];
+		if (a <= 0.0) {
+			continue;
+		}
+		vec2 d = wave_dirs[i];
+		float k = TWO_PI / wave_len[i];
+		float om = sqrt(G * k);
+		float f = k * dot(d, p) - om * time;
+		float h = min(steepness / (4.0 * k), a);
+		float s = sin(f);
+		float c = cos(f);
+		tx += vec3(-d.x * d.x * h * k * s, d.x * a * k * c, -d.x * d.y * h * k * s);
+		tz += vec3(-d.x * d.y * h * k * s, d.y * a * k * c, -d.y * d.y * h * k * s);
+	}
+	return normalize(cross(tz, tx));
+}
+
+float water_depth(vec2 p) {
+	if (depth_tex_enabled) {
+		vec2 uv = (p - depth_rect.xy) / depth_rect.zw;
+		return texture(depth_tex, uv).r;
+	}
+	return default_depth;
+}
+
+vec3 depth_color(float d) {
+	if (d >= 40.0) {
+		return deep_color;
+	}
+	if (d >= 10.0) {
+		return mix(mid_color, deep_color, (d - 10.0) / 30.0);
+	}
+	if (d >= 3.0) {
+		return mix(shallow_color, mid_color, (d - 3.0) / 7.0);
+	}
+	return mix(sand_color, shallow_color, clamp(d, 0.0, 3.0) / 3.0);
+}
+
+void vertex() {
+	vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	if (far) {
+		v_height = 0.0;
+		v_world = wp;
+	} else {
+		vec3 disp = gerstner_disp(wp.xz);
+		VERTEX += disp;
+		NORMAL = gerstner_normal(wp.xz);
+		v_height = disp.y;
+		v_world = wp + disp;
+	}
+}
+
+void fragment() {
+	vec3 n;
+	if (far) {
+		float dist = length(v_world - CAMERA_POSITION_WORLD);
+		float fade = clamp(1.0 - dist / far_fade_m, 0.0, 1.0);
+		vec3 nw = normalize(mix(vec3(0.0, 1.0, 0.0), gerstner_normal(v_world.xz), fade));
+		n = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
+	} else {
+		// Flat shading per triangle for the low-poly look.
+		n = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)));
+	}
+	if (dot(n, VIEW) < 0.0) {
+		n = -n;
+	}
+	NORMAL = n;
+	vec3 col = depth_color(water_depth(v_world.xz));
+	float fresnel = pow(1.0 - clamp(dot(n, VIEW), 0.0, 1.0), 5.0);
+	col = mix(col, sky_color, 0.3 * fresnel);
+	float amp_sum = wave_amp[0] + wave_amp[1] + wave_amp[2] + wave_amp[3];
+	if (!far && amp_sum > 0.0 && v_height > 0.7 * amp_sum) {
+		col = mix(col, vec3(1.0), 0.25);
+	}
+	ALBEDO = col;
+	ROUGHNESS = 0.08;
+	SPECULAR = 0.5;
+}
