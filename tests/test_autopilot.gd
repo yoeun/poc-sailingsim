@@ -198,6 +198,34 @@ func test_stormy() -> void:
 	assert_lte(r.physics.jib_furl, 0.5 + 1e-3, "jib furl")
 
 
+## Ticket 71: a 25% gust at 18 kn on a beat: the main eases within 2 s and heel stays <= 28.
+func test_gust_ease() -> void:
+	var r: Rig = _rig(18.0, 45.0, 5.0)
+	r.ap.set_destination(Vector2(0, -20.0 * NM), &"point")
+	# Settle on a tack: wait for the first tack, then 30 s of steady beating.
+	_run_until(r, func() -> bool: return _tacks >= 1, 240.0)
+	_run(r, 30.0)
+	var sheet0: float = r.physics.main_sheet
+	var eased: Array[float] = [-1.0, 0.0]  # time the main eased by 0.05, max heel
+	var t0: float = r.t
+	var watch := func() -> void:
+		if eased[0] < 0.0 and r.physics.main_sheet > sheet0 + 0.05:
+			eased[0] = r.t - t0
+		eased[1] = maxf(eased[1], absf(rad_to_deg(r.physics.heel)))
+	Wind.main.set_now(0.0, 18.0 * 1.25 * KN, 0.0)
+	_run(r, 15.0, watch)
+	Wind.main.set_now(0.0, 18.0 * KN, 0.0)
+	_run(r, 10.0, watch)
+	gut.p(
+		(
+			"gust: main eased after %.2f s, max heel %.1f, reef %d"
+			% [eased[0], eased[1], r.controls.reef]
+		)
+	)
+	assert_between(eased[0], 0.0, 2.0, "main eased within 2 s")
+	assert_lte(eased[1], 28.0, "max heel in the gust")
+
+
 func test_reef_rules() -> void:
 	var r: Rig = _rig(10.0, 120.0, 5.0)
 	_run(r, 40.0)

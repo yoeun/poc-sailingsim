@@ -290,3 +290,10 @@ Interpolate linearly in TWA within a row, then linearly between rows in TWS. TWS
 - [x] The boat floats, heels and sails in the running game with the debug wind keys.
 - [x] No physics constant is hard-coded outside `BoatConfig`.
 - [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#04 Boat physics".
+
+## Notes (ticket 71, 2026-12-05)
+
+- **Polar beat angles widened** (`Polars.BEAT_TWA`, Yoeun's decision on 68's tack_heading): 6 kn 50°, 8 kn 48°, 10 kn 46°, 12 kn 45°, 16–20 kn 43° (were 45/44/43/42/42/43). `best_upwind_twa(12)` is now 45, so a tack turns about 90° (tack_jibe 86°). `BEAT_KN` unchanged.
+- **Sail camber** (ticket 05's `SailCoeffs`, see its notes) raised the lift of a trimmed sail a little; `sail_lift_scale` 1.1 → 1.09 keeps `test_speed_cap` under 7.6 kn (24 kn reef 2 was 7.603).
+- Measured with these values: test_standstill 32–33 s, test_coasting 44.6 s, 12 kn TWA 45 about 5.2 kn (polar 5.6), every section 7 test at its original tolerance.
+- 68's `standstill` scenario now runs in steady wind as `test_standstill_to_speed` does (its gusts gave 27.8 s); the `coast` target moved from tack_jibe's 12 kn coast phase to its own `coast` scenario (8 kn, TWA 45, calm water, as `test_coasting`).

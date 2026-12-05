@@ -326,7 +326,7 @@ def main() -> int:
         with open(os.path.join(OUT, sid, "result.json"), "w") as f:
             json.dump(res, f, indent=2, default=str)
 
-    gate = decide(order, scenarios, results, lt, qt, use_judge and judge_available)
+    gate = decide(order, scenarios, results, lt, qt, use_judge and judge_available, done)
     run_info = {
         "started": time.strftime("%Y-%m-%d %H:%M"), "order": order, "results": results,
         "skipped": skipped, "gate": gate, "tickets": gate["tickets"],
@@ -338,9 +338,20 @@ def main() -> int:
     return 0 if gate["passed"] else 1
 
 
-def decide(order: list, scenarios: dict, results: dict, lt: dict, qt: dict, judged: bool) -> dict:
+def decide(order: list, scenarios: dict, results: dict, lt: dict, qt: dict, judged: bool,
+           done: set | None = None) -> dict:
+    """The gate. Ticket 68's revised gate (ticket 71): a rubric line in qt deferred_lines does not
+    gate until its art-pass ticket is done, and the ticket-average rule waits for every ticket in
+    qt average_rule_after (done = None: everything counts as done)."""
     min_line = int(qt.get("min_line_score", 3))
     min_avg = float(qt.get("min_ticket_average", 4.0))
+    deferred = {k: int(v) for k, v in (qt.get("deferred_lines") or {}).items()}
+    if done is not None:
+        deferred = {k: v for k, v in deferred.items() if v not in done}
+        if not {int(t) for t in qt.get("average_rule_after") or []} <= done:
+            min_avg = 0.0
+    else:
+        deferred = {}
     reasons, known = [], []
     tickets: dict = {}
 
@@ -355,6 +366,10 @@ def decide(order: list, scenarios: dict, results: dict, lt: dict, qt: dict, judg
         for t in sc["tickets"]:
             tk(t)
         for e in res.get("errors", []):
+            # A known issue's missing shots (triangle_23 stalls before its markers) are part of it.
+            if is_known and e.startswith("shot "):
+                known.append(f"{sid}: {e} [known issue]")
+                continue
             reasons.append(f"{sid}: {e}")
             for t in sc["tickets"]:
                 tk(t)["passed"] = False
@@ -385,6 +400,14 @@ def decide(order: list, scenarios: dict, results: dict, lt: dict, qt: dict, judg
                 for t in sc["tickets"]:
                     tk(t)["passed"] = False
             for s in j.get("lines", []):
+                if is_known and s["score"] < min_line:
+                    known.append(f"{sid}: rubric {s['line']} scored {s['score']} [known issue]")
+                    continue
+                if s["line"] in deferred:
+                    if s["score"] < min_line:
+                        known.append(f"{sid}: rubric {s['line']} scored {s['score']} "
+                                     f"[deferred to ticket {deferred[s['line']]}]")
+                    continue
                 owners = set(lt.get(s["line"], [])) & set(sc["tickets"]) or set(sc["tickets"])
                 for t in owners:
                     r = tk(t)

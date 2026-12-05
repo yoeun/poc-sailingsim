@@ -58,10 +58,10 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 12 | [Headless simulation runner and triangle course test](12-headless-tests.md) | M1 Core sailing | 08 | done |
 | 50 | [Pause menu](50-pause-menu.md) | M1 Core sailing | 10 | done |
 | 67 | [Debug panels F3, F4, F5](67-debug-panels.md) | M1 Core sailing | 01, 04 | done |
-| 68 | [Automated quality loop](68-quality-loop.md) | M1 Core sailing | 01, 12, 67 | blocked |
+| 68 | [Automated quality loop](68-quality-loop.md) | M1 Core sailing | 01, 12, 67 | done |
 | 69 | [Fix: blank button and key glyphs](69-glyph-labels-fix.md) | M1 Core sailing | 10, 50 | done |
 | 70 | [Fix: camera shake on grounding](70-grounding-shake.md) | M3 Islands and navigation | 09, 19 | todo |
-| 71 | [Fix: physics and auto-sail for 68's targets](71-quality-physics-fixes.md) | M1 Core sailing | 04, 05, 08, 12, 67 | doing |
+| 71 | [Fix: physics and auto-sail for 68's targets](71-quality-physics-fixes.md) | M1 Core sailing | 04, 05, 08, 12, 67 | done |
 | 72 | [Art pass: water and horizon](72-art-water-horizon.md) | M1 Core sailing | 02, 68, 71 | todo |
 | 73 | [Art pass: wake, spray, flag and Windex](73-art-wake-spray-flag.md) | M5 Feel and wildlife | 05, 27, 68, 71 | todo |
 | 74 | [Art pass: birds](74-art-birds.md) | M5 Feel and wildlife | 28, 54, 68, 71 | todo |

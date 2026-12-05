@@ -54,6 +54,16 @@ Each item names the failing 68 target and Yoeun's decision.
 
 ## 10. Done when
 
-- [ ] Items 1–5 done; unit tests pass; the 68 gate passes as revised.
-- [ ] New baseline accepted; 68's status set to `done` with a note pointing here.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#71 Fix physics and auto-sail for quality targets".
+- [x] Items 1–5 done; unit tests pass; the 68 gate passes as revised.
+- [x] New baseline accepted; 68's status set to `done` with a note pointing here.
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#71 Fix physics and auto-sail for quality targets".
+
+## Notes from the build
+
+- **Camber** (item 3): `SailCoeffs.cl_cd(alpha, cl_max, camber_deg)` with `BoatConfig.sail_camber_deg` 9 and `sail_camber_fade_deg` 5 (ticket 05's notes have the model). A linear remap (camber added at every AoA under 20°) raised the trimmed speed so much that over-trim loss went to 30-32%; the quadratic fade keeps AoA 15 almost unchanged. `sail_lift_scale` 1.1 -> 1.09 (test_speed_cap was 7.603 kn). trim_sweep: over 24%, under 22%.
+- **Beat angles** (item 1): `Polars.BEAT_TWA` 50/48/46/45/43/43 at 6/8/10/12/16/20 kn. `test_polars` table points moved with the table (52° at 12 kn is now 5.93 kn; half the beat speed at 37.5°), plus asserts on the new best angles. tack_jibe sails `best_upwind_twa()` (45°): heading change 86°. `test_tack` still sails 43° and passes unchanged.
+- **Standstill** (item 4): steady wind in `scripts/standstill.gd`: 32.7 s.
+- **Coast** (item 2): in tack_jibe at 8 kn the coast took 36-39 s, against 44.6 s for test_coasting: the 12 kn reach before it ends at 6.3 kn, and the 8 kn sea's orbital flow costs about 6 s. It is now its own `coast` scenario matching test_coasting (8 kn steady, TWA 45, from 6.3 kn, calm sea at `sea_scale_min`): 42.5 s. The `coast` target's scenario changed to `coast` in `quality_targets.tres`.
+- **Gust rules** (item 5): `boat/auto_gust.gd` + `AutoConfig.gust_*` (ticket 08's notes). triangle_18: heel_max 28.7°, polar_match_18 −3.5%; `test_gust_ease` (25% gust at 18 kn): main eased in 1.1 s, max heel 25.8°.
+- **Revised gate** in `run.decide`: `QualityTargets.deferred_lines` / `average_rule_after`, and known-issue scenarios' skipped shots and rubric lines reported as known (see 68's Resolved). One judge call returned invalid JSON (turning_circle) and passed on a `--reuse` re-run.
+- Judge scores of the gating run, lowest per scenario: 3 everywhere except Boat motion 4 on coast, flat_calm and tack_jibe, harbor_visit 4/4; deferred: Water 2 (triangle_18), Wake and spray 2, Wildlife 2, First person 2.

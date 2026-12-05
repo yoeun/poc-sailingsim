@@ -93,6 +93,8 @@ var aws: float = 0.0
 var awa: float = 0.0  # signed, + = wind from starboard
 var main_aoa: float = 0.0
 var jib_aoa: float = 0.0
+var main_camber_deg: float = 0.0  # camber shift in use (ticket 71; 0 = free sail)
+var jib_camber_deg: float = 0.0
 var main_luffing: bool = false
 var jib_luffing: bool = false
 var main_stalled: bool = false
@@ -289,6 +291,15 @@ func _sails(h: float, beta: float, va: float) -> void:
 	jib_aoa = b - absf(jib_angle)
 	if jib_angle * side < 0.0 and not jib_poled:
 		jib_aoa = maxf(-(b + absf(jib_angle)), -PI * 0.5)
+	# Camber: a sail held by its sheet keeps its shape; a slack sheet lets it feather flat.
+	main_camber_deg = SailCoeffs.camber_for_slack(
+		cfg.sail_camber_deg, rad_to_deg(lim_m - b), cfg.sail_camber_fade_deg
+	)
+	jib_camber_deg = 0.0
+	if jside == side:
+		jib_camber_deg = SailCoeffs.camber_for_slack(
+			cfg.sail_camber_deg, rad_to_deg(lim_j - b), cfg.sail_camber_fade_deg
+		)
 	main_luffing = SailCoeffs.is_luffing(main_aoa)
 	jib_luffing = SailCoeffs.is_luffing(jib_aoa)
 	main_stalled = SailCoeffs.is_stalled(main_aoa)
@@ -316,7 +327,7 @@ func _sails(h: float, beta: float, va: float) -> void:
 		fh *= cfg.spill_factor
 	var heel_aft: float = cfg.ce_aft_per_heel_deg_m * absf(rad_to_deg(heel))
 
-	var cm: Vector2 = SailCoeffs.cl_cd(main_aoa, cfg.main_cl_max)
+	var cm: Vector2 = SailCoeffs.cl_cd(main_aoa, cfg.main_cl_max, main_camber_deg)
 	var cl_m: float = cm.x * cfg.sail_lift_scale
 	var cd_m: float = cm.y + cl_m * cl_m * k_ind
 	if not main_lift_enabled:
@@ -325,7 +336,7 @@ func _sails(h: float, beta: float, va: float) -> void:
 	var z_m: float = cfg.main_ce_height_m - cfg.main_ce_drop_per_reef_m * float(reef_i)
 	main_force = _sail_force(q * main_area, cl_m, cd_m, beta, fh, cfg.main_ce_x_m - heel_aft, z_m)
 
-	var cj: Vector2 = SailCoeffs.cl_cd(jib_aoa, cfg.jib_cl_max)
+	var cj: Vector2 = SailCoeffs.cl_cd(jib_aoa, cfg.jib_cl_max, jib_camber_deg)
 	var cl_j: float = cj.x * cfg.sail_lift_scale
 	var cd_j: float = cj.y + cl_j * cl_j * k_ind
 	jib_force = _sail_force(

@@ -27,6 +27,10 @@ extends Resource
 @export var main_cl_max: float = 1.35
 @export var jib_cl_max: float = 1.45
 @export var sail_lift_scale: float = 1.0  # tuning knob 0.8-1.2
+## Camber shift of a sheeted sail (ticket 71, SailCoeffs.cl_cd): lift at AoA 0, a negative
+## zero-lift angle. It fades to 0 (a free, flat sail) as the sheet slack reaches the fade angle.
+@export var sail_camber_deg: float = 0.0
+@export var sail_camber_fade_deg: float = 5.0
 @export var air_density: float = 1.225
 @export var sail_height_m: float = 6.0
 # sail trim geometry and dynamics

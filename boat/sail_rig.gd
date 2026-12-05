@@ -142,7 +142,9 @@ func _main(p: BoatPhysics, c: BoatControls, boom: float, lee: float, t: float) -
 
 	# Sail.
 	var luffing: bool = p.main_luffing or not p.main_lift_enabled or p.main_aoa < 0.0
-	var cl: float = SailCoeffs.cl_cd(p.main_aoa, cfg.main_cl_max).x / cfg.main_cl_max
+	var cl: float = (
+		SailCoeffs.cl_cd(p.main_aoa, cfg.main_cl_max, p.main_camber_deg).x / cfg.main_cl_max
+	)
 	var depth: float = clampf(absf(cl), 0.0, 1.0) * CAMBER
 	if not p.main_lift_enabled:
 		depth = 0.0
@@ -223,7 +225,7 @@ func _jib(p: BoatPhysics, ja: float, lee: float, t: float) -> Dictionary:
 	var perp: Vector3 = bf(sin(ja), 0.0, cos(ja)) * lee
 	var clew: Vector3 = tack + fdir * (JIB_FOOT * furl) + Vector3.UP * (JIB_CLEW_RISE * furl)
 	var luffing: bool = p.jib_luffing
-	var cl: float = SailCoeffs.cl_cd(p.jib_aoa, cfg.jib_cl_max).x / cfg.jib_cl_max
+	var cl: float = SailCoeffs.cl_cd(p.jib_aoa, cfg.jib_cl_max, p.jib_camber_deg).x / cfg.jib_cl_max
 	var depth: float = clampf(absf(cl), 0.0, 1.0) * CAMBER
 	var surf := func(v: float, u: float) -> Vector3:
 		var l: Vector3 = tack.lerp(head, v)

@@ -4,7 +4,9 @@ extends RefCounted
 ## physics; used by auto-sail, the HUD and tests.
 
 const TWS_KN: Array[float] = [6.0, 8.0, 10.0, 12.0, 16.0, 20.0]
-const BEAT_TWA: Array[float] = [45.0, 44.0, 43.0, 42.0, 42.0, 43.0]
+## Best beat angle per TWS row (ticket 71: about 45 deg at 12 kn, wider in light air, 43 in
+## 16-20 kn, as a 32 ft cruiser points; a tack then turns about 90 deg).
+const BEAT_TWA: Array[float] = [50.0, 48.0, 46.0, 45.0, 43.0, 43.0]
 const BEAT_KN: Array[float] = [4.4, 5.1, 5.5, 5.6, 5.7, 5.8]
 const TWA_COLS: Array[float] = [60.0, 90.0, 120.0, 150.0, 180.0]
 const SPEED_KN: Array[Array] = [

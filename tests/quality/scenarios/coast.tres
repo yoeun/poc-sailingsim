@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"coast"
+course = &"script"
+script_path = "res://tests/quality/scripts/coast.gd"
+requires_ticket = 12
+tickets = Array[int]([4])
+wind_kn = 8.0
+stills = Array[Dictionary]([{"name": "coast", "camera": &"chase", "t": 15.0, "settle_s": 10.0}])
+judge_notes = "8 kn steady true wind over calm water, the bow 45 deg off the wind with both sheets fully eased: the sails flog and the boat coasts to a stop. 'coast' is 15 s in."

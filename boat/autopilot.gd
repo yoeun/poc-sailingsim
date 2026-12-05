@@ -109,6 +109,7 @@ var _heel_buf: PackedFloat32Array = PackedFloat32Array()  # |deg|, every SAMPLE_
 var _since_reef: float = 1e9
 var _below_t: float = 0.0
 var _jib_storm: bool = false  # fully furled above jib_furl_kn until below jib_unfurl_kn
+var _gust: AutoGust = AutoGust.new()  # gust ease and reef (ticket 71)
 # furl driver
 var _furl_held: bool = false
 var _furl_held_t: float = 0.0
@@ -270,6 +271,7 @@ func _set_enabled(on: bool) -> void:
 	if on:
 		hand_tasks.clear()
 		_since_reef = cfg.reef_min_interval_s
+		_gust.reset()
 		_irons_t = 0.0
 		if destination_kind == &"":
 			course = _current_cog()
@@ -523,6 +525,8 @@ func _trim(dt: float, main_over: float = -1.0) -> void:
 	var heel_x: float = absf(rad_to_deg(physics.heel)) - cfg.heel_ease_deg
 	var bear_x: float = rad_to_deg(_bear_away_err) - cfg.bear_ease_deg
 	main_t += maxf(heel_x, 0.0) * cfg.heel_ease_per_deg + maxf(bear_x, 0.0) * cfg.bear_ease_per_deg
+	_gust.tick(dt, absf(rad_to_deg(physics.heel)), cfg)
+	main_t += _gust.ease
 	main_t = clampf(main_t, 0.0, 1.0)
 	if main_over >= 0.0:
 		main_t = main_over
@@ -571,8 +575,12 @@ func _reef_rules(dt: float) -> void:
 			want = r - 1
 	if _heel_avg_deg() > cfg.heel_reef_deg and r < 2:
 		want = maxi(want, r + 1)
-	if want == r or _since_reef < cfg.reef_min_interval_s:
+	var gust: bool = _gust.want_reef(cfg) and r < 2 and _since_reef >= cfg.gust_reef_interval_s
+	if gust:
+		want = maxi(want, r + 1)
+	if want == r or (_since_reef < cfg.reef_min_interval_s and not gust):
 		return
+	_gust.reefed()
 	# One change per interval; a jump of two reefs is one change (the second is queued).
 	if want > r:
 		controls.cmd_reef_in()
@@ -1140,6 +1148,7 @@ func to_dict() -> Dictionary:
 	d["tried"] = _tried.map(func(p: Vector2) -> Array: return [p.x, p.y])
 	d["tws_buf"] = Array(_tws_buf)
 	d["heel_buf"] = Array(_heel_buf)
+	d["gust"] = _gust.to_dict()
 	return d
 
 
@@ -1172,6 +1181,7 @@ func from_dict(d: Dictionary) -> void:
 		_tried.append(_vec(p))
 	_tws_buf = PackedFloat32Array(d.get("tws_buf", []))
 	_heel_buf = PackedFloat32Array(d.get("heel_buf", []))
+	_gust.from_dict(d.get("gust", {}))
 	_probe_t = 0.0
 	_avoiding = false
 	_set_automated(enabled and phase == Phase.ANCHORING)

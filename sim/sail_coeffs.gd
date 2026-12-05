@@ -1,7 +1,12 @@
 class_name SailCoeffs
 extends RefCounted
 ## Sail lift and profile drag against angle of attack. Breakpoints are in degrees.
-
+## Camber (ticket 71): a sheeted sail keeps its curved shape, so it still draws at AoA 0 and its
+## zero-lift angle is negative (-camber_deg). `camber_deg` (0..ATTACHED_DEG / 2) remaps the
+## attached range: AoA a >= 0 reads as a + camber_deg * (1 - a / ATTACHED_DEG)^2, so lift at
+## ATTACHED_DEG and above is unchanged and a trimmed sail (AoA ~15) gains little; below AoA 0
+## it reads as a + camber_deg (backed below -camber_deg). A sail free to weathervane (sheet
+## slack, flogging) has no shape: pass camber_deg 0 (see camber_for_slack).
 const LUFF_DEG: float = 4.0
 const ATTACHED_DEG: float = 20.0
 const STALL_DEG: float = 30.0
@@ -13,9 +18,15 @@ const STALL_CD: float = 1.25
 const BACKED_CL_SHARE: float = 0.5
 
 
-## Vector2(C_L, C_Dp) for angle of attack alpha (rad). Negative alpha = backed.
-static func cl_cd(alpha_rad: float, cl_max: float) -> Vector2:
+## Vector2(C_L, C_Dp) for angle of attack alpha (rad). Negative alpha = backed. camber_deg >= 0
+## is the sail's camber shift (0 = flat or free sail).
+static func cl_cd(alpha_rad: float, cl_max: float, camber_deg: float = 0.0) -> Vector2:
 	var a: float = rad_to_deg(alpha_rad)
+	if camber_deg > 0.0 and a < ATTACHED_DEG:
+		var c: float = minf(camber_deg, 0.5 * ATTACHED_DEG)  # keeps the remap monotonic
+		var k: float = 1.0 - a / ATTACHED_DEG
+		a = a + c * k * k if a >= 0.0 else a + c
+		alpha_rad = deg_to_rad(a)
 	if a < 0.0:
 		return Vector2(-BACKED_CL_SHARE * cl_cd(-alpha_rad, cl_max).x, CD_LUFF)
 	if a < LUFF_DEG:
@@ -40,3 +51,17 @@ static func is_luffing(alpha_rad: float) -> bool:
 
 static func is_stalled(alpha_rad: float) -> bool:
 	return rad_to_deg(alpha_rad) > ATTACHED_DEG
+
+
+## Zero-lift angle of attack (deg, <= 0) of a sail with this camber shift.
+static func zero_lift_deg(camber_deg: float) -> float:
+	return -minf(maxf(camber_deg, 0.0), 0.5 * ATTACHED_DEG)
+
+
+## Camber (deg) a sail keeps for a sheet slack (deg: how far the sheet would let the boom or
+## clew swing past the apparent wind; <= 0 = the sheet holds the sail): full camber when held,
+## none (a free, weathervaning sail) once the slack reaches fade_deg.
+static func camber_for_slack(camber_deg: float, slack_deg: float, fade_deg: float) -> float:
+	if fade_deg <= 0.0:
+		return camber_deg if slack_deg <= 0.0 else 0.0
+	return camber_deg * (1.0 - clampf(slack_deg / fade_deg, 0.0, 1.0))

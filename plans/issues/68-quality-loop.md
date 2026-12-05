@@ -172,9 +172,9 @@ This ticket's own gate: `tools/quality.sh` passes for every M1 scenario (`triang
 ## 10. Done when
 
 - [x] `tools/quality.sh` works with and without the `claude` CLI available, writes the report, and returns the gate result.
-- [ ] Retro gates for every already-merged ticket with quality gates pass and the baseline is accepted. (Baseline accepted; the gates fail, see Blocked.)
+- [x] Retro gates for every already-merged ticket with quality gates pass and the baseline is accepted. (Under the revised gate of the Decisions below, after ticket 71's fixes; see Resolved.)
 - [x] Every later ticket's "Quality gates" section can be run with `tools/quality.sh --ticket NN`.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#68 Automated quality loop".
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#68 Automated quality loop". (Merged blocked; set done by ticket 71.)
 
 ## Notes from the build
 
@@ -235,3 +235,12 @@ How the Blocked items are resolved; ticket 71 carries them out and sets this tic
 - **accel:** run the standstill scenario in steady wind, as `test_standstill` does. (Orchestrator's call, same reasoning as coast; Yoeun may overrule.)
 - **triangle_18:** auto-sail gust rules (ease, then reef). Targets unchanged.
 - **Revised gate for this ticket (until 72–75 are done):** every behaviour target passes except the known issues triangle_06/23; every image check passes; every rubric line scores at least 3 **except** the lines owned by the art passes, which are deferred: Water (72), Wake and spray and Boat details (73), Wildlife (74), First person (75). The per-ticket average-4 rule is not applied here; each art ticket enforces average 4 for its own lines. Once 72–75 are done, the full gate in §5 applies again.
+
+## Resolved (ticket 71, 2026-12-05)
+
+Ticket 71 (`71-quality-physics-fixes.md`) carried out the Decisions above and this ticket is now `done`. `tools/quality.sh` (every scenario whose ticket is done, judge claude-sonnet-5-5) passes the revised gate; the new baseline is accepted.
+
+- Behaviour targets, all passing: accel 32.7 s, tack_turn 4.6 s, tack_loss 38%, tack_recover 20 s, tack_heading 86°, coast 42.5 s, trim_loss_over 24%, trim_loss_under 22%, flog 0 s, polar_match_12 −8.5%, polar_match_18 −3.5%, heel_upwind_10 9.9°, heel_upwind_16 19.9°, heel_max 28.7°, leeway 3.9°, helm 2.6°, the wind, motor and flat-calm targets as before, grounding 0. Known issues: triangle_06 polar_match −31.6% (was −38%); triangle_23 still stalls in irons.
+- Image checks: all pass. Rubric (min 3 on every line not deferred): passes; deferred lines scoring 2 are Water (triangle_18, ticket 72), Wake and spray (73), Wildlife (74), First person (75).
+- Changes to this ticket's loop: the `coast` target runs in its own `coast` scenario (8 kn steady, TWA 45, calm sea, as test_coasting) instead of tack_jibe's coast phase, which is gone (tack_jibe ends after the jibe and sails close-hauled at the polar's best angle, 45° at 12 kn); `standstill` runs in steady wind. `QualityTargets.deferred_lines` and `average_rule_after` hold the revised gate: an art-pass line gates once its ticket (72–75) is done, and the ticket-average-4 rule once all four are done (`run.decide`, tests in `tools/quality/tests/test_gate.py`). A `known_issue` scenario's skipped shots and low rubric lines are reported as known, not gating (triangle_23's shots after the stall and its "Boat motion" 2 while in irons).
+- Baseline regressions against the previous (failing) baseline were the intended moves above and were accepted with `--accept`.

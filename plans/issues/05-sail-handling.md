@@ -153,3 +153,9 @@ Build a `BoatPhysics` with a steady `Wind` (gustiness 0) and flat water (as in t
 - [x] All tests pass; every rule above is reachable by gamepad and keyboard in the running game.
 - [x] Sails, reefs, telltales, Windex, flag and sheets look right in all main states and while backed and poled out.
 - [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#05 Sail handling, main state machine, sail visuals".
+
+## Notes (ticket 71, 2026-12-05)
+
+- **Camber.** `SailCoeffs.cl_cd(alpha, cl_max, camber_deg)`: a sheeted sail keeps its curve, so it still draws at AoA 0 and its zero-lift angle is −camber_deg. For AoA a ≥ 0 the attached range reads as a + c·(1 − a/20°)², so lift at 20° and above (and so over-trim and stall) is unchanged and a trimmed sail at AoA 15 gains only ~0.6°; below 0 it reads as a + c. `BoatPhysics` sets each sail's camber from its sheet slack (how far the sheet would let the boom / clew swing past the apparent wind): full `BoatConfig.sail_camber_deg` (9) when the sheet holds the sail, fading to 0 (a free, weathervaning, flat sail: no lift at AoA 0) over `sail_camber_fade_deg` (5) of slack. A backed jib has none. `main_camber_deg` / `jib_camber_deg` are exposed and the sail meshes use them for their fullness.
+- Result (68's trim_sweep, 12 kn TWA 60): over-trimmed by 15° loses ~24%, under-trimmed (AoA 0) ~22% (was 86%: a flat sail at AoA 0 made no lift). Coasting with the sheets eased still loses all drive (the sails are free).
+- `is_luffing` (AoA under 4°) is unchanged, so an under-trimmed sail still shows luffing while drawing a little.

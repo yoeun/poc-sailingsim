@@ -52,6 +52,15 @@ extends Resource
 @export var heel_ease_per_deg: float = 0.03  # sheet per degree over heel_ease_deg
 @export var bear_ease_deg: float = 10.0  # main eased when the bow is this far above target
 @export var bear_ease_per_deg: float = 0.03
+# Gust rules (ticket 71, boat/auto_gust.gd): ease the main, reef if the gust lasts, recover.
+@export var gust_heel_deg: float = 22.0  # heel over this eases the main
+@export var gust_full_over_deg: float = 4.0  # degrees over gust_heel_deg for the full ease rate
+@export var gust_ease_rate: float = 0.5  # main sheet per s at the full rate
+@export var gust_ease_max: float = 0.4  # most extra main sheet
+@export var gust_recover_deg: float = 18.0  # heel under this sheets the main back in
+@export var gust_recover_rate: float = 0.05  # main sheet per s
+@export var gust_reef_s: float = 12.0  # heel over gust_heel_deg this long -> reef one step
+@export var gust_reef_interval_s: float = 20.0  # gust reefs ignore reef_min_interval_s
 @export var raise_throttle: float = 0.33
 @export var raise_near_m: float = 8.0  # neutral when the bow is this close to the anchor
 @export var anchor_search_m: float = 150.0  # auto-anchor: start and search radius
