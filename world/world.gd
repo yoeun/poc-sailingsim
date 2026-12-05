@@ -1,7 +1,8 @@
 extends Node3D
 ## Play scene. Owns the simulation step (sim_step: clock, waves, wind, boat systems, physics in
-## a fixed order), holds the player boat, the chase camera rig, the HUD, the birds and the pause
-## menu, and loads the region (ticket 54): islands, sea floor, depth and shelter maps.
+## a fixed order), holds the player boat and its grounding contact, the chase camera rig, the
+## HUD, the birds and the pause menu, and loads the region (ticket 54): islands, sea floor,
+## depth and shelter maps.
 
 const KN: float = 0.514444
 const START_WIND_FROM_DEG: float = 75.0  # open water (no region): tropical prevailing wind
@@ -18,6 +19,7 @@ const MAX_DELTA: float = 0.1  # a long frame never advances the simulation more 
 var region: RegionData  # null in open water
 var islands: Array[Island] = []
 var seabed_mesh: SeabedMesh
+var grounding: Grounding  # the boat's ground contact; runs inside physics.step (ticket 19)
 
 @onready var _ocean: Node3D = $Ocean
 @onready var _rig: CameraRig = $CameraRig
@@ -30,6 +32,7 @@ var seabed_mesh: SeabedMesh
 func _ready() -> void:
 	var from_deg: float = START_WIND_FROM_DEG
 	_load_region()
+	grounding = Grounding.new(_boat.physics, load(Grounding.CONFIG_PATH) as GroundingConfig)
 	if region != null:
 		from_deg = region.prevailing_from_deg
 	Wind.main = Wind.new(

@@ -12,6 +12,7 @@ func test_triangle_12_one_lap() -> void:
 	var ok: bool = run.run(self)
 	gut.p(run.summary_line())
 	assert_true(ok, "no fail rule: %s" % ", ".join(run.failures))
+	assert_eq(int(run.result["grounding_events"]), 0, "no Events.grounded (ticket 19)")
 	var laps: Array = run.result["lap_times_s"]
 	assert_eq(laps.size(), 1, "one lap finished")
 	if laps.size() == 1:

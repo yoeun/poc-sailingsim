@@ -39,6 +39,7 @@ const _SAVE_FLOATS: Array[String] = [
 	"twa",
 	"aws",
 	"awa",
+	"hull_damage",
 ]
 
 var cfg: BoatConfig
@@ -73,6 +74,14 @@ var visuals: bool = true
 ## Called at the start of every sub-step, before the boat's own forces.
 var external_forces: Array[Callable] = []
 var rudder_inflow_extra: float = 0.0  # m/s of prop wash over the rudder (ticket 06)
+## Ground contact (ticket 19). Each func(h: float) -> Vector2(F_max N, N_max N·m), called once
+## per sub-step before integration: Coulomb friction against the ground that can only slow the
+## boat, never push it.
+var friction_limits: Array[Callable] = []
+## Each func(vel: Vector2, h: float) -> Vector2: the velocity over ground in world (x, z), called
+## once per sub-step after integration and before the position update (impacts, the land wall).
+var velocity_filters: Array[Callable] = []
+var hull_damage: float = 0.0  # 0..100 (tickets 19, 56, 65)
 # outputs, updated every sub-step
 var sog: float = 0.0
 var cog: float = 0.0
@@ -163,6 +172,10 @@ func _substep(h: float) -> void:
 		_fw += e.y
 		_n += e.z
 		_m_heel += e.w
+	var ground: Vector2 = Vector2.ZERO
+	for c: Callable in friction_limits:
+		if c.is_valid():
+			ground += c.call(h)
 	var max_r: float = deg_to_rad(cfg.rudder_max_deg)
 	var want: float = clampf(rudder_target, -max_r, max_r)
 	rudder += clampf(want - rudder, -cfg.rudder_rate * h, cfg.rudder_rate * h)
@@ -197,6 +210,17 @@ func _substep(h: float) -> void:
 	u += h * du
 	v += h * dv
 	yaw_rate += h * _n / cfg.yaw_inertia
+	if ground != Vector2.ZERO:
+		_ground_friction(h, ground, m_u, m_w)
+	if not velocity_filters.is_empty():
+		var vel_0: Vector2 = u * f + v * s
+		var vel_g: Vector2 = vel_0
+		for c: Callable in velocity_filters:
+			if c.is_valid():
+				vel_g = c.call(vel_g, h)
+		if vel_g != vel_0:  # untouched velocities keep their exact bits
+			u = vel_g.dot(f)
+			v = vel_g.dot(s)
 	heading = wrapf(heading + h * yaw_rate, 0.0, TAU)
 	heel_rate += h * (_m_heel - m_right - cfg.roll_damping * heel_rate) / cfg.roll_inertia
 	heel += h * heel_rate
@@ -205,6 +229,20 @@ func _substep(h: float) -> void:
 	sog = vel.length()
 	if sog > 1e-9:
 		cog = wrapf(atan2(vel.x, -vel.y), 0.0, TAU)
+
+
+## Coulomb friction against the ground on the trial velocities: it slows (u, v) along their
+## direction and the yaw rate toward 0, and never reverses them (a stopped boat stays still
+## while the other forces are below the limit).
+func _ground_friction(h: float, limits: Vector2, m_u: float, m_w: float) -> void:
+	var sp: float = sqrt(u * u + v * v)
+	if sp > 0.0 and limits.x > 0.0:
+		var du: float = h * limits.x * (u / sp) / m_u
+		var dv: float = h * limits.x * (v / sp) / m_w
+		u = 0.0 if absf(du) >= absf(u) else u - du
+		v = 0.0 if absf(dv) >= absf(v) else v - dv
+	if limits.y > 0.0:
+		yaw_rate = move_toward(yaw_rate, 0.0, h * limits.y / cfg.yaw_inertia)
 
 
 ## Boom and jib dynamics, angle of attack and forces of both sails.

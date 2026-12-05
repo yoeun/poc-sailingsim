@@ -176,3 +176,11 @@ AUTO_TASK_ANCHOR,Anchor
 UI_YES,Yes
 UI_NO,No
 HINT_SELECT_BACK,{accept} Select   ·   {cancel} Back
+MSG_GROUND_SOFT,Touched bottom (%s)
+MSG_GROUND_HARD,Hard aground on %s! Hull damage %d%%
+BOTTOM_SAND,sand
+BOTTOM_MUD,mud
+BOTTOM_CORAL,coral
+BOTTOM_ROCK,rock
+BOTTOM_WEED,weed
+BOTTOM_LAND,land

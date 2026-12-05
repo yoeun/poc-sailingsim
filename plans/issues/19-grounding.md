@@ -53,7 +53,7 @@ class_name GroundingConfig extends Resource
 @export var clear_after_s: float = 1.0           # GROUNDED clears after no contact for this long
 @export var dmg_soft_per_mps: float = 4.0        # damage points per m/s of impact speed, sand/mud/weed
 @export var dmg_hard_per_mps: float = 12.0       # coral/rock/land
-@export var dmg_grind_per_s: float = 1.0         # coral/rock while still moving in contact
+@export var dmg_grind_per_s: float = 0.3         # coral/rock while still moving in contact (was 1.0, see Tests note)
 @export var moving_mps: float = 0.05             # below this the boat counts as stopped
 ```
 
@@ -117,12 +117,15 @@ func samples() -> Array[Dictionary]   # [{ "name": &"keel", "p": Vector2, "draft
 
 `tests/test_grounding.gd`. Setup for all slope tests: calm water (`Waves` sea_scale 0), no wind (`Wind.main` TWS 0), sails down, boat heading north (ψ = 0) at z = 0. `Seabed.depth_override = func(p): return 1.70 + p.y / 50.0` (1:50 slope rising to the north; −Z is north, so depth falls as z goes negative), `bottom_override` returns SAND (or CORAL where stated). Start the boat 10 m south of the contact line (z = +10) at the stated speed with `u` set directly; throttle 0 unless stated. dt = 1/60.
 
+Impact-speed cases (1.5 kn on sand, coral at 4 kn) start 1 m south of the contact line (z = +1) instead of 10 m (build note #19): a 10 m coast loses about 7% of the speed to hull drag before contact, which put the severity and first-contact damage outside their tolerances (0.239 vs 0.26 ± 0.02; 23.1% vs 24.7 ± 0.5). Damage and severity are per impact speed, so the start moved, not the expectations.
+
 - **1.5 kn onto sand** (u = 0.77 m/s): stops (|vel| < 0.01 m/s) within 30 s; `penetration` < 0.13 m; damage 3.1% ± 0.3; one `Events.grounded` with severity 0.26 ± 0.02; message "Touched bottom (sand)". Then full astern (throttle −1): AFLOAT within 20 s.
-- **4 kn onto sand, coasting** (u = 2.06 m/s): stops with `penetration` 0.20 ± 0.04 m (> 0.13). Full astern alone for 60 s: still GROUNDED. Reset to the stopped state; full astern with heel held at 20° (test adds an external force Callable that returns `M_roll` from a P controller holding heel at 20°): AFLOAT within 30 s. Reset; raise the water 0.3 m (wrap the override: depth + 0.3) then full astern: AFLOAT within 20 s.
+- **3.5 kn onto sand, coasting** (u = 1.80 m/s): stops with `penetration` 0.20 ± 0.04 m (> 0.13). Full astern alone for 60 s: still GROUNDED. Reset to the stopped state; full astern with heel held at 20° (test adds an external force Callable that returns `M_roll` from a PD controller holding heel at 20°): AFLOAT within 30 s. Reset; raise the water 0.3 m (wrap the override: depth + 0.3) then full astern: AFLOAT within 20 s.
   - Note for the spec: the spec's acceptance uses 5 kn here, but with this ticket's mass and resistance 5 kn coasting gives about 0.25 m of penetration, which 20° of heel (−0.10 m) cannot bring under 0.13 m. 4 kn keeps the intent (too deep for the engine alone, heel or tide frees it). Planning updates the spec to 4 kn.
+  - Build note (#19): 4 kn was estimated with m_u = m × 1.06, but `data/boat_config.tres` has `added_mass_surge = 0.6` (m_u = m × 1.6), so the boat ploughs further: 4 kn from 10 m stops at 0.234 m, and 20° of heel (−0.10 m) leaves 0.13 m, still held by the engine-only limit. 3.5 kn stops at about 0.20 m and keeps the intent (engine alone can't, heel or tide can). The spec should say 3.5 kn.
 - **Static hold:** stopped at 0.10 m penetration on sand, throttle +0.3 ahead (about 600 N): the boat moves less than 0.01 m in 60 s.
 - **Clear timing:** after backing off, state becomes AFLOAT 1.0 s (± one tick) after the last contact.
-- **Coral at 4 kn** (bottom CORAL, u = 2.06): first contact damage 24.7% ± 0.5, total under 27% after it stops (grinding), state GROUNDED, message starts "Hard aground on coral! Hull damage", velocity into the slope right after impact ≤ 10% of before.
+- **Coral at 4 kn** (bottom CORAL, u = 2.06): first contact damage 24.7% ± 0.5, total under 27% after it stops (grinding; build note #19: after the impact keeps 10% of the speed, the hard hold of 20,000 N/m × a penetration that starts near 0 needs about 6 s to stop the boat on the 1:50 slope, so `dmg_grind_per_s` 1.0 gave 30.5% in total; it is 0.3 now, about 1.8 points of grinding), state GROUNDED, message starts "Hard aground on coral! Hull damage", velocity into the slope right after impact ≤ 10% of before.
 - **Land wall:** `bottom_override` returns LAND for z < 0 and depth −1 there; boat at 2 m/s heading north: the keel sample never goes past z = −0.5; no NaN.
 - **Falling tide:** stopped boat, water lowered from 0.1 m above the keel to 0.05 m below over 10 s: becomes GROUNDED without impact damage.
 - **Heel lifts the keel:** with heel 20°, `samples()` keel `draft_eff` = 1.597 ± 0.001.
@@ -133,12 +136,14 @@ func samples() -> Array[Dictionary]   # [{ "name": &"keel", "p": Vector2, "draft
 
 Behaviour (gate 2): `tools/quality.sh --only behaviour` — the triangle scenarios report `grounding_events = 0` (add the target `grounding_events == 0` to `QualityTargets` if ticket 68 hasn't). No visual change, so no rubric run.
 
+Build note (#19): `tools/quality.sh` does not exist yet (ticket 68), so this gate is deferred to 68: the `grounding_events` target row is in ticket 68's Behaviour targets table, and `TriangleRun` writes `grounding_events` into each scenario's JSON. Meanwhile `tools/check.sh` fails any triangle run with a grounding event.
+
 ## 9. Out of scope
 
 - Leak, hull water, pump, speed loss from water, tow and repair: 56. Shallow alarms and the depth number: 20. Docks and boats: 65. Tide model: 39. Grounding sounds and camera shake: 26 (listen to `Events.grounded`).
 
 ## 10. Done when
 
-- [ ] All tests above pass and earlier tests still pass.
-- [ ] Playing in the tropical region: sailing onto a beach stops the boat with "Touched bottom (sand)"; hitting the reef at Turtle Reef shows "Hard aground on coral!" with damage.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#19 Grounding on sand, coral, rock and land".
+- [x] All tests above pass and earlier tests still pass.
+- [x] Playing in the tropical region: sailing onto a beach stops the boat with "Touched bottom (sand)"; hitting the reef at Turtle Reef shows "Hard aground on coral!" with damage. (Checked headless in the World scene with the tropical region, engine full ahead: Turtle Reef from four sides gives "Hard aground on coral! Hull damage 35–36%"; Cay A from east and west gives "Touched bottom (sand)"; from north and south the keel reaches a LAND bottom pixel first and gives "Hard aground on land!".)
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#19 Grounding on sand, coral, rock and land".

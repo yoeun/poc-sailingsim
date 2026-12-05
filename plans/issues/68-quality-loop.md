@@ -123,6 +123,7 @@ Exit code 0 = gate passed, 1 = failed. Always writes `tests/quality/out/report.h
 | motor_stop | 06 | turning_circle | stops from 5 kn within 3 boat lengths |
 | weather_ramp | 13 | weather_cycle | each kind's wind, sea, rain and light reach target within the ramp time; no frame-to-frame change over 5% in sky brightness, fog density or rain rate |
 | sun_times | 14 | day_24h | sunrise and sunset within 2 game minutes of the latitude formula; ambient light never fully black at night |
+| grounding_events | 19 | triangle_06/12/18/23 | `grounding_events` in the scenario JSON (count of `Events.grounded`) == 0 |
 | squall_front | 17 | squall_pass | TWS rises 8–15 kn and veers 10–30° within 30 s; auto-sail reefs before the front arrives |
 
 Tolerances for regression flags: 5% of the range width for each metric.

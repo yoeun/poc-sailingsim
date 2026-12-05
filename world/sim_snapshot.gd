@@ -72,7 +72,7 @@ static func restore(world: Node, d: Dictionary) -> void:
 ## Every object whose script variables make up the simulation state, in a fixed order.
 static func _systems(world: Node) -> Array[Object]:
 	var boat: PlayerBoat = world.call("boat")
-	return [
+	var out: Array[Object] = [
 		Clock,
 		Wind.main,
 		boat.physics,
@@ -81,6 +81,10 @@ static func _systems(world: Node) -> Array[Object]:
 		boat.anchor,
 		boat.autopilot,
 	]
+	var g: Object = world.get("grounding")
+	if g != null:
+		out.append(g)
+	return out
 
 
 ## The object's script variables whose values are plain data (no objects or callables).

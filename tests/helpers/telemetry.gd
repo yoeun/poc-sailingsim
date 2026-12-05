@@ -25,6 +25,9 @@ const COLUMNS := [
 	"wave_h_m",
 	"weather",
 	"light",
+	"grounded",
+	"penetration_m",
+	"hull_damage",
 ]
 const PERIOD_S: float = 0.1
 const KN: float = 0.514444
@@ -53,6 +56,7 @@ func sample(world: Node) -> void:
 	var boat: PlayerBoat = world.call("boat")
 	var p: BoatPhysics = boat.physics
 	var h: float = Clock.time_of_day()
+	var g: Grounding = world.get("grounding") as Grounding
 	var row: PackedStringArray = [
 		"%.2f" % Clock.sim_time,
 		"%.2f" % p.pos.x,
@@ -76,6 +80,9 @@ func sample(world: Node) -> void:
 		"%.2f" % Waves.significant_height(),
 		weather,
 		"day" if h >= 6.0 and h < 18.0 else "night",
+		"1" if g != null and g.is_grounded() else "0",
+		"%.3f" % (g.penetration if g != null else 0.0),
+		"%.2f" % p.hull_damage,
 	]
 	_file.store_line(",".join(row))
 
