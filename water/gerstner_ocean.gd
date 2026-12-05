@@ -28,6 +28,8 @@ func _ready() -> void:
 	_far_mat = ShaderMaterial.new()
 	_far_mat.shader = SHADER
 	_far_mat.set_shader_parameter("far", true)
+	for m: ShaderMaterial in [_near_mat, _far_mat]:
+		m.render_priority = -1  # see-through water: drawn before the wake and spray
 
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(size_m, size_m)
@@ -48,6 +50,13 @@ func _ready() -> void:
 	_far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_far)
 	_update_uniforms()
+
+
+## Region maps for the shader (RegionLoader.ocean_params()).
+func set_region_maps(params: Dictionary) -> void:
+	for m: ShaderMaterial in [_near_mat, _far_mat]:
+		for k: String in params:
+			m.set_shader_parameter(k, params[k])
 
 
 func _process(_delta: float) -> void:

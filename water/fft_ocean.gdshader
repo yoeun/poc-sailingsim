@@ -1,10 +1,11 @@
 // FFT ocean surface (ticket 45). Adapted from GodotOceanWaves' water.gdshader (MIT, Ethan
 // Truong; addons/ocean_waves/PINNED.txt): same displacement/normal cascades, GGX lighting and
 // bicubic normal filtering. Changes: plain (not global) uniforms, the tile turned by tile_rot
-// to Waves.sea_dir, waves shrink over shallow water (depth_tex, ticket 54), our depth colours.
+// to Waves.sea_dir, waves shrink over shallow water and in lagoons (depth_tex, shelter_tex,
+// ticket 54), our depth colours, see-through shallow water.
 // Displacement at world rest point p must match FftBackend.full_displacement(p).
 shader_type spatial;
-render_mode world_vertex_coords, shadows_disabled, cull_disabled;
+render_mode world_vertex_coords, shadows_disabled, cull_disabled, depth_draw_always;
 
 #define MAX_CASCADES 8
 #define REFLECTANCE 0.02
@@ -28,6 +29,13 @@ uniform float default_depth = 50.0;
 uniform bool depth_tex_enabled = false;
 uniform sampler2D depth_tex : filter_linear, repeat_disable;
 uniform vec4 depth_rect = vec4(0.0, 0.0, 1.0, 1.0); // x, z, width, height (m)
+uniform float outside_depth = 60.0; // beyond depth_rect (Seabed.OUTSIDE_DEPTH_M)
+uniform float datum_m = 0.0; // LAT below MSL; depth_tex (R16): r * 655.35 = depth below LAT + 10 m
+uniform float tide_m = 0.0; // tide above MSL (ticket 39)
+uniform bool shelter_tex_enabled = false;
+uniform sampler2D shelter_tex : filter_linear, repeat_disable; // lagoon shelter, 0..1
+uniform vec4 shelter_rect = vec4(0.0, 0.0, 1.0, 1.0);
+uniform float visibility_m = 12.0; // shallow water is see-through (WaterConfig.visibility_m)
 
 varying float wave_height;
 varying float foam_factor;
@@ -45,9 +53,23 @@ vec2 to_world(vec2 v) {
 float water_depth(vec2 p) {
 	if (depth_tex_enabled) {
 		vec2 uv = (p - depth_rect.xy) / depth_rect.zw;
-		return texture(depth_tex, uv).r;
+		if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) {
+			return outside_depth;
+		}
+		return texture(depth_tex, uv).r * 655.35 - 10.0 + datum_m + tide_m;
 	}
 	return default_depth;
+}
+
+float shelter_at(vec2 p) {
+	if (shelter_tex_enabled) {
+		vec2 uv = (p - shelter_rect.xy) / shelter_rect.zw;
+		if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) {
+			return 1.0;
+		}
+		return texture(shelter_tex, uv).r;
+	}
+	return 1.0;
 }
 
 float shallow_factor(float d) {
@@ -68,7 +90,7 @@ void vertex() {
 		d += texture(displacements, vec3(UV * s.xy, float(i))).xyz * s.z;
 	}
 	d.xz = to_world(d.xz);
-	d *= fade * shallow_factor(depth_m);
+	d *= fade * shallow_factor(depth_m) * shelter_at(p);
 	VERTEX += d;
 	wave_height = d.y;
 }
@@ -118,6 +140,9 @@ void fragment() {
 				clamp((depth_m - 3.0) / 7.0, 0.0, 1.0));
 	}
 	ALBEDO = mix(base, foam_color, foam_factor);
+	// Clear shallow water shows the sea floor (SeabedMesh); deep water stays opaque.
+	float alpha = clamp(1.0 - exp(-max(depth_m, 0.0) / visibility_m), 0.35, 1.0);
+	ALPHA = mix(alpha, 1.0, smoothstep(20.0, 30.0, depth_m));
 	g *= mix(0.015, normal_strength, exp(-dist * 0.0175));
 	NORMAL = (VIEW_MATRIX * vec4(normalize(vec3(-g.x, 1.0, -g.y)), 0.0)).xyz;
 	fresnel = mix(pow(1.0 - dot(VIEW, NORMAL), 5.0 * exp(-2.69 * roughness))

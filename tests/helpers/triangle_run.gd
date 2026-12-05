@@ -121,6 +121,7 @@ static func setup_world(parent: Node, sc: Scenario, marks: Array[Vector2]) -> No
 	Seabed.depth_override = func(_p: Vector2) -> float: return OPEN_DEPTH_M
 	Waves.time = 0.0
 	var w: Node = (load(WORLD_SCENE) as PackedScene).instantiate()
+	w.set("region_path", "")  # open water: the course crosses where Port Calder stands
 	parent.add_child(w)
 	var from: float = deg_to_rad(sc.wind_from_deg)
 	var tws: float = sc.wind_kn * KN

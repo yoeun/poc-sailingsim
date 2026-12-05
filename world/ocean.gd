@@ -13,6 +13,7 @@ var follow_target: Node3D:  # camera rig look point
 			_view.set("follow_target", value)
 
 var _view: Node3D
+var _region_params: Dictionary = {}
 
 
 func _ready() -> void:
@@ -23,3 +24,12 @@ func _ready() -> void:
 			_view.set(prop, get(prop))
 	_view.set("follow_target", follow_target)
 	add_child(_view)
+	if not _region_params.is_empty():
+		set_region_maps(_region_params)
+
+
+## Depth and shelter maps of the loaded region (RegionLoader.ocean_params(), ticket 54).
+func set_region_maps(params: Dictionary) -> void:
+	_region_params = params
+	if _view != null and _view.has_method(&"set_region_maps"):
+		_view.call(&"set_region_maps", params)

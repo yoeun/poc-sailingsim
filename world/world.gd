@@ -1,16 +1,23 @@
 extends Node3D
 ## Play scene. Owns the simulation step (sim_step: clock, waves, wind, boat systems, physics in
 ## a fixed order), holds the player boat, the chase camera rig, the HUD, the birds and the pause
-## menu.
+## menu, and loads the region (ticket 54): islands, sea floor, depth and shelter maps.
 
 const KN: float = 0.514444
-const START_WIND_FROM_DEG: float = 75.0  # tropical prevailing wind
+const START_WIND_FROM_DEG: float = 75.0  # open water (no region): tropical prevailing wind
 const START_WIND_KN: float = 11.0
 const START_GUSTINESS: float = 0.6  # sunny
 const DEBUG_SPEED_STEP_MPS: float = 1.0
 const DEBUG_DIR_STEP_DEG: float = 10.0
 const DEBUG_SEABED_DEPTH_M: float = 6.0  # F9: test anchorage, 6 m of sand everywhere
 const MAX_DELTA: float = 0.1  # a long frame never advances the simulation more than this
+
+## The region to sail in; empty = open water with no islands (headless course tests).
+@export_file("*.tres") var region_path: String = RegionLoader.DEFAULT_PATH
+
+var region: RegionData  # null in open water
+var islands: Array[Island] = []
+var seabed_mesh: SeabedMesh
 
 @onready var _ocean: Node3D = $Ocean
 @onready var _rig: CameraRig = $CameraRig
@@ -21,18 +28,49 @@ const MAX_DELTA: float = 0.1  # a long frame never advances the simulation more 
 
 
 func _ready() -> void:
+	var from_deg: float = START_WIND_FROM_DEG
+	_load_region()
+	if region != null:
+		from_deg = region.prevailing_from_deg
 	Wind.main = Wind.new(
-		Game.rng_seed(Game.RNG_WIND),
-		deg_to_rad(START_WIND_FROM_DEG),
-		START_WIND_KN * KN,
-		START_GUSTINESS
+		Game.rng_seed(Game.RNG_WIND), deg_to_rad(from_deg), START_WIND_KN * KN, START_GUSTINESS
 	)
 	_rig.target = _boat
 	_ocean.set("follow_target", _rig.look_target)
 	_hud.boat = _boat
 	_hud.rig = _rig
 	_pause_menu.autopilot = _boat.autopilot
-	_birds.boat = _boat  # islands come from the region (ticket 54): _birds.setup(islands)
+	_birds.boat = _boat
+	_birds.setup(islands)
+
+
+func _exit_tree() -> void:
+	if region != null:
+		RegionLoader.clear()  # the next World (or test) starts from a clean Seabed
+
+
+## Region maps, islands, the sea floor and the boat's start (open water when region_path is "").
+func _load_region() -> void:
+	if region_path == "":
+		RegionLoader.clear()
+		return
+	var t0: int = Time.get_ticks_msec()  # load time print only
+	region = RegionLoader.load_region(region_path)
+	if region == null:
+		return
+	var root := Node3D.new()
+	root.name = "Islands"
+	add_child(root)
+	islands = RegionLoader.build_islands(root, region)
+	_ocean.call("set_region_maps", RegionLoader.ocean_params())
+	seabed_mesh = SeabedMesh.new()
+	seabed_mesh.name = "SeabedMesh"
+	add_child(seabed_mesh)
+	seabed_mesh.build_async()
+	_boat.physics.pos = region.start_position
+	_boat.physics.heading = deg_to_rad(region.start_heading_deg)
+	_boat.snap_visual()
+	print("Region %s loaded in %d ms" % [region.id, Time.get_ticks_msec() - t0])
 
 
 func _physics_process(delta: float) -> void:
@@ -84,8 +122,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
-## Debug: toggles a flat 6 m sand bottom everywhere (for trying the anchor before real
-## region data exists, ticket 54).
+## Debug: toggles a flat 6 m sand bottom everywhere (try the anchor anywhere; the region's
+## Seabed applies again when it is off).
 func _toggle_test_seabed() -> void:
 	if Seabed.depth_override.is_valid():
 		Seabed.depth_override = Callable()

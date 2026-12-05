@@ -13,4 +13,5 @@ amp_scale = 0.67
 wavelength_scale = 0.8
 sea_scale_tau_s = 120.0
 sea_dir_turn_rate = 0.0349066
+visibility_m = 12.0
 components = Array[Vector3]([Vector3(0, 0.35, 34), Vector3(0.5, 0.2, 19), Vector3(-0.6, 0.12, 11), Vector3(1.1, 0.07, 9)])

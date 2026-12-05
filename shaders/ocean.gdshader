@@ -1,7 +1,8 @@
 // Low-poly Gerstner ocean. The displacement must match Waves.displacement() in sim/waves.gd
-// (tests/test_waves.gd ports it and checks parity). World.xz is the wave rest point.
+// (tests/test_waves.gd ports it and checks parity), lagoon shelter and shallow-water damping
+// included (ticket 54). World.xz is the wave rest point.
 shader_type spatial;
-render_mode cull_disabled, diffuse_lambert, specular_schlick_ggx;
+render_mode cull_disabled, diffuse_lambert, specular_schlick_ggx, depth_draw_always;
 
 uniform vec2 wave_dirs[4];
 uniform float wave_amp[4];
@@ -12,9 +13,17 @@ uniform bool far = false;
 uniform float far_fade_m = 2000.0;
 
 uniform float default_depth = 50.0;
+uniform float outside_depth = 60.0; // beyond depth_rect (Seabed.OUTSIDE_DEPTH_M)
 uniform bool depth_tex_enabled = false;
+// Region depth image (ticket 54), R16: r * 655.35 = depth below LAT + 10 m.
 uniform sampler2D depth_tex : filter_linear, repeat_disable;
 uniform vec4 depth_rect = vec4(0.0, 0.0, 1.0, 1.0); // x, z, width, height (m)
+uniform float datum_m = 0.0; // LAT below MSL (sum of tide amplitudes)
+uniform float tide_m = 0.0; // tide above MSL (ticket 39)
+uniform bool shelter_tex_enabled = false;
+uniform sampler2D shelter_tex : filter_linear, repeat_disable; // lagoon shelter, 0..1
+uniform vec4 shelter_rect = vec4(0.0, 0.0, 1.0, 1.0);
+uniform float visibility_m = 12.0; // shallow water is see-through (WaterConfig.visibility_m)
 
 uniform vec3 deep_color : source_color = vec3(0.043, 0.310, 0.478); // #0b4f7a, >= 40 m
 uniform vec3 mid_color : source_color = vec3(0.114, 0.561, 0.702); // #1d8fb3, 10 m
@@ -28,10 +37,44 @@ const float TWO_PI = 6.2831853;
 varying vec3 v_world;
 varying float v_height;
 
+float water_depth(vec2 p) {
+	if (depth_tex_enabled) {
+		vec2 uv = (p - depth_rect.xy) / depth_rect.zw;
+		if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) {
+			return outside_depth;
+		}
+		return texture(depth_tex, uv).r * 655.35 - 10.0 + datum_m + tide_m;
+	}
+	return default_depth;
+}
+
+float shelter_at(vec2 p) {
+	if (shelter_tex_enabled) {
+		vec2 uv = (p - shelter_rect.xy) / shelter_rect.zw;
+		if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) {
+			return 1.0;
+		}
+		return texture(shelter_tex, uv).r;
+	}
+	return 1.0;
+}
+
+// Amplitude of wave i at p after the lagoon shelter and shallow water (Waves.displacement).
+float wave_amp_at(int i, float shelter, float depth) {
+	float a = wave_amp[i] * shelter;
+	float wl = wave_len[i];
+	if (depth < wl * 0.5) {
+		a *= tanh(TWO_PI / wl * max(depth, 0.0));
+	}
+	return a;
+}
+
 vec3 gerstner_disp(vec2 p) {
 	vec3 o = vec3(0.0);
+	float shelter = shelter_at(p);
+	float depth = water_depth(p);
 	for (int i = 0; i < 4; i++) {
-		float a = wave_amp[i];
+		float a = wave_amp_at(i, shelter, depth);
 		if (a <= 0.0) {
 			continue;
 		}
@@ -49,8 +92,10 @@ vec3 gerstner_disp(vec2 p) {
 vec3 gerstner_normal(vec2 p) {
 	vec3 tx = vec3(1.0, 0.0, 0.0);
 	vec3 tz = vec3(0.0, 0.0, 1.0);
+	float shelter = shelter_at(p);
+	float depth = water_depth(p);
 	for (int i = 0; i < 4; i++) {
-		float a = wave_amp[i];
+		float a = wave_amp_at(i, shelter, depth);
 		if (a <= 0.0) {
 			continue;
 		}
@@ -65,14 +110,6 @@ vec3 gerstner_normal(vec2 p) {
 		tz += vec3(-d.x * d.y * h * k * s, d.y * a * k * c, -d.y * d.y * h * k * s);
 	}
 	return normalize(cross(tz, tx));
-}
-
-float water_depth(vec2 p) {
-	if (depth_tex_enabled) {
-		vec2 uv = (p - depth_rect.xy) / depth_rect.zw;
-		return texture(depth_tex, uv).r;
-	}
-	return default_depth;
 }
 
 vec3 depth_color(float d) {
@@ -117,7 +154,8 @@ void fragment() {
 		n = -n;
 	}
 	NORMAL = n;
-	vec3 col = depth_color(water_depth(v_world.xz));
+	float depth = water_depth(v_world.xz);
+	vec3 col = depth_color(depth);
 	float fresnel = pow(1.0 - clamp(dot(n, VIEW), 0.0, 1.0), 5.0);
 	col = mix(col, sky_color, 0.3 * fresnel);
 	float amp_sum = wave_amp[0] + wave_amp[1] + wave_amp[2] + wave_amp[3];
@@ -125,6 +163,9 @@ void fragment() {
 		col = mix(col, vec3(1.0), 0.25);
 	}
 	ALBEDO = col;
+	// Clear shallow water shows the sea floor (SeabedMesh); deep water stays opaque.
+	float alpha = clamp(1.0 - exp(-max(depth, 0.0) / visibility_m), 0.35, 1.0);
+	ALPHA = mix(alpha, 1.0, smoothstep(20.0, 30.0, depth));
 	ROUGHNESS = 0.08;
 	SPECULAR = 0.5;
 }

@@ -3,14 +3,11 @@ class_name Island
 extends Node3D
 ## A low poly tropical island built from an IslandData (ticket 18): terrain, palms and trees,
 ## buildings, a timber T-dock and moored boats; ported from the proof of concept.
-## `height_at` is the single source of the island's shape, above and below the water.
+## The shape itself lives in IslandShapes (ticket 54); `height_at` asks it.
 ## Local space: the island centre is the origin, y = 0 is mean sea level, and the node turns by
 ## data.rotation_deg (compass, clockwise). No collision: the seabed (tickets 54, 19) and the
 ## contact layer (ticket 65) do that.
 
-# Seabed shelf past the shoreline (s = distance / shore radius); held at the last value beyond.
-const SEA_S: Array[float] = [1.0, 1.06, 1.15, 1.3, 1.8]
-const SEA_H: Array[float] = [0.0, -0.8, -2.0, -6.0, -20.0]
 # Terrain rings (fractions of the shore radius). Inner rings use fewer segments.
 const RINGS_CORE: Array[float] = [0.12, 0.24]
 const RINGS_INNER: Array[float] = [0.34, 0.43, 0.51]
@@ -52,14 +49,8 @@ const TREE_VARIANTS: int = 4
 const BUSH_VARIANTS: int = 3
 const ROCK_VARIANTS: int = 3
 
-const DOCK_S0: float = 0.86  # pier starts here (fraction of the shore radius)
-const DOCK_S1: float = 1.30  # T-head starts at least here
-const HOUSE_S: float = 0.78
-const HOUSE_SIDE: float = 9.0  # house offset from the pier, along the shore
 const MOOR_MIN_M: float = 40.0
 const MOOR_MAX_M: float = 80.0
-## The default Game seed (1234) + Game.RNG_ISLANDS (303): the editor has no autoloads.
-const EDITOR_BASE_SEED: int = 1537
 
 const C_SAND := Color("#e6d8a8")
 const C_SAND_WET := Color(0.80, 0.74, 0.56)
@@ -74,16 +65,15 @@ const C_VOLCANIC := Color(0.42, 0.38, 0.35)
 		data = v
 		_queue_build()
 @export_tool_button("Rebuild") var rebuild_action: Callable = build
+## Drop terrain triangles entirely below this height (m): in a region the sea floor mesh
+## (SeabedMesh, ticket 54) draws the bottom, so the island keeps only its shore.
+@export var trim_below_m: float = -INF
 
-var _shape := FastNoiseLite.new()
-var _detail := FastNoiseLite.new()
+var _s: IslandShapes.Shape  # the shape functions (IslandShapes); null until prepared
 var _type: IslandData.Type = IslandData.Type.HARBOR
 var _radius: float = 70.0
 var _peak: float = 14.0
 var _world: Transform3D = Transform3D.IDENTITY  # world from local
-var _hill_center := Vector2.ZERO
-var _hill2_center := Vector2.ZERO
-var _cliff_phi: float = 0.0
 var _dock: DockBuilder  # null: no dock
 var _house_center := Vector3(1e5, 0, 1e5)
 var _docks: Array[DockData] = []
@@ -137,7 +127,8 @@ func build() -> void:
 	if _dock != null:
 		_build_buildings(b, rng)
 	_keepouts.append_array(b.keepouts)
-	_build_vegetation(rng)
+	if _type != IslandData.Type.ATOLL and _type != IslandData.Type.MARINA:
+		_build_vegetation(rng)  # the atoll's and the town's own builders are ticket 66
 	b.build_simple(simple)
 	if _dock != null or not b.blocks.is_empty():
 		var far := MeshInstance3D.new()
@@ -223,134 +214,43 @@ func terrain_triangle_count() -> int:
 
 ## Local ground height at local (x, z).
 func height_local(p: Vector2) -> float:
-	var s: float = p.length() / _radius_at(atan2(p.y, p.x))
-	return _height(s, p)
+	if not _prepared:
+		_prepare()
+	return _s.height_local(p)
 
 
 # ---------------------------------------------------------------- shape
 
 
+## Fixed per island (IslandShapes.seed_for): islands are region data, the same in every game.
 func _seed() -> int:
-	if Engine.is_editor_hint():
-		return EDITOR_BASE_SEED + data.seed
-	return Game.rng_seed(Game.RNG_ISLANDS) + data.seed
+	return IslandShapes.seed_for(data)
 
 
 func _prepare() -> void:
 	_prepared = true
+	_s = IslandShapes.make(data)
 	_type = data.type
-	_radius = clampf(data.radius_m, 15.0, 200.0)
-	match _type:
-		IslandData.Type.CAY:
-			_peak = clampf(data.peak_height_m, 2.0, 4.0)
-		IslandData.Type.HIGH:
-			_peak = clampf(data.peak_height_m, 60.0, 120.0)
-		_:
-			_peak = clampf(data.peak_height_m, 0.0, 40.0)
-	var rot: float = deg_to_rad(data.rotation_deg)
-	_world = Transform3D(Basis(Vector3.UP, -rot), Vector3(data.position.x, 0.0, data.position.y))
-	var rng := RandomNumberGenerator.new()
-	rng.seed = _seed()
-	_shape.seed = rng.seed
-	_shape.frequency = 0.025
-	_detail.seed = rng.seed + 101
-	_detail.frequency = 0.05
-	var a: float = deg_to_rad(data.dock_angle_deg)
-	var out := Vector3(sin(a), 0.0, -cos(a))  # compass bearing in local space
-	var side: Vector3 = out.cross(Vector3.UP)
-	var has_dock: bool = (
-		_type == IslandData.Type.HARBOR
-		or (_type == IslandData.Type.HIGH and not data.dock_ids.is_empty())
-	)
+	_world = _s.world
 	_dock = null
 	_house_center = Vector3(1e5, 0, 1e5)
-	var behind: Vector2 = -Vector2(out.x, out.z) * _radius * 0.25
-	var sv := Vector2(side.x, side.z)
-	_hill_center = behind + sv * rng.randf_range(0.1, 0.3) * _radius
-	_hill2_center = behind * 0.3 - sv * rng.randf_range(0.3, 0.45) * _radius
-	if _type == IslandData.Type.HIGH:
-		_hill_center = behind * 0.5 + sv * rng.randf_range(-0.1, 0.1) * _radius
-	_cliff_phi = atan2(-out.z, -out.x) + rng.randf_range(-0.8, 0.8)  # away from the dock
-	if has_dock:
-		var phi: float = atan2(out.z, out.x)
-		var rd: float = _radius_at(phi)
-		_dock = DockBuilder.new()
-		_dock.setup(out, rd * DOCK_S0, _head_distance(out, rd))
-		_house_center = out * rd * HOUSE_S + side * HOUSE_SIDE
-
-
-## How far out the T-head starts: at least DOCK_S1 × the shore radius, and far enough that the
-## deepened water around it (DockBuilder.HEAD_CLEAR_M) never reaches the shore.
-func _head_distance(out: Vector3, rd: float) -> float:
-	var dist: float = rd * DOCK_S1
-	var clear: float = DockBuilder.HEAD_CLEAR_M + 1.0
-	for i: int in 200:
-		var hc: Vector2 = Vector2(out.x, out.z) * (dist + DockBuilder.HEAD_D * 0.5)
-		var ok: bool = true
-		for k: int in 144:
-			var phi: float = TAU * k / 144.0
-			var shore: Vector2 = Vector2(cos(phi), sin(phi)) * _radius_at(phi)
-			if shore.distance_to(hc) < clear:
-				ok = false
-				break
-		if ok:
-			return dist
-		dist += 1.0
-	return dist
+	var hs: IslandShapes.HarborShape = _s as IslandShapes.HarborShape
+	if hs != null:
+		_radius = hs.radius
+		_peak = hs.peak
+		_dock = hs.dock
+		_house_center = hs.house_center
+	else:
+		_radius = (_s as IslandShapes.AtollShape).radius
+		_peak = 2.0
 
 
 func _radius_at(phi: float) -> float:
-	return _radius * (1.0 + 0.22 * _shape.get_noise_2d(cos(phi) * 50.0, sin(phi) * 50.0))
+	return _s.radius_at(phi)
 
 
 func _height(s: float, p: Vector2) -> float:
-	var h: float
-	if s >= 1.0:
-		h = _interp(s) + _detail.get_noise_2d(p.x, p.y) * 0.35 * clampf((s - 1.0) * 8.0, 0.0, 1.0)
-		if _dock != null:
-			h = minf(h, _dock.head_cap(p))
-		return h
-	var beach: float = 1.1 * pow(clampf((1.0 - s) / 0.14, 0.0, 1.0), 0.8)
-	var fine: float = (
-		_detail.get_noise_2d(p.x * 2.0, p.y * 2.0) * 0.15 * clampf((1.0 - s) * 8.0, 0.0, 1.0)
-	)
-	if _type == IslandData.Type.HIGH:
-		h = _high_land(s, p, beach) + fine
-	else:
-		var inland_w: float = smoothstep(0.86, 0.55, s)
-		var d: Vector2 = p - _hill_center
-		var hill: float = _peak * exp(-d.length_squared() / pow(_radius * 0.36, 2.0))
-		var d2: Vector2 = p - _hill2_center
-		hill += _peak * 0.55 * exp(-d2.length_squared() / pow(_radius * 0.26, 2.0))
-		var roll: float = (_detail.get_noise_2d(p.x * 0.6, p.y * 0.6) * 0.5 + 0.5) * 3.0
-		if _type == IslandData.Type.CAY:
-			roll *= 0.25
-		h = beach + inland_w * (hill + roll) + fine
-	if _dock != null:  # keep the ground under the pier below the deck
-		var dp: float = _dock.dist_to_pier(p)
-		h = minf(h, lerpf(0.75, h, smoothstep(2.5, 5.5, dp)))
-	return h
-
-
-## Volcanic high island: a cone with ridges, and sea cliffs on one side.
-func _high_land(s: float, p: Vector2, beach: float) -> float:
-	var d: float = (p - _hill_center).length()
-	var cone: float = _peak * pow(clampf(1.0 - d / (_radius * 1.05), 0.0, 1.0), 1.6)
-	var ridges: float = absf(_detail.get_noise_2d(p.x * 0.5, p.y * 0.5)) * _peak * 0.12
-	var inland_w: float = smoothstep(0.98, 0.78, s)
-	var phi: float = atan2(p.y, p.x)
-	var cw: float = smoothstep(0.9, 0.35, absf(angle_difference(phi, _cliff_phi)))
-	var cliff: float = cw * minf(_peak * 0.3, 28.0) * smoothstep(1.0, 0.95, s)
-	var roll: float = (_detail.get_noise_2d(p.x * 0.6, p.y * 0.6) * 0.5 + 0.5) * 3.0
-	return beach * (1.0 - cw) + inland_w * (cone + ridges * (1.0 - s) + roll) + cliff
-
-
-static func _interp(x: float) -> float:
-	for i: int in range(1, SEA_S.size()):
-		if x <= SEA_S[i]:
-			var t: float = (x - SEA_S[i - 1]) / (SEA_S[i] - SEA_S[i - 1])
-			return lerpf(SEA_H[i - 1], SEA_H[i], t)
-	return SEA_H[SEA_H.size() - 1]
+	return _s.height_s(s, p)
 
 
 # ---------------------------------------------------------------- nodes and LOD
@@ -423,11 +323,11 @@ func _build_terrain(rng: RandomNumberGenerator) -> ArrayMesh:
 	var last: int = all_s.size() - 1
 	for ri: int in all_s.size():
 		var s: float = all_s[ri]
-		var n: int = SEG_OUTER
+		var n: int = SEG_OUTER * _s.seg_mult
 		if ri < RINGS_CORE.size():
-			n = SEG_CORE
+			n = SEG_CORE * _s.seg_mult
 		elif ri < RINGS_CORE.size() + RINGS_INNER.size():
-			n = SEG_INNER
+			n = SEG_INNER * _s.seg_mult
 		var prev_s: float = 0.0 if ri == 0 else all_s[ri - 1]
 		var ring := PackedVector3Array()
 		var jit: float = 0.0 if ri == last else 1.0
@@ -483,6 +383,8 @@ func _ground_tri(
 ) -> void:
 	var y: float = (a.y + b.y + c.y) / 3.0
 	var ymax: float = maxf(a.y, maxf(b.y, c.y))
+	if ymax < trim_below_m:
+		return
 	var n: Vector3 = (b - a).cross(c - a).normalized()
 	var sand_top: float = 2.4 if _type == IslandData.Type.CAY else 1.25
 	var col: Color

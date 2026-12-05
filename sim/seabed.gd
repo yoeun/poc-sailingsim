@@ -1,27 +1,255 @@
 class_name Seabed
 extends RefCounted
-## Seabed query API. Stub until ticket 54 supplies real region data behind this exact API.
+## Seabed queries (ticket 54): depth, bottom type and lagoon shelter from the region's baked
+## images (tools/bake_region.gd). The one source of truth for grounding, anchoring, wave damping,
+## water colour, the depth sounder, auto-sail's avoidance and the charts.
+##
+## Datum: world y = 0 is mean sea level (MSL); chart datum is lowest astronomical tide,
+## LAT = MSL − Σ(tide amplitudes). The depth image stores (depth below LAT + 10 m) in centimetres
+## (16-bit), pixel (0, 0) at the north-west corner, x east, rows south, `px_m` metres per pixel.
+## Bottom image codes: CODE_*. Shelter image: 0–255 → 0..1, SHELTER_CELL_M per cell.
 
 enum Bottom { SAND, MUD, CORAL, ROCK, WEED, LAND }
 
-const STUB_DEPTH_M: float = 50.0
+const CODE_LAND: int = 0
+const CODE_SAND: int = 1
+const CODE_MUD: int = 2
+const CODE_CORAL: int = 3
+const CODE_ROCK: int = 4
+const CODE_WEED: int = 5
+const CODE_TO_BOTTOM: Array[Bottom] = [
+	Bottom.LAND, Bottom.SAND, Bottom.MUD, Bottom.CORAL, Bottom.ROCK, Bottom.WEED
+]
+const STUB_DEPTH_M: float = 50.0  # no region loaded
+const OUTSIDE_DEPTH_M: float = 60.0  # outside the loaded region: 60 m of sand
+const DEPTH_OFFSET_M: float = 10.0  # the image stores depth below LAT + this, in cm
+const SHELTER_CELL_M: float = 64.0
 
 ## Test and scenario hooks: when valid, depth()/bottom() return these instead.
 static var depth_override: Callable = Callable()  # func(p: Vector2) -> float
 static var bottom_override: Callable = Callable()  # func(p: Vector2) -> Seabed.Bottom
+## Ticket 39: func(game_time: float) -> float, metres above MSL; empty = 0.
+static var tide_fn: Callable = Callable()
+
+static var region: RegionData  # the loaded region, or null
+static var _w: int = 0
+static var _h: int = 0
+static var _px: float = 5.0
+static var _origin := Vector2.ZERO  # north-west corner of pixel (0, 0)
+static var _depth := PackedFloat32Array()  # metres below LAT, row-major
+static var _bottom := PackedByteArray()
+static var _sw: int = 0
+static var _sh: int = 0
+static var _shelter := PackedFloat32Array()
+static var _datum: float = 0.0
+static var _depth_be := PackedByteArray()  # the image's samples, for the shader texture
+static var _depth_tex: ImageTexture
+static var _shelter_tex: ImageTexture
 
 
-## Metres of water below mean sea level at world (x, z).
+## Reads r's three images. Prints an error and stays unloaded when one is missing.
+static func load_region(r: RegionData) -> void:
+	unload()
+	var png: Dictionary = Png16.decode(FileAccess.get_file_as_bytes(r.depth_path))
+	var bottom_img: Image = _load_png(r.bottom_path)
+	var shelter_img: Image = _load_png(r.shelter_path)
+	if png.is_empty() or bottom_img == null or shelter_img == null:
+		push_error("Seabed: region %s images missing or unreadable" % r.id)
+		return
+	bottom_img.convert(Image.FORMAT_L8)
+	shelter_img.convert(Image.FORMAT_L8)
+	set_maps(
+		r,
+		int(png["w"]),
+		int(png["h"]),
+		png["samples"],
+		bottom_img.get_data(),
+		shelter_img.get_width(),
+		shelter_img.get_height(),
+		shelter_img.get_data()
+	)
+
+
+## An 8-bit PNG read as bytes (the region images are imported as "keep": exported as is).
+static func _load_png(path: String) -> Image:
+	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(path)
+	if bytes.is_empty():
+		return null
+	var img := Image.new()
+	return img if img.load_png_from_buffer(bytes) == OK else null
+
+
+## Installs maps directly (the bake tool and tests). depth_be: big-endian 16-bit samples as
+## stored in the image; bottom: one code per pixel; shelter: one byte per cell.
+static func set_maps(
+	r: RegionData,
+	w: int,
+	h: int,
+	depth_be: PackedByteArray,
+	bottom: PackedByteArray,
+	sw: int,
+	sh: int,
+	shelter: PackedByteArray
+) -> void:
+	region = r
+	_w = w
+	_h = h
+	_px = r.px_m
+	_origin = r.rect().position
+	_datum = r.datum_m()
+	_depth_be = depth_be
+	_depth.resize(w * h)
+	for i: int in w * h:
+		_depth[i] = float((depth_be[i * 2] << 8) | depth_be[i * 2 + 1]) * 0.01 - DEPTH_OFFSET_M
+	_bottom = bottom
+	_sw = sw
+	_sh = sh
+	_shelter.resize(sw * sh)
+	for i: int in sw * sh:
+		_shelter[i] = shelter[i] / 255.0
+	_depth_tex = null
+	_shelter_tex = null
+
+
+static func unload() -> void:
+	region = null
+	_w = 0
+	_h = 0
+	_sw = 0
+	_sh = 0
+	_depth = PackedFloat32Array()
+	_bottom = PackedByteArray()
+	_shelter = PackedFloat32Array()
+	_depth_be = PackedByteArray()
+	_datum = 0.0
+	_depth_tex = null
+	_shelter_tex = null
+
+
+static func has_region() -> bool:
+	return _w > 0
+
+
+## Σ tide amplitudes of the loaded region (LAT is this far below MSL).
+static func datum_m() -> float:
+	return _datum
+
+
+## Tide height above MSL now (0 until ticket 39 sets tide_fn).
+static func tide_m() -> float:
+	if not tide_fn.is_valid():
+		return 0.0
+	# The Clock autoload, looked up at run time so the bake tool (-s, no autoloads) compiles.
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var clock: Node = tree.root.get_node_or_null(^"Clock") if tree != null else null
+	var t: float = float(clock.get(&"game_time")) if clock != null else 0.0
+	return float(tide_fn.call(t))
+
+
+## Metres of water under the current still-water surface at world (x, z); negative on land.
 static func depth(p: Vector2) -> float:
 	if depth_override.is_valid():
 		return float(depth_override.call(p))
-	return STUB_DEPTH_M
+	if _w == 0:
+		return STUB_DEPTH_M
+	return depth_below_lat(p) + _datum + tide_m()
 
 
+## Charted depth (below lowest astronomical tide), bilinear between pixel centres.
+static func depth_below_lat(p: Vector2) -> float:
+	if _w == 0:
+		return STUB_DEPTH_M - _datum
+	var fx: float = (p.x - _origin.x) / _px - 0.5
+	var fy: float = (p.y - _origin.y) / _px - 0.5
+	if fx < -0.5 or fy < -0.5 or fx > _w - 0.5 or fy > _h - 0.5:
+		return OUTSIDE_DEPTH_M - _datum
+	var x0: int = clampi(floori(fx), 0, _w - 1)
+	var y0: int = clampi(floori(fy), 0, _h - 1)
+	var x1: int = mini(x0 + 1, _w - 1)
+	var y1: int = mini(y0 + 1, _h - 1)
+	var tx: float = clampf(fx - x0, 0.0, 1.0)
+	var ty: float = clampf(fy - y0, 0.0, 1.0)
+	var a: float = lerpf(_depth[y0 * _w + x0], _depth[y0 * _w + x1], tx)
+	var b: float = lerpf(_depth[y1 * _w + x0], _depth[y1 * _w + x1], tx)
+	return lerpf(a, b, ty)
+
+
+## Bottom type at the nearest pixel.
 static func bottom(p: Vector2) -> Bottom:
 	if bottom_override.is_valid():
 		return bottom_override.call(p) as Bottom
-	return Bottom.SAND
+	var code: int = bottom_code(p)
+	return CODE_TO_BOTTOM[code] if code < CODE_TO_BOTTOM.size() else Bottom.SAND
+
+
+## The bottom image's code at the nearest pixel (CODE_SAND outside or without a region).
+static func bottom_code(p: Vector2) -> int:
+	if _w == 0:
+		return CODE_SAND
+	var x: int = floori((p.x - _origin.x) / _px)
+	var y: int = floori((p.y - _origin.y) / _px)
+	if x < 0 or y < 0 or x >= _w or y >= _h:
+		return CODE_SAND
+	return _bottom[y * _w + x]
+
+
+static func is_land(p: Vector2) -> bool:
+	return bottom(p) == Bottom.LAND
+
+
+## Lagoon shelter 0..1 (1 = open sea), bilinear between cell centres.
+static func shelter(p: Vector2) -> float:
+	if _sw == 0:
+		return 1.0
+	var fx: float = (p.x - _origin.x) / SHELTER_CELL_M - 0.5
+	var fy: float = (p.y - _origin.y) / SHELTER_CELL_M - 0.5
+	if fx < -0.5 or fy < -0.5 or fx > _sw - 0.5 or fy > _sh - 0.5:
+		return 1.0
+	var x0: int = clampi(floori(fx), 0, _sw - 1)
+	var y0: int = clampi(floori(fy), 0, _sh - 1)
+	var x1: int = mini(x0 + 1, _sw - 1)
+	var y1: int = mini(y0 + 1, _sh - 1)
+	var tx: float = clampf(fx - x0, 0.0, 1.0)
+	var ty: float = clampf(fy - y0, 0.0, 1.0)
+	var a: float = lerpf(_shelter[y0 * _sw + x0], _shelter[y0 * _sw + x1], tx)
+	var b: float = lerpf(_shelter[y1 * _sw + x0], _shelter[y1 * _sw + x1], tx)
+	return lerpf(a, b, ty)
+
+
+## The depth image as an R16 texture for the ocean shaders (r × 655.35 = depth below LAT + 10 m).
+static func depth_texture() -> ImageTexture:
+	if _depth_tex == null and _w > 0:
+		var le := PackedByteArray()
+		le.resize(_depth_be.size())
+		for i: int in range(0, _depth_be.size(), 2):
+			le[i] = _depth_be[i + 1]
+			le[i + 1] = _depth_be[i]
+		_depth_tex = ImageTexture.create_from_image(
+			Image.create_from_data(_w, _h, false, Image.FORMAT_R16, le)
+		)
+	return _depth_tex
+
+
+static func shelter_texture() -> ImageTexture:
+	if _shelter_tex == null and _sw > 0:
+		var bytes := PackedByteArray()
+		bytes.resize(_shelter.size())
+		for i: int in _shelter.size():
+			bytes[i] = roundi(_shelter[i] * 255.0)
+		_shelter_tex = ImageTexture.create_from_image(
+			Image.create_from_data(_sw, _sh, false, Image.FORMAT_L8, bytes)
+		)
+	return _shelter_tex
+
+
+## World rectangle covered by the images (x, z of the north-west corner, size).
+static func rect() -> Rect2:
+	return Rect2(_origin, Vector2(_w, _h) * _px)
+
+
+## World rectangle of the shelter cells.
+static func shelter_rect() -> Rect2:
+	return Rect2(_origin, Vector2(_sw, _sh) * SHELTER_CELL_M)
 
 
 static func holding_factor(b: Bottom) -> float:

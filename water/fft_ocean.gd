@@ -46,6 +46,7 @@ func _ready() -> void:
 	_far_mat = ShaderMaterial.new()
 	_far_mat.shader = FAR_SHADER
 	_far_mat.set_shader_parameter("far", true)
+	_far_mat.render_priority = -1  # see-through water: drawn before the wake and spray
 	_far = MeshInstance3D.new()
 	_far.name = "Far"
 	_far.mesh = GerstnerOcean.build_ring(FAR_HOLE_RADIUS_M, far_radius_m, FAR_SEGMENTS)
@@ -57,6 +58,7 @@ func _ready() -> void:
 		return
 	_mat = ShaderMaterial.new()
 	_mat.shader = SHADER
+	_mat.render_priority = -1
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(size_m, size_m)
 	plane.subdivide_width = grid_cells - 1
@@ -68,6 +70,15 @@ func _ready() -> void:
 	_near.extra_cull_margin = 40.0
 	_near.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_near)
+
+
+## Region maps for the shaders (RegionLoader.ocean_params()).
+func set_region_maps(params: Dictionary) -> void:
+	for m: ShaderMaterial in [_mat, _far_mat]:
+		if m == null:
+			continue
+		for k: String in params:
+			m.set_shader_parameter(k, params[k])
 
 
 func _process(delta: float) -> void:

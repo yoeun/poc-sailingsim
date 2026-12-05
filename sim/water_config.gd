@@ -12,6 +12,8 @@ extends Resource
 @export var wavelength_scale: float = 0.8  # tuning knob, range 0.6-1.2
 @export var sea_scale_tau_s: float = 120.0  # time constant toward the target
 @export var sea_dir_turn_rate: float = deg_to_rad(2.0)  # rad/s
+## Shallow water is see-through (ticket 54): ALPHA = clamp(1 − exp(−depth / visibility_m), 0.35, 1).
+@export var visibility_m: float = 12.0  # tropical
 ## Components relative to sea_dir: x = angle (rad), y = amplitude (m), z = wavelength (m).
 @export var components: Array[Vector3] = [
 	Vector3(0.0, 0.35, 34.0),

@@ -1,0 +1,233 @@
+[gd_resource type="Resource" script_class="RegionData" format=3]
+
+[ext_resource type="Script" path="res://world/region/anchorage_data.gd" id="1_iv525"]
+[ext_resource type="Script" path="res://world/island/dock_data.gd" id="2_kivvs"]
+[ext_resource type="Script" path="res://world/island/island_data.gd" id="3_4jn8q"]
+[ext_resource type="Script" path="res://world/region/mark_data.gd" id="4_il8py"]
+[ext_resource type="Script" path="res://world/region/region_data.gd" id="5_1igfg"]
+
+[sub_resource type="Resource" id="Resource_o3vgp"]
+script = ExtResource("1_iv525")
+id = &"palm_cay_lee"
+display_name = "Palm Cay lee"
+position = Vector2(2146, -1678)
+
+[sub_resource type="Resource" id="Resource_vikyd"]
+script = ExtResource("1_iv525")
+id = &"isla_verde_lee"
+display_name = "Isla Verde lee"
+position = Vector2(-3183, -2071)
+
+[sub_resource type="Resource" id="Resource_7ae8h"]
+script = ExtResource("1_iv525")
+id = &"coral_bay_lee"
+display_name = "Coral Bay lee"
+position = Vector2(-2844, 2419)
+
+[sub_resource type="Resource" id="Resource_q4ek8"]
+script = ExtResource("1_iv525")
+id = &"saltwind_lee"
+display_name = "Saltwind lee"
+position = Vector2(2265, 2516)
+
+[sub_resource type="Resource" id="Resource_wa7u3"]
+script = ExtResource("1_iv525")
+id = &"blue_lagoon_inside"
+display_name = "Blue Lagoon"
+position = Vector2(3182, 221)
+
+[sub_resource type="Resource" id="Resource_nycpq"]
+script = ExtResource("1_iv525")
+id = &"ashby_bay"
+display_name = "Ashby Bay"
+position = Vector2(-1532, -3100)
+
+[sub_resource type="Resource" id="Resource_iv525"]
+script = ExtResource("2_kivvs")
+id = &"palm_cay_dock"
+island_id = &"palm_cay"
+position = Vector2(2480.149, -1717.0261)
+heading_deg = 235.304846468766
+services = PackedStringArray("cargo", "market")
+market_id = &"palm_cay"
+
+[sub_resource type="Resource" id="Resource_kivvs"]
+script = ExtResource("2_kivvs")
+id = &"isla_verde_dock"
+island_id = &"isla_verde"
+position = Vector2(-2765.9084, -2018.9183)
+heading_deg = 200.0
+services = PackedStringArray("cargo", "market")
+market_id = &"isla_verde"
+
+[sub_resource type="Resource" id="Resource_4jn8q"]
+script = ExtResource("2_kivvs")
+id = &"coral_bay_dock"
+island_id = &"coral_bay"
+position = Vector2(-2534.1843, 2348.839)
+heading_deg = 250.0
+services = PackedStringArray("cargo", "market")
+market_id = &"coral_bay"
+
+[sub_resource type="Resource" id="Resource_il8py"]
+script = ExtResource("2_kivvs")
+id = &"saltwind_dock"
+island_id = &"saltwind"
+position = Vector2(2570.3967, 2434.727)
+heading_deg = 255.0
+services = PackedStringArray("cargo", "market")
+market_id = &"saltwind"
+
+[sub_resource type="Resource" id="Resource_ga77m"]
+script = ExtResource("3_4jn8q")
+id = &"port_calder"
+display_name = "Port Calder"
+type = 4
+seed = 11
+radius_m = 350.0
+dock_angle_deg = 250.0
+peak_height_m = 24.0
+
+[sub_resource type="Resource" id="Resource_ci3v5"]
+script = ExtResource("3_4jn8q")
+id = &"palm_cay"
+display_name = "Palm Cay"
+seed = 21
+position = Vector2(2600, -1800)
+radius_m = 120.0
+dock_angle_deg = 235.304846468766
+dock_ids = Array[StringName]([&"palm_cay_dock"])
+anchorage_ids = Array[StringName]([&"palm_cay_lee"])
+
+[sub_resource type="Resource" id="Resource_d1fwe"]
+script = ExtResource("3_4jn8q")
+id = &"isla_verde"
+display_name = "Isla Verde"
+seed = 31
+position = Vector2(-2700, -2200)
+radius_m = 150.0
+dock_angle_deg = 200.0
+peak_height_m = 18.0
+dock_ids = Array[StringName]([&"isla_verde_dock"])
+anchorage_ids = Array[StringName]([&"isla_verde_lee"])
+
+[sub_resource type="Resource" id="Resource_c0khb"]
+script = ExtResource("3_4jn8q")
+id = &"coral_bay"
+display_name = "Coral Bay"
+seed = 41
+position = Vector2(-2400, 2300)
+radius_m = 110.0
+dock_angle_deg = 250.0
+dock_ids = Array[StringName]([&"coral_bay_dock"])
+anchorage_ids = Array[StringName]([&"coral_bay_lee"])
+
+[sub_resource type="Resource" id="Resource_p1uyu"]
+script = ExtResource("3_4jn8q")
+id = &"saltwind"
+display_name = "Saltwind"
+seed = 51
+position = Vector2(2700, 2400)
+radius_m = 100.0
+dock_angle_deg = 255.0
+peak_height_m = 10.0
+village = false
+dock_ids = Array[StringName]([&"saltwind_dock"])
+anchorage_ids = Array[StringName]([&"saltwind_lee"])
+
+[sub_resource type="Resource" id="Resource_t0kaw"]
+script = ExtResource("3_4jn8q")
+id = &"mount_ashby"
+display_name = "Mount Ashby"
+type = 2
+seed = 61
+position = Vector2(-600, -3100)
+radius_m = 600.0
+dock_angle_deg = 270.0
+peak_height_m = 110.0
+palm_count = 60
+anchorage_ids = Array[StringName]([&"ashby_bay"])
+
+[sub_resource type="Resource" id="Resource_tu3tw"]
+script = ExtResource("3_4jn8q")
+id = &"blue_lagoon"
+display_name = "Blue Lagoon"
+type = 3
+seed = 71
+position = Vector2(3300, 200)
+radius_m = 450.0
+dock_angle_deg = 260.0
+peak_height_m = 2.0
+anchorage_ids = Array[StringName]([&"blue_lagoon_inside"])
+
+[sub_resource type="Resource" id="Resource_671jk"]
+script = ExtResource("3_4jn8q")
+id = &"turtle_reef"
+display_name = "Turtle Reef"
+type = 3
+seed = 81
+position = Vector2(-3300, 300)
+radius_m = 380.0
+dock_angle_deg = 80.0
+peak_height_m = 2.0
+
+[sub_resource type="Resource" id="Resource_g4xru"]
+script = ExtResource("3_4jn8q")
+id = &"cay_a"
+display_name = "Little Cay"
+type = 1
+seed = 91
+position = Vector2(1200, -1000)
+radius_m = 40.0
+peak_height_m = 3.0
+
+[sub_resource type="Resource" id="Resource_w5y7r"]
+script = ExtResource("3_4jn8q")
+id = &"cay_b"
+display_name = "Sand Cay"
+type = 1
+seed = 92
+position = Vector2(-1100, 1300)
+radius_m = 35.0
+peak_height_m = 3.0
+
+[sub_resource type="Resource" id="Resource_io838"]
+script = ExtResource("3_4jn8q")
+id = &"cay_c"
+display_name = "Gull Cay"
+type = 1
+seed = 93
+position = Vector2(900, 2900)
+radius_m = 45.0
+peak_height_m = 3.0
+
+[resource]
+script = ExtResource("5_1igfg")
+id = &"tropical"
+display_name = "Calder Islands"
+weather_mix = {
+"cloudy": 0.1,
+"partly_cloudy": 0.3,
+"rain": 0.1,
+"stormy": 0.05,
+"sunny": 0.45
+}
+tide_harmonics = Array[Dictionary]([{
+"amp_m": 0.35,
+"name": "M2",
+"period_h": 12.42,
+"phase_deg": 0.0
+}, {
+"amp_m": 0.12,
+"name": "K1",
+"period_h": 23.93,
+"phase_deg": 0.0
+}])
+islands = Array[ExtResource("3_4jn8q")]([SubResource("Resource_ga77m"), SubResource("Resource_ci3v5"), SubResource("Resource_d1fwe"), SubResource("Resource_c0khb"), SubResource("Resource_p1uyu"), SubResource("Resource_t0kaw"), SubResource("Resource_tu3tw"), SubResource("Resource_671jk"), SubResource("Resource_g4xru"), SubResource("Resource_w5y7r"), SubResource("Resource_io838")])
+docks = Array[ExtResource("2_kivvs")]([SubResource("Resource_iv525"), SubResource("Resource_kivvs"), SubResource("Resource_4jn8q"), SubResource("Resource_il8py")])
+anchorages = Array[ExtResource("1_iv525")]([SubResource("Resource_o3vgp"), SubResource("Resource_vikyd"), SubResource("Resource_7ae8h"), SubResource("Resource_q4ek8"), SubResource("Resource_wa7u3"), SubResource("Resource_nycpq")])
+depth_path = "res://data/regions/tropical/depth.png"
+bottom_path = "res://data/regions/tropical/bottom.png"
+shelter_path = "res://data/regions/tropical/shelter.png"
+start_position = Vector2(-846, 308)
+start_heading_deg = 340.0

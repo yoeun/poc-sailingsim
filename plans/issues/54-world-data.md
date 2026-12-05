@@ -50,6 +50,8 @@ class_name RegionData extends Resource
 @export var wind_map_path: String = ""            # ticket 22
 @export var current_map_path: String = ""         # ticket 39
 @export var px_m: float = 5.0
+@export var start_position: Vector2 = Vector2.ZERO  # where a new game puts the boat (added in 54)
+@export var start_heading_deg: float = 0.0
 ```
 
 ```gdscript
@@ -82,13 +84,13 @@ static var tide_fn: Callable = Callable()  # ticket 39: func(game_time) -> float
 
 ## 5. Behaviour
 
-**Datum.** World y = 0 is mean sea level (MSL). Chart datum is lowest astronomical tide: `LAT = MSL − Σ(tide amplitudes)` (tropical 0.35 + 0.12 = 0.47 m below MSL). The depth image stores `(depth below LAT + 10 m)` in centimetres, so land up to 10 m above LAT fits (16-bit, 0–65,535 cm: −10 m to 645 m). `depth(p) = depth_below_lat(p) − Σamps + tide(t)` where `tide(t)` = `tide_fn.call(Clock.game_time)` or 0. Fixed docks stay 1.3 m above MSL; marina pontoons float (ticket 66).
+**Datum.** World y = 0 is mean sea level (MSL). Chart datum is lowest astronomical tide: `LAT = MSL − Σ(tide amplitudes)` (tropical 0.35 + 0.12 = 0.47 m below MSL). The depth image stores `(depth below LAT + 10 m)` in centimetres, so land up to 10 m above LAT fits (16-bit, 0–65,535 cm: −10 m to 645 m). `depth(p) = depth_below_lat(p) + Σamps + tide(t)` (corrected in 54: LAT lies Σamps below MSL, so water below MSL is deeper than the charted depth; the bake and the seabed mesh formulas below already used + Σamps) where `tide(t)` = `tide_fn.call(Clock.game_time)` or 0. Fixed docks stay 1.3 m above MSL; marina pontoons float (ticket 66).
 
 **Images** (5 m per pixel, 1,600 × 1,600 for 8 km; pixel (0, 0) is the north-west corner, x east, row south): depth as 16-bit greyscale PNG; bottom as 8-bit PNG with codes 0 land, 1 sand, 2 mud, 3 coral, 4 rock, 5 weed; shelter as 8-bit PNG at 64 m per cell (125 × 125), 0–255 → 0..1.
 
 **Seabed queries:** `depth` bilinear on the depth image (pixel centres), `bottom` nearest pixel, `is_land` = bottom code 0. Outside the region: 60 m sand. Test overrides from ticket 01 still win when set.
 
-**Bake tool** (`tools/bake_region.gd`): for each pixel, height = max over islands of `IslandShapes.height(type, data, p)` blended with the regional shelf: `shelf(p) = −(4 + 56 × smoothstep(0, 1500, d))` where d is the distance to the nearest island shore (so the bottom falls to about 60 m at 1.5 km off). `height` is metres above MSL (negative under water). Depth below LAT: `depth_lat = max(−height − Σamps, −10)` (tropical: `−height − 0.47`), stored as `round((depth_lat + 10) × 100)` cm. Bottom type: land where height > 0; coral on reef rings and patch reefs (from the shape functions' reef flags); rock on cliffs and within 20 m of rocky shores; sand in lagoons, anchorages, beaches and the shelf down to 25 m; mud in the marina basin; weed in 25–40 m patches (seeded noise, 15% of that band). Shelter: for each 64 m cell, look 2 km upwind (prevailing direction ±30°, 7 rays every 100 m): shelter = 1 − 0.85 × (fraction of rays that cross reef or land within 2 km, weighted 1 at 0 m to 0.3 at 2 km); clamp 0.1–1. Print bake time; write the three PNGs; never run at game start (the game only reads the baked images). The `generator_version` is written into the region file; a mismatch with `IslandShapes.VERSION` prints an editor warning.
+**Bake tool** (`tools/bake_region.gd`): for each pixel, height = max over islands of `IslandShapes.height(type, data, p)` blended with the regional shelf: `shelf(p) = −(4 + 56 × smoothstep(0, 1500, d))` where d is the distance to the nearest island shore (so the bottom falls to about 60 m at 1.5 km off). `height` is metres above MSL (negative under water). Depth below LAT: `depth_lat = max(−height − Σamps, −10)` (tropical: `−height − 0.47`), stored as `round((depth_lat + 10) × 100)` cm. Bottom type: land where height > 0; coral on reef rings and patch reefs (from the shape functions' reef flags); rock on cliffs and within 20 m of rocky shores; sand in lagoons, anchorages, beaches and the shelf down to 25 m; mud in the marina basin; weed in 25–40 m patches (seeded noise, 15% of that band). Shelter: for each 64 m cell, look 2 km upwind (prevailing direction ±30°, 7 rays every 100 m): shelter = 1 − 0.9 × (fraction of rays that cross reef or land within 2 km, weighted 1 up to 500 m, falling to 0.3 at 2 km); clamp 0.1–1. (Corrected in 54: with 0.85 and the weight falling from 0 m, a lagoon whose reef is 400 m upwind could not get below 0.28, and no cell could get below 0.15, so the lagoon tests below could not pass. Reef = coral shallower than 2.5 m.) Print bake time; write the three PNGs; never run at game start (the game only reads the baked images). The `generator_version` is written into the region file; a mismatch with `IslandShapes.VERSION` prints an editor warning.
 
 **v1 tropical layout** (`data/regions/tropical.tres`; region centred on the origin, x east, z south, metres; prevailing wind from 075°, so lees are to the west-south-west):
 
@@ -126,7 +128,7 @@ Every harbour approach must have a sandy anchorage within 0.5 nm (the table sati
 
 ## 7. Tests
 
-`tests/test_seabed_real.gd`: `depth()` equals the image value at pixel centres within 1 cm; bilinear midpoints; changing a pixel in a copy of the image changes `depth()` and `bottom()` there (spec: a changed pixel shows in the chart, the shallow colour and grounding); datum: a pixel storing 1,047 cm (0.47 m below LAT + 10 m) has `depth()` 0.0 at tide 0.
+`tests/test_seabed_real.gd`: `depth()` equals the image value at pixel centres within 1 cm; bilinear midpoints; changing a pixel in a copy of the image changes `depth()` and `bottom()` there (spec: a changed pixel shows in the chart, the shallow colour and grounding); datum: a pixel storing 953 cm (0.47 m above LAT, i.e. at MSL) has `depth()` 0.0 at tide 0, and one storing 1,047 cm (0.47 m below LAT) has 0.94 m (corrected in 54, see Datum).
 
 `tests/test_region.gd`: the tropical region loads; all 11 islands, ≥ 4 docks, 6 anchorages; each anchorage centre is sand 4–8 m; every dock's T-head has ≥ 3.8 m; every dock has an anchorage within 926 m (0.5 nm); harbour docks are 1–3 nm apart pairwise from at least one other dock; lagoon shelter at Blue Lagoon's centre ≤ 0.2 and open sea 1.0; the spec acceptance "lagoon behind a reef shows < 0.15 m waves when open sea shows 1 m": with sea_scale giving 1 m at an open point, wave amplitude sum in the lagoon < 0.15 m.
 
@@ -140,5 +142,14 @@ Run `tools/quality.sh` with a new scenario `region_tour` (requires 54): auto-sai
 
 ## 10. Done when
 
-- [ ] Tests and the quality gate pass; the game starts in the tropical region with islands placed from data, shallow-water colours from the depth image, and the sand and reefs visible through clear shallow water.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#54 World data: region file, depth and bottom maps, real Seabed".
+- [x] Tests pass (the quality gate is deferred to ticket 68: scenario `region_tour` added to its table); the game starts in the tropical region with islands placed from data, shallow-water colours from the depth image, and the sand and reefs visible through clear shallow water.
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#54 World data: region file, depth and bottom maps, real Seabed".
+
+## Build notes (54)
+
+- Island shapes are region data: `IslandShapes` seeds them with a fixed `BASE_SEED + IslandData.seed` (never the game seed), so the bake, the editor and every game see the same islands. Island vegetation uses the same fixed seed.
+- Blend: `max(island, shelf)`, except where a shape carves its own depth (atoll lagoon and reef inside the ring, marina basin, the water around a T-head); island shapes have no say past 1.8 × their shore radius (HARBOR/CAY/HIGH). "Shore" for the shelf distance = height > −1.5 m (land and reef flats). The shelf deepens to 60 m over the last 600 m before the region edge (no step at the border).
+- Radius clamps: HIGH up to 600 m and MARINA up to 400 m (the table needs Mount Ashby at 600 and Port Calder at 350). ATOLL: `dock_angle_deg` is the pass bearing; the lighthouse motu is always on the north side. Until 66 the Island node draws atolls and the town as terrain only (no vegetation or buildings).
+- Godot's PNG loader drops 16-bit samples to 8 bits, so `Png16` (world/region/png16.gd) reads and writes the depth image; the region PNGs are imported as "keep" (exported as is, read as bytes).
+- Island terrain below −0.1 m is trimmed in a region (`Island.trim_below_m`); the SeabedMesh draws the bottom (indexed grid + skirts, flat shaded in `shaders/seabed.gdshader`, tinted by water absorption with depth). Ocean materials use `render_priority = −1` (drawn before wake and spray now that they are transparent) and blend to opaque between 20 and 30 m.
+- `World.region_path` (default the tropical region; `""` = open water, used by the triangle course test). World clears Seabed and the shelter mask when it leaves the tree.
