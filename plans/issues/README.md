@@ -81,7 +81,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 53 | [Save slots, autosave, loading screen and robustness](53-save-slots.md) | M4 Cargo loop | 25, 51 | todo |
 | 26 | [Audio](26-audio.md) | M5 Feel and wildlife | 04, 06, 07, 13 | todo |
 | 27 | [Wake and spray](27-wake-spray.md) | M5 Feel and wildlife | 04 | done |
-| 28 | [Birds](28-birds.md) | M5 Feel and wildlife | 18 | doing |
+| 28 | [Birds](28-birds.md) | M5 Feel and wildlife | 18 | done |
 | 29 | [Fish and dolphins](29-fish-dolphins.md) | M5 Feel and wildlife | 02, 54 | todo |
 | 30 | [Navigation lights](30-nav-lights.md) | M5 Feel and wildlife | 13, 14 | todo |
 | 31 | [Export presets: Steam Deck and Mac](31-export.md) | M6 Steam Deck | 01 | todo |

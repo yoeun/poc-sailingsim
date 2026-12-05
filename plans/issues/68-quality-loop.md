@@ -93,6 +93,7 @@ Exit code 0 = gate passed, 1 = failed. Always writes `tests/quality/out/report.h
 | squall_pass | 17 | 17 | Rain, a squall placed 2 km upwind | chase before and in the squall |
 | harbor_visit | 18 | 18 | 12 kn, auto-sail from 600 m off toward a HARBOR island at the origin (ticket 18 section 8); rubrics Overall and Water against the PoC island references | chase and bow at 400 m, 150 m and at the T-head |
 | wake_spray | 27 | 27 | ticket 27 section 8: flat calm at 6 kn; 20 kn wind with Hs ~1.5 m on a beat; a night still. Rubrics "Wake and spray" and "Boat details" | side and top_down of the wake; side of the spray, clip `spray_bow` 10 s; night still |
+| birds | 28 | 28 | ticket 28 section 8: 10:00 sunny, islands from the region (Palm Cay and a booby cay), boat sailing within 2 km of land; rubrics "Wildlife" and "Overall" | chase at Palm Cay's dock, a booby cay from 200 m; clip `followers` 15 s over the stern |
 
 **Behaviour targets** (`quality_targets.tres`; metric definitions in `metrics.py`):
 
@@ -131,6 +132,7 @@ Tolerances for regression flags: 5% of the range width for each metric.
 - **Sails (05):** sails are on the leeward side, shaped by trim, swing across smoothly in a tack or jibe, flog when luffing, and look smaller after each reef.
 - **Weather (13, 16, 17):** each kind is recognisable from one still (sunny, partly cloudy, cloudy, rain, stormy, hurricane); rain streaks and lightning read as weather, not noise; a squall is visible as a dark cell before it arrives.
 - **Sky (14, 15):** sunsets and sunrises are vivid (warm horizon gradient, lit cloud undersides); night shows stars and moonlight and the boat is still readable; no banding in the sky gradient.
+- **Wildlife (28, 29):** birds look like gulls and boobies in the low-poly style, flap and glide naturally, bank in turns, and never pop in or out within 300 m (28); marine life per ticket 29 section 8 (29).
 - **Overall:** the still could pass as a screenshot from a polished low-poly game; nothing looks broken, placeholder or out of style.
 
 A rubric line whose ticket isn't done yet is not scored (for example "spray and wake" until ticket 27): the prompt lists only the parts that exist, from a per-line list of `(text, ticket)` sub-clauses in `rubric.md`.

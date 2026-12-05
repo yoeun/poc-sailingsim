@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SpeciesData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://world/wildlife/species_data.gd" id="1_species"]
+
+[resource]
+script = ExtResource("1_species")
+id = &"gull"
+name_key = "SPECIES_GULL"
+land_distance_m = Vector2(0, 2000)
+times = PackedStringArray("day")
+max_weather = &"rain"
+group_size = Vector2i(5, 10)
+behaviours = PackedStringArray("circle_island", "follow_boat")
+length_m = 1.2
+swim_speed_mps = 10.0

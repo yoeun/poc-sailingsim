@@ -1,6 +1,6 @@
 extends Node3D
 ## Play scene. Owns the simulation step (sim_step: clock, waves, wind, boat systems, physics in
-## a fixed order), holds the player boat, the chase camera rig and the HUD.
+## a fixed order), holds the player boat, the chase camera rig, the HUD and the birds.
 
 const KN: float = 0.514444
 const START_WIND_FROM_DEG: float = 75.0  # tropical prevailing wind
@@ -15,6 +15,7 @@ const MAX_DELTA: float = 0.1  # a long frame never advances the simulation more 
 @onready var _rig: CameraRig = $CameraRig
 @onready var _boat: PlayerBoat = $PlayerBoat
 @onready var _hud: Hud = $Hud
+@onready var _birds: Birds = $Birds
 
 
 func _ready() -> void:
@@ -28,6 +29,7 @@ func _ready() -> void:
 	_ocean.set("follow_target", _rig.look_target)
 	_hud.boat = _boat
 	_hud.rig = _rig
+	_birds.boat = _boat  # islands come from the region (ticket 54): _birds.setup(islands)
 
 
 func _physics_process(delta: float) -> void:
