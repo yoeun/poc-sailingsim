@@ -64,7 +64,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 16 | [Rain and lightning](16-rain-lightning.md) | M2 Weather and sky | 13 | todo |
 | 17 | [Squalls and gust warning](17-squalls.md) | M2 Weather and sky | 13, 11 | todo |
 | 65 | [Hull contact layer](65-hull-contact.md) | M2 Weather and sky | 04, 18 | todo |
-| 18 | [Island scene kit and docks](18-island-kit.md) | M3 Islands and navigation | 01 | todo |
+| 18 | [Island scene kit and docks](18-island-kit.md) | M3 Islands and navigation | 01 | doing |
 | 54 | [World data: region file, depth and bottom maps, real Seabed](54-world-data.md) | M3 Islands and navigation | 18 | todo |
 | 19 | [Grounding on sand, coral, rock and land](19-grounding.md) | M3 Islands and navigation | 04, 12, 54 | todo |
 | 20 | [Chart renderer, round depth chart and shallow alarms](20-depth-chart.md) | M3 Islands and navigation | 07, 09, 11, 54 | todo |
