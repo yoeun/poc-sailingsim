@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WindConfig" format=3]
+
+[ext_resource type="Script" path="res://sim/wind_config.gd" id="1_wc"]
+
+[resource]
+script = ExtResource("1_wc")
+shift_amp_deg = 15.0
+shift_freq_hz = 0.004
+osc_amp_deg = 7.5
+osc_freq_hz = 0.05
+swell_amp = 0.15
+swell_freq_hz = 0.006
+gust_amp = 0.75
+gust_freq_hz = 0.08
+ramp_time_s = 90.0
+sail_height_m = 6.0
