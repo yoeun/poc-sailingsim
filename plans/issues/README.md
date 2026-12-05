@@ -8,9 +8,9 @@ The design source these tickets were written from is the "Sailing sim requiremen
 
 1. Pick the lowest-numbered ticket in the table below whose status is `todo` and whose dependencies are all `done`. If that ticket's file does not exist yet, it has not been written: stop and tell Yoeun that the next milestone's tickets are needed.
 2. Set its status to `doing` in this table.
-2a. Planning updates: Claude (the planning thread) adds and edits ticket files directly in the main checkout without committing. Before creating the worktree, run `git status --porcelain plans CLAUDE.md` in the main checkout; if anything is new or changed there, commit it on `main` first: `git add plans CLAUDE.md && git commit -m "Planning: ticket updates"`. Re-read the README table afterwards (it may have new rows or tickets).
+2a. Planning updates: Claude (the planning thread) adds and edits ticket files directly in the main checkout without committing. Before creating the worktree, run `git status --porcelain plans CLAUDE.md` in the main checkout; if anything is new or changed there (including step 2's status change), commit it on `main` first: `git add plans CLAUDE.md && git commit -m "Planning: ticket updates"`. Re-read the README table afterwards (it may have new rows or tickets).
 3. Work in a git worktree, never in the main checkout (Yoeun, 2026-12-05). From the main checkout (`~/src/poc-sailingsim`, always on `main`): `git worktree add ../poc-sailingsim-wt/issue-NN-short-name -b issue/NN-short-name main` and `cd` into it. Run `godot --headless --path . --import` once there (each worktree has its own `.godot/` cache). Exception: ticket 01 runs in the main checkout on `main`, because the repo has no commits before it (a worktree needs one).
-4. Work through the ticket's **Steps** in order, inside the worktree. Commit as often as you like on the branch. Status changes in this table (steps 2 and 8) are made in the worktree's copy and reach `main` with the merge.
+4. Work through the ticket's **Steps** in order, inside the worktree. Commit as often as you like on the branch. Step 2's `doing` is made in the main checkout and committed with step 2a; step 8's `done` is made in the worktree's copy and reaches `main` with the merge.
 5. Run `tools/check.sh`. It must pass with no warnings from gdlint and no failing tests.
 6. If the ticket has a **Quality gates** section, run `tools/quality.sh <scenarios named in the ticket>` (the judge step uses the `claude` CLI and your existing Claude login; no API key). The gate must pass. If it fails, read `tests/quality/out/report.html` (metrics and judge reasons), change the tuning knobs the ticket names or fix the code, and run it again. After 5 failed rounds, stop and write what is failing at the bottom of the ticket under `## Blocked`, set status `blocked`, and move on to the next ticket that does not depend on it.
 7. Tick every box in the ticket's **Done when** list.
@@ -18,6 +18,10 @@ The design source these tickets were written from is the "Sailing sim requiremen
 9. Back in the main checkout: `git merge --squash issue/NN-short-name && git commit -m "#NN <Ticket title>"`. Then clean up: `git worktree remove ../poc-sailingsim-wt/issue-NN-short-name`, `git branch -D issue/NN-short-name`, `git worktree prune`. Never leave a merged worktree or branch behind.
 10. Never push, pull or touch any remote: everything stays local (Yoeun, 2026-12-05). No pull requests, no GitHub Actions.
 11. Go back to step 1 for the next ticket, unless Yoeun asked for only one. Stop when a ticket is blocked with nothing else buildable, or the next ticket's file does not exist yet.
+
+## Running many tickets in one session (orchestrator)
+
+When asked to build several tickets, the main session is only an orchestrator, so its context stays small: it never reads ticket bodies or code itself. Loop: do steps 1, 2 and 2a; then launch ONE subagent (Agent tool, general-purpose) with the prompt "Build ticket NN (plans/issues/NN-name.md) following plans/issues/README.md steps 3 to 9 exactly: own worktree, tools/check.sh, tools/quality.sh if the ticket has quality gates, squash-merge into main, remove the worktree and branch. Reply in at most 8 lines: merged or blocked, what changed, anything the next tickets should know." Wait for it; confirm with `git log --oneline -1` and `git worktree list` that it merged and cleaned up (if blocked, check the ticket's `## Blocked` note and status). Then the next ticket. One ticket at a time, because each merges into `main`.
 
 Reference files for tickets live in `ref/` (approved HUD mockup images, a Python check of the boat model). They are inputs, not code to ship.
 
@@ -39,7 +43,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 
 | # | Ticket | Milestone | Depends on | Status |
 |---|---|---|---|---|
-| 01 | [Project skeleton, Clock, TimeConfig, stub Seabed, check script](01-project-skeleton.md) | M1 Core sailing | — | todo |
+| 01 | [Project skeleton, Clock, TimeConfig, stub Seabed, check script](01-project-skeleton.md) | M1 Core sailing | — | doing |
 | 02 | [Water: Waves API and Gerstner ocean](02-water.md) | M1 Core sailing | 01 | todo |
 | 03 | [Wind model](03-wind.md) | M1 Core sailing | 01 | todo |
 | 04 | [Boat physics](04-boat-physics.md) | M1 Core sailing | 02, 03 | todo |
