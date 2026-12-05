@@ -1,0 +1,63 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://world/island/island_preview.gd" id="1_preview"]
+[ext_resource type="Script" path="res://world/island/island.gd" id="2_island"]
+[ext_resource type="Script" path="res://world/island/island_data.gd" id="3_data"]
+
+[sub_resource type="Resource" id="Resource_harbor"]
+script = ExtResource("3_data")
+id = &"preview_harbor"
+display_name = "Harbour island"
+type = 0
+seed = 7
+position = Vector2(0, 0)
+radius_m = 70.0
+rotation_deg = 0.0
+dock_angle_deg = 90.0
+peak_height_m = 14.0
+palm_count = 48
+village = true
+
+[sub_resource type="Resource" id="Resource_cay"]
+script = ExtResource("3_data")
+id = &"preview_cay"
+display_name = "Cay"
+type = 1
+seed = 21
+position = Vector2(420, 260)
+radius_m = 32.0
+rotation_deg = 0.0
+dock_angle_deg = 0.0
+peak_height_m = 3.0
+palm_count = 18
+village = false
+
+[sub_resource type="Resource" id="Resource_high"]
+script = ExtResource("3_data")
+id = &"preview_high"
+display_name = "High island"
+type = 2
+seed = 5
+position = Vector2(-520, -700)
+radius_m = 160.0
+rotation_deg = 0.0
+dock_angle_deg = 150.0
+peak_height_m = 95.0
+palm_count = 30
+village = false
+dock_ids = Array[StringName]([&"preview_high_dock"])
+
+[node name="IslandPreview" type="Node3D"]
+script = ExtResource("1_preview")
+
+[node name="Harbor" type="Node3D" parent="."]
+script = ExtResource("2_island")
+data = SubResource("Resource_harbor")
+
+[node name="Cay" type="Node3D" parent="."]
+script = ExtResource("2_island")
+data = SubResource("Resource_cay")
+
+[node name="High" type="Node3D" parent="."]
+script = ExtResource("2_island")
+data = SubResource("Resource_high")
