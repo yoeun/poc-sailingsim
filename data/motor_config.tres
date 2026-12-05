@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MotorConfig" format=3]
+
+[ext_resource type="Script" path="res://sim/motor_config.gd" id="1_mc"]
+
+[resource]
+script = ExtResource("1_mc")
+thrust_ahead_n = 2400.0
+thrust_astern_n = 1300.0
+free_speed_mps = 4.5
+prop_x_m = -3.4
+prop_wash_mps = 2.5
+prop_wash_fade_mps = 1.5
+prop_walk_fraction = 0.15
+steps = PackedFloat32Array(-1, -0.5, 0, 0.33, 0.66, 1)
+lever_rate = 0.8
+start_time_s = 2.0
+stop_time_s = 1.0
+tank_l = 80.0
+burn_full_lph = 3.0
+idle_rpm = 800.0
+max_rpm = 3000.0

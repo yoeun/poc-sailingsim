@@ -16,7 +16,7 @@ The boat has a small inboard diesel for calms, getting out of irons, harbours an
 
 - `sim/motor_config.gd` (class `MotorConfig`), `data/motor_config.tres`
 - `boat/motor.gd` (class `Motor`, Node, child of `PlayerBoat`)
-- `boat/motor_fx.gd` (exhaust puffs and prop wash foam)
+- `boat/motor_fx.gd` (class `MotorFx`, exhaust puffs and prop wash foam)
 - `data/text/en.csv` (keys below)
 - `tests/test_motor.gd`
 
@@ -29,6 +29,7 @@ class_name MotorConfig extends Resource
 @export var free_speed_mps: float = 4.5          # thrust ahead falls linearly to 0 at this water speed
 @export var prop_x_m: float = -3.4
 @export var prop_wash_mps: float = 2.5           # × throttle, added to the rudder inflow (ahead only)
+@export var prop_wash_fade_mps: float = 1.5      # wash fades linearly to 0 at this water speed
 @export var prop_walk_fraction: float = 0.15     # astern side force, stern to port
 @export var steps: PackedFloat32Array = [-1.0, -0.5, 0.0, 0.33, 0.66, 1.0]
 @export var lever_rate: float = 0.8              # per second
@@ -57,6 +58,9 @@ func cmd_toggle() -> void        # A
 func cmd_step(delta_steps: int) -> void   # +1 up / -1 down
 func cmd_set_step(index: int) -> void     # auto-sail and docking
 func rpm() -> float
+func lever() -> float             # the lever's value, cfg.steps[step_index]
+func effective_throttle() -> float  # throttle while RUNNING, else 0
+func prop_wash(t: float, u_w: float) -> float
 func tick(dt: float) -> void
 func to_dict() -> Dictionary     # state (STARTING saves as OFF, STOPPING as OFF), step_index, throttle, fuel_l, engine_hours
 func from_dict(d: Dictionary) -> void
@@ -69,7 +73,7 @@ func from_dict(d: Dictionary) -> void
 - **Thrust** (a Callable added to `physics.external_forces`), along the boat axis at the prop (x = −3.4 m, so no yaw from the main thrust):
   - ahead (`throttle > 0`): `F_u = 2400 × throttle × max(0, 1 − u_w / 4.5)` where `u_w` is speed through the water. This gives about 6 kn at full in flat water (resistance at 6 kn is about 780 N).
   - astern (`throttle < 0`): `F_u = −1300 × |throttle|`; **prop walk**: side force `F_w = −0.15 × 1300 × |throttle|` (to port) at x = −3.4, so `N = −3.4 × F_w` (the stern kicks to port, the bow to starboard).
-- **Prop wash:** while RUNNING and ahead, `physics.rudder_inflow_extra = 2.5 × throttle` m/s, so the boat steers at zero speed ahead. 0 otherwise.
+- **Prop wash:** while RUNNING and ahead, `physics.rudder_inflow_extra = 2.5 × throttle × max(0, 1 − u_w / 1.5)` m/s, so the boat steers at zero speed ahead. 0 otherwise. Set inside the thrust Callable, so every sub-step sees the current speed. (Build of 06: a constant 2.5 m/s wash made the powered full-rudder turning circle 5.7 m, under one boat length, because the boat slows to about 1.8 kn in the turn and the wash then dominates the rudder; with the fade the wash is gone above 1.5 m/s and the steady circle is the hull's own, 19.7 m at 4 kn, while steering from rest still turns 43° in 5 s. 19.7 m sits at the low edge of 2–3 boat lengths: it is set by `BoatConfig.yaw_damp_lin`/`yaw_damp_quad` (5000/15000 since ticket 04; 15000/15000 gives about 24 m) — ticket 68 should look at it.)
 - **Fuel:** while RUNNING, `fuel_l −= 3.0 × |throttle| / 3600 × dt` (dt in sim seconds). At 0: the engine stops (STOPPING → OFF) with "Out of fuel" (alarm). Refuelling at fuel docks ($2/L) is ticket 23/24.
 - **Engine hours** accumulate while RUNNING.
 - **rpm** = 800 + 2200 × |throttle| when RUNNING, else 0.
@@ -109,6 +113,6 @@ Flat water, no wind (`Wind` with speed 0), sails down (`main_hoist = 0`, `jib_fu
 
 ## 10. Done when
 
-- [ ] All tests pass.
-- [ ] In the running game A starts and stops the engine, the D-pad moves the lever, the boat motors, prop walks in reverse, and puffs and foam show.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#06 Auxiliary motor".
+- [x] All tests pass.
+- [x] In the running game A starts and stops the engine, the D-pad moves the lever, the boat motors, prop walks in reverse, and puffs and foam show.
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#06 Auxiliary motor".

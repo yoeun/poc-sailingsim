@@ -2,12 +2,14 @@ class_name PlayerBoat
 extends Node3D
 ## The player's boat in the world: owns a BoatPhysics, steps it every physics tick and
 ## places the visual, interpolated between the last two physics states. Its BoatControls
-## child moves the control targets before each physics step; its SailRig draws the sails.
+## child moves the control targets before each physics step; its Motor adds thrust and prop
+## wash; its SailRig draws the sails and MotorFx the exhaust and foam.
 
 const CONFIG_PATH := "res://data/boat_config.tres"
 
 var physics: BoatPhysics
 var controls: BoatControls
+var motor: Motor
 var heading: float = 0.0  # interpolated visual heading, rad (compass); read by CameraRig
 
 var _boom: Node3D
@@ -32,6 +34,14 @@ func _ready() -> void:
 	controls.name = "BoatControls"
 	controls.physics = physics
 	add_child(controls)
+	motor = Motor.new()
+	motor.name = "Motor"
+	motor.physics = physics
+	add_child(motor)
+	var fx := MotorFx.new()
+	fx.name = "MotorFx"
+	fx.motor = motor
+	add_child(fx)
 	_rig = SailRig.new()
 	_rig.name = "SailRig"
 	add_child(_rig)
@@ -44,6 +54,7 @@ func _physics_process(delta: float) -> void:
 	if Clock.paused:
 		return
 	controls.tick(delta)
+	motor.tick(delta)
 	physics.step(delta)
 	_prev = _cur
 	_cur = _snapshot()

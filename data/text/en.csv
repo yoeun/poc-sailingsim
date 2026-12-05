@@ -53,3 +53,8 @@ MSG_MAIN_DOWN,Main down
 MSG_JIB_FURLED,Jib furled
 MSG_JIB_OUT,Jib out
 HINT_REEF_TWICE,Reef twice to drop the main
+MSG_ENGINE_STARTING,Engine starting
+MSG_ENGINE_ON,Engine running
+MSG_ENGINE_OFF,Engine off
+MSG_THROTTLE_NEUTRAL,Throttle to neutral to start
+MSG_OUT_OF_FUEL,Out of fuel
