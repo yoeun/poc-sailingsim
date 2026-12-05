@@ -1,7 +1,32 @@
 #!/usr/bin/env bash
 # Export builds (ticket 31): Steam Deck (Linux x86_64) into build/deck/, macOS universal into
 # build/mac/. Runs tools/check.sh first and refuses to export if it fails. No upload, no network.
+#
+# Usage: tools/export.sh [--skip-checks]
+#   --skip-checks  do not run tools/check.sh first (export straight away; run it yourself before
+#                  merging or shipping)
 set -euo pipefail
+
+usage() {
+	echo "Usage: tools/export.sh [--skip-checks]"
+	echo "  --skip-checks  skip tools/check.sh and export straight away"
+}
+
+SKIP_CHECKS=0
+for arg in "$@"; do
+	case "$arg" in
+	--skip-checks) SKIP_CHECKS=1 ;;
+	-h | --help)
+		usage
+		exit 0
+		;;
+	*)
+		echo "Unknown option: $arg"
+		usage
+		exit 2
+		;;
+	esac
+done
 
 cd "$(dirname "$0")/.."
 
@@ -30,13 +55,19 @@ for t in linux_release.x86_64 macos.zip; do
 done
 
 # 2. The project must pass its checks.
-if ! tools/check.sh; then
+if [ "$SKIP_CHECKS" -eq 1 ]; then
+	echo "== checks skipped (--skip-checks): tools/check.sh was not run"
+elif ! tools/check.sh; then
 	echo "EXPORT FAILED: tools/check.sh failed; not exporting"
 	exit 1
 fi
 
 # 3. Version string shown in the main menu's corner.
+# Written only for the export and restored afterwards, so the tracked file never shows as changed.
 COMMITS="$(git rev-list --count HEAD)"
+VERSION_BACKUP="$(mktemp)"
+cp data/version.txt "$VERSION_BACKUP"
+trap 'cp "$VERSION_BACKUP" data/version.txt; rm -f "$VERSION_BACKUP"' EXIT
 echo "0.1.$COMMITS" >data/version.txt
 echo "== version 0.1.$COMMITS"
 

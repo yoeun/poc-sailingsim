@@ -85,7 +85,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 28 | [Birds](28-birds.md) | M5 Feel and wildlife | 18 | done |
 | 29 | [Fish and dolphins](29-fish-dolphins.md) | M5 Feel and wildlife | 02, 54 | todo |
 | 30 | [Navigation lights](30-nav-lights.md) | M5 Feel and wildlife | 13, 14 | todo |
-| 31 | [Export presets: Steam Deck and Mac](31-export.md) | M6 Steam Deck | 01 | doing |
+| 31 | [Export presets: Steam Deck and Mac](31-export.md) | M6 Steam Deck | 01 | blocked |
 | 32 | [Performance pass on Steam Deck](32-performance.md) | M6 Steam Deck | 31 | todo |
 | 33 | [First person helm view](33-first-person.md) | M7 First person | 09 | done |
 | 34 | [Heaving to and helm lock](34-heaving-to.md) | M8 ASA 103 skills | 08, 57 | todo |

@@ -80,10 +80,22 @@ func test_shader_and_pipeline_cache_enabled() -> void:
 	assert_true(ProjectSettings.get_setting("rendering/rendering_device/pipeline_cache/enable"))
 
 
+func test_etc2_astc_import_enabled() -> void:
+	# The macOS universal export (arm64) refuses to run without ETC2/ASTC imports.
+	assert_true(ProjectSettings.get_setting("rendering/textures/vram_compression/import_etc2_astc"))
+
+
 func test_version_file() -> void:
 	var text: String = FileAccess.get_file_as_string("res://data/version.txt").strip_edges()
 	assert_true(text.begins_with("0.1."), "version is 0.1.<commits>: %s" % text)
 	assert_true(text.trim_prefix("0.1.").is_valid_int())
+
+
+func test_export_script_skip_checks_flag() -> void:
+	var text: String = FileAccess.get_file_as_string("res://tools/export.sh")
+	assert_true(text.contains("--skip-checks"), "export.sh has a --skip-checks option")
+	assert_true(text.contains("tools/check.sh"), "export.sh still runs check.sh by default")
+	assert_true(text.contains("checks skipped"), "export.sh says when checks were skipped")
 
 
 func test_deck_launcher() -> void:

@@ -45,3 +45,5 @@ renderer/rendering_method="forward_plus"
 textures/canvas_textures/default_texture_filter=1
 shader_compiler/shader_cache/enabled=true
 rendering_device/pipeline_cache/enable=true
+; the Mac universal (arm64) export refuses to run unless ETC2/ASTC textures are imported too (ticket 31)
+textures/vram_compression/import_etc2_astc=true

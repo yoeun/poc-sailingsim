@@ -10,6 +10,10 @@ the controller layout, play in Gaming Mode.
 2. In the repo: `tools/export.sh`. It runs `tools/check.sh` first (about 8 minutes), then writes
    `build/deck/` (the game `sloop32.x86_64`, `launch.sh`, this guide and the controller template)
    and `build/mac/Sloop 32.zip`. It ends with `EXPORT PASSED` and the file sizes.
+   It writes the version (`0.1.<commits>`) into `data/version.txt` only for the export and puts the
+   file back afterwards, so it leaves no tracked file changed and is safe to run in any checkout.
+   `tools/export.sh --skip-checks` skips the `tools/check.sh` step and exports straight away (it
+   prints a notice that checks were skipped); use it only when the checks already passed on this commit.
 
 ## 2. Enable SSH on the Deck (once)
 
