@@ -1,6 +1,13 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://ui/help_overlay.gd" id="1_help"]
+
+[sub_resource type="StyleBoxFlat" id="HelpPanel_bg"]
+bg_color = Color(0.0627451, 0.12549, 0.172549, 0.97)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
 
 [node name="HelpOverlay" type="CanvasLayer"]
 process_mode = 3
@@ -27,6 +34,7 @@ mouse_filter = 2
 [node name="Panel" type="PanelContainer" parent="Center"]
 custom_minimum_size = Vector2(620, 0)
 layout_mode = 2
+theme_override_styles/panel = SubResource("HelpPanel_bg")
 
 [node name="Margin" type="MarginContainer" parent="Center/Panel"]
 layout_mode = 2

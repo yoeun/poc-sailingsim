@@ -23,7 +23,7 @@ None new.
 
 ## 5. Behaviour
 
-- **Convert:** copy `plans/issues/ref/svg_text_to_paths.py` to `tools/glyphs/svg_text_to_paths.py` and run `python3 tools/glyphs/svg_text_to_paths.py ui/fonts/Barlow-Bold.ttf ui/glyphs/*.svg` (needs `pip3 install fonttools` if missing). It replaces each `<text>` with a filled `<path>` of the same label in Barlow Bold, same size, colour, anchor and baseline. It was tested on a copy of the 79 files: 57 converted, 0 `<text>` left, and key_a, key_escape, deck_lb and xbox_a render with their labels in a browser. Then run `godot --headless --path . --import` so the `.svg.import` caches refresh.
+- **Convert:** copy `plans/issues/ref/svg_text_to_paths.py` to `tools/glyphs/svg_text_to_paths.py` and run `python3 tools/glyphs/svg_text_to_paths.py ui/fonts/Barlow-Bold.ttf ui/glyphs/*.svg` (needs fontTools; on macOS system pip refuses installs ("externally managed"), so make a throwaway venv outside the repo, `python3 -m venv <tmp>/venv && <tmp>/venv/bin/pip install fonttools`, and run the script with `<tmp>/venv/bin/python`). It replaces each `<text>` with a filled `<path>` of the same label in Barlow Bold, same size, colour, anchor and baseline. It was tested on a copy of the 79 files: 57 converted, 0 `<text>` left, and key_a, key_escape, deck_lb and xbox_a render with their labels in a browser. Then run `godot --headless --path . --import` so the `.svg.import` caches refresh.
 - **Rule for later glyphs:** any new glyph SVG must use paths only (add the line "Glyph SVGs: no `<text>` elements; Godot drops them. Convert with tools/glyphs/svg_text_to_paths.py" to `CLAUDE.md`).
 - **Help over the pause menu:** when the help overlay opens from the pause menu, hide the pause menu's panel (`visible = false`) and show it again when help closes, so the two never draw on top of each other. Also make the help panel's background opaque (#10202c at alpha 0.97 instead of the current see-through panel).
 
@@ -48,5 +48,5 @@ None (68 not built yet). Check by eye: run the game, press H and Esc > Controls;
 
 ## 10. Done when
 
-- [ ] Tests pass; key caps and buttons show labels in the help overlay, the pause footer and the HUD.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#69 Fix blank button glyphs".
+- [x] Tests pass; key caps and buttons show labels in the help overlay, the pause footer and the HUD.
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#69 Fix blank button glyphs".

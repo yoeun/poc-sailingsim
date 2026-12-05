@@ -59,7 +59,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 50 | [Pause menu](50-pause-menu.md) | M1 Core sailing | 10 | done |
 | 67 | [Debug panels F3, F4, F5](67-debug-panels.md) | M1 Core sailing | 01, 04 | todo |
 | 68 | [Automated quality loop](68-quality-loop.md) | M1 Core sailing | 01, 12, 67 | todo |
-| 69 | [Fix: blank button and key glyphs](69-glyph-labels-fix.md) | M1 Core sailing | 10, 50 | doing |
+| 69 | [Fix: blank button and key glyphs](69-glyph-labels-fix.md) | M1 Core sailing | 10, 50 | done |
 | 13 | [Weather kinds and weather plan](13-weather.md) | M2 Weather and sky | 02, 03, 68 | todo |
 | 14 | [Day/night, sun, moon, skip time](14-day-night.md) | M2 Weather and sky | 01, 13 | todo |
 | 15 | [Sky shader and clouds](15-sky.md) | M2 Weather and sky | 14 | todo |

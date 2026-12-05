@@ -37,6 +37,7 @@ var _lost_seen: bool = false
 @onready var _title: Label = $Root/Center/Panel/Box/Title
 @onready var _page_host: VBoxContainer = $Root/Center/Panel/Box/Pages
 @onready var _hint: RichTextLabel = $Root/Center/Panel/Box/Hint
+@onready var _panel: PanelContainer = $Root/Center/Panel
 
 
 ## Adds or replaces a menu item. enabled, visible and disabled_reason (all -> bool / String)
@@ -95,6 +96,7 @@ func open() -> void:
 	Clock.paused = true
 	InputRouter.request_context(InputRouter.Context.MENUS, true)
 	visible = true
+	_panel.visible = true
 	_pages.clear()
 	_page_titles.clear()
 	for c: Node in _page_host.get_children():
@@ -268,6 +270,12 @@ func _register_placeholder(id: StringName, label_key: String, order: int, action
 
 func _on_controls() -> void:
 	InputRouter.show_help()
+	_sync_help()
+
+
+## Is the pause panel shown (false while the help overlay covers the menu)?
+func panel_visible() -> bool:
+	return _panel.visible
 
 
 func _on_quit() -> void:
@@ -300,13 +308,26 @@ func _process(_delta: float) -> void:
 	if not _open:
 		return
 	Clock.paused = true  # the help overlay or the controller-lost screen may release it
+	_sync_help()
+
+
+## While the help overlay is open the pause panel is hidden (the two never draw on top of each
+## other) and its focus is parked; when help closes the panel returns with that focus.
+func _sync_help() -> void:
 	if InputRouter.help_open():
-		if _help_focus == null:
-			_help_focus = get_viewport().gui_get_focus_owner()
+		if _panel.visible:
+			if _help_focus == null:
+				_help_focus = get_viewport().gui_get_focus_owner()
 			if _help_focus != null:
 				_help_focus.release_focus()
-	elif _help_focus != null:
-		if is_instance_valid(_help_focus) and _help_focus.is_visible_in_tree():
+			_panel.visible = false
+	elif not _panel.visible:
+		_panel.visible = true
+		if (
+			_help_focus != null
+			and is_instance_valid(_help_focus)
+			and _help_focus.is_visible_in_tree()
+		):
 			_help_focus.grab_focus()
 		_help_focus = null
 
