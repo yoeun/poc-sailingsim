@@ -19,6 +19,7 @@ var reef: int = 0
 var reef_queue: int = 0  # -1, 0 or +1: one queued press
 var main_hoist: float = 1.0
 var input_enabled: bool = true  # false while an automated sequence or the chart owns the boat
+var auto_helm: bool = false  # auto-sail steers: the stick only nudges its course (ticket 08)
 
 # helm
 var _steer_in: float = 0.0
@@ -352,11 +353,14 @@ func _read_player(dt: float) -> void:
 	_player_was_active = true
 
 	var st: float = InputRouter.steer()
-	if st != 0.0:
-		_player_helm = true
-		player_used.emit(&"helm")
-	if _player_helm:
-		_steer(st, InputRouter.steer_is_keyboard())
+	if auto_helm:
+		_player_helm = false
+	else:
+		if st != 0.0:
+			_player_helm = true
+			player_used.emit(&"helm")
+		if _player_helm:
+			_steer(st, InputRouter.steer_is_keyboard())
 
 	var m: float = InputRouter.main_ease() - InputRouter.main_trim()
 	if m != 0.0:

@@ -1,0 +1,70 @@
+class_name AutoConfig
+extends Resource
+## Auto-sail (ticket 08). Change data/auto_config.tres, not formulas.
+
+@export var kp: float = 1.3
+@export var kd: float = 1.6
+@export var main_aoa_deg: float = 15.0
+@export var jib_aoa_deg: float = 14.0
+@export var upwind_limit_deg: float = 44.0  # course closer than this to the true wind -> beat
+@export var downwind_limit_deg: float = 165.0  # course further than this -> run_twa and jibe
+@export var run_twa_deg: float = 150.0
+@export var leg_time_s: float = 90.0  # alternate tacks / jibes
+@export var depth_ahead_m: float = 60.0  # avoidance probe distance
+@export var depth_min_m: float = 5.0  # avoidance threshold
+@export var reef1_kn: float = 16.0
+@export var reef2_kn: float = 21.0
+@export var shake_margin_kn: float = 3.0
+@export var shake_wait_s: float = 60.0
+@export var heel_reef_deg: float = 26.0
+@export var heel_reef_wait_s: float = 20.0
+@export var reef_min_interval_s: float = 60.0
+@export var tws_avg_s: float = 30.0
+@export var jib_half_furl_at_reef2: float = 0.5
+@export var jib_furl_kn: float = 28.0
+@export var jib_unfurl_kn: float = 24.0
+@export var irons_wait_s: float = 5.0
+@export var irons_exit_twa_deg: float = 52.0
+@export var engine_off_stw_kn: float = 2.0
+@export var no_wind_kn: float = 4.0
+@export var no_wind_retry_s: float = 60.0
+@export var nudge_rate: float = 0.6  # rad/s of course change from the left stick
+@export var arrive_radius_m: float = 30.0
+# Below: not in the ticket's interface list; the ticket's behaviour text gives the numbers.
+@export var leeway_max_deg: float = 15.0  # leeway corrections are clamped to this
+@export var mode_hysteresis_deg: float = 5.0  # leave beat mode this far past upwind_limit
+@export var layline_tol_deg: float = 2.0
+@export var tack_clear_deg: float = 20.0  # jib let fly until the bow is this far past the wind
+@export var tack_min_speed_frac: float = 0.5  # of the polar speed at build_speed_twa_deg
+@export var build_speed_twa_deg: float = 60.0  # close reach to build speed before a tack
+@export var jibe_main_sheet: float = 0.2  # main sheeted to this before the stern crosses
+@export var avoid_clear_m: float = 150.0  # a new heading must stay deep this far
+@export var avoid_step_deg: float = 10.0
+@export var avoid_max_deg: float = 90.0
+@export var hoist_throttle: float = 0.66
+@export var irons_throttle: float = 0.33
+@export var irons_boost_s: float = 15.0  # still in irons after this: irons_boost_throttle
+@export var irons_boost_throttle: float = 0.66
+@export var heel_ease_deg: float = 25.0  # main eased beyond its trim above this heel
+@export var heel_ease_per_deg: float = 0.03  # sheet per degree over heel_ease_deg
+@export var bear_ease_deg: float = 10.0  # main eased when the bow is this far above target
+@export var bear_ease_per_deg: float = 0.03
+@export var raise_throttle: float = 0.33
+@export var raise_near_m: float = 8.0  # neutral when the bow is this close to the anchor
+@export var anchor_search_m: float = 150.0  # auto-anchor: start and search radius
+@export var anchor_grid_m: float = 10.0
+@export var anchor_depth_min_m: float = 4.0
+@export var anchor_depth_max_m: float = 8.0
+@export var swing_per_depth: float = 5.0  # swing circle = this x depth + swing_extra_m
+@export var swing_extra_m: float = 15.0
+@export var swing_min_depth_m: float = 2.5
+@export var anchor_approach_m: float = 30.0  # start of the final approach, downwind of the spot
+@export var anchor_transit_throttle: float = 0.66
+@export var anchor_approach_throttle: float = 0.33
+@export var anchor_neutral_m: float = 15.0
+@export var anchor_drop_sog_mps: float = 0.5
+@export var anchor_drop_radius_m: float = 5.0
+@export var anchor_payout_throttle: float = -0.33  # nearest motor lever step is used
+@export var anchor_payout_mps: float = 0.5  # sternway kept under this while paying out
+@export var anchor_check_throttle: float = -0.5
+@export var anchor_check_s: float = 10.0

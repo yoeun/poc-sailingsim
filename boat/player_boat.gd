@@ -4,14 +4,17 @@ extends Node3D
 ## places the visual, interpolated between the last two physics states. Its BoatControls
 ## child moves the control targets before each physics step; its Motor adds thrust and prop
 ## wash; its Anchor adds the rode tension; its SailRig draws the sails, MotorFx the exhaust and
-## foam, and AnchorVisual the rode, anchor, buoy, anchor ball and anchor light.
+## foam, and AnchorVisual the rode, anchor, buoy, anchor ball and anchor light. Its Autopilot
+## (auto-sail) runs first each tick and drives the others through their command APIs.
 
 const CONFIG_PATH := "res://data/boat_config.tres"
+const DEBUG_DEST_M: float = 1852.0  # F8 (debug builds): destination 1 nm upwind
 
 var physics: BoatPhysics
 var controls: BoatControls
 var motor: Motor
 var anchor: Anchor
+var autopilot: Autopilot
 var heading: float = 0.0  # interpolated visual heading, rad (compass); read by CameraRig
 
 var _boom: Node3D
@@ -44,6 +47,12 @@ func _ready() -> void:
 	anchor.name = "Anchor"
 	anchor.physics = physics
 	add_child(anchor)
+	autopilot = Autopilot.new()
+	autopilot.name = "Autopilot"
+	add_child(autopilot)
+	autopilot.setup(physics, controls, motor, anchor)
+	if not InputRouter.command.is_connected(_on_command):
+		InputRouter.command.connect(_on_command)
 	var anchor_vis := AnchorVisual.new()
 	anchor_vis.name = "AnchorVisual"
 	anchor_vis.anchor = anchor
@@ -63,12 +72,34 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if Clock.paused:
 		return
+	autopilot.tick(delta)
 	controls.tick(delta)
 	motor.tick(delta)
 	anchor.tick(delta)
 	physics.step(delta)
 	_prev = _cur
 	_cur = _snapshot()
+
+
+func _on_command(name: StringName) -> void:
+	match name:
+		&"auto_toggle":
+			autopilot.toggle()
+		&"cancel_sequence":
+			autopilot.cancel_sequence()
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not OS.is_debug_build():
+		return
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo or key.keycode != KEY_F8:
+		return
+	var from: float = autopilot.wind_from()
+	var dest: Vector2 = physics.pos + DEBUG_DEST_M * Vector2(sin(from), -cos(from))
+	autopilot.set_destination(dest, &"point", &"debug")
+	Events.message.emit(tr("AUTO_DEBUG_DEST"), &"info")
+	get_viewport().set_input_as_handled()
 
 
 func _process(_delta: float) -> void:

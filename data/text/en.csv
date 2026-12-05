@@ -71,3 +71,23 @@ MSG_SWING_ALARM,Anchor alarm: boat outside the swing circle
 MSG_MOTOR_TO_ANCHOR,Motor toward the anchor
 MSG_ANCHOR_UP,Anchor up
 MSG_LOW_TIDE_WARN,Will touch bottom at low tide
+AUTO_ON,Auto-sail on
+AUTO_OFF,Auto-sail off
+AUTO_BEAT_STBD,"Beating, starboard tack"
+AUTO_BEAT_PORT,"Beating, port tack"
+AUTO_REACHING,Reaching
+AUTO_RUN_PORT,"Running, port gybe"
+AUTO_RUN_STBD,"Running, starboard gybe"
+AUTO_TACKING,Tacking
+AUTO_JIBING,Jibing
+AUTO_REEFING,Reefing
+AUTO_HOISTING,Hoisting the main
+AUTO_IRONS,Motoring out of irons
+AUTO_NO_WIND,Waiting for wind
+AUTO_ANCHORING,Anchoring
+AUTO_RAISING,Raising the anchor
+AUTO_ANCHORED,Anchored
+AUTO_HOLDING,Holding course
+AUTO_STOPPED,Stopped under engine
+AUTO_ANCHOR_FAILED,Couldn't set the anchor here
+AUTO_DEBUG_DEST,Debug destination: 1 nm upwind

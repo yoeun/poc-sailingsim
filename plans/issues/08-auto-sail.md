@@ -18,7 +18,9 @@ Cruise is about missions, so the boat can sail itself: an invisible crew that st
 
 - `boat/autopilot.gd` (class `Autopilot`, Node, child of `PlayerBoat`)
 - `sim/auto_config.gd` (class `AutoConfig`), `data/auto_config.tres`
-- `boat/player_boat.gd` (create and wire the autopilot; L3 handling through the router)
+- `boat/auto_nav.gd` (class `AutoNav`, static: bearings, depth probe, anchoring-spot choice; split out to keep `autopilot.gd` under the 1200-line lint limit)
+- `boat/player_boat.gd` (create and wire the autopilot; L3 handling through the router; F8 debug destination 1 nm upwind)
+- `boat/boat_controls.gd` (added `auto_helm`: while auto-sail steers, the stick no longer drives the rudder; the autopilot reads it as a course nudge)
 - `data/text/en.csv`
 - `tests/test_autopilot.gd`
 
@@ -163,6 +165,24 @@ Steady wind unless stated, flat water, `Seabed.depth_override` 50 m unless state
 
 ## 10. Done when
 
-- [ ] All tests pass.
-- [ ] In the running game P / L3 toggles auto-sail, it sails to a debug destination (a debug key sets one 1 nm upwind), and hand tasks work.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#08 Auto-sail".
+- [x] All tests pass.
+- [x] In the running game P / L3 toggles auto-sail, it sails to a debug destination (a debug key sets one 1 nm upwind), and hand tasks work.
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#08 Auto-sail".
+
+## 11. Build notes (2026-12-05)
+
+Decisions made where the text above was silent or could not be met exactly:
+
+- **Motor lever has no −0.33 step** (steps are −1, −0.5, 0, 0.33, 0.66, 1). Paying out the rode uses −0.5 only while the sternway is under 0.5 m/s (`anchor_payout_mps`), neutral above it; the hold check uses −0.5 as written. Without the limit the boat backed at 2 m/s and snubbed the anchor out.
+- **One reef "change" may be two reefs**: when the 30 s average is already ≥ 21 kn at reef 0, both reefs go in as one change (the second is queued), then the 60 s limit applies. Shake-outs are one reef at a time.
+- **Rudder inversion** uses the rudder's inflow (water speed × inflow factor + prop wash) instead of `u < 0`: with the prop pushing ahead while the boat still has sternway, the rudder works forward.
+- **Leeway correction** is clamped to ±15° and faded out below 1.5 m/s STW (leeway is meaningless when nearly stopped and sent targets across the wind).
+- **Extra crew habits** (all `AutoConfig` knobs): the main is eased 0.03/deg of heel above 25° and 0.03/deg of bear-away error above 10° (weather helm); a tack is not started below half the polar speed at TWA 60° (it builds speed on a close reach first, which stops irons → tack → irons loops); in irons the main is eased right out, and after 15 s the lever goes to 0.66.
+- **Nudge** is ignored while a destination is set (the course is the bearing); it turns the held course otherwise.
+- **Auto-anchor**: the prep (jib in, reef twice, main down) is done head to wind at lever 0.33 with the main eased, then transit to the approach point. B cancels: auto-sail off. A failed retry leaves status "Stopped under engine" (`AUTO_STOPPED`, not in the list above). Avoidance runs only while sailing or motoring to a destination, not during the anchoring sequence (spots can be 4 m deep).
+- **Status** keys also include `AUTO_RUN_STBD`, `AUTO_ON` / `AUTO_OFF` messages and `AUTO_DEBUG_DEST`. Beat/run labels follow the boat's actual side.
+- The Motor still has no `player_used` signal: auto-sail sets the lever only on its own phase changes, so player engine inputs stay obeyed between them.
+
+Measured by `tests/test_autopilot.gd`: upwind 1 nm at 12 kn in 1210–1240 s with 13–15 tacks, no irons; downwind 1 nm in 769 s, 9 jibes, no crash jibe; out of irons in 20 s; no-wind recovery 53 s; shoal avoided (closest 152 m from its centre); anchored on sand at 5:1.
+
+**For later tickets (12, 41, 68):** at 32 kn with reef 2 and the jib fully furled (the rule above 28 kn) the boat reaches at ~7 kn but cannot beat: it makes sternway at TWA 40–55, even with the jib at 0.5. The stormy test passes (heel, reefs, jib) but its route reaches only the first mark. That is boat physics or the furl rule, not auto-sail logic; the triangle course should not ask for a beat in a storm until that is tuned.

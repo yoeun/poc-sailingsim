@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="AutoConfig" format=3]
+
+[ext_resource type="Script" path="res://sim/auto_config.gd" id="1_ac"]
+
+[resource]
+script = ExtResource("1_ac")

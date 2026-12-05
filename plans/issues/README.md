@@ -50,7 +50,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 05 | [Sail handling, main state machine, sail visuals](05-sail-handling.md) | M1 Core sailing | 04, 10 | done |
 | 06 | [Auxiliary motor](06-motor.md) | M1 Core sailing | 04, 10 | done |
 | 07 | [Anchor](07-anchor.md) | M1 Core sailing | 04, 10 | done |
-| 08 | [Auto-sail](08-auto-sail.md) | M1 Core sailing | 05, 06, 07 | doing |
+| 08 | [Auto-sail](08-auto-sail.md) | M1 Core sailing | 05, 06, 07 | done |
 | 09 | [Chase camera](09-camera.md) | M1 Core sailing | 01 | done |
 | 10 | [Input map and input contexts](10-input.md) | M1 Core sailing | 01 | done |
 | 11 | [HUD frame and core boxes](11-hud.md) | M1 Core sailing | 05, 06, 07, 08, 10 | todo |
