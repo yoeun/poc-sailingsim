@@ -1,0 +1,107 @@
+class_name GerstnerOcean
+extends Node3D
+## The Gerstner backend's visible sea (ticket 02): a near grid that follows the camera and a
+## flat far ring. Wave numbers come only from Waves; the shader repeats Waves.displacement().
+
+const SHADER: Shader = preload("res://shaders/ocean.gdshader")
+const FAR_HOLE_RADIUS_M: float = 290.0
+const FAR_SEGMENTS: int = 64
+const FAR_Y: float = -0.05
+
+@export var grid_cells: int = 200  # per side; settings presets use 100/150/200/150 (ticket 52)
+@export var size_m: float = 600.0
+@export var far_radius_m: float = 20000.0
+
+var follow_target: Node3D  # camera rig look point; until ticket 09, the World's Camera3D
+
+var _near: MeshInstance3D
+var _far: MeshInstance3D
+var _near_mat: ShaderMaterial
+var _far_mat: ShaderMaterial
+
+
+func _ready() -> void:
+	process_priority = -100
+	_near_mat = ShaderMaterial.new()
+	_near_mat.shader = SHADER
+	_near_mat.set_shader_parameter("far", false)
+	_far_mat = ShaderMaterial.new()
+	_far_mat.shader = SHADER
+	_far_mat.set_shader_parameter("far", true)
+
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(size_m, size_m)
+	plane.subdivide_width = grid_cells - 1
+	plane.subdivide_depth = grid_cells - 1
+	_near = MeshInstance3D.new()
+	_near.name = "Near"
+	_near.mesh = plane
+	_near.material_override = _near_mat
+	_near.extra_cull_margin = 20.0
+	add_child(_near)
+
+	_far = MeshInstance3D.new()
+	_far.name = "Far"
+	_far.mesh = build_ring(FAR_HOLE_RADIUS_M, far_radius_m, FAR_SEGMENTS)
+	_far.material_override = _far_mat
+	_far.position.y = FAR_Y
+	_far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_far)
+	_update_uniforms()
+
+
+func _process(_delta: float) -> void:
+	if follow_target != null:
+		var step: float = size_m / float(grid_cells)
+		var t: Vector3 = follow_target.global_position
+		var x: float = roundf(t.x / step) * step
+		var z: float = roundf(t.z / step) * step
+		_near.global_position = Vector3(x, 0.0, z)
+		_far.global_position = Vector3(x, FAR_Y, z)
+	_update_uniforms()
+
+
+func _update_uniforms() -> void:
+	var dirs := PackedVector2Array()
+	var amps := PackedFloat32Array()
+	var lens := PackedFloat32Array()
+	for w: Vector4 in Waves.components_now():
+		dirs.append(Vector2(w.x, w.y))
+		amps.append(w.z)
+		lens.append(w.w)
+	while dirs.size() < 4:
+		dirs.append(Vector2(0, 1))
+		amps.append(0.0)
+		lens.append(1.0)
+	for m: ShaderMaterial in [_near_mat, _far_mat]:
+		m.set_shader_parameter("wave_dirs", dirs)
+		m.set_shader_parameter("wave_amp", amps)
+		m.set_shader_parameter("wave_len", lens)
+		m.set_shader_parameter("steepness", Waves.cfg().steepness)
+		m.set_shader_parameter("time", Clock.sim_time)
+
+
+## Flat annulus in the xz plane, so the near grid shows through the hole.
+static func build_ring(inner: float, outer: float, segments: int) -> ArrayMesh:
+	var verts := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var idx := PackedInt32Array()
+	for i in segments:
+		var a: float = TAU * float(i) / float(segments)
+		var dir := Vector3(sin(a), 0.0, -cos(a))
+		verts.append(dir * inner)
+		verts.append(dir * outer)
+		normals.append(Vector3.UP)
+		normals.append(Vector3.UP)
+	for i in segments:
+		var i0: int = i * 2
+		var i1: int = ((i + 1) % segments) * 2
+		idx.append_array([i0, i0 + 1, i1, i1, i0 + 1, i1 + 1])
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh

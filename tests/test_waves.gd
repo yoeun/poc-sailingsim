@@ -5,6 +5,10 @@ const KN: float = 0.514444
 var _rng := RandomNumberGenerator.new()
 
 
+func before_all() -> void:
+	Waves.set_backend(&"gerstner")  # these tests are the Gerstner sea's own (ticket 02)
+
+
 func before_each() -> void:
 	Waves.sea_scale = 1.0
 	Waves.sea_dir = Vector2(0, 1)
@@ -15,6 +19,7 @@ func before_each() -> void:
 
 func after_all() -> void:
 	before_each()
+	Waves.reset_backend()
 
 
 func _rand_p() -> Vector2:

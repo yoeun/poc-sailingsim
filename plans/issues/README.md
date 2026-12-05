@@ -98,7 +98,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 42 | [Cruise skills logbook rules](42-skills-logbook.md) | M8 ASA 103 skills | 34–41, 57 | todo |
 | 43 | [Region data format for more regions](43-region-format.md) | M9 Other locations | 14, 54 | todo |
 | 44 | [Second region: cold-water archipelago](44-second-region.md) | M9 Other locations | 43, 39 | todo |
-| 45 | [Ocean upgrade evaluation](45-ocean-upgrade.md) | M10 Ocean upgrade | 02 | doing |
+| 45 | [Ocean upgrade evaluation](45-ocean-upgrade.md) | M10 Ocean upgrade | 02, 32, 54, 68 | blocked |
 | 57 | [Learn framework, progress file, logbook screen](57-learn-framework.md) | M12 Learn mode | 08, 33, 51 | todo |
 | 58 | [Manual docking, slips and moorings](58-manual-docking.md) | M12 Learn mode | 06, 18, 65, 57 | todo |
 | 59 | [Crew command wheel](59-command-wheel.md) | M12 Learn mode | 57 | todo |

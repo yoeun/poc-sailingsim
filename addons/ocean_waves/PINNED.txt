@@ -1,0 +1,13 @@
+GodotOceanWaves by Ethan Truong (2Retr0), MIT licence (LICENSE in this folder).
+Source: https://github.com/2Retr0/GodotOceanWaves
+Pinned commit: a171446f8174348895aaafc426576c26261058b9 (2024-09-27, "Add cascade normal/displacement strength option")
+Vendored for ticket 45 (ocean upgrade evaluation).
+
+Files kept, unchanged:
+  render_context.gd              (assets/render_context.gd)
+  shaders/compute/*.glsl         (assets/shaders/compute/, the spectrum + FFT compute pipeline)
+
+Not vendored: the demo scene, imgui-godot, sky/audio assets, clipmap meshes, sea spray, and
+assets/water/*.gd (water/fft_ocean.gd drives the same compute pipeline with our wave clock,
+our depth and all cascades every frame). water/fft_ocean.gdshader is adapted from
+assets/shaders/spatial/water.gdshader (lighting model and bicubic normal filtering).
