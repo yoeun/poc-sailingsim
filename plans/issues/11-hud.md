@@ -68,7 +68,7 @@ func box_rect(name: StringName) -> Rect2 # for layout tests
   - **Collapse:** main DOWN → the Main box becomes a one-line pill "Main down · hold X to hoist" and the Reef box is hidden. Jib furled (furl 0) → "Jib · furled" pill with a Y chip.
   - At 125% and 150% text the Reef box merges into the Main box (a "Reef 0/2" line under Main's state) so the column fits 800 px.
 - **Wind rose** 184 px round: light face #e8f1f5, dark bezel #0b2233 8 px, red N badge on the rim (north), purple chevron badge on the rim toward the destination (hidden with none), true wind arrow (blue) and apparent wind arrow (amber) pointing in where each wind comes from, labels "TW 12.6 kn" and "AW 16.9 kn" in the lower face, a boat outline in the centre with the main (main colour) and jib (jib colour) as lines at their real angles. Boat-up or north-up follows the camera's view mode (ticket 09). Downwind the AW arrow shortens with AWS; when running (|TWA| > 165°) an amber gybe-danger wedge (±15°) shows dead astern. A light grey "no-go" wedge ±42° (best upwind TWA) at the wind.
-- **Caption** under the rose, 13 px semibold with a text shadow: point of sail and tack, from TWA: "In irons" (< 30°), "Close hauled" (< 60°), "Close reach" (< 80°), "Beam reach" (< 100°), "Broad reach" (< 150°), "Running" (≥ 150°), plus " · stbd tack" / " · port tack" (wind from starboard = starboard tack), or "Motoring · sails down".
+- **Caption** under the rose, 14 px semibold (the 14 px text minimum) with a text shadow: point of sail and tack, from TWA: "In irons" (< 30°), "Close hauled" (< 60°), "Close reach" (< 80°), "Beam reach" (< 100°), "Broad reach" (< 150°), "Running" (≥ 150°), plus " · stbd tack" / " · port tack" (wind from starboard = starboard tack), or "Motoring · sails down".
 
 **Top strip:**
 
@@ -115,6 +115,6 @@ Formatting tests: heel −14° → "14° P"; SOG 3.004 m/s (5.84 kn) shows "5.8"
 
 ## 10. Done when
 
-- [ ] Tests pass; the HUD in the running game matches the two reference images in layout, colours and type, except the slots later tickets fill.
-- [ ] All boxes update live: trim, reef, furl, collapse to pills, engine, anchor, auto-sail status.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#11 HUD frame and core boxes".
+- [x] Tests pass; the HUD in the running game matches the two reference images in layout, colours and type, except the slots later tickets fill.
+- [x] All boxes update live: trim, reef, furl, collapse to pills, engine, anchor, auto-sail status.
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#11 HUD frame and core boxes".

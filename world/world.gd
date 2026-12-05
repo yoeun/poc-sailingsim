@@ -1,6 +1,5 @@
 extends Node3D
-## Play scene. Owns and steps the wind, holds the player boat and the chase camera rig. Later
-## tickets add the HUD.
+## Play scene. Owns and steps the wind, holds the player boat, the chase camera rig and the HUD.
 
 const KN: float = 0.514444
 const START_WIND_FROM_DEG: float = 75.0  # tropical prevailing wind
@@ -13,6 +12,7 @@ const DEBUG_SEABED_DEPTH_M: float = 6.0  # F9: test anchorage, 6 m of sand every
 @onready var _ocean: Node3D = $Ocean
 @onready var _rig: CameraRig = $CameraRig
 @onready var _boat: PlayerBoat = $PlayerBoat
+@onready var _hud: Hud = $Hud
 
 
 func _ready() -> void:
@@ -26,6 +26,8 @@ func _ready() -> void:
 	)
 	_rig.target = _boat
 	_ocean.set("follow_target", _rig.look_target)
+	_hud.boat = _boat
+	_hud.rig = _rig
 
 
 func _physics_process(delta: float) -> void:

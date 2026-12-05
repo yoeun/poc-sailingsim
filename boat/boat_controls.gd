@@ -286,6 +286,11 @@ func reef_target() -> int:
 	return _reef_to if main_state == MainState.REEFING else reef
 
 
+## True while the jib is held aback (for the HUD's Jib box).
+func is_backed() -> bool:
+	return _backed
+
+
 # --- internal control paths ---
 
 

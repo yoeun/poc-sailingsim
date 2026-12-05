@@ -91,3 +91,57 @@ AUTO_HOLDING,Holding course
 AUTO_STOPPED,Stopped under engine
 AUTO_ANCHOR_FAILED,Couldn't set the anchor here
 AUTO_DEBUG_DEST,Debug destination: 1 nm upwind
+HUD_KN,kn
+HUD_VMG,VMG
+HUD_HEEL,Heel
+HUD_MAIN,Main
+HUD_REEF,Reef
+HUD_JIB,Jib
+HUD_DOWN_HOLD,down · hold
+HUD_TO_HOIST,to hoist
+HUD_FURLED,furled
+HUD_REEF_LINE,Reef %s
+HUD_REEF_N,Reef %d
+HUD_FULL_SAIL,Full sail
+HUD_HOISTING,Hoisting…
+HUD_LOWERING,Lowering…
+HUD_REEFING,Reefing…
+HUD_DRAWING,Drawing
+HUD_LUFFING,Luffing
+HUD_STALLED,Stalled
+HUD_BACKED,Backed
+HUD_POLED,Poled out
+HUD_MAIN_HAND,Main: hand
+HUD_JIB_HAND,Jib: hand
+HUD_SHEET_PCT,Sheet %d%%
+HUD_TW,TW %.1f kn
+HUD_AW,AW %.1f kn
+HUD_IN_IRONS,In irons
+HUD_CLOSE_HAULED,Close hauled
+HUD_CLOSE_REACH,Close reach
+HUD_BEAM_REACH,Beam reach
+HUD_BROAD_REACH,Broad reach
+HUD_RUNNING,Running
+HUD_STBD_TACK,stbd tack
+HUD_PORT_TACK,port tack
+HUD_MOTORING_SAILS_DOWN,Motoring · sails down
+HUD_MODE_CRUISE,CRUISE
+HUD_MODE_LEARN,LEARN
+HUD_AUTO,AUTO
+HUD_HAND_SAILING,Hand sailing
+HUD_BOAT_UP,Boat-up
+HUD_NORTH_UP,North-up
+HUD_ENGINE,Engine
+HUD_OFF,off
+HUD_START,start
+HUD_STARTING,Starting…
+HUD_AHEAD,Ahead %d%%
+HUD_ASTERN,Astern %d%%
+HUD_NEUTRAL,Neutral
+HUD_RPM_FUEL,%s rpm · %d L
+HUD_ANCHOR,Anchor
+HUD_ANCHOR_DROPPING,Dropping
+HUD_ANCHOR_SET,Set
+HUD_ANCHOR_RAISING,Raising
+HUD_ANCHOR_DRAGGING,Dragging!
+HUD_RODE,%d m of %d

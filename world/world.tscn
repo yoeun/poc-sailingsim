@@ -1,9 +1,10 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://world/world.gd" id="1_world"]
 [ext_resource type="PackedScene" path="res://world/ocean.tscn" id="2_ocean"]
 [ext_resource type="PackedScene" path="res://boat/player_boat.tscn" id="3_boat"]
 [ext_resource type="PackedScene" path="res://boat/camera_rig.tscn" id="4_rig"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="5_hud"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -25,3 +26,5 @@ shadow_enabled = true
 [node name="PlayerBoat" parent="." instance=ExtResource("3_boat")]
 
 [node name="CameraRig" parent="." instance=ExtResource("4_rig")]
+
+[node name="Hud" parent="." instance=ExtResource("5_hud")]
