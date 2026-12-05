@@ -12,6 +12,9 @@ const RNG_SQUALLS: int = 707
 var seed_text: String = "1234"
 var seed: int = 1234
 var mode: StringName = &"cruise"
+## Debug tools on (F2-F5 panels, T, the [ ] , . F8 F9 keys): OS.is_debug_build(). Tests set it
+## false to check that a release build creates none of them (ticket 67).
+var debug_build: bool = OS.is_debug_build()
 
 
 func _ready() -> void:

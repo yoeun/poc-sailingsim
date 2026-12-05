@@ -184,3 +184,10 @@ BOTTOM_CORAL,coral
 BOTTOM_ROCK,rock
 BOTTOM_WEED,weed
 BOTTOM_LAND,land
+DEBUG_WEATHER,Debug: weather
+DEBUG_TIME,Debug: time of day
+DEBUG_WIND_SPEED,Wind speed: %d kn
+DEBUG_WIND_DIR,Wind from: %03d°
+DEBUG_GUSTINESS,Gustiness: %.2f
+DEBUG_JUMP_TO,Jump to %s
+DEBUG_TIME_OF_DAY,Time of day: %s

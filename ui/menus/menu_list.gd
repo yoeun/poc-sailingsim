@@ -62,6 +62,39 @@ func add_toggle(id: StringName, text: String, value: bool, on_toggled: Callable)
 	return t
 
 
+## A labelled slider (left / right moves it); on_changed(float) is called on every change.
+func add_slider(
+	id: StringName,
+	text: String,
+	min_value: float,
+	max_value: float,
+	step: float,
+	value: float,
+	on_changed: Callable
+) -> HSlider:
+	var row := VBoxContainer.new()
+	row.name = String(id) + "Row"
+	row.add_theme_constant_override(&"separation", 2)
+	var l := Label.new()
+	l.name = "Label"
+	l.text = text
+	l.theme_type_variation = &"MenuText"
+	row.add_child(l)
+	var s := HSlider.new()
+	s.name = String(id)
+	s.min_value = min_value
+	s.max_value = max_value
+	s.step = step
+	s.value = value
+	s.custom_minimum_size = Vector2(0.0, ITEM_MIN_H * 0.6)
+	if on_changed.is_valid():
+		s.value_changed.connect(on_changed)
+	row.add_child(s)
+	add_child(row)
+	_add_item(id, s)
+	return s
+
+
 ## A line of text that cannot take focus.
 func add_text(text: String) -> Label:
 	var l := Label.new()

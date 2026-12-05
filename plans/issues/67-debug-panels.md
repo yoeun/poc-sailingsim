@@ -66,6 +66,6 @@ None.
 
 ## 10. Done when
 
-- [ ] Tests pass; F2, F3, F4, F5 and T work in a debug run; live edits change the boat's behaviour immediately; Save writes the `.tres`.
-- [ ] Nothing from `ui/debug/` is instanced when `OS.is_debug_build()` is false (check by forcing the flag in a test).
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#67 Debug panels F3, F4, F5 and debug menus".
+- [x] Tests pass; F2, F3, F4, F5 and T work in a debug run; live edits change the boat's behaviour immediately; Save writes the `.tres`.
+- [x] Nothing from `ui/debug/` is instanced when `OS.is_debug_build()` is false (check by forcing the flag in a test).
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#67 Debug panels F3, F4, F5 and debug menus".

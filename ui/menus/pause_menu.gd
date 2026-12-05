@@ -178,6 +178,11 @@ func open_quit_confirm(on_yes: Callable) -> void:
 	page.focus_item(&"no")
 
 
+## Shows page on top of the current one (B goes back); for pages other tickets build.
+func push_page(page: MenuList, title_key: String) -> void:
+	_push_page(page, title_key)
+
+
 func _push_page(page: MenuList, title_key: String) -> void:
 	if not _pages.is_empty():
 		var prev: MenuList = _pages.back()

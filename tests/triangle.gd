@@ -1,3 +1,4 @@
+class_name TriangleCourse
 extends Node
 ## The triangle course (ticket 12). With `-- --ci`: runs all four conditions headless, prints a
 ## summary line each and exits with 0 (all passed) or 1. Without: the 12 kn condition (or
@@ -13,12 +14,16 @@ const DOT_STEP_M: float = 25.0
 const DOT_SIZE_M: float = 0.5
 const BUOY_COLOR := Color(1.0, 0.85, 0.1)
 
+## Set by the F2 debug menu (ticket 67) before changing to this scene; kept for Reload world.
+## A --condition= argument wins over it.
+static var next_condition: String = ""
+
 var _buoys: Array[Node3D] = []
 
 
 func _ready() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
-	var condition: String = "12"
+	var condition: String = next_condition if next_condition != "" else "12"
 	for a: String in args:
 		if a.begins_with("--condition="):
 			condition = a.get_slice("=", 1).pad_zeros(2)

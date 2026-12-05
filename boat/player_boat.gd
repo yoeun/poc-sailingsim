@@ -127,16 +127,25 @@ func _on_command(name: StringName) -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not OS.is_debug_build():
+	if not Game.debug_build:
 		return
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo or key.keycode != KEY_F8:
+		return
+	toggle_debug_destination()
+	get_viewport().set_input_as_handled()
+
+
+## Debug (F8, F2 menu): sets an auto-sail destination 1 nm upwind, or clears it if the
+## debug destination is the current one.
+func toggle_debug_destination() -> void:
+	if autopilot.destination_id == &"debug" and autopilot.destination_kind != &"":
+		autopilot.clear_destination()
 		return
 	var from: float = autopilot.wind_from()
 	var dest: Vector2 = physics.pos + DEBUG_DEST_M * Vector2(sin(from), -cos(from))
 	autopilot.set_destination(dest, &"point", &"debug")
 	Events.message.emit(tr("AUTO_DEBUG_DEST"), &"info")
-	get_viewport().set_input_as_handled()
 
 
 func _process(_delta: float) -> void:

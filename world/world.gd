@@ -12,6 +12,8 @@ const DEBUG_SPEED_STEP_MPS: float = 1.0
 const DEBUG_DIR_STEP_DEG: float = 10.0
 const DEBUG_SEABED_DEPTH_M: float = 6.0  # F9: test anchorage, 6 m of sand everywhere
 const MAX_DELTA: float = 0.1  # a long frame never advances the simulation more than this
+## Debug panels (ticket 67), loaded by path so release builds can leave ui/debug/ out.
+const DEBUG_ROOT_SCENE := "res://ui/debug/debug_root.tscn"
 
 ## The region to sail in; empty = open water with no islands (headless course tests).
 @export_file("*.tres") var region_path: String = RegionLoader.DEFAULT_PATH
@@ -20,6 +22,9 @@ var region: RegionData  # null in open water
 var islands: Array[Island] = []
 var seabed_mesh: SeabedMesh
 var grounding: Grounding  # the boat's ground contact; runs inside physics.step (ticket 19)
+var debug_root: CanvasLayer  # F2-F5 panels (ticket 67); null unless Game.debug_build
+var sim_step_usec: int = 0  # wall-clock time of the last sim_step in play (F3 overlay only)
+var physics_ticks: int = 0  # sim_step calls from _physics_process so far (F3 overlay)
 
 @onready var _ocean: Node3D = $Ocean
 @onready var _rig: CameraRig = $CameraRig
@@ -45,6 +50,8 @@ func _ready() -> void:
 	_pause_menu.autopilot = _boat.autopilot
 	_birds.boat = _boat
 	_birds.setup(islands)
+	if Game.debug_build:
+		_add_debug_root()
 
 
 func _exit_tree() -> void:
@@ -77,7 +84,10 @@ func _load_region() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var t0: int = Time.get_ticks_usec()  # timing for the F3 overlay only
 	sim_step(minf(delta, MAX_DELTA))
+	sim_step_usec = Time.get_ticks_usec() - t0
+	physics_ticks += 1
 
 
 ## One simulation tick (1/60 s in play). The only place the simulation advances, so a headless
@@ -97,8 +107,25 @@ func boat() -> PlayerBoat:
 	return _boat
 
 
+func hud() -> Hud:
+	return _hud
+
+
+func pause_menu() -> PauseMenu:
+	return _pause_menu
+
+
+func _add_debug_root() -> void:
+	var ps := load(DEBUG_ROOT_SCENE) as PackedScene
+	if ps == null:
+		return
+	debug_root = ps.instantiate() as CanvasLayer
+	debug_root.set("world", self)
+	add_child(debug_root)
+
+
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not OS.is_debug_build():
+	if not Game.debug_build:
 		return
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
@@ -116,7 +143,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_PERIOD:
 			from += deg_to_rad(DEBUG_DIR_STEP_DEG)
 		KEY_F9:
-			_toggle_test_seabed()
+			set_test_seabed(not Seabed.depth_override.is_valid())
 			get_viewport().set_input_as_handled()
 			return
 		_:
@@ -125,10 +152,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
-## Debug: toggles a flat 6 m sand bottom everywhere (try the anchor anywhere; the region's
-## Seabed applies again when it is off).
-func _toggle_test_seabed() -> void:
-	if Seabed.depth_override.is_valid():
+## Debug (F9, F2 menu): a flat 6 m sand bottom everywhere when on (try the anchor anywhere);
+## off clears the override and the region's Seabed applies again.
+func set_test_seabed(on: bool) -> void:
+	if not on:
 		Seabed.depth_override = Callable()
 		Seabed.bottom_override = Callable()
 		print("Debug seabed off")
