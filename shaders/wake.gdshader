@@ -9,7 +9,7 @@ uniform sampler2D noise_tex : repeat_enable, filter_linear;
 uniform vec3 foam_color : source_color = vec3(0.95, 0.97, 0.98);
 uniform float noise_scale = 0.12; // texture repeats per metre
 uniform float scroll_speed = 0.04; // texture units per second
-uniform float edge_soft = 0.08; // breakup threshold softness (no hard popping edges)
+uniform float edge_soft = 0.2; // breakup threshold softness (no hard popping edges)
 uniform float cells = 6.0; // posterize steps: flat, low-poly looking patches
 
 void fragment() {
@@ -25,5 +25,5 @@ void fragment() {
 	float thr = mix(0.8, 0.35, a);
 	float foam = smoothstep(thr - edge_soft, thr + edge_soft, n * (0.6 + 0.4 * edge));
 	ALBEDO = foam_color;
-	ALPHA = clamp(0.9 * a * edge * (0.25 + 0.75 * foam), 0.0, 1.0);
+	ALPHA = clamp(0.75 * a * edge * (0.25 + 0.75 * foam), 0.0, 1.0);
 }

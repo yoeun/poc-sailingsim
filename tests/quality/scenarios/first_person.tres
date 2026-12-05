@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"first_person"
+course = &"script"
+script_path = "res://tests/quality/scripts/first_person.gd"
+requires_ticket = 33
+tickets = Array[int]([33])
+wind_kn = 12.0
+weather = &"partly_cloudy"
+duration_s = 80.0
+rubric = Array[String](["First person", "Overall"])
+stills = Array[Dictionary]([{"name": "fp_ahead", "camera": &"first_person", "t": 30.0, "settle_s": 6.0}, {"name": "fp_1", "camera": &"first_person_telltales", "hud": false, "t": 78.0, "settle_s": 6.0}, {"name": "fp_2", "camera": &"first_person_telltales", "hud": false, "t": 58.0, "settle_s": 6.0}, {"name": "fp_3", "camera": &"first_person_telltales", "hud": false, "t": 38.0, "settle_s": 6.0}])
+classify = {"fp_1": "over-trimmed", "fp_2": "under-trimmed", "fp_3": "right"}
+judge_notes = "12 kn close-hauled on starboard, seen from the helm (first person). 'fp_ahead' is the default look ahead. fp_1, fp_2 and fp_3 look at the jib's luff telltales (R3 held) with the jib in three different trims, in no particular order: right (both telltales stream aft), under-trimmed (sheet eased too far: the windward telltale lifts or spins, the luff may bubble) and over-trimmed (sheet too tight: the leeward telltale stalls, droops or spins). The leeward telltale is drawn faintly through the cloth."

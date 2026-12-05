@@ -9,3 +9,7 @@ plans/issues/ref/.readme_fix_tmp.py
 
 # export builds (ticket 31)
 build/
+
+# quality loop (ticket 68)
+tools/quality/.venv/
+__pycache__/

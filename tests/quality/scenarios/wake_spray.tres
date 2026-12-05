@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"wake_spray"
+course = &"script"
+script_path = "res://tests/quality/scripts/wake_spray.gd"
+requires_ticket = 27
+tickets = Array[int]([27])
+weather = &"cloudy"
+wind_kn = 20.0
+duration_s = 140.0
+rubric = Array[String](["Wake and spray", "Boat details", "Overall"])
+stills = Array[Dictionary]([{"name": "wake_side", "camera": &"side", "t": 55.0, "settle_s": 25.0}, {"name": "wake_top", "camera": &"top_down", "t": 58.0, "settle_s": 25.0}, {"name": "spray_side", "camera": &"side", "t": 125.0, "settle_s": 20.0}, {"name": "night", "camera": &"chase", "t": 135.0, "settle_s": 5.0, "game_time_h": 22.0}])
+clip_start_s = 100.0
+clip_s = 10.0
+clip_camera = &"bow"
+judge_notes = "'wake_side' and 'wake_top': flat calm, motoring at about 6 kn (the wake and bow wave should show clearly but calmly). 'spray_side' and the clip ('spray_bow', from ahead of the bow): 20 kn of wind, a beat in a sea of about 1.5 m, so spray should fly at the bow as it meets the waves. 'night' has the game clock at 22:00, but the day/night light arrives with ticket 14: it is still lit as day, so do not score its lighting."

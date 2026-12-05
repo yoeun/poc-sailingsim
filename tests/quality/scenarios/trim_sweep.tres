@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"trim_sweep"
+course = &"script"
+script_path = "res://tests/quality/scripts/trim_sweep.gd"
+requires_ticket = 12
+tickets = Array[int]([5])
+wind_kn = 12.0
+duration_s = 180.0
+stills = Array[Dictionary]([{"name": "trimmed", "camera": &"side", "t": 55.0, "settle_s": 20.0}, {"name": "over", "camera": &"side", "t": 115.0, "settle_s": 20.0}, {"name": "under", "camera": &"side", "t": 175.0, "settle_s": 20.0}])
+judge_notes = "12 kn true wind at TWA 60, seen from the windward side. 'trimmed': both sails at the right angle of attack; 'over': both sheeted 15 deg too tight (sails stalled, boat slower, more heel); 'under': both eased 15 deg too far (the sails luff and flog at the luff)."

@@ -7,3 +7,7 @@ script = ExtResource("1_sc")
 id = &"triangle_12"
 weather = &"partly_cloudy"
 wind_kn = 12.0
+requires_ticket = 12
+tickets = Array[int]([3, 4, 8])
+stills = Array[Dictionary]([{"name": "beat", "camera": &"chase", "at": "beat", "settle_s": 20.0}, {"name": "reach", "camera": &"side", "at": "leg2_mid", "settle_s": 20.0}, {"name": "leg3", "camera": &"top_down", "at": "leg3_mid", "settle_s": 20.0}])
+clip_at = "clip_jibe_m3"

@@ -171,7 +171,56 @@ This ticket's own gate: `tools/quality.sh` passes for every M1 scenario (`triang
 
 ## 10. Done when
 
-- [ ] `tools/quality.sh` works with and without the `claude` CLI available, writes the report, and returns the gate result.
-- [ ] Retro gates for every already-merged ticket with quality gates pass and the baseline is accepted.
-- [ ] Every later ticket's "Quality gates" section can be run with `tools/quality.sh --ticket NN`.
+- [x] `tools/quality.sh` works with and without the `claude` CLI available, writes the report, and returns the gate result.
+- [ ] Retro gates for every already-merged ticket with quality gates pass and the baseline is accepted. (Baseline accepted; the gates fail, see Blocked.)
+- [x] Every later ticket's "Quality gates" section can be run with `tools/quality.sh --ticket NN`.
 - [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#68 Automated quality loop".
+
+## Notes from the build
+
+- **Pieces.** `tools/quality.sh` sets up `tools/quality/.venv` (numpy, matplotlib, pillow, pytest), runs Godot `--import`, then `tools/quality/run.py`. Extra flags beyond section 4: `--only behaviour` (telemetry and metrics only, as ticket 19 asks), `--judge-dry-run` (prints each prompt and image list), `--reuse` (keeps the telemetry and renders already in `out/`, to iterate on metrics, checks or the judge). `scenario_runner.tscn -- --mode=describe` dumps every scenario, `quality_targets.tres` and a polar table to `out/` as JSON, so Python never parses `.tres`. Scenarios run when their `requires_ticket` is `done` or `doing` (a ticket's own gate runs while it is being built).
+- **Scenario fields added** beyond section 4: `clip_at` / `clip_offset_s` (clip start from a telemetry marker), `clip_s`, `clip_camera`, `rubric` (explicit rubric lines; empty = lines whose tickets meet `tickets`, plus Overall), `judge_notes`, `classify` (still -> label the judge must name blind; first_person), `env` (ocean_fft's `SAILSIM_WAVES=fft`). Still dictionaries also take `at` (a marker) + `offset`, `settle_s`, `hud: false`. Camera presets add `first_person` and `first_person_telltales` (R3 held).
+- **Markers.** The telemetry run writes named sim times (`tack_start`, `leg3_mid`, `d150`, ...) into `out/<id>.json`; the render run replays the same deterministic simulation (same seed, 1/60 s steps, script inputs before each step) and places stills at those markers. A still that starts before the current sim time restarts the run from t = 0. Scripts keep their own record of passed marks (`QualityScript.has_mark`), not the runner's, which already holds the telemetry run's.
+- **Settle time.** Section 5 says 3 s; the wake is laid in `_process` and a fast-forward jump leaves it 3 s long (or joined to pre-jump points), so stills of a moving boat use `settle_s` 10-25 (default stays 3).
+- **Z-fighting frame** is rendered with `Clock.paused` *and* the chase rig's `_process` off: the rig keeps easing toward its target otherwise and every edge "flickers" (0.8% of pixels on a plain chase still).
+- **Horizon check** (deviation from section 5): the centre 200 columns hold the boat, its sails, its wake and the HUD's event message pills, which won over the sky / sea edge on 40% of chase frames. `image_checks.horizon_row` takes the per-row median over two 200-column strips either side of the centre (x 340-540 and 740-940) and the largest step between the 30 rows above and below. 244 of 245 chase frames then sit in the band.
+- **chase_low** (pitch 0.1) looked *up* at `LOOK_HEIGHT` 3 m from about 1.5 m, putting the horizon at y 570 (band 250-500). `CameraRig._place` now never looks up: the look point drops to the camera's height. No effect at the default pitch.
+- **Judge.** `claude -p` with `--allowedTools Read`, about 15-40 s and $0.10-0.30 per scenario. The judge sometimes repeats the line's text in `"line"`; the parser matches the name before the colon, and the prompt names the allowed values.
+- **Targets measured like ticket 04's unit tests** (`tests/test_boat_physics.gd`): tack "bow through the wind" = helm over until TWA changes sign; loss on SOG; back to 90% counted from the end of the turn (heading within 5 deg of the new course); the scripted tack sails close-hauled at TWA 43 as test_tack does. `heel_upwind_16`: auto-sail reefs the 18 kn run 6 s in (reef1_kn 16), before any close-hauled sailing, so the metric fits heel = a + b TWS^2 over every full-sail close-hauled row (the 12 kn gusts reach 16-17 kn) and reads it at 16 kn.
+- **harbor_visit** uses Palm Cay: Port Calder at the origin is type MARINA (ticket 66), not HARBOR. Auto-sail cannot finish a dock approach before ticket 23 (it circles about 120 m off the T-head), so at 150 m the script drops the sails and motors in to the approach point. **region_tour** sails deep-water waypoints with the wind from 220 deg so every leg is a reach or a run; **birds** teleports the boat from Palm Cay's dock to Little Cay and motors along its shore.
+- **F-key / engine report (67).** Not reproducible: synthetic F2-F5 `InputEventKey`s with only `keycode`, only `physical_keycode`, only `key_label`, or none set match no InputMap action, and the motor stayed OFF for 6 s in the play scene after F3/F5 presses. Every action key is bound by `physical_keycode` and `InputEventKey.action_match` compares that field only. The only other callers of `Motor.cmd_toggle` are auto-sail (`_engine_on`: irons recovery, hoisting, raising and approaching the anchor) and the M key, so the "Starting" was most likely auto-sail. The runner now forces `Clock.paused = false` before every step, because a paused World (pause menu, lost controller, help overlay) hung one render run.
+- **Tuning and fixes made in the fix rounds.** `BoatConfig.main_ce_x_m` -1.4 -> -2.1 (weather helm at 15 deg heel was 1.1 deg, now 2.8; the 12 kn upwind legs went from -12% to -9% of the polar; every GUT test still passes). `ocean.gdshader`: the hard 25% white crest cut became a soft 0-14% lift, and ROUGHNESS 0.08 / SPECULAR 0.5 -> 0.4 / 0.3 (the judge flagged "pasted-on decal" crests and "blown-out white triangles"; both complaints are gone). `wake.gdshader`: `edge_soft` 0.08 -> 0.2, opacity 0.9 -> 0.75. Tried and reverted: `added_mass_surge` 0.9-1.3 (standstill 30 s, tack loss down, but test_tack's recovery goes to 31 s), `windage_front_m2` 3-4 (tack loss 35%, coast 30 s, but test_irons, test_anchor and the backed-jib test fail), `gz_scale` 0.74-0.76 and `AutoConfig.reef2_kn` 21 (heel_max under 30, but triangle_18 then misses its lap time).
+- **Baseline accepted** (`tools/quality.sh --accept`, 640 px JPEG stills, metrics and scores) from the last run of each scenario although the gate fails, so later tickets compare against something; Yoeun's milestone review decides whether it stands.
+
+## Blocked
+
+`tools/quality.sh` works end to end (with and without the `claude` CLI, `--ticket NN`, `--accept`, the report; the pytest suite runs in `tools/check.sh`), but the gate does not pass after the fix rounds (round 1 = the full run, rounds 2-3 on triangle_12, wake_spray, standstill). What fails, per scenario (last run, judge model claude-sonnet-5-5):
+
+| scenario | behaviour targets failing | image checks | judge (min 3 per line, ticket average 4) |
+| --- | --- | --- | --- |
+| triangle_06 (known issue) | polar_match_06 -38% | 1207/1207 | Water 2, Wind 3, Boat motion 3, Overall 3 |
+| triangle_12 | none (8/8) | 1204/1207 (3 clip frames: horizon) | Water 2, Wind 3, Boat motion 3, Overall 2 |
+| triangle_18 | polar_match_18 +11.5%, heel_max 32 deg | 1207/1207 | Water 2, Wind 3, Boat motion 3, Overall 3 |
+| triangle_23 (known issue) | none measured (stalls in irons at 18 min, so no reach / leg 3 / jibe shots) | 3/3 | Water 3, Wind 2, Boat motion 2, Overall 3 |
+| tack_jibe | tack_heading 82 deg, coast 23 s | 1205/1205 | Water 3, Boat motion 3, Sails 3, Overall 3 |
+| standstill | accel 27.8 s | 6/6 | Water 3, Boat motion 3, Overall 3 |
+| trim_sweep | trim_loss_under 86% | 6/6 | Sails 3, Overall 3 |
+| turning_circle | none (3/3) | 2/2 | Overall 3 |
+| flat_calm | none (3/3) | 1206/1206 | Water 3, Boat motion 4, Overall 3 |
+| harbor_visit (18) | - | 15/15 | Water 3, Overall 4 |
+| wake_spray (27) | - | 309/309 | Wake and spray 2, Boat details 3, Overall 3 |
+| birds (28) | - | 906/906 | Wildlife 2, Overall 3 |
+| first_person (33) | - | 8/8 | First person 2, Overall 3; classification 3/3 right |
+| region_tour (54) | - | 14/14 | Water 3, Overall 3 |
+
+Passing everywhere: gust_factor 1.26, gust_interval 41 s, wind_shift 5.9 deg, polar_match_12, heel_upwind_10 9.4, heel_upwind_16 18.8, leeway 4.4, helm 2.8, tack_turn 4.7 s, tack_loss 39%, tack_recover 29 s, trim_loss_over 22%, flog 0 s, motor_speed 5.9 kn, turn_circle 19.7 m, motor_stop 22 m, roll_period 4.6 s, pitch_period 2.1 s, bobbing 0.07 m, grounding_events 0 on all four courses.
+
+Why they need more than knobs (for the planning thread to turn into fix tickets):
+
+- **Rubric averages** are 2-3 almost everywhere; no ticket reaches 4. The judge's repeated reasons: the wake is a blotchy, posterized ribbon that wave facets cut into chunks (27); an aliased, shimmering band of far ocean at the horizon (02); dithered shadow and sail edges; the flag is a stiff block and the Windex too small to read the wind (05/27); spray at 20 kn is a few square specks (27); birds are a few dots, followers did not show over the stern in the clip (28); the first-person telltale view is a washed-out sail filling the screen with tiny telltales (33). These are art passes on tickets 02, 27, 28, 33, not knob changes.
+- **trim_loss_under** vs **coast** contradict each other in the current sail model: under-trimming by 15 deg from AoA 15 puts the boom at AoA 0, where `SailCoeffs` gives C_L = 0 (the boat nearly stops, 86% loss), and a fully eased sheet also weathervanes the boom to AoA 0. A 10-30% loss needs lift at AoA 0, which would keep the "luffing" boat sailing in the coast test. Fix: model camber (a negative zero-lift angle) so a sheeted sail at AoA 0 still draws and a free sail feathers to zero lift: a ticket 05 change.
+- **coast** (12 kn, TWA 35, sheets eased) stops in 23 s: windage (5 m^2 front) and flogging-sail drag at 15 kn apparent take about 400 N. Ticket 04's own test_coasting (8 kn, TWA 45) passes; at 12 kn only an unphysical added mass or windage below test_irons' needs gets 40 s. Either the target is meant for lighter air (then 68's tack_jibe should coast in 8 kn), or windage needs another look with test_irons and test_anchor.
+- **tack_heading** 82 deg: the polar's best beat angle at 12 kn is 42 deg (`Polars.BEAT_TWA`) and the scenario sails 43 deg as test_tack does, so the heading change is 2 x 43 minus the wind's shifts = 82-86. 85-100 needs beat angles of 43-50 deg in `Polars` (and test_tack passes at 86 only because its wind is steady). The polar or the target needs a decision.
+- **accel** 27.8 s: test_standstill (steady wind) gives 34 s; the scenario's partly-cloudy gusts speed it up. `added_mass_surge` 0.9 fixes it but breaks test_tack's recovery time.
+- **triangle_18**: heel_max 32 deg and polar_match_18 +11.5% move with every knob change by +-1.5 (gust timing); more reefing (reef2_kn 21) makes the boat miss its lap time. Needs auto-sail reef/ease rules for gusts (ticket 08).
+- **triangle_06 / triangle_23** stay known issues as ticket 12 described (light-air speed -38%; the storm beat stalls in irons).

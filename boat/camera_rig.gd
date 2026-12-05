@@ -275,5 +275,9 @@ func _place(delta: float) -> void:
 	var floor_y: float = Waves.height(Vector2(cp.x, cp.z)) + WATER_CLEARANCE
 	if cp.y < floor_y:
 		camera.global_position = Vector3(cp.x, floor_y, cp.z)
-	camera.look_at(global_position + Vector3(0.0, LOOK_HEIGHT, 0.0), Vector3.UP)
+	# Never look up at the boat: low and close (MIN_PITCH) the look point comes down to the
+	# camera's height, so the horizon stays near mid-screen instead of dropping to the bottom
+	# fifth (ticket 68's horizon check on the chase_low preset).
+	var look_h: float = minf(LOOK_HEIGHT, camera.global_position.y - global_position.y)
+	camera.look_at(global_position + Vector3(0.0, maxf(look_h, 0.0), 0.0), Vector3.UP)
 	look_target.position = Vector3.ZERO

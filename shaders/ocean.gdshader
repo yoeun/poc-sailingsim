@@ -159,13 +159,16 @@ void fragment() {
 	float fresnel = pow(1.0 - clamp(dot(n, VIEW), 0.0, 1.0), 5.0);
 	col = mix(col, sky_color, 0.3 * fresnel);
 	float amp_sum = wave_amp[0] + wave_amp[1] + wave_amp[2] + wave_amp[3];
-	if (!far && amp_sum > 0.0 && v_height > 0.7 * amp_sum) {
-		col = mix(col, vec3(1.0), 0.25);
+	// Crests lighten softly (ticket 68: a hard 25% white cut at 0.7 x the amplitude sum drew
+	// flat pale shapes that read as pasted-on decals, not foam).
+	if (!far && amp_sum > 0.0) {
+		col = mix(col, vec3(1.0), 0.14 * smoothstep(0.55, 0.9, v_height / amp_sum));
 	}
 	ALBEDO = col;
 	// Clear shallow water shows the sea floor (SeabedMesh); deep water stays opaque.
 	float alpha = clamp(1.0 - exp(-max(depth, 0.0) / visibility_m), 0.35, 1.0);
 	ALPHA = mix(alpha, 1.0, smoothstep(20.0, 30.0, depth));
-	ROUGHNESS = 0.08;
-	SPECULAR = 0.5;
+	// 0.08 / 0.5 mirrored the sun off single flat facets as hard white triangles (ticket 68).
+	ROUGHNESS = 0.4;
+	SPECULAR = 0.3;
 }

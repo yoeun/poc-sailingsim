@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"tack_jibe"
+course = &"script"
+script_path = "res://tests/quality/scripts/tack_jibe.gd"
+requires_ticket = 12
+tickets = Array[int]([4, 5])
+stills = Array[Dictionary]([{"name": "tack", "camera": &"chase", "at": "tack_start", "offset": 3.0, "settle_s": 20.0}, {"name": "jibe", "camera": &"bow", "at": "jibe_start", "offset": 4.0, "settle_s": 20.0}])
+clip_at = "tack_start"
+clip_offset_s = -2.0
+judge_notes = "12 kn true wind. 'tack' is 3 s into a tack (rudder hard over); 'jibe' is 4 s into a jibe, seen from ahead of the bow looking aft. The clip follows the tack from 2 s before it starts."

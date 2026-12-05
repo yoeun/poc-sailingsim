@@ -1,6 +1,7 @@
 class_name Scenario
 extends Resource
-## One headless test scenario (ticket 12; ticket 68's quality loop reads the same files).
+## One quality scenario (ticket 12 made the triangle ones; ticket 68's quality loop runs them
+## all through tests/quality/scenario_runner.tscn and tools/quality.sh).
 
 @export var id: StringName
 @export var seed: String = "1234"
@@ -8,10 +9,33 @@ extends Resource
 @export var wind_kn: float = 12.0
 @export var wind_from_deg: float = 0.0
 @export var time_of_day_h: float = 10.0
+## &"triangle" (ticket 12's course, TriangleRun) or &"script" (script_path drives the run).
 @export var course: StringName = &"triangle"
 @export var laps: int = 3
-@export var duration_s: float = 0.0  # 0 = until the laps are done
-@export var stills: Array[Dictionary] = []  # ticket 68
+@export var duration_s: float = 0.0  # 0 = until the laps are done (script: until it says done)
+## Each still: { name: String, t: float (sim s) or at: String (a marker the telemetry run
+## wrote), camera: StringName (&"chase", &"chase_low", &"top_down", &"side", &"bow",
+## &"first_person", &"first_person_telltales"), game_time_h: float (optional), settle_s: float
+## (optional, default 3), hud: bool (optional, default true; false hides the HUD) }.
+@export var stills: Array[Dictionary] = []
 ## Non-empty: a known shortfall (ticket 12 notes). Its failures are printed but do not fail
 ## the --ci run; clear it once the tuning makes the scenario pass.
 @export var known_issue: String = ""
+## Ticket 68: skipped (reported "not yet") until that ticket's status is done in the README.
+@export var requires_ticket: int = 0
+@export_file("*.gd") var script_path: String = ""  # scripted inputs; empty = auto-sail course
+@export var clip_start_s: float = -1.0  # -1 = no clip; the clip is clip_s at 30 fps
+@export var clip_at: String = ""  # instead of clip_start_s: a marker from the telemetry run
+@export var clip_offset_s: float = 0.0  # added to the clip_at marker
+@export var clip_s: float = 20.0
+@export var clip_camera: StringName = &"chase"
+@export var tickets: Array[int] = []  # tickets whose targets and rubric lines this measures
+## Rubric headings to score; empty = every line whose tickets meet `tickets`, plus Overall.
+@export var rubric: Array[String] = []
+## Extra text for the judge (what the stills show, classification tasks).
+@export_multiline var judge_notes: String = ""
+## Stills the judge must classify without seeing their labels: still name -> right label
+## (first_person: the three jib trims). Every one must be right for the gate.
+@export var classify: Dictionary = {}
+## Environment variables for both runs, e.g. SAILSIM_WAVES=fft (ticket 45's ocean_fft).
+@export var env: Dictionary = {}

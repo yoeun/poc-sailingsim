@@ -28,6 +28,17 @@ const COLUMNS := [
 	"grounded",
 	"penetration_m",
 	"hull_damage",
+	# ticket 68: quality metrics
+	"wind_from_deg",
+	"leeway_deg",
+	"yaw_rate_dps",
+	"main_aoa_deg",
+	"jib_aoa_deg",
+	"main_luff",
+	"jib_luff",
+	"heave_m",
+	"water_h_m",
+	"throttle",
 ]
 const PERIOD_S: float = 0.1
 const KN: float = 0.514444
@@ -83,8 +94,24 @@ func sample(world: Node) -> void:
 		"1" if g != null and g.is_grounded() else "0",
 		"%.3f" % (g.penetration if g != null else 0.0),
 		"%.2f" % p.hull_damage,
+		"%.1f" % rad_to_deg(Wind.main.speed_from_at(p.pos).y),
+		"%.2f" % rad_to_deg(p.leeway),
+		"%.2f" % rad_to_deg(p.yaw_rate),
+		"%.2f" % rad_to_deg(p.main_aoa),
+		"%.2f" % rad_to_deg(p.jib_aoa),
+		"1" if p.main_luffing else "0",
+		"1" if p.jib_luffing else "0",
+		"%.3f" % p.vis_height if p.visuals else "",
+		"%.3f" % Waves.height(p.pos),
+		"%.3f" % _throttle(boat),
 	]
 	_file.store_line(",".join(row))
+
+
+static func _throttle(boat: PlayerBoat) -> float:
+	if boat.motor == null or boat.motor.state != Motor.State.RUNNING:
+		return 0.0
+	return boat.motor.throttle
 
 
 func close() -> void:

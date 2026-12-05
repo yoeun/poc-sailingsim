@@ -1,0 +1,544 @@
+"""Behaviour metrics for the quality loop (ticket 68).
+
+Each metric reads the telemetry CSV (10 Hz, tests/helpers/telemetry.gd columns) and the JSON
+summary a scenario run wrote into tests/quality/out/, and returns one number (or None when the
+data needed is missing). evaluate() checks every target of quality_targets.tres.
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+import math
+import os
+from dataclasses import dataclass, field
+
+import numpy as np
+
+KN = 0.514444
+BOAT_LENGTH_M = 9.75
+
+
+@dataclass
+class Run:
+    """One scenario's telemetry: columns as float arrays (blank cells are NaN) and the JSON."""
+
+    id: str
+    cols: dict = field(default_factory=dict)
+    info: dict = field(default_factory=dict)
+
+    def __getitem__(self, name: str) -> np.ndarray:
+        return self.cols[name]
+
+    def has(self, name: str) -> bool:
+        return name in self.cols and np.isfinite(self.cols[name]).any()
+
+    @property
+    def t(self) -> np.ndarray:
+        return self.cols["t"]
+
+    def marker(self, name: str) -> float | None:
+        m = self.info.get("markers", {})
+        return float(m[name]) if name in m else None
+
+    def window(self, t0: float, t1: float) -> np.ndarray:
+        return (self.t >= t0) & (self.t < t1)
+
+
+def read_csv(path: str) -> dict:
+    cols: dict[str, list] = {}
+    with open(path, newline="") as f:
+        reader = csv.DictReader(f)
+        for name in reader.fieldnames or []:
+            cols[name] = []
+        for row in reader:
+            for k, v in row.items():
+                try:
+                    cols[k].append(float(v))
+                except (TypeError, ValueError):
+                    cols[k].append(math.nan)
+    return {k: np.asarray(v, dtype=float) for k, v in cols.items()}
+
+
+def load_run(out_dir: str, scenario: str) -> Run | None:
+    csv_path = os.path.join(out_dir, scenario + ".csv")
+    json_path = os.path.join(out_dir, scenario + ".json")
+    if not os.path.exists(csv_path):
+        return None
+    info = {}
+    if os.path.exists(json_path):
+        with open(json_path) as f:
+            info = json.load(f)
+    return Run(scenario, read_csv(csv_path), info)
+
+
+# --- signal helpers ---
+
+
+def rolling_mean(x: np.ndarray, n: int) -> np.ndarray:
+    """Trailing mean over n samples (the first n - 1 use what there is)."""
+    if n <= 1 or len(x) == 0:
+        return x.copy()
+    c = np.cumsum(np.insert(x, 0, 0.0))
+    out = np.empty_like(x)
+    for i in range(len(x)):
+        lo = max(0, i + 1 - n)
+        out[i] = (c[i + 1] - c[lo]) / (i + 1 - lo)
+    return out
+
+
+def zero_crossing_period(t: np.ndarray, x: np.ndarray, max_crossings: int = 6) -> float | None:
+    """Period from the first zero crossings of x (linear interpolation): 2 x mean half-period."""
+    s = np.sign(x)
+    times = []
+    for i in range(1, len(x)):
+        if s[i - 1] != 0 and s[i] != 0 and s[i] != s[i - 1]:
+            f = x[i - 1] / (x[i - 1] - x[i])
+            times.append(t[i - 1] + f * (t[i] - t[i - 1]))
+            if len(times) >= max_crossings:
+                break
+    if len(times) < 3:
+        return None
+    return float(2.0 * np.mean(np.diff(times)))
+
+
+def unwrap_deg(a: np.ndarray) -> np.ndarray:
+    return np.degrees(np.unwrap(np.radians(a)))
+
+
+def circle_diameter(x: np.ndarray, z: np.ndarray) -> float | None:
+    """Least-squares (Kasa) circle fit; the diameter in metres."""
+    if len(x) < 10:
+        return None
+    a = np.column_stack([x, z, np.ones_like(x)])
+    b = x * x + z * z
+    sol, *_ = np.linalg.lstsq(a, b, rcond=None)
+    cx, cz = sol[0] / 2.0, sol[1] / 2.0
+    r = math.sqrt(max(sol[2] + cx * cx + cz * cz, 0.0))
+    return 2.0 * r
+
+
+def close_hauled_mask(r: Run, full_sail: bool = True) -> np.ndarray:
+    """Steady close-hauled rows: |TWA| 30-55, not turning, no reef change, sails set."""
+    twa = np.abs(r["twa_deg"])
+    m = (twa > 30.0) & (twa < 55.0) & (np.abs(r["yaw_rate_dps"]) < 1.5) & (r["stw_kn"] > 1.0)
+    if full_sail:
+        m &= (r["reef"] == 0) & (r["furl"] >= 0.98)
+    # Not within 30 s after a tack (still accelerating, heel overshoots).
+    for tt in tack_times(r):
+        m &= ~((r.t >= tt - 2.0) & (r.t < tt + 30.0))
+    return m
+
+
+def tack_times(r: Run) -> list[float]:
+    if "tack_t" in r.info:
+        return [float(x) for x in r.info["tack_t"]]
+    return [float(e["t"]) for e in r.info.get("tack_events", [])]
+
+
+# --- metrics: name -> fn(runs, scenario) ---
+
+
+def m_gust_factor(runs: dict, sc: str) -> float | None:
+    r = runs.get(sc)
+    if r is None:
+        return None
+    tws = r["tws_kn"]
+    s3 = rolling_mean(tws, 30)
+    ratios = []
+    for t0 in np.arange(r.t[0], r.t[-1] - 599.0, 600.0):
+        w = r.window(t0, t0 + 600.0)
+        if w.sum() < 5000:
+            continue
+        ratios.append(float(s3[w].max() / tws[w].mean()))
+    return float(np.mean(ratios)) if ratios else None
+
+
+def gust_count(t: np.ndarray, tws: np.ndarray) -> tuple[int, float]:
+    s3 = rolling_mean(tws, 30)
+    count, span = 0, 0.0
+    for t0 in np.arange(t[0], t[-1] - 599.0, 600.0):
+        w = (t >= t0) & (t < t0 + 600.0)
+        mean = tws[w].mean()
+        on = False
+        for v in s3[w]:
+            if not on and v > 1.12 * mean:
+                on = True
+                count += 1
+            elif on and v < 1.05 * mean:
+                on = False
+        span += 600.0
+    return count, span
+
+
+def m_gust_interval(runs: dict, sc: str) -> float | None:
+    r = runs.get(sc)
+    if r is None:
+        return None
+    count, span = gust_count(r.t, r["tws_kn"])
+    if span <= 0.0:
+        return None
+    return span / count if count > 0 else float("inf")
+
+
+def m_wind_shift(runs: dict, sc: str) -> float | None:
+    r = runs.get(sc)
+    if r is None or not r.has("wind_from_deg"):
+        return None
+    d60 = rolling_mean(unwrap_deg(r["wind_from_deg"]), 600)
+    swings = []
+    for t0 in np.arange(r.t[0] + 60.0, r.t[-1] - 179.0, 60.0):
+        w = r.window(t0, t0 + 180.0)
+        if w.sum() > 100:
+            swings.append(float(d60[w].max() - d60[w].min()))
+    return float(np.mean(swings)) if swings else None
+
+
+def m_polar_match(runs: dict, sc: str) -> float | None:
+    r = runs.get(sc)
+    if r is None:
+        return None
+    legs = r.info.get("legs", [])
+    if not legs:
+        return None
+    worst = 0.0
+    for leg in legs:
+        polar = float(leg["polar_kn"])
+        if polar <= 0:
+            continue
+        dev = 100.0 * (float(leg["mean_stw_kn"]) / polar - 1.0)
+        if abs(dev) > abs(worst):
+            worst = dev
+    return worst
+
+
+def _heel_point(rs: list) -> tuple[float, float] | None:
+    """(mean TWS kn, mean |heel| deg) over the steady close-hauled full-sail rows of the runs."""
+    tws, heel = [], []
+    for r in rs:
+        if r is None:
+            continue
+        m = close_hauled_mask(r)
+        if r.id == "triangle_18":
+            first_reef = np.argmax(r["reef"] > 0) if (r["reef"] > 0).any() else len(r.t)
+            m &= np.arange(len(r.t)) < first_reef
+        tws.extend(r["tws_kn"][m])
+        heel.extend(np.abs(r["heel_deg"][m]))
+    if len(tws) < 50:
+        return None
+    return float(np.mean(tws)), float(np.mean(heel))
+
+
+def _interp(p0: tuple, p1: tuple, x: float) -> float | None:
+    if p0 is None or p1 is None or abs(p1[0] - p0[0]) < 0.5:
+        return None
+    return p0[1] + (p1[1] - p0[1]) * (x - p0[0]) / (p1[0] - p0[0])
+
+
+def m_heel_upwind_10(runs: dict, sc: str) -> float | None:
+    p6 = _heel_point([runs.get("triangle_06")])
+    p12 = _heel_point([runs.get("triangle_12"), runs.get("tack_jibe")])
+    return _interp(p6, p12, 10.0)
+
+
+def m_heel_upwind_16(runs: dict, sc: str) -> float | None:
+    """Close-hauled full-sail heel at 16 kn. Auto-sail reefs the 18 kn run 6 s in (reef1_kn
+    16), before any steady close-hauled sailing, so the rows come from every full-sail
+    close-hauled stretch (triangle_12 and tack_jibe, whose gusts reach 16-17 kn, plus any
+    pre-reef triangle_18 rows): heel fitted as a + b x TWS^2 (heeling moment ~ wind^2) and
+    read at 16 kn. None when the fit has no samples above 15 kn."""
+    tws, heel = [], []
+    for s in ("triangle_12", "tack_jibe", "triangle_18"):
+        r = runs.get(s)
+        if r is None:
+            continue
+        m = close_hauled_mask(r)
+        if s == "triangle_18":
+            first_reef = np.argmax(r["reef"] > 0) if (r["reef"] > 0).any() else len(r.t)
+            m &= np.arange(len(r.t)) < first_reef
+        # 3 s means: the heel answers a gust within a roll period.
+        tws.extend(rolling_mean(r["tws_kn"], 30)[m])
+        heel.extend(np.abs(r["heel_deg"])[m])
+    tws, heel = np.asarray(tws), np.asarray(heel)
+    if len(tws) < 200 or (tws > 15.0).sum() < 20:
+        return None
+    b, a = np.polyfit(tws * tws, heel, 1)
+    return float(a + b * 16.0 * 16.0)
+
+
+def m_heel_max(runs: dict, sc: str) -> float | None:
+    vals = []
+    for s in ("triangle_12", "triangle_18", "triangle_23"):
+        r = runs.get(s)
+        if r is not None:
+            vals.append(float(np.nanmax(np.abs(r["heel_deg"]))))
+    return max(vals) if vals else None
+
+
+def m_accel(runs: dict, sc: str) -> float | None:
+    r = runs.get(sc)
+    if r is None or "polar" not in runs:
+        return None
+    w = r.window(60.0, 120.0)
+    tws = float(r["tws_kn"][w].mean())
+    target = 0.9 * polar_speed(runs["polar"], tws, float(r.info.get("twa_deg", 90.0)))
+    hit = np.nonzero(r["stw_kn"] >= target)[0]
+    return float(r.t[hit[0]] - r.t[0]) if len(hit) else None
+
+
+def polar_speed(polar: dict, tws: float, twa: float) -> float:
+    """Polar boat speed (kn), bilinear in the describe table (TWS rows, TWA every 2 deg)."""
+    keys = sorted(polar, key=float)
+    xs = [float(k) for k in keys]
+    vals = [float(np.interp(abs(twa), polar[k]["twa"], polar[k]["kn"])) for k in keys]
+    return float(np.interp(tws, xs, vals))
+
+
+def _tack(r: Run) -> dict | None:
+    """Ticket 04's tack measures (tests/test_boat_physics.gd test_tack): bow through the wind =
+    helm over to TWA changing sign; loss = lowest SOG vs the 10 s before; back to 90% of that
+    SOG counted from the end of the turn (heading within 5 deg of the new course); heading
+    change between steady close-hauled before and 20-40 s after the turn."""
+    t0 = r.marker("tack_start")
+    t_end = r.marker("turn_end")
+    if t0 is None or t_end is None:
+        return None
+    before = r.window(t0 - 10.0, t0)
+    v0 = float(r["sog_kn"][before].mean())
+    after = r.window(t0, t0 + 40.0)
+    sign0 = np.sign(np.mean(r["twa_deg"][before]))
+    flip = np.nonzero(after & (np.sign(r["twa_deg"]) != sign0))[0]
+    turn = float(r.t[flip[0]] - t0) if len(flip) else None
+    low = float(r["sog_kn"][after].min())
+    back_rows = np.nonzero((r.t >= t_end) & (r["sog_kn"] >= 0.9 * v0))[0]
+    recover = float(r.t[back_rows[0]] - t_end) if len(back_rows) else None
+    hd = unwrap_deg(r["heading_deg"])
+    steady = r.window(t_end + 20.0, t_end + 40.0)
+    heading = abs(float(np.mean(hd[steady])) - float(np.mean(hd[before]))) if steady.any() else None
+    return {"turn": turn, "loss": 100.0 * (1.0 - low / v0), "recover": recover, "heading": heading}
+
+
+def m_tack_turn(runs: dict, sc: str) -> float | None:
+    r = runs.get(sc)
+    k = _tack(r) if r else None
+    return k["turn"] if k else None
+
+
+def m_tack_loss(runs: dict, sc: str) -> float | None:
+    r = runs.get(sc)
+    k = _tack(r) if r else None
+    return k["loss"] if k else None
+
+
+def m_tack_recover(runs: dict, sc: str) -> float | None:
+    r = runs.get(sc)
+    k = _tack(r) if r else None
+    return k["recover"] if k else None
+
+
+def m_tack_heading(runs: dict, sc: str) -> float | None:
+    r = runs.get(sc)
+    k = _tack(r) if r else None
+    return k["heading"] if k else None
+
+
+def m_coast(runs: dict, sc: str) -> float | None:
+    r = runs.get(sc)
+    if r is None or r.marker("coast_start") is None:
+        return None
+    w = r.t >= r.marker("coast_start")
+    t, v = r.t[w], r["stw_kn"][w]
+    start = np.nonzero(v <= 6.0)[0]
+    if not len(start):
+        return None
+    end = np.nonzero(v[start[0] :] < 2.0)[0]
+    if not len(end):
+        return None
+    return float(t[start[0] + end[0]] - t[start[0]])
+
+
+def m_leeway(runs: dict, sc: str) -> float | None:
+    r = runs.get(sc)
+    if r is None:
+        return None
+    m = close_hauled_mask(r, full_sail=False)
+    return float(np.mean(np.abs(r["leeway_deg"][m]))) if m.sum() > 50 else None
+
+
+def m_helm(runs: dict, sc: str) -> float | None:
+    r = runs.get(sc)
+    if r is None:
+        return None
+    heel = np.abs(r["heel_deg"])
+    m = close_hauled_mask(r, full_sail=False) & (heel >= 12.0) & (heel <= 18.0)
+    return float(np.mean(np.abs(r["rudder_deg"][m]))) if m.sum() > 50 else None
+
+
+def _phase_speed(r: Run, t0: float, t1: float) -> float:
+    return float(r["stw_kn"][r.window(t1 - 20.0, t1)].mean())
+
+
+def _trim_loss(r: Run, phase: str) -> float | None:
+    a, b, c = r.marker("trimmed"), r.marker("over"), r.marker("under")
+    if None in (a, b, c):
+        return None
+    ps = float(r.info.get("phase_s", 60.0))
+    v_trim = _phase_speed(r, a, b)
+    v = _phase_speed(r, b, c) if phase == "over" else _phase_speed(r, c, c + ps)
+    return 100.0 * (1.0 - v / v_trim)
+
+
+def m_trim_loss_over(runs: dict, sc: str) -> float | None:
+    r = runs.get(sc)
+    return _trim_loss(r, "over") if r else None
+
+
+def m_trim_loss_under(runs: dict, sc: str) -> float | None:
+    r = runs.get(sc)
+    return _trim_loss(r, "under") if r else None
+
+
+def m_flog(runs: dict, sc: str) -> float | None:
+    """Worst delay from a sail's AoA going under 4 deg to its luffing flag (10 Hz rows)."""
+    r = runs.get(sc)
+    if r is None:
+        return None
+    worst, seen = 0.0, False
+    for aoa_col, luff_col in (("main_aoa_deg", "main_luff"), ("jib_aoa_deg", "jib_luff")):
+        aoa, luff, t = np.abs(r[aoa_col]), r[luff_col], r.t
+        under = aoa < 4.0
+        for i in range(1, len(t)):
+            if under[i] and not under[i - 1]:
+                seen = True
+                j = i
+                while j < len(t) and luff[j] < 0.5 and under[j]:
+                    j += 1
+                if j < len(t) and luff[j] >= 0.5:
+                    worst = max(worst, float(t[j] - t[i]))
+                elif j < len(t):
+                    pass  # AoA rose again before the flag: no luff to show
+                else:
+                    worst = max(worst, float(t[-1] - t[i]))
+    return worst if seen else None
+
+
+def m_motor_speed(runs: dict, sc: str) -> float | None:
+    r = runs.get(sc)
+    if r is None or r.marker("turn_start") is None:
+        return None
+    t = r.marker("turn_start")
+    return float(r["sog_kn"][r.window(t - 10.0, t)].mean())
+
+
+def m_turn_circle(runs: dict, sc: str) -> float | None:
+    r = runs.get(sc)
+    if r is None or r.marker("turn_start") is None or r.marker("turn_end") is None:
+        return None
+    w = r.window(r.marker("turn_start") + 20.0, r.marker("turn_end"))
+    return circle_diameter(r["x"][w], r["z"][w])
+
+
+def m_motor_stop(runs: dict, sc: str) -> float | None:
+    r = runs.get(sc)
+    if r is None or r.marker("astern_start") is None or r.marker("stopped") is None:
+        return None
+    w = r.window(r.marker("astern_start"), r.marker("stopped") + 0.05)
+    x, z = r["x"][w], r["z"][w]
+    return float(np.sum(np.hypot(np.diff(x), np.diff(z))))
+
+
+def m_roll_period(runs: dict, sc: str) -> float | None:
+    r = runs.get(sc)
+    if r is None or r.marker("heel_release") is None:
+        return None
+    t0 = r.marker("heel_release")
+    end = r.marker("pitch_impulse") or (t0 + 30.0)
+    w = r.window(t0, end)
+    return zero_crossing_period(r.t[w], r["heel_deg"][w])
+
+
+def m_pitch_period(runs: dict, sc: str) -> float | None:
+    r = runs.get(sc)
+    if r is None or r.marker("pitch_impulse") is None or not r.has("pitch_deg"):
+        return None
+    t0 = r.marker("pitch_impulse")
+    w = r.window(t0, t0 + 20.0)
+    p = r["pitch_deg"][w]
+    base = float(np.mean(r["pitch_deg"][r.window(t0 - 5.0, t0)]))
+    return zero_crossing_period(r.t[w], p - base)
+
+
+def m_bobbing(runs: dict, sc: str) -> float | None:
+    r = runs.get(sc)
+    if r is None or not r.has("heave_m"):
+        return None
+    return float(np.nanmax(np.abs(r["heave_m"])))
+
+
+def m_grounding_events(runs: dict, sc: str) -> float | None:
+    r = runs.get(sc)
+    if r is None or "grounding_events" not in r.info:
+        return None
+    return float(r.info["grounding_events"])
+
+
+def m_not_yet(runs: dict, sc: str) -> float | None:
+    """Metrics whose scenario needs a later ticket (13, 14, 17): that ticket implements them."""
+    return None
+
+
+METRICS = {
+    "gust_factor": m_gust_factor,
+    "gust_interval": m_gust_interval,
+    "wind_shift": m_wind_shift,
+    "polar_match": m_polar_match,
+    "heel_upwind_10": m_heel_upwind_10,
+    "heel_upwind_16": m_heel_upwind_16,
+    "heel_max": m_heel_max,
+    "accel": m_accel,
+    "tack_turn": m_tack_turn,
+    "tack_loss": m_tack_loss,
+    "tack_recover": m_tack_recover,
+    "tack_heading": m_tack_heading,
+    "coast": m_coast,
+    "leeway": m_leeway,
+    "helm": m_helm,
+    "trim_loss_over": m_trim_loss_over,
+    "trim_loss_under": m_trim_loss_under,
+    "flog": m_flog,
+    "motor_speed": m_motor_speed,
+    "turn_circle": m_turn_circle,
+    "motor_stop": m_motor_stop,
+    "roll_period": m_roll_period,
+    "pitch_period": m_pitch_period,
+    "bobbing": m_bobbing,
+    "grounding_events": m_grounding_events,
+    "water_hs": m_not_yet,
+    "water_tp": m_not_yet,
+    "weather_ramp": m_not_yet,
+    "sun_times": m_not_yet,
+    "squall_front": m_not_yet,
+}
+
+
+def evaluate(targets: list, runs: dict, scenarios: set) -> list:
+    """One result per target whose scenario ran: value, pass, and the target's fields."""
+    out = []
+    for tg in targets:
+        if tg["scenario"] not in scenarios:
+            continue
+        fn = METRICS.get(tg["metric"])
+        value = None
+        error = ""
+        if fn is None:
+            error = "unknown metric"
+        else:
+            try:
+                value = fn(runs, tg["scenario"])
+            except Exception as e:  # a broken metric fails its target, it does not stop the run
+                error = f"{type(e).__name__}: {e}"
+        ok = value is not None and math.isfinite(value) and tg["min"] <= value <= tg["max"]
+        res = dict(tg)
+        res.update(value=value, passed=bool(ok), error=error or ("no data" if value is None else ""))
+        out.append(res)
+    return out

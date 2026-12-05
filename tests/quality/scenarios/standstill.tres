@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"standstill"
+course = &"script"
+script_path = "res://tests/quality/scripts/standstill.gd"
+requires_ticket = 12
+tickets = Array[int]([4])
+duration_s = 120.0
+stills = Array[Dictionary]([{"name": "t10", "camera": &"chase", "t": 10.0, "settle_s": 10.0}, {"name": "t60", "camera": &"chase", "t": 60.0, "settle_s": 20.0}])
+judge_notes = "12 kn true wind, beam reach, the boat starts from rest at t = 0: 't10' is 10 s in (accelerating), 't60' at full speed."

@@ -8,3 +8,7 @@ id = &"triangle_06"
 weather = &"sunny"
 wind_kn = 6.0
 known_issue = "light air: the boat sails 20-35% under the 6 kn polar on every leg (physics, ticket 04/68 tuning)"
+requires_ticket = 12
+tickets = Array[int]([3, 4, 8])
+stills = Array[Dictionary]([{"name": "beat", "camera": &"chase", "at": "beat", "settle_s": 20.0}, {"name": "reach", "camera": &"side", "at": "leg2_mid", "settle_s": 20.0}, {"name": "leg3", "camera": &"top_down", "at": "leg3_mid", "settle_s": 20.0}])
+clip_at = "clip_jibe_m3"

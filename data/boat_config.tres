@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_bc")
 added_mass_surge = 0.6
-main_ce_x_m = -1.4
+main_ce_x_m = -2.1
 sail_lift_scale = 1.1
 keel_cl_alpha = 3.6
 residuary_scale = 1.0

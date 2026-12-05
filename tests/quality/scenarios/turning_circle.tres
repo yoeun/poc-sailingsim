@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"turning_circle"
+course = &"script"
+script_path = "res://tests/quality/scripts/turning_circle.gd"
+requires_ticket = 12
+tickets = Array[int]([6])
+wind_kn = 0.0
+weather = &"sunny"
+duration_s = 400.0
+stills = Array[Dictionary]([{"name": "turn", "camera": &"top_down", "at": "turn_start", "offset": 30.0, "settle_s": 20.0}])
+judge_notes = "No wind, sails down, motoring at full throttle with the rudder hard over (a turning circle), seen from above."

@@ -27,6 +27,13 @@ if [ ${#GD_FILES[@]} -gt 0 ]; then
 	gdlint "${GD_FILES[@]}"
 fi
 
+echo "== 2b. quality loop unit tests (pytest, ticket 68)"
+if [ -x tools/quality/.venv/bin/python ]; then
+	tools/quality/.venv/bin/python -m pytest -q -p no:cacheprovider tools/quality/tests
+else
+	echo "(skipped: tools/quality/.venv is set up by the first tools/quality.sh run)"
+fi
+
 echo "== 3. GUT unit tests"
 "$GODOT" --headless --path . --import >/dev/null 2>&1 || true
 set +e

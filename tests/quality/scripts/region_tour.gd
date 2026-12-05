@@ -1,0 +1,62 @@
+extends QualityScript
+## region_tour (tickets 54, 68): auto-sail in the tropical region from the start off Port Calder
+## to Palm Cay, to off Blue Lagoon's pass, to Saltwind, through deep-water waypoints. Markers:
+## stop_<n> when auto-sail arrives at each named stop, over_lagoon when the boat is closest to
+## the atoll's pass. The run ends at Saltwind.
+
+## [x, z, name]: name "" = a turning point, otherwise a stop with stills.
+## Checked against the depth map (min depth along each leg 7-20 m); with the wind from 220 deg
+## every leg is a reach or a run, so auto-sail does not tack off the line.
+const ROUTE: Array = [
+	[-700.0, -800.0, ""],
+	[1000.0, -1500.0, ""],
+	[1900.0, -1500.0, "palm_cay"],
+	[2500.0, -300.0, ""],
+	[2650.0, 300.0, "blue_lagoon_pass"],
+	[2250.0, 1500.0, ""],
+	[2300.0, 2350.0, "saltwind"],
+]
+const MIN_DEPTH_M: float = 4.0
+
+var _leg: int = 0
+var _next: bool = false  # arrived: the next leg starts on the next tick (auto-sail clears it first)
+
+
+func setup(parent: Node) -> void:
+	open_water(parent, 0.0, true)
+	set_wind(sc.wind_kn, sc.wind_from_deg, TriangleRun.gustiness_for(sc.weather))
+	main_aoa_deg = NAN
+	jib_aoa_deg = NAN
+	var a: Vector2 = boat.physics.pos
+	for w: Array in ROUTE:
+		var b := Vector2(float(w[0]), float(w[1]))
+		var d: float = min_depth(a, b)
+		if d < MIN_DEPTH_M:
+			push_warning("region_tour: leg to %s is only %.1f m deep" % [b, d])
+		a = b
+	mark("start")
+	boat.autopilot.toggle()
+	boat.autopilot.arrived.connect(_on_arrived)
+	_go()
+
+
+func tick(_t: float) -> void:
+	if _next:
+		_next = false
+		_go()
+
+
+func _go() -> void:
+	var w: Array = ROUTE[_leg]
+	boat.autopilot.set_destination(Vector2(float(w[0]), float(w[1])), &"point", &"tour")
+
+
+func _on_arrived(_kind: StringName, _id: StringName) -> void:
+	var name: String = String(ROUTE[_leg][2])
+	if name != "":
+		mark("stop_" + name)
+	_leg += 1
+	if _leg >= ROUTE.size():
+		finish()
+		return
+	_next = true

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"flat_calm"
+course = &"script"
+script_path = "res://tests/quality/scripts/flat_calm.gd"
+requires_ticket = 12
+tickets = Array[int]([2, 4])
+wind_kn = 0.0
+weather = &"sunny"
+duration_s = 70.0
+stills = Array[Dictionary]([{"name": "heeled", "camera": &"chase_low", "t": 10.5}, {"name": "calm", "camera": &"chase_low", "t": 35.0}])
+clip_at = "heel_release"
+clip_offset_s = -1.0
+judge_notes = "No wind, almost flat sea (sea_scale 0.15), the boat at rest with the jib rolled away and the main sheet eased. At 10 s the boat is heeled 10 deg and released ('heeled' is just after); 'calm' is at rest. The clip shows the roll dying out."

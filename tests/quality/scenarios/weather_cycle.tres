@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"weather_cycle"
+course = &"script"
+script_path = "res://tests/quality/scripts/weather_cycle.gd"
+requires_ticket = 13
+tickets = Array[int]([2, 13, 15, 16])
+judge_notes = "Ticket 13 writes tests/quality/scripts/weather_cycle.gd: sunny, partly cloudy, cloudy, rain, stormy, hurricane, sunny, 10 min each; chase still at the end of each kind."

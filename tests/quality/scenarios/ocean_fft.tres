@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"ocean_fft"
+course = &"script"
+script_path = "res://tests/quality/scripts/flat_calm.gd"
+requires_ticket = 45
+tickets = Array[int]([45, 2])
+wind_kn = 0.0
+weather = &"sunny"
+duration_s = 70.0
+env = {"SAILSIM_WAVES": "fft"}
+rubric = Array[String](["Water", "Overall"])
+stills = Array[Dictionary]([{"name": "calm", "camera": &"chase_low", "t": 35.0}])
+judge_notes = "Ticket 45's FFT ocean. Ticket 45 adds the other water scenarios here (weather_cycle, squall_pass, harbor_visit, wake_spray and those of 15, 54, 66) run with SAILSIM_WAVES=fft and scored next to the Gerstner run."

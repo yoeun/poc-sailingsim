@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"birds"
+course = &"script"
+script_path = "res://tests/quality/scripts/birds.gd"
+requires_ticket = 28
+tickets = Array[int]([28])
+wind_kn = 10.0
+weather = &"sunny"
+time_of_day_h = 10.0
+duration_s = 110.0
+rubric = Array[String](["Wildlife", "Overall"])
+stills = Array[Dictionary]([{"name": "dock", "camera": &"chase", "t": 20.0, "settle_s": 15.0}, {"name": "booby_cay", "camera": &"chase", "t": 45.0, "settle_s": 12.0}])
+clip_start_s = 90.0
+clip_s = 15.0
+clip_camera = &"chase"
+judge_notes = "'dock': the boat lies 40 m off Palm Cay's dock, gulls and boobies circle the island. 'booby_cay': 200 m off Little Cay, boobies circle it. The clip ('followers'): motoring along the cay's shore, 3 gulls follow over the stern. Birds are true to size, so far ones are a few pixels."
