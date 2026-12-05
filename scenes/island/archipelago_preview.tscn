@@ -1,0 +1,42 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/island/island_preview.gd" id="1_preview"]
+[ext_resource type="PackedScene" path="res://scenes/island/island.tscn" id="2_island"]
+[ext_resource type="PackedScene" path="res://scenes/island/atoll.tscn" id="3_atoll"]
+
+[node name="ArchipelagoPreview" type="Node3D"]
+script = ExtResource("1_preview")
+overview_height = 1150.0
+overview_center = Vector3(230, 0, 0)
+overview_only = true
+fog_density = 0.00015
+
+[node name="HarborIsland" parent="." instance=ExtResource("2_island")]
+
+[node name="Atoll" parent="." instance=ExtResource("3_atoll")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 950, 0, -300)
+pass_angle_deg = 165.0
+
+[node name="HighIsland" parent="." instance=ExtResource("2_island")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -480, 0, 420)
+island_seed = 11
+radius = 115.0
+peak_height = 42.0
+palm_count = 35
+inhabited = false
+
+[node name="CayNorth" parent="." instance=ExtResource("2_island")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -320, 0, -430)
+island_seed = 5
+radius = 26.0
+peak_height = 0.5
+palm_count = 9
+inhabited = false
+
+[node name="CaySouth" parent="." instance=ExtResource("2_island")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 420, 0, 470)
+island_seed = 21
+radius = 18.0
+peak_height = 0.0
+palm_count = 5
+inhabited = false

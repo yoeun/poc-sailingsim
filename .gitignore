@@ -1,0 +1,7 @@
+.godot/
+*.import
+build/
+.DS_Store
+
+# planning scratch (Claude)
+plans/issues/ref/.readme_fix_tmp.py

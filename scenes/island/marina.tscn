@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/island/marina.gd" id="1_marina"]
+
+[node name="Marina" type="Node3D"]
+script = ExtResource("1_marina")
+island_seed = 12
+radius = 230.0
+peak_height = 38.0
+palm_count = 70

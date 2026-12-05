@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/island/island_preview.gd" id="1_preview"]
+[ext_resource type="PackedScene" path="res://scenes/island/marina.tscn" id="2_marina"]
+
+[node name="MarinaPreview" type="Node3D"]
+script = ExtResource("1_preview")
+
+[node name="Marina" parent="." instance=ExtResource("2_marina")]

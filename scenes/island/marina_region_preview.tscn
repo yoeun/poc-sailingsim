@@ -1,0 +1,50 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/island/island_preview.gd" id="1_preview"]
+[ext_resource type="PackedScene" path="res://scenes/island/marina.tscn" id="2_marina"]
+[ext_resource type="PackedScene" path="res://scenes/island/island.tscn" id="3_island"]
+
+[node name="MarinaRegionPreview" type="Node3D"]
+script = ExtResource("1_preview")
+overview_height = 1500.0
+overview_center = Vector3(80, 0, -60)
+overview_only = true
+fog_density = 0.00012
+
+[node name="Marina" parent="." instance=ExtResource("2_marina")]
+
+[node name="CayWest" parent="." instance=ExtResource("3_island")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -720, 0, 480)
+island_seed = 31
+radius = 48.0
+dock_angle_deg = 325.0
+peak_height = 8.0
+palm_count = 18
+village = false
+
+[node name="CayNorth" parent="." instance=ExtResource("3_island")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -160, 0, -820)
+island_seed = 32
+radius = 40.0
+dock_angle_deg = 80.0
+peak_height = 5.0
+palm_count = 14
+village = false
+
+[node name="CayEast" parent="." instance=ExtResource("3_island")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 820, 0, 640)
+island_seed = 33
+radius = 58.0
+dock_angle_deg = 220.0
+peak_height = 12.0
+palm_count = 22
+village = false
+
+[node name="CayFar" parent="." instance=ExtResource("3_island")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 960, 0, -480)
+island_seed = 34
+radius = 44.0
+dock_angle_deg = 155.0
+peak_height = 7.0
+palm_count = 16
+village = false
