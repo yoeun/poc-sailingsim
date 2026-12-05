@@ -15,10 +15,11 @@ const PS_WORDS: Array[String] = [
 static var _cache: Dictionary = {}
 
 
-## &"deck", &"playstation" or &"xbox" from Input.get_joy_name().
+## &"deck", &"playstation" or &"xbox" from Input.get_joy_name(). On a Steam Deck (feature tag
+## "steamdeck") every pad shows Deck glyphs, since Steam Input passes it through as one.
 static func pad_kind(joy_name: String) -> StringName:
 	var n: String = joy_name.to_lower()
-	if n.contains("steam deck") or n.contains("steam virtual"):
+	if OS.has_feature("steamdeck") or n.contains("steam deck") or n.contains("steam virtual"):
 		return DEVICE_DECK
 	if n.contains("xbox"):  # "Xbox Wireless Controller" must not match "wireless controller"
 		return DEVICE_XBOX

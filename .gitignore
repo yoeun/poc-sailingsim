@@ -6,3 +6,6 @@ export/
 
 # planning scratch (Claude)
 plans/issues/ref/.readme_fix_tmp.py
+
+# export builds (ticket 31)
+build/
