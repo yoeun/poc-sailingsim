@@ -16,7 +16,7 @@ The design source these tickets were written from is the "Sailing sim requiremen
 6. If the ticket has a **Quality gates** section, run `tools/quality.sh <scenarios named in the ticket>` (the judge step uses the `claude` CLI and your existing Claude login; no API key). The gate must pass. If it fails, read `tests/quality/out/report.html` (metrics and judge reasons), change the tuning knobs the ticket names or fix the code, and run it again. After 5 failed rounds, stop and write what is failing at the bottom of the ticket under `## Blocked`, set status `blocked`, and move on to the next ticket that does not depend on it.
 7. Tick every box in the ticket's **Done when** list.
 8. Set the ticket's status to `done` in this table.
-9. Back in the main checkout: `git merge --squash issue/NN-short-name && git commit -m "#NN <Ticket title>"`. Then clean up: `git worktree remove ../poc-sailingsim-wt/issue-NN-short-name`, `git branch -D issue/NN-short-name`, `git worktree prune`. Never leave a merged worktree or branch behind.
+9. Back in the main checkout: `git merge --squash issue/NN-short-name && git commit -m "#NN <Ticket title>"`. Then clean up: `git worktree remove ../poc-sailingsim-wt/issue-NN-short-name`, `git branch -D issue/NN-short-name`, `git worktree prune`. Never leave a merged worktree or branch behind. Finally run `godot --headless --path . --import` in the main checkout, so its `.godot/` class and import cache knows the merged scripts and assets (otherwise running from source in main fails with "Could not find type …").
 10. Never push, pull or touch any remote: everything stays local (Yoeun, 2026-12-05). No pull requests, no GitHub Actions.
 11. Go back to step 1 for the next ticket, unless Yoeun asked for only one. Stop when a ticket is blocked with nothing else buildable, or the next ticket's file does not exist yet.
 
@@ -67,7 +67,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 74 | [Art pass: birds](74-art-birds.md) | M5 Feel and wildlife | 28, 54, 68, 71 | todo |
 | 75 | [Art pass: first-person helm view](75-art-first-person.md) | M7 First person | 33, 68, 71 | todo |
 | 13 | [Weather kinds and weather plan](13-weather.md) | M2 Weather and sky | 02, 03, 68 | done |
-| 14 | [Day/night, sun, moon, skip time](14-day-night.md) | M2 Weather and sky | 01, 13 | todo |
+| 14 | [Day/night, sun, moon, skip time](14-day-night.md) | M2 Weather and sky | 01, 13 | doing |
 | 15 | [Sky shader and clouds](15-sky.md) | M2 Weather and sky | 14 | todo |
 | 16 | [Rain and lightning](16-rain-lightning.md) | M2 Weather and sky | 13 | todo |
 | 17 | [Squalls and gust warning](17-squalls.md) | M2 Weather and sky | 13, 11 | todo |
