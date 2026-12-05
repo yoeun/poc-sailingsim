@@ -17,8 +17,7 @@ const BALL_RADIUS_M: float = 0.3
 const BALL_POS := Vector3(0.0, 4.0, -3.0)  # in the foretriangle, 4 m up
 const LIGHT_POS := Vector3(0.0, HullMesh.MAST_TOP_Y + 0.1, HullMesh.MAST_Z)
 const LIGHT_RANGE_M: float = 25.0
-const NIGHT_FROM_H: float = 18.0  # until ticket 14 provides the sun elevation
-const NIGHT_TO_H: float = 6.0
+const NIGHT_ELEV_DEG: float = -6.0  # night: the sun 6 degrees below the horizon (ticket 14)
 const SEABED_CLEAR_M: float = 0.05
 
 var anchor: Anchor
@@ -135,8 +134,7 @@ func _draw_rode(bow: Vector3, a: Vector3, depth: float) -> void:
 
 
 func _is_night() -> bool:
-	var h: float = Clock.time_of_day()
-	return h >= NIGHT_FROM_H or h < NIGHT_TO_H
+	return SunCalc.elevation_deg(Clock.game_time) < NIGHT_ELEV_DEG
 
 
 func _make_anchor() -> Node3D:

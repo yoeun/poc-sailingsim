@@ -151,3 +151,36 @@ def test_weather_ramp_clean_and_with_a_jump():
     fails = M.weather_ramp_failures(weather_run(jump=True))
     assert any("wx_rain: jump" in f for f in fails)
     assert M.m_weather_ramp({"weather_cycle": weather_run()}, "weather_cycle") == 0.0
+
+
+def day_run(shift_min: float = 0.0, dip: bool = False) -> M.Run:
+    """24 game hours at day rate 12 from 00:00 on day 60: a sun elevation that crosses the
+    rise/set altitude at the formula's sunrise and sunset (shifted by shift_min), a light curve."""
+    info = {"lat_deg": 15.0, "lon_deg": -61.0, "tz_h": -4.0, "start_day_of_year": 60,
+            "night_floor": 0.04}
+    n = 72000
+    gt = np.arange(n) * 0.1 * 12.0
+    rise = M.solar_event_hour(60, "sunrise", 15.0, -61.0, -4.0) * 3600.0 + shift_min * 60.0
+    sset = M.solar_event_hour(60, "sunset", 15.0, -61.0, -4.0) * 3600.0 + shift_min * 60.0
+    mid = 0.5 * (rise + sset)
+    half = 0.5 * (sset - rise)
+    elev = -0.833 + 60.0 * np.cos((gt - mid) / half * (math.pi / 2.0)).clip(-1, 1)
+    elev = np.where(np.abs(gt - mid) <= 2 * half, elev, -60.0)
+    light = np.clip(elev / 30.0, 0.0, 1.0) + 0.04
+    if dip:
+        light[40000] = 0.0
+    return run(n, "day_24h", info, game_time_s=gt, sun_elev_deg=elev, light=light)
+
+
+def test_sun_times_match_the_formula():
+    # Day 60 at 15 N, -61 E (UTC-4): sunrise about 06:22, sunset about 18:11.
+    assert abs(M.solar_event_hour(60, "sunrise", 15.0, -61.0, -4.0) - 6.37) < 0.1
+    assert abs(M.solar_event_hour(60, "sunset", 15.0, -61.0, -4.0) - 18.19) < 0.1
+    assert M.m_sun_times({"day_24h": day_run()}, "day_24h") < 0.1
+    assert abs(M.m_sun_times({"day_24h": day_run(3.0)}, "day_24h") - 3.0) < 0.1
+
+
+def test_light_curve_floor_and_jumps():
+    assert M.m_light_curve({"day_24h": day_run()}, "day_24h") == 0.0
+    fails = M.light_curve_failures(day_run(dip=True))
+    assert len(fails) == 2

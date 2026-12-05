@@ -67,7 +67,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 74 | [Art pass: birds](74-art-birds.md) | M5 Feel and wildlife | 28, 54, 68, 71 | todo |
 | 75 | [Art pass: first-person helm view](75-art-first-person.md) | M7 First person | 33, 68, 71 | todo |
 | 13 | [Weather kinds and weather plan](13-weather.md) | M2 Weather and sky | 02, 03, 68 | done |
-| 14 | [Day/night, sun, moon, skip time](14-day-night.md) | M2 Weather and sky | 01, 13 | doing |
+| 14 | [Day/night, sun, moon, skip time](14-day-night.md) | M2 Weather and sky | 01, 13 | done |
 | 15 | [Sky shader and clouds](15-sky.md) | M2 Weather and sky | 14 | todo |
 | 16 | [Rain and lightning](16-rain-lightning.md) | M2 Weather and sky | 13 | todo |
 | 17 | [Squalls and gust warning](17-squalls.md) | M2 Weather and sky | 13, 11 | todo |

@@ -4,6 +4,7 @@ extends CanvasLayer
 ## (Main, Reef and Jib boxes, wind rose, caption), the top strip (compass tape, objective slot,
 ## mode chip, top-right and gust slots, event messages) and the engine pill at the bottom centre.
 ## Ticket 13 adds the weather pill (top right) and the "Seek shelter" banner (objective slot).
+## Ticket 14 adds the clock pill (top right, left of the weather pill).
 ## Nothing but the top strip and the engine pill enters the middle third of the screen. Boxes
 ## draw themselves; this script reads settings, refreshes them and lays them out every frame.
 
@@ -42,6 +43,7 @@ var anchor_panel: AnchorPanel
 var event_bar: EventBar
 var hold_ring: HoldRing
 var look_indicator: LookIndicator
+var clock_pill: ClockPill
 var weather_pill: WeatherPill
 var shelter_banner: ShelterBanner
 
@@ -74,6 +76,7 @@ func _ready() -> void:
 	engine_pill = _add(&"engine", EnginePill.new())
 	event_bar = _add(&"events", EventBar.new())
 	anchor_panel = _add(&"anchor", AnchorPanel.new(), slot_left_panel)
+	clock_pill = _add(&"clock", ClockPill.new(), slot_top_right)
 	weather_pill = _add(&"weather", WeatherPill.new(), slot_top_right)
 	shelter_banner = _add(&"shelter", ShelterBanner.new(), slot_objective)
 	look_indicator = LOOK_INDICATOR.instantiate() as LookIndicator

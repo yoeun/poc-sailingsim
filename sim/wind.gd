@@ -63,6 +63,11 @@ func set_now(from_rad: float, speed_mps: float, new_gustiness: float) -> void:
 	_ramp = 1.0
 
 
+## Skip time (ticket 14): the ramp in progress ends at its target at once.
+func finish_ramp() -> void:
+	set_now(_target_from, _target_speed, _target_gust)
+
+
 func step(dt: float) -> void:
 	t += dt
 	if _ramp < 1.0:

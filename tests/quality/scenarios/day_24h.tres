@@ -5,8 +5,14 @@
 [resource]
 script = ExtResource("1_sc")
 id = &"day_24h"
+weather = &"sunny"
+wind_kn = 10.0
+time_of_day_h = 0.0
 course = &"script"
+duration_s = 7200.0
 script_path = "res://tests/quality/scripts/day_24h.gd"
 requires_ticket = 14
+stills = Array[Dictionary]([{"name": "h0300", "camera": &"chase", "t": 900.0}, {"name": "h0600", "camera": &"chase", "t": 1800.0}, {"name": "h0900", "camera": &"chase", "t": 2700.0}, {"name": "h1200", "camera": &"chase", "t": 3600.0}, {"name": "h1730", "camera": &"chase", "t": 5250.0}, {"name": "h1815", "camera": &"chase", "t": 5475.0}, {"name": "h2100", "camera": &"chase", "t": 6300.0}])
 tickets = Array[int]([14, 15])
-judge_notes = "Ticket 14 writes tests/quality/scripts/day_24h.gd: 24 game hours at day_rate 12; chase stills at 06:00, 09:00, 12:00, 17:30, 18:15, 21:00, 03:00."
+rubric = Array[String](["Sky", "Overall"])
+judge_notes = "24 game hours at day rate 12 (one game day = 2 real hours) on 1 March at 15 N in sunny weather, the boat on a mooring with bare poles in open water. The stills are named by game time: h0300 (03:00, the moon has set: only the faint night floor of light), h0600 (dawn, just before the 06:22 sunrise), h0900, h1200, h1730 (golden hour), h1815 (just after the 18:11 sunset), h2100 (night under a waxing moon a little past first quarter). The sky shader, stars, sun disc and clouds are ticket 15 and not built yet: the background is a flat colour that darkens at night and warms at sunrise and sunset; do not score stars or the sky gradient."

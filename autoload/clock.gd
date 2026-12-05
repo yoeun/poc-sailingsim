@@ -52,8 +52,12 @@ func set_start(_day_of_year_unused: int, hour: float) -> void:
 	sim_time = 0.0
 
 
+## Skip time (ticket 14): game time moves on, sim time does not; day_changed fires per day.
 func skip_game_seconds(s: float) -> void:
+	var day_before: int = day()
 	game_time += s
+	for d: int in range(day_before + 1, day() + 1):
+		day_changed.emit(d)
 
 
 func to_dict() -> Dictionary:

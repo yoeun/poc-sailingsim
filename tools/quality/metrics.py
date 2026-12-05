@@ -662,6 +662,96 @@ def m_weather_ramp(runs: dict, sc: str) -> float | None:
 
 
 
+# --- day_24h (ticket 14): sunrise and sunset, the light curve ---
+
+RISE_ZENITH_DEG = 90.833
+LIGHT_JUMP = 0.05  # no change between samples over 5% of full scale
+
+
+def solar_event_hour(doy: int, kind: str, lat: float, lon: float, tz: float) -> float:
+    """Local hour of sunrise or sunset (NOAA general solar position, written here apart from
+    SunCalc): the declination and equation of time are taken at the event's own hour."""
+    h = 12.0
+    for _ in range(2):
+        g = 2.0 * math.pi / 365.0 * (doy - 1 + (h - tz - 12.0) / 24.0)
+        eqt = 229.18 * (0.000075 + 0.001868 * math.cos(g) - 0.032077 * math.sin(g)
+                        - 0.014615 * math.cos(2 * g) - 0.040849 * math.sin(2 * g))
+        decl = (0.006918 - 0.399912 * math.cos(g) + 0.070257 * math.sin(g)
+                - 0.006758 * math.cos(2 * g) + 0.000907 * math.sin(2 * g)
+                - 0.002697 * math.cos(3 * g) + 0.00148 * math.sin(3 * g))
+        la = math.radians(lat)
+        x = (math.cos(math.radians(RISE_ZENITH_DEG)) / (math.cos(la) * math.cos(decl))
+             - math.tan(la) * math.tan(decl))
+        ha = math.degrees(math.acos(max(-1.0, min(1.0, x))))
+        sign = 1.0 if kind == "sunrise" else -1.0
+        h = (720.0 - 4.0 * (lon + sign * ha) - eqt + 60.0 * tz) / 60.0
+    return h
+
+
+def sun_crossings(r: Run) -> list[tuple[str, float]]:
+    """(kind, game time s) where the simulated sun elevation crosses -0.833 deg, interpolated."""
+    if not r.has("sun_elev_deg") or not r.has("game_time_s"):
+        return []
+    e = r["sun_elev_deg"] + (RISE_ZENITH_DEG - 90.0)
+    gt = r["game_time_s"]
+    out = []
+    for i in np.where(np.sign(e[:-1]) != np.sign(e[1:]))[0]:
+        if not (np.isfinite(e[i]) and np.isfinite(e[i + 1])) or e[i] == e[i + 1]:
+            continue
+        f = e[i] / (e[i] - e[i + 1])
+        out.append(("sunrise" if e[i + 1] > e[i] else "sunset", float(gt[i] + f * (gt[i + 1] - gt[i]))))
+    return out
+
+
+def sun_time_errors(r: Run) -> list[float]:
+    """Game minutes between each simulated sunrise / sunset and the latitude formula's."""
+    info = r.info
+    lat, lon = float(info.get("lat_deg", 15.0)), float(info.get("lon_deg", -61.0))
+    tz = float(info.get("tz_h", round(lon / 15.0)))
+    start = int(info.get("start_day_of_year", 60))
+    errs = []
+    for kind, t in sun_crossings(r):
+        day = int(t // 86400.0) + 1
+        doy = (start + day - 2) % 365 + 1
+        want = (day - 1) * 86400.0 + solar_event_hour(doy, kind, lat, lon, tz) * 3600.0
+        errs.append((t - want) / 60.0)
+    return errs
+
+
+def m_sun_times(runs: dict, sc: str) -> float | None:
+    """Worst |error| (game minutes) of sunrise and sunset; None unless both were seen."""
+    r = runs.get(sc)
+    if r is None:
+        return None
+    kinds = {k for k, _ in sun_crossings(r)}
+    if kinds != {"sunrise", "sunset"}:
+        return None
+    return float(max(abs(e) for e in sun_time_errors(r)))
+
+
+def light_curve_failures(r: Run) -> list[str]:
+    """The day/night light level ("light", SunCalc.light_level): never under the night floor
+    (never fully black) and no sample-to-sample jump over 5% of full scale."""
+    if not r.has("light"):
+        return ["no light telemetry"]
+    light = r["light"][np.isfinite(r["light"])]
+    floor = float(r.info.get("night_floor", 0.04))
+    fails = []
+    if float(light.min()) < floor - 1e-4:
+        fails.append(f"light {float(light.min()):.4f} under the floor {floor}")
+    d = np.abs(np.diff(light))
+    if len(d) and float(d.max()) > LIGHT_JUMP:
+        fails.append(f"light: jump {float(d.max()):.4f} between samples")
+    return fails
+
+
+def m_light_curve(runs: dict, sc: str) -> float | None:
+    r = runs.get(sc)
+    if r is None:
+        return None
+    return float(len(light_curve_failures(r)))
+
+
 def m_not_yet(runs: dict, sc: str) -> float | None:
     """Metrics whose scenario needs a later ticket (13, 14, 17): that ticket implements them."""
     return None
@@ -696,7 +786,8 @@ METRICS = {
     "water_hs": m_water_hs,
     "water_tp": m_water_tp,
     "weather_ramp": m_weather_ramp,
-    "sun_times": m_not_yet,
+    "sun_times": m_sun_times,
+    "light_curve": m_light_curve,
     "squall_front": m_not_yet,
 }
 

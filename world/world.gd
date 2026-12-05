@@ -1,8 +1,9 @@
 extends Node3D
 ## Play scene. Owns the simulation step (sim_step: clock, waves, wind, boat systems, physics in
 ## a fixed order), holds the player boat and its grounding contact, the chase camera rig, the
-## HUD, the birds, the pause menu and the weather (ticket 13), and loads the region (ticket 54):
-## islands, sea floor, depth and shelter maps.
+## HUD, the birds, the pause menu, the weather (ticket 13) and the sun and moon (ticket 14), loads
+## the region (ticket 54): islands, sea floor, depth and shelter maps, and runs skip time (ticket
+## 14: pause menu > Skip time while anchored).
 
 const KN: float = 0.514444
 const START_WIND_FROM_DEG: float = 75.0  # open water (no region): tropical prevailing wind
@@ -14,6 +15,9 @@ const DEBUG_SEABED_DEPTH_M: float = 6.0  # F9: test anchorage, 6 m of sand every
 const MAX_DELTA: float = 0.1  # a long frame never advances the simulation more than this
 ## Debug panels (ticket 67), loaded by path so release builds can leave ui/debug/ out.
 const DEBUG_ROOT_SCENE := "res://ui/debug/debug_root.tscn"
+const SKIP_STEP_S: float = 600.0  # skip time runs in 10 game-minute steps
+const SKIP_FADE_S: float = 0.3
+const ORDER_SKIP: int = 50  # pause menu order
 
 ## The region to sail in; empty = open water with no islands (headless course tests).
 @export_file("*.tres") var region_path: String = RegionLoader.DEFAULT_PATH
@@ -23,9 +27,19 @@ var islands: Array[Island] = []
 var seabed_mesh: SeabedMesh
 var grounding: Grounding  # the boat's ground contact; runs inside physics.step (ticket 19)
 var weather: Weather  # ticket 13; also Weather.main
+var celestial: Celestial  # ticket 14: sun and moon; also Celestial.main
+## Skip time stop checks (ticket 14), each () -> String: a non-empty message stops the skip
+## after the step it fires in. Tide (39), contract deadline (24) and squall (17) checks append.
+var skip_checks: Array[Callable] = []
+## Called with the step's game seconds on each skip step (tides, ticket 39).
+var skip_hook: Callable = Callable()
+var skipping: bool = false  # a skip (with its fades) is running
 var debug_root: CanvasLayer  # F2-F5 panels (ticket 67); null unless Game.debug_build
 var sim_step_usec: int = 0  # wall-clock time of the last sim_step in play (F3 overlay only)
 var physics_ticks: int = 0  # sim_step calls from _physics_process so far (F3 overlay)
+
+var _skip_start_kind: WeatherKind
+var _fade: ColorRect
 
 @onready var _ocean: Node3D = $Ocean
 @onready var _rig: CameraRig = $CameraRig
@@ -53,12 +67,26 @@ func _ready() -> void:
 	_pause_menu.autopilot = _boat.autopilot
 	_birds.boat = _boat
 	_birds.stormy_source = func() -> bool: return weather.is_stormy()
+	_birds.sun_elevation_source = func() -> float:
+		return deg_to_rad(SunCalc.elevation_deg(Clock.game_time))
 	_birds.setup(islands)
+	skip_checks.append(_check_stormy)
+	PauseMenu.register_item(
+		&"skip_time",
+		"PAUSE_SKIP_TIME",
+		ORDER_SKIP,
+		open_skip_page,
+		can_skip,
+		func() -> bool: return Game.mode != &"learn",
+		func() -> String: return tr("SKIP_ONLY_ANCHORED")
+	)
+	_add_fade()
 	if Game.debug_build:
 		_add_debug_root()
 
 
 func _exit_tree() -> void:
+	PauseMenu.unregister_item(&"skip_time")
 	if region != null:
 		RegionLoader.clear()  # the next World (or test) starts from a clean Seabed
 
@@ -69,9 +97,12 @@ func _add_weather() -> void:
 	weather = Weather.new()
 	add_child(weather)
 	weather.setup(Game.rng_seed(Game.RNG_WEATHER), region)
+	celestial = Celestial.new()
+	add_child(celestial)
+	celestial.update(Clock.game_time)
 	var we: WorldEnvironment = $WorldEnvironment
 	we.environment = we.environment.duplicate() as Environment
-	weather.attach(we.environment, $Sun as DirectionalLight3D)
+	weather.attach(we.environment)
 
 
 ## Region maps, islands, the sea floor and the boat's start (open water when region_path is "").
@@ -111,6 +142,7 @@ func sim_step(dt: float) -> void:
 	if Clock.paused:
 		return
 	Clock.advance(dt)
+	celestial.update(Clock.game_time)
 	weather.tick(dt)
 	Waves.time = Clock.sim_time
 	Wind.main.step(dt)
@@ -118,6 +150,91 @@ func sim_step(dt: float) -> void:
 	Waves.phase_anchor = _boat.physics.pos
 	Waves.update_sea_state(dt, sf.x, sf.y)
 	_boat.sim_step(dt)
+
+
+# --- skip time (ticket 14) ---
+
+
+## Skip time is offered while anchored with the anchor SET and not dragging (docked: ticket 23).
+func can_skip() -> bool:
+	if skipping:
+		return false
+	var a: Anchor = _boat.anchor
+	return a != null and a.state == Anchor.State.SET and not a.dragging
+
+
+## Pause menu > Skip time: the targets with their times.
+func open_skip_page() -> void:
+	var page := SkipTimePage.new(self)
+	page.build()
+	_pause_menu.push_page(page, page.title_key())
+
+
+## Closes the menu and skips to the next event of this kind behind a 0.3 s fade out and in.
+func start_skip(kind: StringName) -> void:
+	if not can_skip():
+		return
+	var target: float = SunCalc.next_event_game_time(Clock.game_time, kind)
+	_pause_menu.close()
+	skipping = true
+	var was_paused: bool = Clock.paused
+	Clock.paused = true  # nothing moves during the fades: the boat and sim_time stay put
+	var tw: Tween = _fade.create_tween()
+	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tw.tween_property(_fade, "color:a", 1.0, SKIP_FADE_S)
+	tw.tween_callback(func() -> void: skip_to(target))
+	tw.tween_property(_fade, "color:a", 0.0, SKIP_FADE_S)
+	tw.tween_callback(
+		func() -> void:
+			skipping = false
+			Clock.paused = was_paused
+	)
+
+
+## Runs the skip to game time `target` in 10 game-minute steps: game_time moves (Clock), the
+## weather steps for the equivalent real time with the wind set to its target at once, the skip
+## hook runs (tides); the boat and sim_time do not move. Stops after the first step a check
+## fires in; returns that message ("" when it landed on target).
+func skip_to(target: float) -> String:
+	_skip_start_kind = weather.target
+	var stop: String = ""
+	while Clock.game_time < target - 1e-6 and stop == "":
+		var step: float = minf(SKIP_STEP_S, target - Clock.game_time)
+		Clock.skip_game_seconds(step)
+		weather.tick(step / maxf(Clock.day_rate, 1e-6))
+		Wind.main.finish_ramp()
+		if skip_hook.is_valid():
+			skip_hook.call(step)
+		for c: Callable in skip_checks:
+			var msg: String = str(c.call())
+			if msg != "":
+				stop = msg
+				break
+	celestial.update(Clock.game_time)
+	weather.tick(0.0)
+	if stop != "":
+		Events.message.emit(stop, &"warning")
+	return stop
+
+
+## Skip stop check: the weather turning Stormy or worse.
+func _check_stormy() -> String:
+	if weather.is_stormy() and weather.target != _skip_start_kind:
+		return tr("SKIP_STOP_STORMY")
+	return ""
+
+
+func _add_fade() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "SkipFade"
+	layer.layer = 100
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(layer)
+	_fade = ColorRect.new()
+	_fade.color = Color(0.0, 0.0, 0.0, 0.0)
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(_fade)
 
 
 func boat() -> PlayerBoat:

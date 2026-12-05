@@ -3,9 +3,11 @@ extends Node
 ## The weather (ticket 13): steps through the WeatherPlan every TimeConfig.weather_step_game_h
 ## game hours, ramps the wind to each kind (Wind.set_target, WindConfig.ramp_time_s) and blends
 ## the visual parameters toward it at visual_blend_per_s, never a jump. Owns the World's
-## Environment: exponential depth fog, fog colour, ambient light and, until the sky (15) and the
-## sun (14) take them over, the background colour and the sun's energy. Created by world.gd,
-## stepped from World.sim_step; reachable as Weather.main.
+## Environment: exponential depth fog, fog colour, ambient light and, until the sky (15) takes it
+## over, the background colour. The sun and moon are ticket 14's Celestial: it reads sun_factor
+## and hands back the time of day (day_ambient, sun_elev_deg, night_lift) that scales and tints
+## the environment. Created by world.gd, stepped from World.sim_step; reachable
+## as Weather.main.
 
 signal kind_changed(kind: WeatherKind)
 signal hurricane_warning(arrives_game_time: float)
@@ -17,8 +19,23 @@ const KIND_DIR := "res://data/weather/"
 const FOG_CLEAR := Color("#9fb7c6")  # until ticket 15 gives the sky's horizon colour
 const FOG_DARK := Color("#59656d")
 const AMBIENT_DARKEN: float = 0.6  # ambient energy x (1 - this x darkness)
-## Until tickets 14 and 15: the sun dims and the background greys with overcast.
-const SUN_OVERCAST_DIM: float = 0.75
+## The sun's energy factor (ticket 14): x (1 - 0.7 darkness) x (1 - 0.5 overcast).
+const SUN_DARKNESS_DIM: float = 0.7
+const SUN_OVERCAST_DIM: float = 0.5
+## Until ticket 15: the background (and the fog's colour) greys with overcast and follows the
+## sun's elevation: the day colour from SKY_STOPS[0] up, golden, rose at the horizon, twilight
+## blue, night (lifted by moonlight). The warm tints fade with overcast.
+const SKY_STOPS: Array[float] = [12.0, 5.0, 0.0, -4.0, -10.0]  # sun elevation, degrees
+const GOLDEN_SKY := Color("#f2bf8c")
+const DUSK_SKY := Color("#d98a78")
+const TWILIGHT_SKY := Color("#34406e")
+const NIGHT_SKY := Color("#0a1222")
+const GOLDEN_MIX: float = 0.45
+const DUSK_MIX: float = 0.75
+const MOON_SKY := Color("#2a3a5c")  # the night colour under a full moon high up
+## Ambient light colour: the day colour by day, a cool moonlit blue at night (the ambient energy
+## carries the night floor).
+const NIGHT_AMBIENT := Color("#6a80b8")
 const SKY_OVERCAST_GREY: float = 0.9
 const SKY_FOG_AFFECT: float = 0.5  # half-fogged background: no hard horizon, still blue
 const STORMY_INDEX: int = 4
@@ -47,16 +64,18 @@ var rain: float
 var fog_density: float
 var lightning_per_min: float
 var light_level: float = 1.0  # ambient factor 1 - 0.6 x darkness
-var sun_factor: float = 1.0  # until ticket 14: the sun's energy factor
+var sun_factor: float = 1.0  # the sun's energy factor (Celestial multiplies it in)
+# time of day factors, set by Celestial (ticket 14) before each tick; 1 = full day
+var day_ambient: float = 1.0  # ambient light x this (never under SunCalc.NIGHT_FLOOR)
+var sun_elev_deg: float = 90.0  # the sun's elevation (background and fog colour)
+var night_lift: float = 0.0  # 0..1: moonlight brightens the night colour toward MOON_SKY
 var fog_color: Color = FOG_CLEAR
 var sky_color: Color = Color.WHITE  # background colour until ticket 15
 var environment: Environment  # the World's (a copy, set by world.gd)
-var sun: DirectionalLight3D
 
 var _from: PackedFloat32Array = PackedFloat32Array()  # visual values the blend starts from
 var _base_sky: Color = Color("#8fb8d8")
 var _base_ambient: float = 1.0
-var _base_sun: float = 1.0
 
 
 func _init() -> void:
@@ -101,15 +120,12 @@ static func step_s() -> float:
 	return h * 3600.0
 
 
-## Wires the World's environment and sun (their current values are the clear-weather base).
-func attach(env: Environment, sun_light: DirectionalLight3D) -> void:
+## Wires the World's environment (its current values are the clear-weather base).
+func attach(env: Environment) -> void:
 	environment = env
-	sun = sun_light
 	if env != null:
 		_base_sky = env.background_color
 		_base_ambient = env.ambient_light_energy
-	if sun_light != null:
-		_base_sun = sun_light.light_energy
 	_apply_environment()
 
 
@@ -305,7 +321,7 @@ func _update_outputs() -> void:
 	fog_density = v[4]
 	lightning_per_min = v[5]
 	light_level = 1.0 - AMBIENT_DARKEN * darkness
-	sun_factor = 1.0 - SUN_OVERCAST_DIM * overcast
+	sun_factor = (1.0 - SUN_DARKNESS_DIM * darkness) * (1.0 - SUN_OVERCAST_DIM * overcast)
 	fog_color = FOG_CLEAR.lerp(FOG_DARK, darkness)
 	sky_color = _base_sky.lerp(fog_color, overcast * SKY_OVERCAST_GREY)
 
@@ -315,10 +331,37 @@ func _apply_environment() -> void:
 		environment.fog_enabled = true
 		environment.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 		environment.fog_density = fog_density
-		environment.fog_light_color = fog_color
+		environment.fog_light_color = by_day(fog_color)
 		environment.fog_sky_affect = SKY_FOG_AFFECT
 		environment.volumetric_fog_enabled = false
-		environment.ambient_light_energy = _base_ambient * light_level
-		environment.background_color = sky_color
-	if sun != null:
-		sun.light_energy = _base_sun * sun_factor
+		environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		environment.ambient_light_color = NIGHT_AMBIENT.lerp(
+			sky_color,
+			clampf((sun_elev_deg - SKY_STOPS[4]) / (SKY_STOPS[0] - SKY_STOPS[4]), 0.0, 1.0)
+		)
+		environment.ambient_light_energy = (
+			_base_ambient * maxf(light_level * day_ambient, SunCalc.NIGHT_FLOOR)
+		)
+		environment.background_color = by_day(sky_color)
+
+
+## A day colour c at the sun's elevation now: golden, then rose near the horizon (less under
+## overcast), twilight blue, then the night colour (lifted by moonlight).
+func by_day(c: Color) -> Color:
+	var warm: float = 1.0 - overcast
+	var night: Color = NIGHT_SKY.lerp(MOON_SKY, clampf(night_lift, 0.0, 1.0))
+	var cols: Array[Color] = [
+		c,
+		c.lerp(GOLDEN_SKY, GOLDEN_MIX * warm),
+		c.lerp(DUSK_SKY, DUSK_MIX * warm) * Color(0.85, 0.85, 0.85),
+		TWILIGHT_SKY.lerp(c * Color(0.3, 0.3, 0.3), overcast),
+		night,
+	]
+	var e: float = sun_elev_deg
+	if e >= SKY_STOPS[0]:
+		return cols[0]
+	for i in range(1, SKY_STOPS.size()):
+		if e >= SKY_STOPS[i]:
+			var f: float = (e - SKY_STOPS[i]) / (SKY_STOPS[i - 1] - SKY_STOPS[i])
+			return cols[i].lerp(cols[i - 1], f)
+	return night

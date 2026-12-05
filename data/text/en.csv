@@ -201,3 +201,12 @@ MSG_WX_CHANGE,Weather: %s
 MSG_HURRICANE_WARNING,Hurricane warning: arrives Day %d around %s. Seek shelter in a harbour
 MSG_HURRICANE,Hurricane! Head for harbour
 BANNER_SEEK_SHELTER,Seek shelter
+HUD_DAY,Day %d
+PAUSE_SKIP_TIME,Skip time
+SKIP_ONLY_ANCHORED,Only when docked or anchored
+SKIP_SUNRISE,Next sunrise (%s)
+SKIP_MIDDAY,Midday (%s)
+SKIP_SUNSET,Sunset (%s)
+SKIP_NIGHTFALL,Nightfall (%s)
+SKIP_DAWN,Dawn (%s)
+SKIP_STOP_STORMY,Skip stopped: the weather is turning stormy
