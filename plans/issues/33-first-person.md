@@ -13,8 +13,10 @@ The player can stand at the helm and sail the way a real helmsman does: eyes fix
 ## 3. Files
 
 - `camera/first_person_rig.gd` (class `FirstPersonRig`, Node3D; `CameraRig` delegates to it in FIRST_PERSON)
-- `camera/camera_rig.gd` (add `ViewMode.FIRST_PERSON` and the cycle order)
-- `boat/close_lod/*.gd` (close-up cockpit, wheel, pedestal instruments, sails with luff curl and leech flutter shader)
+- `boat/camera_rig.gd` (ticket 09 put `CameraRig` in `boat/`; add `ViewMode.FIRST_PERSON`, the cycle order and `set_view_mode()`)
+- `boat/close_lod/*.gd` (`CloseLod` range check, `CockpitDetail`: seats, coamings, winches, pedestal compass; `CloseSails`: the close-up sail surfaces; the wheel is ticket 27's `Wheel`, already turning 3x the rudder)
+- `boat/sail_rig.gd` (4x grid and larger telltales in close-up, `jib_telltales` positions for the R3 aim)
+- `autoload/input_router.gd` (`look_stick_raw()`; the FIRST_PERSON R3 route gains the end command `look_telltales_end` for the release)
 - `shaders/sail_close.gdshader`
 - `ui/hud/look_indicator.tscn/.gd` (small top-down boat with a view cone and a pitch bar; in the top-right head-lock panel slot)
 - `tests/test_first_person.gd`
@@ -67,11 +69,23 @@ func reset_look() -> void           # R3 tap
 
 Render scenario `first_person` (new): 12 kn TWS close-hauled from the helm with the jib under-trimmed (sheet eased 15° past best), correctly trimmed, and over-trimmed (sheet 10° too tight); stills `fp_under`, `fp_right`, `fp_over` with R3 held, and `fp_ahead` (default look). Rubric "First person" (spec acceptance: the three jib states can be told apart by the telltales alone; the cockpit and rig read clearly; the horizon tilt is comfortable) — the judge is asked to classify the three unlabeled shots and must get all three right. Plus "Overall".
 
+## Notes from the build
+
+- **Eye offset:** the ticket gives no lateral offset; `HELM_X` = 1.0 m to windward (beside the windward half of the wheel, 0.5 m aft of it). At 0.55 m the line of sight to the jib's luff telltales ran into the mast.
+- **R3 release:** ticket 10's FIRST_PERSON route had no end command, so the hold could not return; it now ends with `look_telltales_end`. The stick is ignored while R3 is held.
+- **Dead zone 0.12:** the camera actions carry ticket 10's 0.15 dead zone, so the head look reads `InputRouter.look_stick_raw()` and applies 0.12 and the expo itself (`FirstPersonRig.shape_stick`).
+- **Luff factor:** ticket 05 has no luff factor value, only `*_luffing` (AoA < `SailCoeffs.LUFF_DEG`). `CloseSails.luff_factor(aoa)` = 1 − AoA / 4°, clamped 0–1, 1 when backed or while a reef change disables lift.
+- **Jib window:** the cloth is opaque, so in close-up each jib luff telltale is also drawn faintly (`SailRig.THROUGH_CLOTH`) just off the opposite face: the leeward telltale reads through the jib from the windward helm.
+- **Roll setting:** `camera/first_person_roll` is read as 0–1 or 0–100 (values above 1 are percent) until ticket 52 fixes the stored format.
+- **HUD:** the mode chip says "Helm view" in first person and the HUD treats it as boat-up (wind rose). The look indicator sits in the top-right slot (`slot_top_right`). Learn trim bands were already Cruise-only (`Hud.trim_bands()`, ticket 11).
+- **Learn:** ticket 57 calls `CameraRig.set_view_mode(CameraRig.ViewMode.FIRST_PERSON)` at lesson start.
+- **Quality gate:** deferred to ticket 68 like 02–06, 18, 27 and 28 (`tools/quality.sh` does not exist yet and 33 does not depend on 68): 68 gains the `first_person` scenario row and the "First person (33)" rubric line with the tuning knobs.
+
 ## 9. Out of scope
 
 - Walking around the deck (a playable character comes in the next version). Cabin view. Learn lesson logic: 57.
 
 ## 10. Done when
 
-- [ ] Tests and the quality gate pass.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#33 First-person helm view".
+- [x] Tests pass; the quality gate is deferred to ticket 68 (see Notes from the build).
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#33 First-person helm view".

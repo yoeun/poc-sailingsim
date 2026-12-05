@@ -5,7 +5,8 @@ extends Node3D
 ## child moves the control targets before each physics step; its Motor adds thrust and prop
 ## wash; its Anchor adds the rode tension; its SailRig draws the sails, MotorFx the exhaust and
 ## foam, AnchorVisual the rode, anchor, buoy, anchor ball and anchor light, WakeTrail, BowWave
-## and Spray the water effects, and Wheel and Flag the moving details. Its Autopilot
+## and Spray the water effects, Wheel and Flag the moving details and CockpitDetail the
+## close-up cockpit (ticket 33). Its Autopilot
 ## (auto-sail) runs first each tick and drives the others through their command APIs.
 
 const CONFIG_PATH := "res://data/boat_config.tres"
@@ -72,6 +73,9 @@ func _ready() -> void:
 	flag.name = "Flag"
 	flag.physics = physics
 	add_child(flag)
+	var cockpit := CockpitDetail.new()
+	cockpit.name = "CockpitDetail"
+	add_child(cockpit)
 	_add_water_fx()
 	_cur = _snapshot()
 	_prev = _cur

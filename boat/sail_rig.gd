@@ -2,7 +2,9 @@ class_name SailRig
 extends Node3D
 ## Main, jib, reef bundle and reef points, furled jib and drum, whisker pole, telltales,
 ## Windex and sheets, rebuilt each frame from the physics and the controls (the flag is
-## boat/details/flag.gd, telltale rules boat/details/telltales.gd).
+## boat/details/flag.gd, telltale rules boat/details/telltales.gd). Within CloseLod.RANGE_M of
+## the camera (always in first person) the sails get 4x the triangles and the close-up sail
+## shader (boat/close_lod/close_sails.gd), and the telltales are drawn larger.
 ## Geometry in the boat frame (x forward of CoG, y up from the waterline, w to starboard),
 ## mapped to the node's local space (starboard +X, up +Y, forward -Z).
 
@@ -45,13 +47,25 @@ const POLE_Y: float = 2.2
 const TELLTALE_LEN: float = 0.25
 const TELLTALE_BEHIND: float = 0.3
 const TELLTALE_W: float = 0.035
+const CLOSE_TELLTALE_LEN: float = 0.30
+const CLOSE_TELLTALE_W: float = TELLTALE_W * 1.5
+const THROUGH_CLOTH: float = 0.45  # close-up: telltale seen through the jib, blended to cloth
+const CLOSE_DENSITY: int = 2  # rows and columns multiplier in close-up (4x the triangles)
+const TELLTALE_V: Array[float] = [0.25, 0.5, 0.75]  # jib luff telltale heights
 const TRAVELLER := Vector3(-2.5, 1.3, 0.0)
 const WINCH := Vector3(-1.8, 1.5, 1.4)
 const LAZY_SAG: float = 0.4
 
+## Jib luff telltale pair centres (local space) for TELLTALE_V, empty while furled.
+var jib_telltales := PackedVector3Array()
+## Close-up level of detail; null = follow CloseLod.is_close, true / false = forced (tests).
+var close_override: Variant = null
+var close: bool = false
+
 var _cloth := ImmediateMesh.new()
 var _lines := ImmediateMesh.new()
 var _line_mat: StandardMaterial3D
+var _close: CloseSails
 
 
 func _ready() -> void:
@@ -66,6 +80,9 @@ func _ready() -> void:
 	b.name = "Sheets"
 	b.mesh = _lines
 	add_child(b)
+	_close = CloseSails.new()
+	_close.name = "CloseSails"
+	add_child(_close)
 
 
 ## Boat frame (forward, up, starboard) to local space.
@@ -80,6 +97,8 @@ static func bv(v: Vector3) -> Vector3:
 ## Rebuilds the rig. boom and jib are the (interpolated) boom and jib angles in radians.
 func update(p: BoatPhysics, c: BoatControls, boom: float, jib: float) -> void:
 	var t: float = Clock.sim_time
+	close = CloseLod.is_close(self) if close_override == null else bool(close_override)
+	_close.begin(close, t)
 	_cloth.clear_surfaces()
 	_cloth.surface_begin(Mesh.PRIMITIVE_TRIANGLES, HullMesh.material())
 	var lee: float = 1.0 if p.awa < 0.0 else -1.0  # side the wind pushes the sails to
@@ -87,6 +106,7 @@ func update(p: BoatPhysics, c: BoatControls, boom: float, jib: float) -> void:
 	var jib_info: Dictionary = _jib(p, jib, lee, t)
 	_windex(p)
 	_cloth.surface_end()
+	_close.end()
 
 	_lines.clear_surfaces()
 	_lines.surface_begin(Mesh.PRIMITIVE_LINES, _line_mat)
@@ -134,11 +154,9 @@ func _main(p: BoatPhysics, c: BoatControls, boom: float, lee: float, t: float) -
 			off += RIPPLE_M * sin(u) * sin(TAU * (RIPPLE_HZ * t - u * chord / RIPPLE_WAVELENGTH_M))
 		return goose + Vector3.UP * (v * vis) + bdir * (u * chord) + perp * off
 	if vis > 0.05:
-		var pts := PackedVector3Array()
-		for i in MAIN_ROWS + 1:
-			for k in MAIN_COLS + 1:
-				pts.append(surf.call(float(i) / MAIN_ROWS, float(k) / MAIN_COLS))
-		SailMesh.grid(_cloth, pts, MAIN_COLS, MAIN_ROWS, CLOTH)
+		var aoa_deg: float = rad_to_deg(p.main_aoa)
+		var luff: float = 1.0 if not p.main_lift_enabled else CloseSails.luff_factor(p.main_aoa)
+		_sail_grid(surf, CloseSails.MAIN, perp, luff, aoa_deg > 20.0 or luffing)
 		# Reef points and cringles that are not tied in.
 		for row in range(r1 + 1, factors.size()):
 			var v: float = (float(row) * CRINGLE_STEP_M - z0) / maxf(FULL_LUFF - z0, 1e-3)
@@ -215,22 +233,22 @@ func _jib(p: BoatPhysics, ja: float, lee: float, t: float) -> Dictionary:
 		if luffing:
 			off += RIPPLE_M * sin(u) * sin(TAU * (RIPPLE_HZ * t - u * chord / RIPPLE_WAVELENGTH_M))
 		return l.lerp(e, u) + perp * off
+	jib_telltales.clear()
 	if furl > 0.02:
-		var pts := PackedVector3Array()
-		for i in MAIN_ROWS + 1:
-			for k in MAIN_COLS + 1:
-				pts.append(surf.call(float(i) / MAIN_ROWS, float(k) / MAIN_COLS))
-		SailMesh.grid(_cloth, pts, MAIN_COLS, MAIN_ROWS, CLOTH)
+		var aoa_deg: float = rad_to_deg(p.jib_aoa)
+		var luff: float = CloseSails.luff_factor(p.jib_aoa)
+		_sail_grid(surf, CloseSails.JIB, perp, luff, aoa_deg > 20.0 or luffing)
 		# Luff telltales: red on the port face, green on the starboard face.
 		var aoa: float = rad_to_deg(p.jib_aoa)
 		var tstate: Telltales.State = Telltales.state(aoa)
 		var flut: float = Telltales.flutter(aoa)
-		for v: float in [0.25, 0.5, 0.75]:
+		for v: float in TELLTALE_V:
 			var l: Vector3 = tack.lerp(head, v)
 			var e: Vector3 = clew.lerp(head, v)
 			var chord: float = maxf(l.distance_to(e), 1e-3)
 			var aft: Vector3 = (e - l) / chord
 			var q: Vector3 = surf.call(v, minf(TELLTALE_BEHIND / chord, 0.9))
+			jib_telltales.append(q)
 			for face: float in [-1.0, 1.0]:  # -1 port, +1 starboard
 				var n: Vector3 = bf(sin(ja), 0.0, cos(ja)) * face  # toward that face's side
 				var windward: bool = face != lee
@@ -245,7 +263,12 @@ func _jib(p: BoatPhysics, ja: float, lee: float, t: float) -> Dictionary:
 				var curl: Vector3 = Vector3.ZERO
 				if not windward and tstate == Telltales.State.LEEWARD_STALLED:
 					curl = -aft
-				_telltale(q + n * 0.03, d, curl, STBD_GREEN if face > 0.0 else PORT_RED, n)
+				var col: Color = STBD_GREEN if face > 0.0 else PORT_RED
+				_telltale(q + n * 0.03, d, curl, col, n)
+				if close:
+					# Seen through the cloth from the other side (the jib window): a faint
+					# copy just off the opposite face, under that face's own telltale.
+					_telltale(q - n * 0.015, d, curl, col.lerp(CLOTH, THROUGH_CLOTH), -n)
 	# Furled sail on the forestay.
 	SailMesh.cylinder(_cloth, tack, head, FURL_R0 + FURL_R1 * (1.0 - furl), 6, CLOTH)
 	# Furler drum with a mark that turns 4 times from out to in.
@@ -260,12 +283,44 @@ func _jib(p: BoatPhysics, ja: float, lee: float, t: float) -> Dictionary:
 	return {"clew": clew}
 
 
-## One ribbon from q along d, optionally curling toward `curl` at its end.
+## One sail surface: the flat-shaded grid far away, or 4x the triangles with the close-up
+## shader (luff curl by `luff`, leech flutter when `flutter`) near the camera.
+func _sail_grid(surf: Callable, sail: int, perp: Vector3, luff: float, flutter: bool) -> void:
+	var d: int = CLOSE_DENSITY if close else 1
+	var cols: int = MAIN_COLS * d
+	var rows: int = MAIN_ROWS * d
+	var pts := PackedVector3Array()
+	for i in rows + 1:
+		for k in cols + 1:
+			pts.append(surf.call(float(i) / rows, float(k) / cols))
+	if close:
+		_close.sail(sail, pts, cols, rows, CLOTH, perp, luff, 1.0 if flutter else 0.0)
+	else:
+		SailMesh.grid(_cloth, pts, cols, rows, CLOTH)
+
+
+## The jib telltale pair centre i (0-2 for TELLTALE_V) on the unfurled jib sheeted to the
+## centreline, in local space (used before the jib has been drawn).
+static func jib_telltale_default(i: int) -> Vector3:
+	var v: float = TELLTALE_V[clampi(i, 0, TELLTALE_V.size() - 1)]
+	var tack: Vector3 = bv(TACK)
+	var top: Vector3 = bf(MAST_X, MAST_TOP, 0.0)
+	var head: Vector3 = tack + (top - tack).normalized() * JIB_HEAD_ALONG
+	var clew: Vector3 = tack + bf(-1.0, 0.0, 0.0) * JIB_FOOT + Vector3.UP * JIB_CLEW_RISE
+	var l: Vector3 = tack.lerp(head, v)
+	var e: Vector3 = clew.lerp(head, v)
+	var chord: float = maxf(l.distance_to(e), 1e-3)
+	return l.lerp(e, minf(TELLTALE_BEHIND / chord, 0.9))
+
+
+## One ribbon from q along d, optionally curling toward `curl` at its end (1.5x as wide and
+## 0.30 m long in close-up).
 func _telltale(q: Vector3, d: Vector3, curl: Vector3, color: Color, face: Vector3) -> void:
-	var half: float = TELLTALE_LEN * 0.5
+	var half: float = (CLOSE_TELLTALE_LEN if close else TELLTALE_LEN) * 0.5
 	var m: Vector3 = q + d * half
 	var e: Vector3 = m + (d + curl * 1.2).normalized() * half
-	SailMesh.ribbon(_cloth, PackedVector3Array([q, m, e]), TELLTALE_W, face, color)
+	var w: float = CLOSE_TELLTALE_W if close else TELLTALE_W
+	SailMesh.ribbon(_cloth, PackedVector3Array([q, m, e]), w, face, color)
 
 
 ## Windex at the masthead: the arrow points into the apparent wind.

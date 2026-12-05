@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/hud/look_indicator.gd" id="1_look"]
+
+[node name="LookIndicator" type="Control"]
+custom_minimum_size = Vector2(120, 90)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 120.0
+offset_bottom = 90.0
+mouse_filter = 2
+script = ExtResource("1_look")

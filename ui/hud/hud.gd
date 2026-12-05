@@ -16,6 +16,7 @@ const HOLD_TARGETS: Dictionary = {
 	&"systems_overlay": &"mode_chip",
 }
 const TOP_STRIP: Array[StringName] = [&"compass", &"mode_chip", &"events"]
+const LOOK_INDICATOR := preload("res://ui/hud/look_indicator.tscn")
 
 var boat: Node  # PlayerBoat (physics, controls, motor, anchor, autopilot)
 var rig: CameraRig  # for boat-up / north-up; null = boat-up
@@ -39,6 +40,7 @@ var engine_pill: EnginePill
 var anchor_panel: AnchorPanel
 var event_bar: EventBar
 var hold_ring: HoldRing
+var look_indicator: LookIndicator
 
 var _boxes: Dictionary = {}  # StringName -> HudBox
 
@@ -69,6 +71,9 @@ func _ready() -> void:
 	engine_pill = _add(&"engine", EnginePill.new())
 	event_bar = _add(&"events", EventBar.new())
 	anchor_panel = _add(&"anchor", AnchorPanel.new(), slot_left_panel)
+	look_indicator = LOOK_INDICATOR.instantiate() as LookIndicator
+	look_indicator.hud = self
+	slot_top_right.add_child(look_indicator)
 	hold_ring = HoldRing.new()
 	_root.add_child(hold_ring)
 	if not InputRouter.hold_progress.is_connected(_on_hold_progress):
@@ -182,8 +187,13 @@ func trim_bands() -> bool:
 	return trim_bands_on and not learn()
 
 
+## Boat-relative displays (boat-up and the first-person helm view).
 func boat_up() -> bool:
-	return rig == null or rig.view_mode == CameraRig.ViewMode.BOAT_UP
+	return rig == null or rig.view_mode != CameraRig.ViewMode.NORTH_UP
+
+
+func first_person() -> bool:
+	return rig != null and rig.view_mode == CameraRig.ViewMode.FIRST_PERSON
 
 
 func hand_task(task: StringName) -> bool:
@@ -261,6 +271,7 @@ func _update() -> void:
 	reef_box.visible = has_boat and not main_box.collapsed and not main_box.merge_reef
 	wind_rose.visible = has_boat and show_rose
 	compass.visible = has_boat and show_compass
+	look_indicator.refresh()
 	_layout()
 
 

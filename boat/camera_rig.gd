@@ -5,10 +5,12 @@ extends Node3D
 ## orbits and moves the camera along an arc, low and close to high and far. R3 / C resets
 ## (routed by InputRouter).
 ## It never dips below the water and shakes briefly on Events.camera_shake.
+## FIRST_PERSON (ticket 33) hands the camera to a FirstPersonRig child: the helm view, with the
+## right stick turning the head, R3 tap / hold for ahead / the jib telltales.
 
 signal view_mode_changed(mode: ViewMode)
 
-enum ViewMode { BOAT_UP, NORTH_UP }  # FIRST_PERSON is added by ticket 33
+enum ViewMode { BOAT_UP, NORTH_UP, FIRST_PERSON }
 
 const DEFAULT_PITCH := 0.30  # rad above the horizon (17 deg, horizon in the top third)
 const DEFAULT_DISTANCE := 32.0
@@ -33,6 +35,10 @@ const WATER_CLEARANCE := 1.5
 const RESET_TIME := 0.4
 const SHAKE_REROLL_S := 0.03
 const REDUCED_SHAKE_SCALE := 0.3
+const CHASE_NEAR := 0.2
+const CHASE_FOV := 55.0
+## View tap order (spec I1), in Cruise and Learn.
+const CYCLE: Array[ViewMode] = [ViewMode.BOAT_UP, ViewMode.NORTH_UP, ViewMode.FIRST_PERSON]
 
 var target: Node3D
 var view_mode: ViewMode = ViewMode.BOAT_UP
@@ -41,6 +47,7 @@ var pitch: float = DEFAULT_PITCH
 var zoom_scale: float = 1.0  # mouse wheel / extra zoom, 0.4-3.0
 var camera: Camera3D
 var look_target: Node3D  # Ocean.follow_target: a child at the look point
+var first_person: FirstPersonRig
 
 var _yaw: float = 0.0  # smoothed base yaw (without yaw_offset)
 var _snapped: bool = false
@@ -62,8 +69,8 @@ func _ready() -> void:
 		camera = Camera3D.new()
 		camera.name = "Camera3D"
 		add_child(camera)
-	camera.fov = 55.0
-	camera.near = 0.2
+	camera.fov = CHASE_FOV
+	camera.near = CHASE_NEAR
 	camera.far = 4000.0
 	camera.current = true
 	look_target = get_node_or_null("LookPoint") as Node3D
@@ -71,30 +78,62 @@ func _ready() -> void:
 		look_target = Node3D.new()
 		look_target.name = "LookPoint"
 		add_child(look_target)
+	first_person = get_node_or_null("FirstPersonRig") as FirstPersonRig
+	if first_person == null:
+		first_person = FirstPersonRig.new()
+		first_person.name = "FirstPersonRig"
+		add_child(first_person)
 	if not Events.camera_shake.is_connected(shake):
 		Events.camera_shake.connect(shake)
 	if not InputRouter.command.is_connected(_on_command):
 		InputRouter.command.connect(_on_command)
 
 
-## Routed commands from InputRouter: View tap and R3 / C tap.
+## Routed commands from InputRouter: View tap, R3 / C tap and (first person) R3 hold.
 func _on_command(name: StringName) -> void:
-	if name == &"view_cycle":
-		cycle_view()
-	elif name == &"camera_reset":
-		reset_view()
+	match name:
+		&"view_cycle":
+			cycle_view()
+		&"camera_reset":
+			reset_view()
+		&"look_telltales":
+			if view_mode == ViewMode.FIRST_PERSON:
+				first_person.look_at_telltales()
+		&"look_telltales_end":
+			first_person.release_telltales()
 
 
-## Eases yaw_offset, pitch and zoom back to the defaults over 0.4 s.
+## Eases yaw_offset, pitch and zoom back to the defaults over 0.4 s (first person: the head
+## back to ahead over 0.25 s).
 func reset_view() -> void:
+	if view_mode == ViewMode.FIRST_PERSON:
+		first_person.reset_look()
+		return
 	_reset_from = Vector3(yaw_offset, pitch, zoom_scale)
 	_reset_left = RESET_TIME
 
 
-## Tap View / Tab: BOAT_UP -> NORTH_UP -> BOAT_UP.
+## Tap View / Tab: BOAT_UP -> NORTH_UP -> FIRST_PERSON -> BOAT_UP.
 func cycle_view() -> void:
-	view_mode = ViewMode.NORTH_UP if view_mode == ViewMode.BOAT_UP else ViewMode.BOAT_UP
+	set_view_mode(CYCLE[(CYCLE.find(view_mode) + 1) % CYCLE.size()])
+
+
+## Switches the view (Learn lessons start in FIRST_PERSON, ticket 57). First person turns on
+## InputRouter's FIRST_PERSON context (right stick look, R3 tap / hold).
+func set_view_mode(mode: ViewMode) -> void:
+	if mode == view_mode:
+		return
+	view_mode = mode
+	var fp: bool = mode == ViewMode.FIRST_PERSON
+	InputRouter.request_context(InputRouter.Context.FIRST_PERSON, fp)
+	if not fp:
+		first_person.release_telltales()
 	view_mode_changed.emit(view_mode)
+
+
+func _exit_tree() -> void:
+	if view_mode == ViewMode.FIRST_PERSON:
+		InputRouter.request_context(InputRouter.Context.FIRST_PERSON, false)
 
 
 ## The point the camera looks at (boat position, y = 0).
@@ -129,6 +168,11 @@ func rig_yaw() -> float:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if view_mode == ViewMode.FIRST_PERSON:
+		var fm := event as InputEventMouseMotion
+		if fm != null and fm.button_mask & MOUSE_BUTTON_MASK_RIGHT:
+			first_person.mouse_look(fm.relative)
+		return
 	if event is InputEventMouseButton and event.pressed:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_WHEEL_UP:
@@ -157,9 +201,26 @@ func _process(delta: float) -> void:
 	_step_reset(delta)
 	_step_shake(delta)
 	_place(delta)
+	if view_mode == ViewMode.FIRST_PERSON:
+		_place_first_person(delta)
+	else:
+		camera.fov = CHASE_FOV
+		camera.near = CHASE_NEAR
+
+
+func _place_first_person(delta: float) -> void:
+	first_person.boat = target
+	first_person.step(delta, InputRouter.look_stick_raw())
+	camera.fov = FirstPersonRig.FOV
+	camera.near = FirstPersonRig.NEAR
+	var t: Transform3D = first_person.camera_transform()
+	t.origin += _shake_offset
+	camera.global_transform = t
 
 
 func _read_stick(delta: float) -> void:
+	if view_mode == ViewMode.FIRST_PERSON:
+		return
 	var look: Vector2 = InputRouter.look_stick()
 	if look != Vector2.ZERO:
 		_orbit(-look.x * ORBIT_SPEED * delta, -look.y * TILT_SPEED * delta)

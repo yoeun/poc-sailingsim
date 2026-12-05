@@ -99,7 +99,8 @@ const CONTEXT_ROUTES: Dictionary = {
 	Context.LEARN_ALONGSIDE: {&"engine": [&"engine_toggle", &"secure"]},
 	Context.COMMAND_WHEEL:
 	{&"engine": [], &"reef_in": [], &"reef_out": [], &"jib_furl": [], &"auto_mode": []},
-	Context.FIRST_PERSON: {&"cam_reset": [&"camera_reset", &"look_telltales"]},
+	Context.FIRST_PERSON:
+	{&"cam_reset": [&"camera_reset", &"look_telltales", &"look_telltales_end"]},
 	Context.MENUS: {},
 }
 const EXCLUSIVE: Array[Context] = [Context.AUTOMATED, Context.MENUS]
@@ -211,6 +212,13 @@ func look_stick() -> Vector2:
 	return Input.get_vector(
 		&"cam_left", &"cam_right", &"cam_up", &"cam_down", InputMapTable.STICK_DEADZONE
 	)
+
+
+## The right stick without the action dead zone (first-person head look applies its own).
+func look_stick_raw() -> Vector2:
+	if _context == Context.MENUS:
+		return Vector2.ZERO
+	return Input.get_vector(&"cam_left", &"cam_right", &"cam_up", &"cam_down", 0.0)
 
 
 func chart_stick() -> Vector2:

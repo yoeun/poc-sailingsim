@@ -75,6 +75,9 @@ static func _label_for(ctx: int, r: Dictionary) -> String:
 			return label if boat else ""
 		&"cam_left", &"cam_right", &"cam_up", &"cam_down":
 			return label
+		&"cam_reset":
+			if ctx == InputRouter.Context.FIRST_PERSON:
+				return "ACT_LOOK_AHEAD"
 	var route: Dictionary = InputRouter.route(ctx, action)
 	if route.is_empty():
 		return ""

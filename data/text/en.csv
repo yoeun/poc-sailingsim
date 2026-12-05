@@ -13,6 +13,7 @@ ACT_ANCHOR,Anchor (hold: drop / weigh)
 ACT_HELM_LOCK,Helm lock
 ACT_CAMERA,Camera
 ACT_CAMERA_RESET,Reset camera
+ACT_LOOK_AHEAD,Look ahead (hold: jib telltales)
 ACT_VIEW,View (hold: chart)
 ACT_CHART,Chart
 ACT_AUTO_MODE,Auto-sail
@@ -131,6 +132,7 @@ HUD_AUTO,AUTO
 HUD_HAND_SAILING,Hand sailing
 HUD_BOAT_UP,Boat-up
 HUD_NORTH_UP,North-up
+HUD_HELM_VIEW,Helm view
 HUD_ENGINE,Engine
 HUD_OFF,off
 HUD_START,start

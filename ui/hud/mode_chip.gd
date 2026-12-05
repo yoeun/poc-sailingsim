@@ -11,7 +11,9 @@ const TAG_PAD: float = 6.0
 var parts: Array = []
 
 
-static func parts_for(learn: bool, auto: bool, status: String, boat_up: bool) -> Array:
+static func parts_for(
+	learn: bool, auto: bool, status: String, boat_up: bool, helm: bool = false
+) -> Array:
 	var tr_s := func(k: String) -> String: return TranslationServer.translate(k)
 	var out: Array = []
 	var mode: String = tr_s.call("HUD_MODE_LEARN" if learn else "HUD_MODE_CRUISE")
@@ -22,7 +24,10 @@ static func parts_for(learn: bool, auto: bool, status: String, boat_up: bool) ->
 		out.append([" · " + st, &"semibold", HudStyle.TEXT, false])
 	else:
 		out.append([tr_s.call("HUD_HAND_SAILING"), &"bold", HudStyle.TEXT, false])
-		var view: String = tr_s.call("HUD_BOAT_UP" if boat_up else "HUD_NORTH_UP")
+		var key: String = (
+			"HUD_HELM_VIEW" if helm else ("HUD_BOAT_UP" if boat_up else "HUD_NORTH_UP")
+		)
+		var view: String = tr_s.call(key)
 		out.append([" · " + view, &"regular", HudStyle.MUTED, false])
 	return out
 
@@ -45,7 +50,9 @@ func box_size() -> Vector2:
 func refresh() -> void:
 	var ap: Autopilot = hud.autopilot()
 	var auto: bool = ap != null and ap.enabled
-	parts = parts_for(hud.learn(), auto, ap.status_text if auto else "", hud.boat_up())
+	parts = parts_for(
+		hud.learn(), auto, ap.status_text if auto else "", hud.boat_up(), hud.first_person()
+	)
 	queue_redraw()
 
 
