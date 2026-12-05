@@ -224,3 +224,14 @@ Why they need more than knobs (for the planning thread to turn into fix tickets)
 - **accel** 27.8 s: test_standstill (steady wind) gives 34 s; the scenario's partly-cloudy gusts speed it up. `added_mass_surge` 0.9 fixes it but breaks test_tack's recovery time.
 - **triangle_18**: heel_max 32 deg and polar_match_18 +11.5% move with every knob change by +-1.5 (gust timing); more reefing (reef2_kn 21) makes the boat miss its lap time. Needs auto-sail reef/ease rules for gusts (ticket 08).
 - **triangle_06 / triangle_23** stay known issues as ticket 12 described (light-air speed -38%; the storm beat stalls in irons).
+
+## Decisions (Yoeun, 2026-12-05)
+
+How the Blocked items are resolved; ticket 71 carries them out and sets this ticket `done` when the revised gate passes.
+
+- **tack_heading:** widen the polar's beat angle (~45° at 12 kn) so tacks turn ~90°. Target unchanged.
+- **coast:** measure coasting at 8 kn true wind (matches 04's `test_coasting`). No windage change.
+- **trim_loss_under:** add sail camber (negative zero-lift angle) to `SailCoeffs`. Target unchanged.
+- **accel:** run the standstill scenario in steady wind, as `test_standstill` does. (Orchestrator's call, same reasoning as coast; Yoeun may overrule.)
+- **triangle_18:** auto-sail gust rules (ease, then reef). Targets unchanged.
+- **Revised gate for this ticket (until 72–75 are done):** every behaviour target passes except the known issues triangle_06/23; every image check passes; every rubric line scores at least 3 **except** the lines owned by the art passes, which are deferred: Water (72), Wake and spray and Boat details (73), Wildlife (74), First person (75). The per-ticket average-4 rule is not applied here; each art ticket enforces average 4 for its own lines. Once 72–75 are done, the full gate in §5 applies again.

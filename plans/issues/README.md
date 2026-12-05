@@ -7,7 +7,7 @@ The design source these tickets were written from is the "Sailing sim requiremen
 ## How to build a ticket (Claude Code, Sonnet)
 
 1. Pick the lowest-numbered ticket in the table below whose status is `todo` and whose dependencies are all `done`. If that ticket's file does not exist yet, it has not been written: stop and tell Yoeun that the next milestone's tickets are needed.
-   **Priority (2026-12-05):** once the ticket in progress is merged, build 69 (blank glyph fix), then 67, then 68 next, before any other ticket, even though higher-numbered: many merged tickets skipped their quality gates waiting for 68.
+   **Priority (2026-12-05):** build 71 next (it finishes 68's gate and sets 68 `done`), before any other ticket. 72–75 (art passes) then follow in normal order.
 2. Set its status to `doing` in this table.
 2a. Planning updates: Claude (the planning thread) adds and edits ticket files directly in the main checkout without committing. Before creating the worktree, run `git status --porcelain plans CLAUDE.md` in the main checkout; if anything is new or changed there (including step 2's status change), commit it on `main` first: `git add plans CLAUDE.md && git commit -m "Planning: ticket updates"`. Re-read the README table afterwards (it may have new rows or tickets).
 3. Work in a git worktree, never in the main checkout (Yoeun, 2026-12-05). From the main checkout (`~/src/poc-sailingsim`, always on `main`): `git worktree add ../poc-sailingsim-wt/issue-NN-short-name -b issue/NN-short-name main` and `cd` into it. Run `godot --headless --path . --import` once there (each worktree has its own `.godot/` cache). Exception: ticket 01 runs in the main checkout on `main`, because the repo has no commits before it (a worktree needs one).
@@ -61,6 +61,11 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 68 | [Automated quality loop](68-quality-loop.md) | M1 Core sailing | 01, 12, 67 | blocked |
 | 69 | [Fix: blank button and key glyphs](69-glyph-labels-fix.md) | M1 Core sailing | 10, 50 | done |
 | 70 | [Fix: camera shake on grounding](70-grounding-shake.md) | M3 Islands and navigation | 09, 19 | todo |
+| 71 | [Fix: physics and auto-sail for 68's targets](71-quality-physics-fixes.md) | M1 Core sailing | 04, 05, 08, 12, 67 | doing |
+| 72 | [Art pass: water and horizon](72-art-water-horizon.md) | M1 Core sailing | 02, 68, 71 | todo |
+| 73 | [Art pass: wake, spray, flag and Windex](73-art-wake-spray-flag.md) | M5 Feel and wildlife | 05, 27, 68, 71 | todo |
+| 74 | [Art pass: birds](74-art-birds.md) | M5 Feel and wildlife | 28, 54, 68, 71 | todo |
+| 75 | [Art pass: first-person helm view](75-art-first-person.md) | M7 First person | 33, 68, 71 | todo |
 | 13 | [Weather kinds and weather plan](13-weather.md) | M2 Weather and sky | 02, 03, 68 | todo |
 | 14 | [Day/night, sun, moon, skip time](14-day-night.md) | M2 Weather and sky | 01, 13 | todo |
 | 15 | [Sky shader and clouds](15-sky.md) | M2 Weather and sky | 14 | todo |
