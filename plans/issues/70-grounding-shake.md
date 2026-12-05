@@ -56,5 +56,5 @@ None. Check by eye: in the tropical region, sail into Turtle Reef; the camera jo
 
 ## 10. Done when
 
-- [ ] Tests pass; grounding shakes the camera once per impact.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#70 Fix camera shake on grounding".
+- [x] Tests pass; grounding shakes the camera once per impact.
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#70 Fix camera shake on grounding".

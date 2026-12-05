@@ -19,3 +19,7 @@ dmg_soft_per_mps = 4.0
 dmg_hard_per_mps = 12.0
 dmg_grind_per_s = 0.3
 moving_mps = 0.05
+shake_seconds = 0.3
+shake_amplitude_m = 0.15
+shake_min_severity = 0.1
+shake_cooldown_s = 0.5

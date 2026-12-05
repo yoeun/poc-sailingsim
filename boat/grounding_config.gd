@@ -17,3 +17,7 @@ extends Resource
 @export var dmg_hard_per_mps: float = 12.0  # coral/rock/land
 @export var dmg_grind_per_s: float = 0.3  # coral/rock while still moving in contact
 @export var moving_mps: float = 0.05  # below this the boat counts as stopped
+@export var shake_seconds: float = 0.3  # camera shake on an impact (ticket 70), spec 0.3 s
+@export var shake_amplitude_m: float = 0.15  # at severity 1 (spec 0.15 m); x lerp(0.4, 1, severity)
+@export var shake_min_severity: float = 0.1  # gentler touches don't shake
+@export var shake_cooldown_s: float = 0.5  # one shake per impact, not per bounce

@@ -20,6 +20,7 @@ var _bottom: Seabed.Bottom = Seabed.Bottom.SAND
 var _raise: float = 0.0  # metres added to the slope's depth (a rising tide)
 var _events: Array[float] = []
 var _msgs: Array[Array] = []  # [text, kind]
+var _shakes: Array[Vector2] = []  # Events.camera_shake: (seconds, amplitude)
 
 
 func before_all() -> void:
@@ -40,13 +41,16 @@ func before_each() -> void:
 	Seabed.bottom_override = func(_p: Vector2) -> Seabed.Bottom: return _bottom
 	_events.clear()
 	_msgs.clear()
+	_shakes.clear()
 	Events.grounded.connect(_on_grounded)
 	Events.message.connect(_on_message)
+	Events.camera_shake.connect(_on_shake)
 
 
 func after_each() -> void:
 	Events.grounded.disconnect(_on_grounded)
 	Events.message.disconnect(_on_message)
+	Events.camera_shake.disconnect(_on_shake)
 	Seabed.depth_override = Callable()
 	Seabed.bottom_override = Callable()
 
@@ -64,6 +68,10 @@ func _on_grounded(severity: float) -> void:
 
 func _on_message(text: String, kind: StringName) -> void:
 	_msgs.append([text, kind])
+
+
+func _on_shake(seconds: float, amplitude: float) -> void:
+	_shakes.append(Vector2(seconds, amplitude))
 
 
 ## [BoatPhysics, Grounding, Motor]: sails down, heading north at (0, z) with surge u.
@@ -305,3 +313,79 @@ func test_empty_hooks_change_nothing() -> void:
 	assert_eq(bp.friction_limits.size(), 1)
 	g.detach()
 	assert_true(bp.friction_limits.is_empty() and bp.velocity_filters.is_empty())
+
+
+# --- camera shake on grounding (ticket 70) ---
+
+
+func test_coral_impact_shakes_once() -> void:
+	_bottom = Seabed.Bottom.CORAL
+	var b: Array = _boat(0.0, 3.0)  # keel on the contact line: the impact is at 3 m/s
+	assert_true(_run_until(b, _stopped, 30.0), "stops")
+	assert_eq(_events.size(), 1, "one grounded event")
+	assert_eq(_shakes.size(), 1, "one camera shake")
+	if _shakes.size() == 1:
+		assert_almost_eq(_shakes[0].x, 0.3, 1e-6, "shake seconds")
+		assert_almost_eq(_shakes[0].y, 0.15, 0.001, "shake amplitude at severity 1")
+
+
+func test_gentle_sand_touch_no_shake() -> void:
+	var b: Array = _boat(IMPACT_START_Z, 0.2)  # severity 0.067
+	assert_true(_run_until(b, _stopped, 30.0), "stops")
+	assert_eq(_events.size(), 1, "grounded event still sent")
+	if _events.size() == 1:
+		assert_lt(_events[0], 0.1)
+	assert_eq(_shakes.size(), 0, "no shake below shake_min_severity")
+
+
+func test_bounce_within_cooldown_no_second_shake() -> void:
+	var gcfg: GroundingConfig = _gcfg.duplicate()
+	gcfg.clear_after_s = 0.1  # lets a bounce re-ground inside the shake cooldown
+	var deep: Array[bool] = [false]
+	Seabed.depth_override = func(_p: Vector2) -> float: return 50.0 if deep[0] else 1.5
+	var bp := BoatPhysics.new(_cfg)
+	bp.visuals = false
+	bp.main_hoist = 0.0
+	bp.jib_furl = 0.0
+	var g := Grounding.new(bp, gcfg)
+	# Each phase: [deep, seconds]; the boat is given 1.5 m/s (severity 0.5) before every contact.
+	var phases: Array = [[false, 0.1], [true, 0.15], [false, 0.1]]
+	var t_first: float = -1.0
+	var t: float = 0.0
+	for ph: Array in phases:
+		deep[0] = ph[0]
+		if not deep[0]:
+			bp.u = 1.5
+		for i in roundi(float(ph[1]) / DT):
+			bp.step(DT)
+			t += DT
+			if t_first < 0.0 and not _events.is_empty():
+				t_first = t
+	assert_eq(_events.size(), 2, "impact, clear, re-contact")
+	assert_lt(t, t_first + 0.5, "the re-contact is inside the cooldown")
+	assert_eq(_shakes.size(), 1, "a bounce inside 0.5 s does not shake again")
+	if _shakes.size() == 1:
+		assert_almost_eq(_shakes[0].y, 0.15 * lerpf(0.4, 1.0, 0.5), 0.005, "scaled by severity")
+	deep[0] = true
+	for i in roundi(0.6 / DT):
+		bp.step(DT)
+	assert_eq(g.state, Grounding.State.AFLOAT)
+	deep[0] = false
+	bp.u = 1.5
+	for i in roundi(0.1 / DT):
+		bp.step(DT)
+	assert_eq(_events.size(), 3, "new impact")
+	assert_eq(_shakes.size(), 2, "a new impact after 0.5 s shakes")
+
+
+func test_held_aground_no_further_shakes() -> void:
+	_bottom = Seabed.Bottom.CORAL
+	var b: Array = _boat(IMPACT_START_Z, 3.0)
+	assert_true(_run_until(b, _stopped, 30.0), "stops")
+	assert_eq(_shakes.size(), 1)
+	var m: Motor = b[2]
+	m.state = Motor.State.RUNNING
+	m.cmd_set_step(AHEAD_033)
+	_run(b, 10.0)
+	assert_eq((b[1] as Grounding).state, Grounding.State.GROUNDED, "still aground")
+	assert_eq(_shakes.size(), 1, "no further shakes while held aground")

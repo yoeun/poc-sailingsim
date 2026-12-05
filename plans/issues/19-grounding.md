@@ -140,7 +140,7 @@ Build note (#19): `tools/quality.sh` does not exist yet (ticket 68), so this gat
 
 ## 9. Out of scope
 
-- Leak, hull water, pump, speed loss from water, tow and repair: 56. Shallow alarms and the depth number: 20. Docks and boats: 65. Tide model: 39. Grounding sounds and camera shake: 26 (listen to `Events.grounded`).
+- Leak, hull water, pump, speed loss from water, tow and repair: 56. Shallow alarms and the depth number: 20. Docks and boats: 65. Tide model: 39. Grounding sounds: 26 (listen to `Events.grounded`). Camera shake on grounding: 70.
 
 ## 10. Done when
 

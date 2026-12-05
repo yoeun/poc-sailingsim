@@ -42,6 +42,8 @@ var _free_t: float = 0.0  # seconds without contact while GROUNDED
 var _impact_pending: bool = false  # restitution of a hard first contact, applied in the filter
 var _limits_fn: Callable
 var _filter_fn: Callable
+var _sim_t: float = 0.0  # sim seconds this Grounding has stepped (sum of sub-steps)
+var _last_shake_t: float = -INF  # _sim_t of the last grounding camera shake
 
 
 func _init(physics: BoatPhysics, cfg: GroundingConfig) -> void:
@@ -155,6 +157,7 @@ func _measure() -> void:
 
 
 func _update_state(h: float) -> void:
+	_sim_t += h
 	var speed: float = _physics.world_velocity().length()
 	if state == State.AFLOAT:
 		if not in_contact:
@@ -187,7 +190,9 @@ func _first_contact(s_imp: float) -> void:
 	_contact_t = 0.0
 	var hard: bool = _on_land or _is_hard(bottom_kind)
 	var kind: Seabed.Bottom = Seabed.Bottom.LAND if _on_land else bottom_kind
-	Events.grounded.emit(clampf(s_imp / SEVERITY_MPS, 0.0, 1.0))
+	var severity: float = clampf(s_imp / SEVERITY_MPS, 0.0, 1.0)
+	Events.grounded.emit(severity)
+	_shake(severity)
 	var what: String = tr(BOTTOM_KEYS[kind])
 	if hard:
 		_impact_pending = true
@@ -200,6 +205,17 @@ func _first_contact(s_imp: float) -> void:
 			_add_damage(s_imp * config.dmg_soft_per_mps)
 		Events.message.emit(tr("MSG_GROUND_SOFT") % what, &"warning")
 	state_changed.emit(state)
+
+
+## Camera shake for an impact (ticket 70): strong enough, and not a bounce of the last one.
+func _shake(severity: float) -> void:
+	if severity < config.shake_min_severity:
+		return
+	if _sim_t - _last_shake_t < config.shake_cooldown_s - 1e-9:
+		return
+	_last_shake_t = _sim_t
+	var amp: float = config.shake_amplitude_m * lerpf(0.4, 1.0, severity)
+	Events.camera_shake.emit(config.shake_seconds, amp)
 
 
 func _add_damage(points: float) -> void:
