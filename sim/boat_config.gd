@@ -111,6 +111,29 @@ extends Resource
 var gz_m: PackedFloat32Array = [0.0, 0.23, 0.44, 0.60, 0.72, 0.70, 0.55, 0.38, 0.17, 0.0, -0.5]
 @export var gz_scale: float = 0.72  # tuning knob for heel 0.6-1.0 (0.72 ~ GM 1.0 m)
 @export var roll_damping: float = 26000.0  # N m s
+# sail handling and helm controls (ticket 05)
+@export var helm_kb_rate_deg_s: float = 60.0  # keyboard rudder target ramp, each way
+@export var main_sheet_rate: float = 0.30  # per s at full trigger
+@export var jib_sheet_rate: float = 0.35
+@export var furl_rate: float = 0.30
+@export var furl_full_out: float = 0.99  # a tap from at least this rolls the jib in
+@export var main_luff_m: float = 11.0
+@export var hoist_speed_mps: float = 0.5  # halyard speed on main_luff_m
+@export var reef_change_s: float = 6.0
+@export var reef_sheet_ease: float = 0.3  # main sheet eased by this during a reef change
+@export var reef_sheet_return_s: float = 2.0
+@export var crash_jibe_rate: float = 2.5  # rad/s of the boom hitting its sheet limit
+@export var pole_awa_deg: float = 150.0  # wing-on-wing possible over this |AWA|
+@export var unpole_awa_deg: float = 140.0  # pole comes off under this |AWA|
+@export var pole_hold_s: float = 1.0  # L1 held this long with the jib fully eased; L2 to unpole
+@export var backed_release_sheet: float = 0.5  # backed jib crosses once eased past this
+@export var irons_twa_deg: float = 30.0
+@export var irons_stw_mps: float = 0.3
+@export var irons_s: float = 5.0
+@export var luff_msg_s: float = 3.0
+@export var oversheet_aoa_deg: float = 25.0
+@export var oversheet_s: float = 5.0
+@export var heel_warn_deg: float = 30.0
 # integration
 @export var substep_hz: float = 240.0
 # visual heave/pitch follow

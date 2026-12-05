@@ -13,13 +13,13 @@ const SPAR := Color(0.75, 0.76, 0.78)
 const LEAD := Color(0.2, 0.2, 0.22)
 const RIG := Color(0.15, 0.15, 0.15)
 
-const MAST_Z: float = -0.6
+const MAST_Z: float = -0.9  # SailRig.MAST_X forward of CoG
 const MAST_TOP_Y: float = 14.2  # above the waterline
 const DECK_Y: float = 0.85
-const BOOM_ABOVE_DECK: float = 1.0
+const BOOM_ABOVE_DECK: float = 1.15  # gooseneck 2.0 m above the waterline
 const BOOM_LENGTH: float = 4.2
 const RUDDER_Z: float = 4.2
-const JIB_TACK := Vector3(0.0, 1.1, -4.75)
+const JIB_TACK := Vector3(0.0, 1.2, -4.6)  # stemhead, SailRig.TACK
 ## Stations bow to stern: z, half beam, deck height, keel line height.
 const STATIONS: Array[Vector4] = [
 	Vector4(-4.9, 0.05, 1.1, 0.25),

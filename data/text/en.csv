@@ -36,3 +36,20 @@ CMD_CHART_CLOSE,Close chart
 MSG_RECONNECT,Reconnect the controller
 MSG_CONTINUE_KEYBOARD,Press any key to continue with the keyboard
 HELP_TITLE,Controls
+MSG_TACKING,Tacking
+MSG_JIBING,Jibing
+MSG_CRASH_JIBE,Crash jibe!
+MSG_IRONS,In irons: back the jib or use the engine
+MSG_MAIN_LUFF,Main luffing
+MSG_JIB_LUFF,Jib luffing
+MSG_MAIN_OVERSHEET,Main over-sheeted
+MSG_JIB_OVERSHEET,Jib over-sheeted
+MSG_HEEL30,"Heeling over 30°: ease the main or reef"
+MSG_REEF1,Reef 1 in
+MSG_REEF2,Reef 2 in
+MSG_REEF_OUT,Reef shaken out
+MSG_MAIN_UP,Main up
+MSG_MAIN_DOWN,Main down
+MSG_JIB_FURLED,Jib furled
+MSG_JIB_OUT,Jib out
+HINT_REEF_TWICE,Reef twice to drop the main

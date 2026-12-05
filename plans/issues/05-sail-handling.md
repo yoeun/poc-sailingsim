@@ -93,7 +93,7 @@ Trigger dead zone 0.05, stick dead zone 0.15 (ticket 10 applies them). Any helm 
 - **Backing the jib** (heaving to, getting out of irons): if L2 is held at the moment the apparent wind crosses the bow, set `jib_side_mode` to the jib's current (old) side, so the old sheet stays made and the jib is backed. It crosses over (back to `jib_side_mode = 0`) when L2 is released and the jib sheet is eased past 0.5.
 - **Wing-on-wing:** with `|awa| > 150°` and the jib sheet fully eased (1.0), holding L1 for 1 s more poles the jib out to the windward side: `jib_poled = true`, `jib_side_mode = sign(awa)` (the windward side), jib angle limit 90°. It returns to the leeward side (`jib_poled = false`, `jib_side_mode = 0`) when `|awa|` falls under 140° or L2 is held for 1 s.
 - A **jibe** is detected when `awa` changes sign while `|awa| > 90°`: emit `Events.jibed`, message "Jibing". The boom crosses when the apparent wind crosses the stern (physics).
-- **Crash jibe:** when the boom reaches its sheet limit after crossing with angular speed above 2.5 rad/s (`physics.last_boom_hit_speed`): emit `Events.crash_jibe` and `Events.camera_shake(0.3, 0.15)`, message "Crash jibe!" (alarm). At most once per crossing.
+- **Crash jibe:** when the boom reaches its sheet limit after crossing with angular speed above 2.5 rad/s (the larger of the speed across the centreline from `physics.boom_crossed` and `physics.last_boom_hit_speed`; ticket 04's boom is a damped spring aimed at the limit, so it arrives at the stop at only ~0.2 x its swing speed and `last_boom_hit_speed` alone never reaches 2.5): emit `Events.crash_jibe` and `Events.camera_shake(0.3, 0.15)`, message "Crash jibe!" (alarm). At most once per crossing.
 
 **Irons:** `|twa| < 30°` and speed through the water < 0.3 m/s for 5 s → message "In irons: back the jib or use the engine" (warning). Clears when either stops holding.
 
@@ -103,7 +103,7 @@ Trigger dead zone 0.05, stick dead zone 0.15 (ticket 10 applies them). Any helm 
 
 **Visuals** (`sail_rig.gd`; low-poly, flat shaded, two-sided, sail cloth #f4f1ea). Geometry in boat frame (x forward of CoG, y up from the waterline):
 
-- Deck 1.0 m above the waterline; mast at x = +0.9, top 14.2 m; gooseneck 2.0 m; boom 4.2 m long, rotated by `physics.boom` around the mast.
+- Deck 1.0 m above the waterline; mast at x = +0.9, top 14.2 m; gooseneck 2.0 m; boom 4.2 m long, rotated by `physics.boom` around the mast. (`HullMesh` moves its mast, boom and forestay tack to these positions.)
 - **Main:** luff from the gooseneck up the mast, length `11.0 × sqrt(area factor of reef) × main_hoist`; foot along the boom; a 8 × 6 quad grid. Camber: 10% of chord at 40% chord, toward the leeward side of the boom (the side the lift points), scaled by `clamp(C_L / cl_max, 0, 1)`. Luffing: a ripple 0.15 m amplitude at 6 Hz travelling aft. Lowered: the sail stacks on the boom as a bundle.
 - **Reefs:** each reef pulls the main down to its cringle line (cringles 1.3 m and 2.6 m above the boom on the luff and leech) and leaves a tied bundle of sail along the boom (a low-poly cylinder radius 0.12 m at reef 1, 0.18 m at reef 2) with reef-point ties every 0.5 m. When shaken out, the cringles and the rows of reef points (small dots every 0.5 m) show on the sail.
 - **Jib:** tack at the stemhead (x = +4.6, y = 1.2), head 12.8 m up the forestay (forestay from the stemhead to the masthead), clew at the jib angle with a 5.2 m foot × `jib_furl`; the furled part is a cylinder on the forestay, radius `0.03 + 0.08 × (1 − furl)`. Furler drum at the tack turns 4 full turns from fully out to fully in. Poled out: a whisker pole from the mast at 2.2 m to the clew.
@@ -150,6 +150,6 @@ Build a `BoatPhysics` with a steady `Wind` (gustiness 0) and flat water (as in t
 
 ## 10. Done when
 
-- [ ] All tests pass; every rule above is reachable by gamepad and keyboard in the running game.
-- [ ] Sails, reefs, telltales, Windex, flag and sheets look right in all main states and while backed and poled out.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#05 Sail handling, main state machine, sail visuals".
+- [x] All tests pass; every rule above is reachable by gamepad and keyboard in the running game.
+- [x] Sails, reefs, telltales, Windex, flag and sheets look right in all main states and while backed and poled out.
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#05 Sail handling, main state machine, sail visuals".
