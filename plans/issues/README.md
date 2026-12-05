@@ -52,7 +52,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 07 | [Anchor](07-anchor.md) | M1 Core sailing | 04, 10 | todo |
 | 08 | [Auto-sail](08-auto-sail.md) | M1 Core sailing | 05, 06, 07 | todo |
 | 09 | [Chase camera](09-camera.md) | M1 Core sailing | 01 | done |
-| 10 | [Input map and input contexts](10-input.md) | M1 Core sailing | 01 | todo |
+| 10 | [Input map and input contexts](10-input.md) | M1 Core sailing | 01 | doing |
 | 11 | [HUD frame and core boxes](11-hud.md) | M1 Core sailing | 05, 06, 07, 08, 10 | todo |
 | 12 | [Headless simulation runner and triangle course test](12-headless-tests.md) | M1 Core sailing | 08 | todo |
 | 50 | [Pause menu](50-pause-menu.md) | M1 Core sailing | 10 | todo |
