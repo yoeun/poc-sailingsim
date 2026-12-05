@@ -47,7 +47,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 02 | [Water: Waves API and Gerstner ocean](02-water.md) | M1 Core sailing | 01 | done |
 | 03 | [Wind model](03-wind.md) | M1 Core sailing | 01 | done |
 | 04 | [Boat physics](04-boat-physics.md) | M1 Core sailing | 02, 03 | done |
-| 05 | [Sail handling, main state machine, sail visuals](05-sail-handling.md) | M1 Core sailing | 04, 10 | todo |
+| 05 | [Sail handling, main state machine, sail visuals](05-sail-handling.md) | M1 Core sailing | 04, 10 | doing |
 | 06 | [Auxiliary motor](06-motor.md) | M1 Core sailing | 04, 10 | todo |
 | 07 | [Anchor](07-anchor.md) | M1 Core sailing | 04, 10 | todo |
 | 08 | [Auto-sail](08-auto-sail.md) | M1 Core sailing | 05, 06, 07 | todo |
