@@ -17,6 +17,12 @@ const SPEED_KN: Array[Array] = [
 ]
 const NO_GO_DEG: float = 30.0
 
+# last answers of the best-angle searches (auto-sail asks every tick with the same tws)
+static var _up_tws: float = NAN
+static var _up_twa: float = 0.0
+static var _down_tws: float = NAN
+static var _down_twa: float = 0.0
+
 
 static func speed_kn(tws_kn: float, twa_deg: float) -> float:
 	var twa: float = absf(wrapf(twa_deg, -180.0, 180.0))
@@ -35,6 +41,8 @@ static func speed_kn(tws_kn: float, twa_deg: float) -> float:
 
 ## Degrees; the angle of best speed x cos(twa) over 30..90 in 1 degree steps.
 static func best_upwind_twa(tws_kn: float) -> float:
+	if tws_kn == _up_tws:
+		return _up_twa
 	var best: float = NO_GO_DEG
 	var best_vmg: float = -INF
 	for a in range(30, 91):
@@ -42,11 +50,15 @@ static func best_upwind_twa(tws_kn: float) -> float:
 		if vmg > best_vmg:
 			best_vmg = vmg
 			best = a
+	_up_tws = tws_kn
+	_up_twa = best
 	return best
 
 
 ## Degrees; the angle of best -speed x cos(twa) over 90..180 in 1 degree steps.
 static func best_downwind_twa(tws_kn: float) -> float:
+	if tws_kn == _down_tws:
+		return _down_twa
 	var best: float = 180.0
 	var best_vmg: float = -INF
 	for a in range(90, 181):
@@ -54,6 +66,8 @@ static func best_downwind_twa(tws_kn: float) -> float:
 		if vmg > best_vmg:
 			best_vmg = vmg
 			best = a
+	_down_tws = tws_kn
+	_down_twa = best
 	return best
 
 

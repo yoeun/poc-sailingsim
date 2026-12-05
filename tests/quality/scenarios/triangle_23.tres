@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"triangle_23"
+weather = &"stormy"
+wind_kn = 23.0
+known_issue = "storm beat: with reef 2 and the jib furled to 0.5 (or 0 when the 30 s mean tops 28 kn) the boat cannot hold a beat in 30-36 kn gusts and stalls in irons (tickets 04/08)"

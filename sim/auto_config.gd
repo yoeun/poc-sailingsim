@@ -4,6 +4,9 @@ extends Resource
 
 @export var kp: float = 1.3
 @export var kd: float = 1.6
+@export var ki: float = 0.3  # helm integral (ticket 12): trims out the steady weather-helm error
+@export var helm_i_band_deg: float = 8.0  # integrate only this close to the target heading
+@export var helm_i_max_deg: float = 10.0  # most rudder the integral may add
 @export var main_aoa_deg: float = 15.0
 @export var jib_aoa_deg: float = 14.0
 @export var upwind_limit_deg: float = 44.0  # course closer than this to the true wind -> beat

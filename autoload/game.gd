@@ -1,5 +1,5 @@
 extends Node
-## Global game state: seed, mode, and the physics tick that drives the Clock.
+## Global game state: seed and mode. The Clock is advanced by World.sim_step.
 
 const RNG_WIND: int = 101
 const RNG_WEATHER: int = 202
@@ -8,7 +8,6 @@ const RNG_MARKET: int = 404
 const RNG_TRAFFIC: int = 505
 const RNG_WILDLIFE: int = 606
 const RNG_SQUALLS: int = 707
-const MAX_DELTA: float = 0.1
 
 var seed_text: String = "1234"
 var seed: int = 1234
@@ -30,7 +29,3 @@ func set_seed(text: String) -> void:
 
 func rng_seed(offset: int) -> int:
 	return seed + offset
-
-
-func _physics_process(delta: float) -> void:
-	Clock.advance(minf(delta, MAX_DELTA))

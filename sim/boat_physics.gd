@@ -66,6 +66,9 @@ var reef: int = 0  # 0, 1, 2
 var main_lift_enabled: bool = true  # false during a reef change (ticket 05)
 var jib_side_mode: int = 0  # 0 = leeward (auto), +1 / -1 = held on that side
 var jib_poled: bool = false
+## Heave, pitch and wave roll filters (visual only, no forces). Headless test runs that only
+## need the sailing outcome turn them off: they cost a third of a step.
+var visuals: bool = true
 ## Each Callable(bp: BoatPhysics, water_vel_boat: Vector2) -> Vector4(F_u, F_w, N_yaw, M_roll).
 ## Called at the start of every sub-step, before the boat's own forces.
 var external_forces: Array[Callable] = []
@@ -138,7 +141,8 @@ func step(dt: float) -> void:
 		Waves.time = t_end - dt + float(k + 1) * h
 		_substep(h)
 	Waves.time = t_end
-	_step_visual(n, h)
+	if visuals:
+		_step_visual(n, h)
 
 
 func _substep(h: float) -> void:

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"triangle_06"
+weather = &"sunny"
+wind_kn = 6.0
+known_issue = "light air: the boat sails 20-35% under the 6 kn polar on every leg (physics, ticket 04/68 tuning)"

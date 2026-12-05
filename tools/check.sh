@@ -44,10 +44,33 @@ if grep -q -e "SCRIPT ERROR" -e "Parse Error" <<<"$GUT_OUT"; then
 fi
 
 echo "== 4. Headless scenario tests"
+# Each scene prints "<NAME> PASSED" as its last verdict and exits 0, or exits 1. Godot may abort
+# on exit after a long run (libc++ recursive_mutex, engine issue); that is accepted only when the
+# scene already printed its PASSED line.
 for name in triangle smoke; do
 	if [ -f "tests/$name.tscn" ]; then
 		echo "-- tests/$name.tscn"
-		"$GODOT" --headless --path . "res://tests/$name.tscn" -- --ci
+		set +e
+		SC_OUT="$("$GODOT" --headless --path . "res://tests/$name.tscn" -- --ci 2>&1)"
+		SC_RC=$?
+		set -e
+		echo "$SC_OUT"
+		if grep -q -e "SCRIPT ERROR" -e "Parse Error" <<<"$SC_OUT"; then
+			echo "CHECK FAILED: script or parse error in tests/$name.tscn"
+			exit 1
+		fi
+		if ! grep -q -E "^[A-Z]+ PASSED$" <<<"$SC_OUT"; then
+			echo "CHECK FAILED: tests/$name.tscn did not pass (exit code $SC_RC)"
+			exit 1
+		fi
+		if [ $SC_RC -ne 0 ]; then
+			if grep -q "recursive_mutex lock failed" <<<"$SC_OUT"; then
+				echo "(tests/$name.tscn passed; Godot aborted on exit, known engine issue)"
+			else
+				echo "CHECK FAILED: tests/$name.tscn exit code $SC_RC"
+				exit 1
+			fi
+		fi
 	fi
 done
 

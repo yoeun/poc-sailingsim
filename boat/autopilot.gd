@@ -65,6 +65,7 @@ const SAVE_KEYS: Array[String] = [
 	"_a_step",
 	"_check_t",
 	"_raise_far",
+	"_helm_i",
 ]
 
 var cfg: AutoConfig
@@ -95,6 +96,8 @@ var _leg_t: float = 0.0  # s on this tack or gybe
 var _turn: Turn = Turn.NONE
 var _bear_away_err: float = 0.0  # rad the helm still has to bear away (same side)
 var _target_side: int = 1  # side (as a TWA sign) of the last steering target
+var _helm_i: float = 0.0  # integral of the heading error (rad s), trims out weather helm
+var _dt: float = 0.0  # this tick's dt
 var _wind_from: float = 0.0  # smoothed true wind direction (from), rad
 var _wind_vec: Vector2 = Vector2.ZERO
 var _leeway: float = 0.0  # smoothed
@@ -227,6 +230,7 @@ func is_hand(task: StringName) -> bool:
 func tick(dt: float) -> void:
 	if physics == null or dt <= 0.0:
 		return
+	_dt = dt
 	if enabled and Game.mode != &"cruise":
 		_set_enabled(false)
 	_sample(dt)
@@ -465,7 +469,12 @@ func _steer(target: float) -> void:
 	if not assist_helm:
 		return
 	var err: float = angle_difference(physics.heading, target)
-	var r: float = cfg.kp * err - cfg.kd * physics.yaw_rate
+	# Integral only near the target (no wind-up in tacks): a steady weather helm needs rudder
+	# that a P-D helm would only give with a steady heading error.
+	var i_lim: float = deg_to_rad(cfg.helm_i_max_deg) / maxf(cfg.ki, 1e-6)
+	var near: bool = absf(err) < deg_to_rad(cfg.helm_i_band_deg)
+	_helm_i = clampf(_helm_i + err * _dt, -i_lim, i_lim) if near else 0.0
+	var r: float = cfg.kp * err + cfg.ki * _helm_i - cfg.kd * physics.yaw_rate
 	# Astern the rudder works backwards, unless the prop wash over it is stronger.
 	if physics.cfg.rudder_inflow_factor * physics.stw + physics.rudder_inflow_extra < 0.0:
 		r = -r
@@ -578,7 +587,9 @@ func _reef_rules(dt: float) -> void:
 ## The jib furl the rules want (1 = fully out).
 func _furl_rule() -> float:
 	var avg: float = tws_avg_kn()
-	if avg > cfg.jib_furl_kn:
+	# Only a full averaging window may roll the jib away (one early gust is not a storm).
+	var full: bool = _tws_buf.size() >= roundi(cfg.tws_avg_s / SAMPLE_S)
+	if avg > cfg.jib_furl_kn and full:
 		_jib_storm = true
 	elif avg < cfg.jib_unfurl_kn:
 		_jib_storm = false

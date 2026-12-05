@@ -20,7 +20,6 @@ var _far_mat: ShaderMaterial
 
 
 func _ready() -> void:
-	process_physics_priority = -100
 	process_priority = -100
 	_near_mat = ShaderMaterial.new()
 	_near_mat.shader = SHADER
@@ -48,10 +47,6 @@ func _ready() -> void:
 	_far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_far)
 	_update_uniforms()
-
-
-func _physics_process(_delta: float) -> void:
-	Waves.time = Clock.sim_time
 
 
 func _process(_delta: float) -> void:

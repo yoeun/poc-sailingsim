@@ -1,0 +1,86 @@
+class_name Telemetry
+extends RefCounted
+## 10 Hz CSV recorder of a World's boat and weather (ticket 12); ticket 68 turns it into metrics.
+
+const COLUMNS := [
+	"t",
+	"x",
+	"z",
+	"heading_deg",
+	"sog_kn",
+	"stw_kn",
+	"heel_deg",
+	"pitch_deg",
+	"roll_rate_dps",
+	"rudder_deg",
+	"main_sheet",
+	"jib_sheet",
+	"reef",
+	"furl",
+	"tws_kn",
+	"twa_deg",
+	"aws_kn",
+	"awa_deg",
+	"gust",
+	"wave_h_m",
+	"weather",
+	"light",
+]
+const PERIOD_S: float = 0.1
+const KN: float = 0.514444
+
+var weather: String = ""  # the scenario's weather kind, written in every row
+
+var _file: FileAccess
+var _next_t: float = 0.0
+
+
+func _init(path: String) -> void:
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	_file = FileAccess.open(path, FileAccess.WRITE)
+	if _file == null:
+		push_error("Telemetry: cannot write %s" % path)
+		return
+	_file.store_line(",".join(COLUMNS))
+	_next_t = Clock.sim_time
+
+
+## Call every tick; writes a row every 0.1 s of sim time.
+func sample(world: Node) -> void:
+	if _file == null or Clock.sim_time < _next_t - 1e-6:
+		return
+	_next_t += PERIOD_S
+	var boat: PlayerBoat = world.call("boat")
+	var p: BoatPhysics = boat.physics
+	var h: float = Clock.time_of_day()
+	var row: PackedStringArray = [
+		"%.2f" % Clock.sim_time,
+		"%.2f" % p.pos.x,
+		"%.2f" % p.pos.y,
+		"%.1f" % rad_to_deg(p.heading),
+		"%.2f" % (p.sog / KN),
+		"%.2f" % (p.stw / KN),
+		"%.2f" % rad_to_deg(p.heel),
+		"%.2f" % rad_to_deg(p.vis_pitch) if p.visuals else "",
+		"%.2f" % rad_to_deg(p.heel_rate),
+		"%.2f" % rad_to_deg(p.rudder),
+		"%.3f" % p.main_sheet,
+		"%.3f" % p.jib_sheet,
+		str(p.reef),
+		"%.3f" % p.jib_furl,
+		"%.2f" % (p.tws / KN),
+		"%.1f" % rad_to_deg(p.twa),
+		"%.2f" % (p.aws / KN),
+		"%.1f" % rad_to_deg(p.awa),
+		"%.3f" % Wind.main.gust_at(p.pos),
+		"%.2f" % Waves.significant_height(),
+		weather,
+		"day" if h >= 6.0 and h < 18.0 else "night",
+	]
+	_file.store_line(",".join(row))
+
+
+func close() -> void:
+	if _file != null:
+		_file.close()
+		_file = null

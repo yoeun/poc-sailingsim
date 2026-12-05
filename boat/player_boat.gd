@@ -1,6 +1,6 @@
 class_name PlayerBoat
 extends Node3D
-## The player's boat in the world: owns a BoatPhysics, steps it every physics tick and
+## The player's boat in the world: owns a BoatPhysics, steps it when World.sim_step says so and
 ## places the visual, interpolated between the last two physics states. Its BoatControls
 ## child moves the control targets before each physics step; its Motor adds thrust and prop
 ## wash; its Anchor adds the rode tension; its SailRig draws the sails, MotorFx the exhaust and
@@ -25,7 +25,6 @@ var _cur: PackedFloat32Array
 
 
 func _ready() -> void:
-	process_physics_priority = 0  # after the wind (-90)
 	var cfg := load(CONFIG_PATH) as BoatConfig
 	if cfg == null:
 		cfg = BoatConfig.new()
@@ -69,9 +68,8 @@ func _ready() -> void:
 	_place(1.0)
 
 
-func _physics_process(delta: float) -> void:
-	if Clock.paused:
-		return
+## Steps 5 and 6 of World.sim_step: autopilot, controls, motor, anchor, then the physics.
+func sim_step(delta: float) -> void:
 	autopilot.tick(delta)
 	controls.tick(delta)
 	motor.tick(delta)
@@ -79,6 +77,13 @@ func _physics_process(delta: float) -> void:
 	physics.step(delta)
 	_prev = _cur
 	_cur = _snapshot()
+
+
+## Puts the visual on the current physics state (after a snapshot restore).
+func snap_visual() -> void:
+	_cur = _snapshot()
+	_prev = _cur
+	_place(1.0)
 
 
 func _on_command(name: StringName) -> void:
