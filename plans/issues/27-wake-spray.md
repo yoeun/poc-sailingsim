@@ -15,7 +15,8 @@ The boat leaves a wake that grows with speed and fades behind it, pushes a white
 - `boat/fx/wake_trail.gd` (+ `shaders/wake.gdshader`)
 - `boat/fx/bow_wave.gd`
 - `boat/fx/spray.gd` (GPUParticles3D)
-- `boat/details/wheel.gd`, `windex.gd`, `flag.gd`, `telltales.gd`, `furler_drum.gd`, `reef_lines.gd`, `anchor_chain.gd`
+- `boat/details/wheel.gd`, `flag.gd` (+ `shaders/flag.gdshader`), `telltales.gd` (telltale state rules; `boat/sail_rig.gd` draws them)
+- Already built by earlier tickets and not duplicated: the Windex, furler drum, reef bundles, reef points and cringles are drawn by `boat/sail_rig.gd` (05); the anchor rode from the bow roller and the anchor buoy by `boat/anchor_visual.gd` (07). (Ticket fix: the original list asked for `windex.gd`, `furler_drum.gd`, `reef_lines.gd` and `anchor_chain.gd`, written before 05 and 07 built them.)
 - `tests/test_wake_spray.gd`
 
 ## 4. Interfaces
@@ -45,6 +46,8 @@ func width_at_speed(stw_mps: float) -> float     # tests
 
 ## 8. Quality gates
 
+`tools/quality.sh` arrives with ticket 68 (not a dependency of this ticket); until then skip workflow step 6. Ticket 68 adds the scenario and runs this gate on 27:
+
 Render scenario `wake_spray` (new): flat calm at 6 kn (stills `wake_side`, `wake_top`), 20 kn wind with Hs ~1.5 m on a beat (`spray_bow` clip 10 s, still `spray_side`), and a night still. Rubric "Wake and spray" (spec acceptance: wake length and spray visibly scale with speed and sea state; foam reads as foam, low-poly style, no hard edges popping) and "Boat details" (wheel, Windex, telltales and flag behave plausibly in the clip).
 
 ## 9. Out of scope
@@ -53,5 +56,5 @@ Render scenario `wake_spray` (new): flat calm at 6 kn (stills `wake_side`, `wake
 
 ## 10. Done when
 
-- [ ] Tests and the quality gate pass.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#27 Wake, bow wave, spray and boat details".
+- [x] Tests pass. (Quality gate: run by ticket 68, see section 8.)
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#27 Wake, bow wave, spray and boat details".

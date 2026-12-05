@@ -1,7 +1,8 @@
 class_name SailRig
 extends Node3D
 ## Main, jib, reef bundle and reef points, furled jib and drum, whisker pole, telltales,
-## Windex, stern flag and sheets, rebuilt each frame from the physics and the controls.
+## Windex and sheets, rebuilt each frame from the physics and the controls (the flag is
+## boat/details/flag.gd, telltale rules boat/details/telltales.gd).
 ## Geometry in the boat frame (x forward of CoG, y up from the waterline, w to starboard),
 ## mapped to the node's local space (starboard +X, up +Y, forward -Z).
 
@@ -13,7 +14,6 @@ const CRINGLE := Color(0.7, 0.7, 0.72)
 const SPAR := Color(0.75, 0.76, 0.78)
 const PORT_RED := Color(0.85, 0.12, 0.1)
 const STBD_GREEN := Color(0.1, 0.7, 0.25)
-const FLAG := Color(0.8, 0.1, 0.12)
 const VANE := Color(0.12, 0.12, 0.14)
 const ROPE := Color(0.25, 0.22, 0.18)
 
@@ -45,12 +45,6 @@ const POLE_Y: float = 2.2
 const TELLTALE_LEN: float = 0.25
 const TELLTALE_BEHIND: float = 0.3
 const TELLTALE_W: float = 0.035
-const AOA_LIFT_DEG: float = 8.0
-const AOA_STALL_DEG: float = 20.0
-const FLAG_STAFF := Vector3(-4.85, 0.95, 0.0)
-const FLAG_STAFF_H: float = 1.4
-const FLAG_W: float = 0.6
-const FLAG_H: float = 0.4
 const TRAVELLER := Vector3(-2.5, 1.3, 0.0)
 const WINCH := Vector3(-1.8, 1.5, 1.4)
 const LAZY_SAG: float = 0.4
@@ -92,7 +86,6 @@ func update(p: BoatPhysics, c: BoatControls, boom: float, jib: float) -> void:
 	var main_info: Dictionary = _main(p, c, boom, lee, t)
 	var jib_info: Dictionary = _jib(p, jib, lee, t)
 	_windex(p)
-	_flag(p, t)
 	_cloth.surface_end()
 
 	_lines.clear_surfaces()
@@ -165,7 +158,7 @@ func _main(p: BoatPhysics, c: BoatControls, boom: float, lee: float, t: float) -
 		for v: float in [0.5, 0.75]:
 			var q: Vector3 = surf.call(v, 1.0)
 			var d: Vector3
-			if rad_to_deg(p.main_aoa) <= AOA_STALL_DEG:
+			if rad_to_deg(p.main_aoa) <= Telltales.STALL_ABOVE_DEG:
 				var wig: float = 0.15 * sin(TAU * 3.0 * t + v * 7.0)
 				d = (bdir + perp * wig).normalized()
 			else:
@@ -230,6 +223,8 @@ func _jib(p: BoatPhysics, ja: float, lee: float, t: float) -> Dictionary:
 		SailMesh.grid(_cloth, pts, MAIN_COLS, MAIN_ROWS, CLOTH)
 		# Luff telltales: red on the port face, green on the starboard face.
 		var aoa: float = rad_to_deg(p.jib_aoa)
+		var tstate: Telltales.State = Telltales.state(aoa)
+		var flut: float = Telltales.flutter(aoa)
 		for v: float in [0.25, 0.5, 0.75]:
 			var l: Vector3 = tack.lerp(head, v)
 			var e: Vector3 = clew.lerp(head, v)
@@ -240,15 +235,15 @@ func _jib(p: BoatPhysics, ja: float, lee: float, t: float) -> Dictionary:
 				var n: Vector3 = bf(sin(ja), 0.0, cos(ja)) * face  # toward that face's side
 				var windward: bool = face != lee
 				var d: Vector3 = aft
-				if windward and aoa < AOA_LIFT_DEG:
+				if windward and tstate == Telltales.State.WINDWARD_LIFTED:
 					var fl: float = sin(TAU * 4.0 * t + v * 9.0 + face)
 					d = (aft * 0.4 + Vector3.UP * 0.7 + n * (0.4 + 0.3 * fl)).normalized()
-				elif not windward and aoa > AOA_STALL_DEG:
+				elif not windward and tstate == Telltales.State.LEEWARD_STALLED:
 					d = (Vector3.DOWN * 0.8 + aft * 0.2 + n * 0.2).normalized()
 				else:
-					d = (aft + n * 0.08 * sin(TAU * 3.0 * t + v * 5.0)).normalized()
+					d = (aft + n * 0.08 * flut * sin(TAU * 3.0 * t + v * 5.0)).normalized()
 				var curl: Vector3 = Vector3.ZERO
-				if not windward and aoa > AOA_STALL_DEG:
+				if not windward and tstate == Telltales.State.LEEWARD_STALLED:
 					curl = -aft
 				_telltale(q + n * 0.03, d, curl, STBD_GREEN if face > 0.0 else PORT_RED, n)
 	# Furled sail on the forestay.
@@ -297,31 +292,3 @@ func _windex(p: BoatPhysics) -> void:
 	for s: float in [-1.0, 1.0]:
 		var r: Vector3 = bf(-cos(deg_to_rad(30.0)), 0.0, s * sin(deg_to_rad(30.0)))
 		SailMesh.ribbon(_cloth, PackedVector3Array([c, c + r * 0.3]), 0.02, Vector3.UP, VANE)
-
-
-## Stern flag on its staff, streaming downwind and flapping faster in more wind.
-func _flag(p: BoatPhysics, t: float) -> void:
-	var foot: Vector3 = bv(FLAG_STAFF)
-	var top: Vector3 = foot + Vector3.UP * FLAG_STAFF_H
-	SailMesh.cylinder(_cloth, foot, top, 0.02, 4, SPAR)
-	var lift: float = clampf(p.aws / 3.0, 0.0, 1.0)
-	var down_wind: Vector3 = bf(-cos(p.awa), 0.0, -sin(p.awa))
-	var fly: Vector3 = (
-		(down_wind * lift + Vector3.DOWN * (1.0 - lift) + down_wind * 0.05).normalized()
-	)
-	var across: Vector3 = fly.cross(Vector3.UP)
-	if across.length_squared() < 1e-6:
-		across = down_wind.cross(Vector3.UP)
-	across = across.normalized()
-	var drop: Vector3 = across.cross(fly).normalized()
-	if drop.y > 0.0:
-		drop = -drop
-	var hz: float = 0.5 + 0.25 * p.aws
-	var cols: int = 4
-	var pts := PackedVector3Array()
-	for i in 3:
-		for k in cols + 1:
-			var u: float = float(k) / float(cols)
-			var wave: float = 0.1 * u * sin(TAU * hz * t - 4.0 * u)
-			pts.append(top + fly * (u * FLAG_W) + drop * (FLAG_H * float(i) / 2.0) + across * wave)
-	SailMesh.grid(_cloth, pts, cols, 2, FLAG)

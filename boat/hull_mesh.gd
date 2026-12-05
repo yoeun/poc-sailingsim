@@ -1,7 +1,8 @@
 class_name HullMesh
 extends RefCounted
 ## Procedural low-poly Sloop 32: hull with boot stripe, deck, teak cockpit, cabin, keel,
-## rudder, mast and boom. Flat shaded, vertex coloured. Bow points to -Z, waterline y = 0.
+## rudder, mast and boom (wheel steering: boat/details/wheel.gd). Flat shaded, vertex
+## coloured. Bow points to -Z, waterline y = 0.
 ## Visual sizes only; the physics lives in BoatConfig.
 
 const WHITE := Color(0.93, 0.93, 0.9)
@@ -56,9 +57,6 @@ static func build(root: Node3D) -> Dictionary:
 	var blade := BoxMesh.new()
 	blade.size = Vector3(0.08, 1.3, 0.6)
 	rudder.add_child(_instance(blade, BOTTOM, Vector3(0.0, -0.6, 0.3)))
-	var tiller := BoxMesh.new()
-	tiller.size = Vector3(0.06, 0.06, 1.4)
-	rudder.add_child(_instance(tiller, TEAK, Vector3(0.0, 1.0, -0.7)))
 
 	var mast := CylinderMesh.new()
 	mast.top_radius = 0.06
@@ -173,6 +171,11 @@ static func _quad(
 ) -> void:
 	_tri(st, a, b, c, color)
 	_tri(st, a, c, d, color)
+
+
+## A primitive mesh rebuilt flat shaded in one colour (for other boat parts).
+static func flat(mesh: Mesh, color: Color, pos: Vector3) -> MeshInstance3D:
+	return _instance(mesh, color, pos)
 
 
 ## A primitive mesh rebuilt flat shaded in one colour.

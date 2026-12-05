@@ -92,6 +92,7 @@ Exit code 0 = gate passed, 1 = failed. Always writes `tests/quality/out/report.h
 | day_24h | 14 | 14, 15 | 24 game hours at day_rate 12 | chase at 06:00, 09:00, 12:00, 17:30, 18:15, 21:00, 03:00 |
 | squall_pass | 17 | 17 | Rain, a squall placed 2 km upwind | chase before and in the squall |
 | harbor_visit | 18 | 18 | 12 kn, auto-sail from 600 m off toward a HARBOR island at the origin (ticket 18 section 8); rubrics Overall and Water against the PoC island references | chase and bow at 400 m, 150 m and at the T-head |
+| wake_spray | 27 | 27 | ticket 27 section 8: flat calm at 6 kn; 20 kn wind with Hs ~1.5 m on a beat; a night still. Rubrics "Wake and spray" and "Boat details" | side and top_down of the wake; side of the spray, clip `spray_bow` 10 s; night still |
 
 **Behaviour targets** (`quality_targets.tres`; metric definitions in `metrics.py`):
 

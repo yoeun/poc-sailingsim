@@ -4,7 +4,8 @@ extends Node3D
 ## places the visual, interpolated between the last two physics states. Its BoatControls
 ## child moves the control targets before each physics step; its Motor adds thrust and prop
 ## wash; its Anchor adds the rode tension; its SailRig draws the sails, MotorFx the exhaust and
-## foam, and AnchorVisual the rode, anchor, buoy, anchor ball and anchor light. Its Autopilot
+## foam, AnchorVisual the rode, anchor, buoy, anchor ball and anchor light, WakeTrail, BowWave
+## and Spray the water effects, and Wheel and Flag the moving details. Its Autopilot
 ## (auto-sail) runs first each tick and drives the others through their command APIs.
 
 const CONFIG_PATH := "res://data/boat_config.tres"
@@ -20,6 +21,7 @@ var heading: float = 0.0  # interpolated visual heading, rad (compass); read by 
 var _boom: Node3D
 var _rudder: Node3D
 var _rig: SailRig
+var _wheel: Wheel
 var _prev: PackedFloat32Array
 var _cur: PackedFloat32Array
 
@@ -63,9 +65,35 @@ func _ready() -> void:
 	_rig = SailRig.new()
 	_rig.name = "SailRig"
 	add_child(_rig)
+	_wheel = Wheel.new()
+	_wheel.name = "Wheel"
+	add_child(_wheel)
+	var flag := Flag.new()
+	flag.name = "Flag"
+	flag.physics = physics
+	add_child(flag)
+	_add_water_fx()
 	_cur = _snapshot()
 	_prev = _cur
 	_place(1.0)
+
+
+func _add_water_fx() -> void:
+	var wake := WakeTrail.new()
+	wake.name = "WakeTrail"
+	wake.physics = physics
+	wake.boat = self
+	add_child(wake)
+	var bow := BowWave.new()
+	bow.name = "BowWave"
+	bow.physics = physics
+	bow.boat = self
+	add_child(bow)
+	var spray := Spray.new()
+	spray.name = "Spray"
+	spray.physics = physics
+	spray.boat = self
+	add_child(spray)
 
 
 ## Steps 5 and 6 of World.sim_step: autopilot, controls, motor, anchor, then the physics.
@@ -139,4 +167,5 @@ func _place(t: float) -> void:
 	rotation = Vector3(s[4], -s[2], -s[5])
 	_boom.rotation.y = s[6]
 	_rudder.rotation.y = s[7]
+	_wheel.set_rudder(s[7])
 	_rig.update(physics, controls, s[6], s[8])
