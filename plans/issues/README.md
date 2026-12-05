@@ -57,9 +57,10 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 11 | [HUD frame and core boxes](11-hud.md) | M1 Core sailing | 05, 06, 07, 08, 10 | done |
 | 12 | [Headless simulation runner and triangle course test](12-headless-tests.md) | M1 Core sailing | 08 | done |
 | 50 | [Pause menu](50-pause-menu.md) | M1 Core sailing | 10 | done |
-| 67 | [Debug panels F3, F4, F5](67-debug-panels.md) | M1 Core sailing | 01, 04 | todo |
+| 67 | [Debug panels F3, F4, F5](67-debug-panels.md) | M1 Core sailing | 01, 04 | doing |
 | 68 | [Automated quality loop](68-quality-loop.md) | M1 Core sailing | 01, 12, 67 | todo |
 | 69 | [Fix: blank button and key glyphs](69-glyph-labels-fix.md) | M1 Core sailing | 10, 50 | done |
+| 70 | [Fix: camera shake on grounding](70-grounding-shake.md) | M3 Islands and navigation | 09, 19 | todo |
 | 13 | [Weather kinds and weather plan](13-weather.md) | M2 Weather and sky | 02, 03, 68 | todo |
 | 14 | [Day/night, sun, moon, skip time](14-day-night.md) | M2 Weather and sky | 01, 13 | todo |
 | 15 | [Sky shader and clouds](15-sky.md) | M2 Weather and sky | 14 | todo |
