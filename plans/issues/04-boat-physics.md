@@ -214,7 +214,7 @@ Then `C_L ×= sail_lift_scale`; induced drag `C_D = C_Dp + C_L²(1/(π AR) + 0.0
 
 **External forces** (motor 06, anchor 07, grounding 19): each Callable returns `Vector4(F_u, F_w, N, M_roll)` in the boat frame and is added before integration.
 
-**Visual heave and pitch** (no forces): sample `Waves.height` at bow `(+4.3, 0)`, stern `(−4.3, 0)`, port `(0, −1.6)`, starboard `(0, +1.6)` in boat frame. Target height = mean of the four; target pitch = `atan2(h_bow − h_stern, 8.6)`; wave roll = `atan2(h_port − h_stbd, 3.2)`. Each follows its target through a second-order filter, natural period `heave_period_s` (1.0 s), damping 0.7.
+**Visual heave and pitch** (no forces): sample `Waves.height` at bow `(+4.3, 0)`, stern `(−4.3, 0)`, port `(0, −1.6)`, starboard `(0, +1.6)` in boat frame. Target height = `Waves.height` at the boat's centre (the mean of the four points sat up to 0.4 m off the water at sea_scale 7 and failed the floating test); target pitch = `atan2(h_bow − h_stern, 8.6)`; wave roll = `atan2(h_port − h_stbd, 3.2)`. Each follows its target through a second-order filter, natural period `heave_period_s` (1.0 s), damping 0.7.
 
 **Polars** (`polars.gd`), boat speed in kn by true wind speed (rows) and true wind angle:
 
@@ -231,6 +231,8 @@ Interpolate linearly in TWA within a row, then linearly between rows in TWS. TWS
 
 **Expected numbers.** The Python reference model with these constants gives (steady, ideal trim, flat water): 10 kn TWA 43° 5.4 kn, heel 9.5°, leeway 2.3°; 12 kn TWA 52° 6.2 kn, 90° 6.5, 135° 5.6, 165° 4.9; 16 kn TWA 42° 6.4 kn, heel 18.8°, rudder 3.2°; 20 kn beam reef 1 7.4 kn; 24 kn beam reef 2 7.6 kn; 25 kn beam reach with sheets fixed at 0.1 heels past 30° and rounds up 20°+ against the helm. Leeway is a little under the 3–6° target: raise it by lowering `keel_cl_alpha` toward 3.0.
 
+**Tuned values (build of ticket 04).** With the starting constants the windage (8/14 m², always on) cost 40–50% of upwind speed, the boat reached speed from rest in 22 s and lost 50% in a tack. `data/boat_config.tres` therefore sets `windage_front_m2` 5, `windage_side_m2` 6, `sail_lift_scale` 1.1, `added_mass_surge` 0.6 (slower standstill-to-speed, less loss in a tack), `yaw_damp_lin` 5000 and `yaw_damp_quad` 15000 (a tack turns in about 11 s instead of 19). Results: 12 kn TWA 52° 5.6 kn, 90° 6.45; 10 kn close-hauled heel 9.5°; 16 kn close-hauled 5.5 kn, heel 19.5°, leeway 4.5°, rudder 4.4°; standstill to 90% in 34 s; tack loss 38%, back to 90% in 28 s. Light-air upwind is slow (10 kn TWA 43° 4.5 kn vs polar 5.5): ticket 68 should look at it. Every other number in the formulas is a `BoatConfig` export too (sheet limits, boom spring, sail AR, spill and vent factors, sub-step rate).
+
 **Tuning order if a target fails:** `residuary_scale` (top speed), `sail_lift_scale` (acceleration, heel), `gz_scale` (heel), `keel_cl_alpha` (leeway), `main_ce_x_m` (weather helm). Acceptance criteria outrank the starting constants; change the `.tres`, not the formulas.
 
 **Scene** (`player_boat.gd`): `_physics_process(delta)` (priority 0, after wind) calls `physics.step(delta)` unless `Clock.paused`. `_process` places the visual: position `(pos.x, vis_height, pos.y)`, yaw from heading (Godot rotation.y = −heading), roll = heel + wave roll, pitch = vis_pitch, interpolated between the last two physics states by `Engine.get_physics_interpolation_fraction()`. Hull: low-poly white hull with a blue boot stripe, teak cockpit, cabin, mast 14.2 m above the water, boom at 1.0 m above deck pivoting at the mast; the boom node rotates with `physics.boom`. Sails are ticket 05's; draw nothing for them yet.
@@ -244,19 +246,19 @@ Interpolate linearly in TWA within a row, then linearly between rows in TWS. TWS
 
 ## 7. Tests
 
-`tests/test_polars.gd`: `speed_kn(12, 90)` = 6.7; `(12, 52)` = 6.08 ± 0.01; `(14, 90)` = 6.95; `(25, 90)` = 7.4; `(12, 30)` = 0; `best_upwind_twa(12)` in 40–48; `best_downwind_twa(12)` in 140–170.
+`tests/test_polars.gd`: `speed_kn(12, 90)` = 6.7; `(12, 52)` = 5.99 ± 0.01 (linear interpolation between the 42° beat point and 60°; was 6.08, which the table does not give); `(14, 90)` = 6.95; `(25, 90)` = 7.4; `(12, 30)` = 0; `best_upwind_twa(12)` in 40–48; `best_downwind_twa(12)` in 140–170.
 
 `tests/test_boat_physics.gd` (flat water: set `Waves.config.amp_scale = 0` and restore after; wind from `Wind.new(seed, from, speed, 0.0)` with gustiness 0 so it is steady; `Wind.main` set to it; step 1/60):
 
-- **Polar match** (spec acceptance): 12 kn TWS, trimmer holding TWA 52°, 90°, 135°, 165°: mean speed over the last 60 s of a 240 s run within ±10% of `Polars.speed_kn` (6.08, 6.7, 6.0, 5.0).
+- **Polar match** (spec acceptance): 12 kn TWS, trimmer holding TWA 52°, 90°, 135°, 165°: mean speed over the last 60 s of a 240 s run within ±10% of `Polars.speed_kn` (5.99, 6.7, 6.0, 5.0).
 - **Speed cap:** with the reef the auto-reef rule would choose (reef 1 at TWS ≥ 16 kn, reef 2 at ≥ 21 kn), TWS 16, 20, 24 kn at TWA 60°, 90°, 120°: speed never exceeds 7.6 kn.
 - **Overpowered:** 25 kn TWS, beam reach, full sail, sheets fixed at 0.1, helm PD active: heel exceeds 30° and the heading is pulled more than 15° toward the wind within 20 s (rounding up).
-- **Irons:** start head to wind (TWA 0) at 3 kn, rudder centred: speed under 0.3 m/s within 30 s.
+- **Irons:** 15 kn TWS, start head to wind (TWA 0) at 3 kn, rudder centred: speed under 0.3 m/s within 30 s.
 - **Heel targets:** close-hauled (TWA 43°) full sail: 8–14° at 10 kn TWS, 18–25° at 16 kn.
 - **Leeway and helm:** close-hauled at 16 kn: leeway 3–6°, mean rudder 2–6° toward leeward (weather helm), heel about 15–20°.
 - **Standstill to speed:** from rest on a beam reach at 12 kn: 90% of polar speed (6.0 kn) reached in 30–60 s.
 - **Tack:** close-hauled at 12 kn, rudder to 25° for the turn, sheets swapped by the trimmer: bow through the wind in 4–8 s, minimum speed 60–80% of the start, back to 90% within 15–30 s after the turn, heading change 85–100°.
-- **Coasting:** at 6 kn, sheets fully eased (luffing), TWA 0 not required: under 2 kn after 40–80 s.
+- **Coasting:** 8 kn TWS at TWA 45°, at 6 kn, sheets fully eased (luffing), helm holding the heading: under 2 kn after 40–80 s.
 - **Roll period:** in still air, set heel 10° and release: zero-crossing period 3–5 s, settles with at most 2 overshoots.
 - **Floating:** with `Waves.time` frozen at sea_scale 1 and 7 (amp_scale back to default), after 3 s the boat's `vis_height` is within 5 cm of `Waves.height(pos)`; in flat water `vis_height` stays within 0.1 m of 0 for 60 s.
 - **Sub-step invariance:** `step(1/60)` 600 times vs `step(1/15)` 150 times: final position within 1% of distance sailed.
@@ -284,7 +286,7 @@ Interpolate linearly in TWA within a row, then linearly between rows in TWS. TWS
 
 ## 10. Done when
 
-- [ ] Every test in section 7 passes with the constants in `data/boat_config.tres`.
-- [ ] The boat floats, heels and sails in the running game with the debug wind keys.
-- [ ] No physics constant is hard-coded outside `BoatConfig`.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#04 Boat physics".
+- [x] Every test in section 7 passes with the constants in `data/boat_config.tres`.
+- [x] The boat floats, heels and sails in the running game with the debug wind keys.
+- [x] No physics constant is hard-coded outside `BoatConfig`.
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#04 Boat physics".

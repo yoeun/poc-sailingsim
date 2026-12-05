@@ -1,7 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://world/world.gd" id="1_world"]
 [ext_resource type="PackedScene" path="res://world/ocean.tscn" id="2_ocean"]
+[ext_resource type="PackedScene" path="res://boat/player_boat.tscn" id="3_boat"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -19,6 +20,8 @@ light_energy = 1.0
 shadow_enabled = true
 
 [node name="Ocean" parent="." instance=ExtResource("2_ocean")]
+
+[node name="PlayerBoat" parent="." instance=ExtResource("3_boat")]
 
 [node name="Camera3D" type="Camera3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12, 30)
