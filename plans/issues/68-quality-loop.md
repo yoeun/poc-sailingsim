@@ -142,7 +142,7 @@ A rubric line whose ticket isn't done yet is not scored (for example "spray and 
 
 **Reference images** (`tests/quality/reference/`): start with `plans/issues/ref/hud_v3_sailing.png` and `hud_v3_motoring.png` (Overall), and renders from the proof of concept: `git worktree add /tmp/poc poc-final`, then run its island previews with `-- --shots=<dir>` (they save 1280 × 800 shots and quit) and copy 2–3 that show water and the low-poly style (Water, Overall). Each milestone's accepted baseline stills can be promoted to references when Yoeun approves the milestone.
 
-**Retro gates:** after the loop works, run `tools/quality.sh --ticket 02`, `03`, `04`, `05`, `06` and fix failures (knobs first) in this ticket's branch, then `--accept`.
+**Retro gates:** after the loop works, run `tools/quality.sh --ticket` for every ticket already merged that has quality gates (at least 02, 03, 04, 05, 06, 08, 11, 12, 18, 27, 28, 33; check the README for others marked done) and fix failures (knobs first) in this ticket's branch, then `--accept`.
 
 ## 6. Steps
 
@@ -170,6 +170,6 @@ This ticket's own gate: `tools/quality.sh` passes for every M1 scenario (`triang
 ## 10. Done when
 
 - [ ] `tools/quality.sh` works with and without the `claude` CLI available, writes the report, and returns the gate result.
-- [ ] Retro gates for tickets 02–06 pass and the baseline is accepted.
+- [ ] Retro gates for every already-merged ticket with quality gates pass and the baseline is accepted.
 - [ ] Every later ticket's "Quality gates" section can be run with `tools/quality.sh --ticket NN`.
 - [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#68 Automated quality loop".

@@ -7,6 +7,7 @@ The design source these tickets were written from is the "Sailing sim requiremen
 ## How to build a ticket (Claude Code, Sonnet)
 
 1. Pick the lowest-numbered ticket in the table below whose status is `todo` and whose dependencies are all `done`. If that ticket's file does not exist yet, it has not been written: stop and tell Yoeun that the next milestone's tickets are needed.
+   **Priority (2026-12-05):** once the ticket in progress is merged, build 67 and then 68 next, before any other ticket, even though higher-numbered: many merged tickets skipped their quality gates waiting for 68.
 2. Set its status to `doing` in this table.
 2a. Planning updates: Claude (the planning thread) adds and edits ticket files directly in the main checkout without committing. Before creating the worktree, run `git status --porcelain plans CLAUDE.md` in the main checkout; if anything is new or changed there (including step 2's status change), commit it on `main` first: `git add plans CLAUDE.md && git commit -m "Planning: ticket updates"`. Re-read the README table afterwards (it may have new rows or tickets).
 3. Work in a git worktree, never in the main checkout (Yoeun, 2026-12-05). From the main checkout (`~/src/poc-sailingsim`, always on `main`): `git worktree add ../poc-sailingsim-wt/issue-NN-short-name -b issue/NN-short-name main` and `cd` into it. Run `godot --headless --path . --import` once there (each worktree has its own `.godot/` cache). Exception: ticket 01 runs in the main checkout on `main`, because the repo has no commits before it (a worktree needs one).
