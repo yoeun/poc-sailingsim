@@ -2,7 +2,8 @@ class_name CameraRig
 extends Node3D
 ## Angled chase camera that orbits the boat. Boat-up by default (it swings round to stay
 ## behind the bow); north-up keeps it looking north. The right stick (or right mouse drag)
-## orbits and moves the camera along an arc, low and close to high and far. R3 / C resets.
+## orbits and moves the camera along an arc, low and close to high and far. R3 / C resets
+## (routed by InputRouter).
 ## It never dips below the water and shakes briefly on Events.camera_shake.
 
 signal view_mode_changed(mode: ViewMode)
@@ -70,46 +71,18 @@ func _ready() -> void:
 		look_target = Node3D.new()
 		look_target.name = "LookPoint"
 		add_child(look_target)
-	_ensure_actions()
 	if not Events.camera_shake.is_connected(shake):
 		Events.camera_shake.connect(shake)
+	if not InputRouter.command.is_connected(_on_command):
+		InputRouter.command.connect(_on_command)
 
 
-## Temporary camera actions until ticket 10 owns the input map.
-func _ensure_actions() -> void:
-	var defs: Dictionary = {
-		&"cam_left": [_joy_axis(JOY_AXIS_RIGHT_X, -1.0)],
-		&"cam_right": [_joy_axis(JOY_AXIS_RIGHT_X, 1.0)],
-		&"cam_up": [_joy_axis(JOY_AXIS_RIGHT_Y, -1.0)],
-		&"cam_down": [_joy_axis(JOY_AXIS_RIGHT_Y, 1.0)],
-		&"cam_reset": [_joy_button(JOY_BUTTON_RIGHT_STICK), _key(KEY_C)],
-		&"view": [_joy_button(JOY_BUTTON_BACK), _key(KEY_TAB)],
-	}
-	for action: StringName in defs:
-		if InputMap.has_action(action):
-			continue
-		InputMap.add_action(action, 0.2)
-		for ev: InputEvent in defs[action]:
-			InputMap.action_add_event(action, ev)
-
-
-static func _joy_axis(axis: JoyAxis, value: float) -> InputEvent:
-	var ev := InputEventJoypadMotion.new()
-	ev.axis = axis
-	ev.axis_value = value
-	return ev
-
-
-static func _joy_button(button: JoyButton) -> InputEvent:
-	var ev := InputEventJoypadButton.new()
-	ev.button_index = button
-	return ev
-
-
-static func _key(keycode: Key) -> InputEvent:
-	var ev := InputEventKey.new()
-	ev.physical_keycode = keycode
-	return ev
+## Routed commands from InputRouter: View tap and R3 / C tap.
+func _on_command(name: StringName) -> void:
+	if name == &"view_cycle":
+		cycle_view()
+	elif name == &"camera_reset":
+		reset_view()
 
 
 ## Eases yaw_offset, pitch and zoom back to the defaults over 0.4 s.
@@ -156,11 +129,7 @@ func rig_yaw() -> float:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"cam_reset"):
-		reset_view()
-	elif event.is_action_pressed(&"view"):
-		cycle_view()
-	elif event is InputEventMouseButton and event.pressed:
+	if event is InputEventMouseButton and event.pressed:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_WHEEL_UP:
 			zoom_scale = clampf(zoom_scale * WHEEL_IN, MIN_ZOOM, MAX_ZOOM)
@@ -191,9 +160,7 @@ func _process(delta: float) -> void:
 
 
 func _read_stick(delta: float) -> void:
-	if not InputMap.has_action(&"cam_left"):
-		return
-	var look: Vector2 = Input.get_vector(&"cam_left", &"cam_right", &"cam_up", &"cam_down")
+	var look: Vector2 = InputRouter.look_stick()
 	if look != Vector2.ZERO:
 		_orbit(-look.x * ORBIT_SPEED * delta, -look.y * TILT_SPEED * delta)
 

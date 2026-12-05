@@ -1,0 +1,433 @@
+extends Node
+## The one input layer every system reads. Continuous getters (with dead zones) for steering,
+## sheets and sticks; a tap/hold state machine shared by every button; and context routing, so
+## each button press becomes the right command for what the player is doing. Also owns the help
+## overlay and the controller-lost screen.
+
+signal command(name: StringName)  # a routed, context-aware command
+signal hold_progress(name: StringName, fraction: float)  # 0..1 from 0.3 s until the hold fires
+signal context_changed(context: Context)
+signal device_changed(kind: StringName)  # &"deck", &"xbox", &"playstation", &"keyboard"
+
+enum Context {
+	SAILING,
+	DOCK_PROMPT,
+	MARINA_APPROACH,
+	AUTOMATED,
+	CHART,
+	LEARN_ALONGSIDE,
+	COMMAND_WHEEL,
+	FIRST_PERSON,
+	MENUS,
+}
+
+const TAP_MAX_S := 0.3  # a press shorter than this is a tap; hold progress starts here
+const HOLD_EPS := 1e-4
+const DEVICE_SWITCH_AXIS := 0.3  # stick or trigger travel that makes the pad the active device
+## Highest priority first.
+const PRIORITY: Array[Context] = [
+	Context.MENUS,
+	Context.COMMAND_WHEEL,
+	Context.CHART,
+	Context.AUTOMATED,
+	Context.LEARN_ALONGSIDE,
+	Context.MARINA_APPROACH,
+	Context.DOCK_PROMPT,
+	Context.FIRST_PERSON,
+]
+## Actions that are buttons (routed through the tap/hold state machine).
+const BUTTONS: Array[StringName] = [
+	&"jib_furl",
+	&"reef_in",
+	&"reef_out",
+	&"engine",
+	&"throttle_up",
+	&"throttle_down",
+	&"anchor",
+	&"helm_lock",
+	&"cam_reset",
+	&"view",
+	&"chart",
+	&"auto_mode",
+	&"pause",
+	&"help",
+]
+## Button -> [tap command, hold command, end command] in SAILING. With a hold command the hold
+## time comes from InputMapTable; without one the tap command fires on press.
+const SAILING_ROUTES: Dictionary = {
+	&"engine": [&"engine_toggle"],
+	&"throttle_up": [&"throttle_up"],
+	&"throttle_down": [&"throttle_down"],
+	&"anchor": [&"anchor_tap", &"anchor_hold"],
+	&"helm_lock": [&"helm_lock"],
+	&"reef_in": [&"reef_in", &"main_hoist_drop"],
+	&"reef_out": [&"reef_out"],
+	&"jib_furl": [&"furl_tap", &"furl_hold_start", &"furl_hold_end"],
+	&"view": [&"view_cycle", &"chart_open"],
+	&"chart": [&"chart_open"],
+	&"auto_mode": [&"auto_toggle"],
+	&"cam_reset": [&"camera_reset"],
+	&"pause": [&"pause", &"systems_overlay"],
+	&"help": [&"help"],
+}
+## Per-context overrides of SAILING_ROUTES; [] = ignored. Actions not listed keep their Sailing
+## meaning, except in EXCLUSIVE contexts where they are ignored.
+const CONTEXT_ROUTES: Dictionary = {
+	Context.DOCK_PROMPT: {&"engine": [&"dock"]},
+	Context.MARINA_APPROACH: {&"anchor": [&"prev_berth"], &"helm_lock": [&"next_berth"]},
+	Context.AUTOMATED:
+	{
+		&"reef_out": [&"cancel_sequence"],
+		&"anchor": [&"prev_berth"],
+		&"helm_lock": [&"next_berth"],
+		&"cam_reset": [&"camera_reset"],
+		&"view": [&"view_cycle", &"chart_open"],
+		&"chart": [&"chart_open"],
+		&"pause": [&"pause", &"systems_overlay"],
+	},
+	Context.CHART:
+	{
+		&"engine": [&"chart_select"],
+		&"reef_in": [&"passage"],
+		&"jib_furl": [&"chart_tools"],
+		&"throttle_up": [&"passage_factor_up"],
+		&"throttle_down": [&"passage_factor_down"],
+		&"reef_out": [&"chart_close"],
+		&"view": [&"chart_close"],
+		&"chart": [&"chart_close"],
+	},
+	Context.LEARN_ALONGSIDE: {&"engine": [&"engine_toggle", &"secure"]},
+	Context.COMMAND_WHEEL:
+	{&"engine": [], &"reef_in": [], &"reef_out": [], &"jib_furl": [], &"auto_mode": []},
+	Context.FIRST_PERSON: {&"cam_reset": [&"camera_reset", &"look_telltales"]},
+	Context.MENUS: {},
+}
+const EXCLUSIVE: Array[Context] = [Context.AUTOMATED, Context.MENUS]
+const HELP_SCENE := preload("res://ui/help_overlay.tscn")
+const LOST_SCENE := preload("res://ui/controller_lost.tscn")
+
+var _active: Dictionary = {}  # Context -> true
+var _context: Context = Context.SAILING
+var _pressed: Dictionary = {}  # action -> { t: float, r: Dictionary (route), fired: bool }
+var _held: Dictionary = {}  # action -> seconds held (polled, every table action)
+var _hold_s: Dictionary = {}  # action -> hold seconds from InputMapTable
+var _table_actions: Array[StringName] = []
+var _last_device: StringName = Glyphs.DEVICE_KEYBOARD
+var _active_pad: int = -1
+var _lost: CanvasLayer
+var _lost_shown: bool = false
+var _lost_paused: bool = false
+var _help: CanvasLayer
+var _help_open: bool = false
+var _help_paused: bool = false
+var _help_set_menus: bool = false
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for r: Dictionary in InputMapTable.rows():
+		var a: StringName = r["action"]
+		_hold_s[a] = float(r["hold_s"])
+		if not _table_actions.has(a):
+			_table_actions.append(a)
+	if not Input.joy_connection_changed.is_connected(_on_joy_connection_changed):
+		Input.joy_connection_changed.connect(_on_joy_connection_changed)
+
+
+## Clears all contexts and button state (tests, new game).
+func reset() -> void:
+	_active.clear()
+	_pressed.clear()
+	_held.clear()
+	_context = Context.SAILING
+
+
+func request_context(ctx: Context, active: bool) -> void:
+	if ctx == Context.SAILING:
+		return
+	if active:
+		_active[ctx] = true
+	else:
+		_active.erase(ctx)
+	var c: Context = Context.SAILING
+	for p: Context in PRIORITY:
+		if _active.has(p):
+			c = p
+			break
+	if c != _context:
+		_cancel_pressed()
+		_context = c
+		context_changed.emit(c)
+
+
+func context() -> Context:
+	return _context
+
+
+func is_context_active(ctx: Context) -> bool:
+	return ctx == Context.SAILING or _active.has(ctx)
+
+
+## False in AUTOMATED, CHART, MENUS and COMMAND_WHEEL: boat controls hold their last values.
+func boat_input_active() -> bool:
+	return boat_input_active_in(_context)
+
+
+static func boat_input_active_in(ctx: Context) -> bool:
+	return not (ctx in [Context.AUTOMATED, Context.CHART, Context.MENUS, Context.COMMAND_WHEEL])
+
+
+func steer() -> float:
+	return Input.get_axis(&"steer_left", &"steer_right")
+
+
+func steer_is_keyboard() -> bool:
+	return _last_device == Glyphs.DEVICE_KEYBOARD
+
+
+func main_trim() -> float:
+	return Input.get_action_strength(&"main_trim")
+
+
+func main_ease() -> float:
+	return 1.0 if Input.is_action_pressed(&"main_ease") else 0.0
+
+
+func jib_trim() -> float:
+	return Input.get_action_strength(&"jib_trim")
+
+
+func jib_ease() -> float:
+	return 1.0 if Input.is_action_pressed(&"jib_ease") else 0.0
+
+
+func held_time(action: StringName) -> float:
+	return float(_held.get(action, 0.0))
+
+
+func look_stick() -> Vector2:
+	if _context == Context.MENUS:
+		return Vector2.ZERO
+	return Input.get_vector(
+		&"cam_left", &"cam_right", &"cam_up", &"cam_down", InputMapTable.STICK_DEADZONE
+	)
+
+
+func chart_stick() -> Vector2:
+	if _context != Context.CHART:
+		return Vector2.ZERO
+	return Input.get_vector(
+		&"steer_left", &"steer_right", &"chart_up", &"chart_down", InputMapTable.STICK_DEADZONE
+	)
+
+
+func chart_zoom() -> float:
+	if _context != Context.CHART:
+		return 0.0
+	return Input.get_action_strength(&"main_trim") - Input.get_action_strength(&"jib_trim")
+
+
+func last_device() -> StringName:
+	return _last_device
+
+
+## What a button means in a context: { tap, hold, hold_s, end } (StringName commands; hold
+## empty = fires tap on press). Empty Dictionary = the button does nothing there.
+func route(ctx: Context, action: StringName) -> Dictionary:
+	var table: Dictionary = CONTEXT_ROUTES.get(ctx, {})
+	var cmds: Array = []
+	if table.has(action):
+		cmds = table[action]
+	elif not ctx in EXCLUSIVE:
+		cmds = SAILING_ROUTES.get(action, [])
+	if cmds.is_empty():
+		return {}
+	var hold: StringName = cmds[1] if cmds.size() > 1 else &""
+	return {
+		"tap": cmds[0],
+		"hold": hold,
+		"hold_s": float(_hold_s.get(action, 0.0)) if hold != &"" else 0.0,
+		"end": cmds[2] if cmds.size() > 2 else &"",
+	}
+
+
+func _input(event: InputEvent) -> void:
+	_track_device(event)
+	if _lost_shown and event is InputEventKey and event.is_pressed():
+		_hide_lost()
+		get_viewport().set_input_as_handled()
+		return
+	for action: StringName in BUTTONS:
+		if event.is_action_pressed(action):
+			_press(action)
+		elif event.is_action_released(action):
+			_release(action)
+
+
+func _process(delta: float) -> void:
+	for a: StringName in _table_actions:
+		if Input.is_action_pressed(a):
+			_held[a] = float(_held.get(a, 0.0)) + delta
+		else:
+			_held.erase(a)
+	for action: StringName in _pressed.keys():
+		var p: Dictionary = _pressed[action]
+		if p["fired"]:
+			continue
+		p["t"] = float(p["t"]) + delta
+		var r: Dictionary = p["r"]
+		var hold_s: float = r["hold_s"]
+		var t: float = p["t"]
+		if t >= hold_s - HOLD_EPS:
+			p["fired"] = true
+			if hold_s > TAP_MAX_S:
+				hold_progress.emit(r["hold"], 1.0)
+			_emit(r["hold"])
+		elif t >= TAP_MAX_S and hold_s > TAP_MAX_S:
+			hold_progress.emit(r["hold"], (t - TAP_MAX_S) / (hold_s - TAP_MAX_S))
+
+
+func _press(action: StringName) -> void:
+	if _pressed.has(action):
+		return
+	var r: Dictionary = route(_context, action)
+	if r.is_empty():
+		return
+	var has_hold: bool = r["hold"] != &""
+	_pressed[action] = {"t": 0.0, "r": r, "fired": not has_hold}
+	if not has_hold:
+		_emit(r["tap"])
+
+
+func _release(action: StringName) -> void:
+	if action == &"auto_mode" and _context == Context.COMMAND_WHEEL:
+		_emit(&"wheel_release")
+	if not _pressed.has(action):
+		return
+	var p: Dictionary = _pressed[action]
+	_pressed.erase(action)
+	var r: Dictionary = p["r"]
+	if r["hold"] == &"":
+		return
+	if p["fired"]:
+		if r["end"] != &"":
+			_emit(r["end"])
+		return
+	if float(r["hold_s"]) > TAP_MAX_S and float(p["t"]) >= TAP_MAX_S:
+		hold_progress.emit(r["hold"], 0.0)
+	if float(p["t"]) < TAP_MAX_S:
+		_emit(r["tap"])
+
+
+## A context change drops every pending press (a hold already running is ended cleanly).
+func _cancel_pressed() -> void:
+	for action: StringName in _pressed.keys():
+		var p: Dictionary = _pressed[action]
+		var r: Dictionary = p["r"]
+		if r["hold"] == &"":
+			continue
+		if p["fired"]:
+			if r["end"] != &"":
+				_emit(r["end"])
+		elif float(r["hold_s"]) > TAP_MAX_S and float(p["t"]) >= TAP_MAX_S:
+			hold_progress.emit(r["hold"], 0.0)
+	_pressed.clear()
+
+
+func _emit(name: StringName) -> void:
+	if name == &"":
+		return
+	command.emit(name)
+	if name == &"help":
+		show_help()
+
+
+func _track_device(event: InputEvent) -> void:
+	var kind: StringName = &""
+	if event is InputEventJoypadButton:
+		kind = _pad(event.device)
+	elif event is InputEventJoypadMotion:
+		if absf((event as InputEventJoypadMotion).axis_value) >= DEVICE_SWITCH_AXIS:
+			kind = _pad(event.device)
+	elif event is InputEventKey or event is InputEventMouseButton:
+		kind = Glyphs.DEVICE_KEYBOARD
+	if kind != &"" and kind != _last_device:
+		_last_device = kind
+		device_changed.emit(kind)
+
+
+func _pad(device: int) -> StringName:
+	_active_pad = device
+	return Glyphs.pad_kind(Input.get_joy_name(device))
+
+
+func _on_joy_connection_changed(device: int, connected: bool) -> void:
+	if connected:
+		if _lost_shown and device == _active_pad:
+			_hide_lost()
+		return
+	if device != _active_pad or _last_device == Glyphs.DEVICE_KEYBOARD:
+		return
+	_show_lost()
+
+
+func controller_lost_shown() -> bool:
+	return _lost_shown
+
+
+func _show_lost() -> void:
+	if _lost_shown:
+		return
+	_lost_shown = true
+	_lost_paused = not Clock.paused
+	Clock.paused = true
+	if _lost == null:
+		_lost = LOST_SCENE.instantiate() as CanvasLayer
+		add_child(_lost)
+	_lost.visible = true
+
+
+func _hide_lost() -> void:
+	if not _lost_shown:
+		return
+	_lost_shown = false
+	if _lost != null:
+		_lost.visible = false
+	if _lost_paused:
+		Clock.paused = false
+	_lost_paused = false
+
+
+func help_open() -> bool:
+	return _help_open
+
+
+## Opens the help overlay listing the controls of the current context (H, or the pause menu).
+func show_help() -> void:
+	if _help_open:
+		return
+	var ctx: Context = _context
+	_help_open = true
+	_help_paused = not Clock.paused
+	Clock.paused = true
+	_help_set_menus = not _active.has(Context.MENUS)
+	request_context(Context.MENUS, true)
+	if _help == null:
+		_help = HELP_SCENE.instantiate() as CanvasLayer
+		add_child(_help)
+	# Deferred, so the key press that opened it does not also close it.
+	_help.call_deferred(&"open", ctx, _last_device)
+
+
+func hide_help() -> void:
+	if not _help_open:
+		return
+	_help_open = false
+	if _help != null:
+		_help.call(&"close")
+	if _help_set_menus:
+		request_context(Context.MENUS, false)
+	_help_set_menus = false
+	if _help_paused:
+		Clock.paused = false
+	_help_paused = false

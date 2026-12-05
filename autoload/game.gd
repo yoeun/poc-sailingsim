@@ -15,6 +15,11 @@ var seed: int = 1234
 var mode: StringName = &"cruise"
 
 
+func _ready() -> void:
+	InputSetup.apply_defaults()
+	InputSetup.apply_overrides()
+
+
 func set_seed(text: String) -> void:
 	seed_text = text
 	if text.is_valid_int() and not text.begins_with("-") and not text.begins_with("+"):

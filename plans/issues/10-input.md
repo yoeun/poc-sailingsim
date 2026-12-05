@@ -77,6 +77,7 @@ static func rows() -> Array[Dictionary]
 | `auto_mode` | L3 (JOY_BUTTON_LEFT_STICK) | P | |
 | `pause` | Menu (JOY_BUTTON_START; Options on PlayStation) | Esc | 0.6 s opens the Systems overlay (ticket 60) |
 | `help` | (pause menu → Controls) | H | |
+| `chart_up` / `chart_down` | Left stick Y (JOY_AXIS_LEFT_Y −/+) | | (with `steer_left/right`, feeds `chart_stick()` while CHART) |
 | `ui_accept` / `ui_cancel` | A / B | Enter / Esc | |
 | `ui_tab_prev` / `ui_tab_next` | L1 / R1 | Q / E | |
 
@@ -110,7 +111,7 @@ Commands emitted, by context (anything not listed keeps its Sailing meaning):
 
 `boat_input_active()` is false in AUTOMATED, CHART, MENUS and COMMAND_WHEEL; consumers then keep their last control values (rudder and sheets do not move).
 
-**Pad type and glyphs** (`Glyphs`): from `Input.get_joy_name(device)` (case-insensitive): contains "steam deck" or "steam virtual" → `&"deck"`; "dualsense", "ps5", "ps4", "dualshock", "playstation" or "wireless controller" → `&"playstation"`; otherwise `&"xbox"`. The last device used (any joypad event vs any key or mouse event) is the active one; `device_changed` fires when it switches. The help overlay and every button chip on the HUD and menus use the active device's glyph set.
+**Pad type and glyphs** (`Glyphs`): from `Input.get_joy_name(device)` (case-insensitive): contains "steam deck" or "steam virtual" → `&"deck"`; "xbox" → `&"xbox"` (checked before the PlayStation words, because "Xbox Wireless Controller" contains "wireless controller"); "dualsense", "ps5", "ps4", "dualshock", "playstation" or "wireless controller" → `&"playstation"`; otherwise `&"xbox"`. The last device used (any joypad event vs any key or mouse event) is the active one; `device_changed` fires when it switches. The help overlay and every button chip on the HUD and menus use the active device's glyph set.
 
 **Controller disconnect:** on `Input.joy_connection_changed(device, false)` for the active pad while playing: set `Clock.paused = true`, show `controller_lost.tscn` ("Reconnect the controller"; "Press any key to continue with the keyboard"). On reconnect or a key press, hide it and unpause (only if this screen paused it).
 
@@ -154,7 +155,22 @@ None.
 
 ## 10. Done when
 
-- [ ] All tests pass.
-- [ ] In the game, keyboard and a connected pad both drive the existing systems through the router.
+- [x] All tests pass.
+- [x] In the game, keyboard and a connected pad both drive the existing systems through the router.
 - [ ] Manual check for Yoeun (write the result at the end of this ticket, do not block on it): an Xbox and a PS5 controller paired over Bluetooth on the Mac both steer and trim, and the help overlay shows the matching glyphs.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#10 Input map and input contexts".
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#10 Input map and input contexts".
+
+## Build notes
+
+- Added the `chart_up` / `chart_down` rows (left stick Y) so `chart_stick()` reads a radial dead zone through the InputMap like every other stick; the spec table had no action for the left stick's Y axis.
+- Pad detection checks "xbox" before the PlayStation words: the spec list made "Xbox Wireless Controller" match "wireless controller", contradicting its own test.
+- Extra text keys: `ACT_CHART_PAN`, `ACT_CHART_ZOOM`, and `CMD_*` labels for commands that differ from the Sailing meaning (the help overlay uses them in DOCK_PROMPT, MARINA_APPROACH, AUTOMATED, CHART).
+- Labels are shared where the spec's example does (`ACT_MAIN_TRIM` for `main_trim`/`main_ease`, `ACT_STEER`, `ACT_THROTTLE`, `ACT_CAMERA`, `ACT_JIB_TRIM`, `ACT_UI_TABS`); the help overlay merges rows by label.
+- Routing lives in `InputRouter.SAILING_ROUTES` / `CONTEXT_ROUTES`; `InputRouter.route(ctx, action)` is public (help overlay, ticket 52). Hold times come from `InputMapTable` and only apply when the context has a hold command for that button (A holds only in LEARN_ALONGSIDE, R3 only in FIRST_PERSON); otherwise the tap fires on press.
+- COMMAND_WHEEL: releasing L3 while that context is active emits `wheel_release`; ticket 59 decides how L3 enters it.
+- A context change drops pending presses (a running hold emits its `end` command, e.g. `furl_hold_end`). `hold_progress` sends 1.0 when the hold fires and 0.0 when a started hold is abandoned.
+- `InputRouter.show_help()` / `hide_help()` open and close the overlay (pause menu, ticket 50); it requests MENUS and pauses the Clock only if it was not already. `InputRouter.reset()` clears contexts and button state.
+- Overrides: `user://settings.cfg` section `input`, key = action name, value = Array of InputEvent.
+- CameraRig no longer creates its own actions; it reads `InputRouter.look_stick()` and listens for `view_cycle` and `camera_reset` commands. Mouse orbit and wheel stay in the rig.
+
+Manual check (Xbox and PS5 controllers over Bluetooth): pending: not done by the builder (no controllers attached); left unticked for Yoeun.

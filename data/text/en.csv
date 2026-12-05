@@ -1,3 +1,38 @@
 keys,en
 APP_TITLE,Sailing Sim
 MSG_PAUSED,Paused
+ACT_STEER,Steer
+ACT_MAIN_TRIM,Main trim / ease
+ACT_JIB_TRIM,Jib trim / ease
+ACT_JIB_FURL,Jib furl (hold: roll in)
+ACT_REEF_IN,Reef in (hold: hoist / drop main)
+ACT_REEF_OUT,Shake out reef
+ACT_ENGINE,Engine on / off
+ACT_THROTTLE,Throttle
+ACT_ANCHOR,Anchor (hold: drop / weigh)
+ACT_HELM_LOCK,Helm lock
+ACT_CAMERA,Camera
+ACT_CAMERA_RESET,Reset camera
+ACT_VIEW,View (hold: chart)
+ACT_CHART,Chart
+ACT_AUTO_MODE,Auto-sail
+ACT_PAUSE,Pause (hold: systems)
+ACT_HELP,Controls help
+ACT_CHART_PAN,Move chart
+ACT_CHART_ZOOM,Zoom chart
+ACT_UI_ACCEPT,Accept
+ACT_UI_CANCEL,Back
+ACT_UI_TABS,Previous / next tab
+CMD_DOCK,Dock
+CMD_PREV_BERTH,Previous berth
+CMD_NEXT_BERTH,Next berth
+CMD_CANCEL_SEQUENCE,Cancel
+CMD_CHART_SELECT,Select
+CMD_PASSAGE,Passage
+CMD_CHART_TOOLS,Chart tools
+CMD_PASSAGE_FACTOR_UP,Faster passage
+CMD_PASSAGE_FACTOR_DOWN,Slower passage
+CMD_CHART_CLOSE,Close chart
+MSG_RECONNECT,Reconnect the controller
+MSG_CONTINUE_KEYBOARD,Press any key to continue with the keyboard
+HELP_TITLE,Controls
