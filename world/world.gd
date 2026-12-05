@@ -8,6 +8,7 @@ const START_WIND_KN: float = 11.0
 const START_GUSTINESS: float = 0.6  # sunny
 const DEBUG_SPEED_STEP_MPS: float = 1.0
 const DEBUG_DIR_STEP_DEG: float = 10.0
+const DEBUG_SEABED_DEPTH_M: float = 6.0  # F9: test anchorage, 6 m of sand everywhere
 
 @onready var _ocean: Node3D = $Ocean
 @onready var _rig: CameraRig = $CameraRig
@@ -54,7 +55,24 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			from -= deg_to_rad(DEBUG_DIR_STEP_DEG)
 		KEY_PERIOD:
 			from += deg_to_rad(DEBUG_DIR_STEP_DEG)
+		KEY_F9:
+			_toggle_test_seabed()
+			get_viewport().set_input_as_handled()
+			return
 		_:
 			return
 	w.set_now(from, speed, w.gustiness)
 	get_viewport().set_input_as_handled()
+
+
+## Debug: toggles a flat 6 m sand bottom everywhere (for trying the anchor before real
+## region data exists, ticket 54).
+func _toggle_test_seabed() -> void:
+	if Seabed.depth_override.is_valid():
+		Seabed.depth_override = Callable()
+		Seabed.bottom_override = Callable()
+		print("Debug seabed off")
+		return
+	Seabed.depth_override = func(_p: Vector2) -> float: return DEBUG_SEABED_DEPTH_M
+	Seabed.bottom_override = func(_p: Vector2) -> Seabed.Bottom: return Seabed.Bottom.SAND
+	print("Debug seabed: %.0f m of sand" % DEBUG_SEABED_DEPTH_M)

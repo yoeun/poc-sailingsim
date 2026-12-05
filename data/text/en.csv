@@ -58,3 +58,16 @@ MSG_ENGINE_ON,Engine running
 MSG_ENGINE_OFF,Engine off
 MSG_THROTTLE_NEUTRAL,Throttle to neutral to start
 MSG_OUT_OF_FUEL,Out of fuel
+MSG_TOO_FAST_ANCHOR,"Too fast to anchor, slow below %d kn"
+MSG_TOO_DEEP_ANCHOR,Too deep to anchor here (max %d m)
+MSG_TOO_SHALLOW_ANCHOR,Too shallow to anchor
+MSG_ANCHOR_DROPPING,Anchor dropping
+MSG_ANCHOR_SET,Anchor set. Scope %.1f:1
+MSG_LET_OUT_MORE,Let out more rode
+MSG_MOTOR_ASTERN_SET,Motor astern gently to set the anchor
+MSG_RODE_ALL_OUT,All %d m of rode is out
+MSG_ANCHOR_DRAGGING,Anchor dragging! Let out more rode or motor up to it
+MSG_SWING_ALARM,Anchor alarm: boat outside the swing circle
+MSG_MOTOR_TO_ANCHOR,Motor toward the anchor
+MSG_ANCHOR_UP,Anchor up
+MSG_LOW_TIDE_WARN,Will touch bottom at low tide

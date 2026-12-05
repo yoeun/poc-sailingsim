@@ -46,6 +46,8 @@ class_name AnchorConfig extends Resource
 @export var bow_height_m: float = 1.1
 @export var stall_hint_s: float = 20.0
 @export var stall_give_up_s: float = 60.0
+@export var drag_clear_s: float = 5.0          # added in the build: "dragging clears after 5 s"
+@export var swing_margin_m: float = 5.0        # added in the build: swing radius = rode + LOA + this
 ```
 
 ```gdscript
@@ -72,6 +74,11 @@ func swing_radius() -> float            # rode_out + 9.75 + 5
 func tick(dt: float) -> void
 func to_dict() -> Dictionary            # state, dragging, paused, anchor_pos, rode_out, rode_target, timers
 func from_dict(d: Dictionary) -> void
+# Added in the build (used by tickets 08, 11, 20):
+signal player_used(task: StringName)    # &"anchor" on any anchor button input (ticket 08 hand task)
+var hint: String                        # panel hint key: MSG_MOTOR_ASTERN_SET, MSG_LET_OUT_MORE, MSG_MOTOR_TO_ANCHOR or ""
+func bow() -> Vector2                   # bow roller (x, z)
+func is_broken_out() -> bool            # RAISING and the anchor is off the bottom (no rode force)
 ```
 
 ## 5. Behaviour
@@ -103,7 +110,7 @@ There is no shortening in v1. In Cruise, any anchor input hands the anchor task 
 
 **Swing circle alarm:** radius = rode_out + 9.75 + 5 m around the anchor; while SET, if the bow leaves it, emit `alarm(&"swing_circle")` and message "Anchor alarm: boat outside the swing circle" (alarm). Re-arms when the bow is back inside.
 
-**Raising (hold 1 s):** RAISING from any state (dragging included). The windlass reduces `rode_out` at 1.2 m/s. It pulls the boat toward the anchor (through the rode tension) at most 0.5 m/s of closing speed and with tension at most 1,500 N: if keeping up the rate would need more than 1,500 N, the windlass pauses with "Motor toward the anchor" (warning) and resumes when tension drops under 1,500 N. When `rode_out < 1.05 × depth` the anchor breaks out ("Anchor up" after the last `depth` metres come in at 1.2 m/s), the force stops, the buoy is stowed, state UP.
+**Raising (hold 1 s):** RAISING from any state (dragging included). The windlass reduces `rode_out` at 1.2 m/s. It pulls the boat toward the anchor (through the rode tension) at most 0.5 m/s of closing speed and with tension at most 1,500 N: if keeping up the rate would need more than 1,500 N, the windlass pauses with "Motor toward the anchor" (warning) and resumes when tension drops under 1,500 N. (Build note: while the rode is slack the windlass takes it in at 1.2 m/s; while taut it hauls at `0.5 × (1 − T / 1500)` m/s, so the windlass alone never snatches past 1,500 N and the pause comes from wind or surge load. In 25 kn the gust surges pause it and it then creeps in; with the engine at 0.33 it completes much faster.) When `rode_out < 1.05 × depth` the anchor breaks out ("Anchor up" after the last `depth` metres come in at 1.2 m/s), the force stops, the buoy is stowed, state UP.
 
 **Low tide warning:** if a tide function exists (`Waves.tide_height_fn` from ticket 39), the anchor panel warns "Will touch bottom at low tide" when the predicted lowest water over the next 12 game hours is under draft + 0.5 m. Until then skip. GROUNDED and SET can both be true and both apply (ticket 19).
 
@@ -144,6 +151,6 @@ None of the section 36 targets apply. (`tools/quality.sh` is not needed for this
 
 ## 10. Done when
 
-- [ ] All tests pass.
-- [ ] In the running game (with a test `Seabed.depth_override` of 6 m sand from a debug key or the triangle scene) the anchor drops, sets, holds, drags in strong wind, alarms, and raises.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#07 Anchor".
+- [x] All tests pass.
+- [x] In the running game (with a test `Seabed.depth_override` of 6 m sand from a debug key or the triangle scene) the anchor drops, sets, holds, drags in strong wind, alarms, and raises. (Debug key F9 in world.gd toggles 6 m of sand everywhere; checked with a scripted headless run of world.tscn: drop, set at 5.0:1, drag over rock in 32 kn, raise to "Anchor up".)
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#07 Anchor".
