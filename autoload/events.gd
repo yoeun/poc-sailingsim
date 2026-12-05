@@ -8,3 +8,4 @@ signal grounded(severity: float)  # impact speed / 3 m/s, clamped 0..1
 signal anchor_state_changed(state: int)
 signal weather_changed(kind: StringName)
 signal contract_completed(id: StringName)
+signal camera_shake(seconds: float, amplitude: float)  # crash jibe, grounding: 0.3 s, 0.15 m

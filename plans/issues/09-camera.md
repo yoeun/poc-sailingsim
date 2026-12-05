@@ -86,5 +86,5 @@ None (camera has no section 36 target of its own; the rubric renders use it).
 
 ## 10. Done when
 
-- [ ] All tests pass; in the game the camera orbits, arcs, resets, toggles north-up and shakes.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#09 Chase camera".
+- [x] All tests pass; in the game the camera orbits, arcs, resets, toggles north-up and shakes.
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#09 Chase camera".

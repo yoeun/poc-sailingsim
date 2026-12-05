@@ -6,6 +6,7 @@ extends Node3D
 const CONFIG_PATH := "res://data/boat_config.tres"
 
 var physics: BoatPhysics
+var heading: float = 0.0  # interpolated visual heading, rad (compass); read by CameraRig
 
 var _boom: Node3D
 var _rudder: Node3D
@@ -62,6 +63,7 @@ func _place(t: float) -> void:
 	for i in _cur.size():
 		s.append(lerpf(_prev[i], _cur[i], t))
 	s[2] = lerp_angle(_prev[2], _cur[2], t)
+	heading = wrapf(s[2], 0.0, TAU)
 	position = Vector3(s[0], s[3], s[1])
 	# Godot yaw is counter-clockwise; + roll in Godot lifts starboard, so heel is negated.
 	rotation = Vector3(s[4], -s[2], -s[5])
