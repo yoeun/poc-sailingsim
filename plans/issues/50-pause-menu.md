@@ -86,5 +86,5 @@ None.
 
 ## 10. Done when
 
-- [ ] Tests pass; the menu works with gamepad alone, and with mouse and keyboard.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#50 Pause menu".
+- [x] Tests pass; the menu works with gamepad alone, and with mouse and keyboard.
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#50 Pause menu".

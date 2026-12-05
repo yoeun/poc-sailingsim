@@ -149,3 +149,30 @@ HUD_ANCHOR_DRAGGING,Dragging!
 HUD_RODE,%d m of %d
 SPECIES_GULL,Gull
 SPECIES_BOOBY,Booby
+PAUSE_TITLE,Paused
+PAUSE_RESUME,Resume
+PAUSE_AUTOSAIL,Auto-sail
+PAUSE_CONTROLS,Controls
+PAUSE_QUIT_MAIN,Quit to main menu
+PAUSE_QUIT_GAME,Quit game
+PAUSE_QUIT_CONFIRM,Quit? Unsaved progress is lost.
+PAUSE_RETRY,Retry
+PAUSE_BRIEF,Brief
+PAUSE_QUIT_LESSON,Quit lesson
+AUTO_ALL,Auto-sail
+AUTO_HELM,Auto helm
+AUTO_TRIM,Auto trim
+AUTO_REEF,"Auto reef (reefing, furling, hoisting)"
+AUTO_ANCHOR,Auto-anchor
+AUTO_GIVE_BACK,Give all back
+AUTO_HAND_TASKS,%s: you
+AUTO_HAND_NONE,The crew has every task
+AUTO_AND,and
+AUTO_TASK_MAIN,Main
+AUTO_TASK_JIB,Jib
+AUTO_TASK_REEF,Reefing
+AUTO_TASK_FURL,Furling
+AUTO_TASK_ANCHOR,Anchor
+UI_YES,Yes
+UI_NO,No
+HINT_SELECT_BACK,{accept} Select   ·   {cancel} Back

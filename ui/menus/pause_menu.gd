@@ -1,0 +1,356 @@
+class_name PauseMenu
+extends CanvasLayer
+## The pause menu (Menu tap / Esc). Pauses the Clock, takes the MENUS input context and shows a
+## gamepad-first list over a dimmed game. Items come from a static registry, so other tickets add
+## theirs (save, load, settings, skip time, tow, debug) without this file knowing about them.
+## Also opens itself when the window loses focus (Deck suspend) or the controller is lost.
+
+signal opened
+signal closed
+
+const ORDER_RESUME: int = 10
+const ORDER_RETRY: int = 13
+const ORDER_BRIEF: int = 15
+const ORDER_AUTOSAIL: int = 60
+const ORDER_CONTROLS: int = 70
+const ORDER_QUIT: int = 99
+## Learn mode shows exactly these items (when registered), in order.
+const LEARN_IDS: Array[StringName] = [
+	&"resume", &"retry", &"brief", &"settings", &"controls", &"quit_lesson"
+]
+const MAIN_MENU_SCENE := "res://ui/menus/main_menu.tscn"  # ticket 51
+const HINT_GLYPH_PX: int = 22
+
+## id -> { id, label_key, order, action, enabled, visible, disabled_reason }
+static var _registry: Dictionary = {}
+
+var autopilot: Autopilot  # set by World; null hides nothing but disables the Auto-sail page
+var pause_on_focus_out: bool = true
+
+var _open: bool = false
+var _was_paused: bool = false
+var _pages: Array[MenuList] = []
+var _page_titles: Array[String] = []
+var _help_focus: Control = null  # focus owner while the help overlay covers the menu
+var _lost_seen: bool = false
+
+@onready var _title: Label = $Root/Center/Panel/Box/Title
+@onready var _page_host: VBoxContainer = $Root/Center/Panel/Box/Pages
+@onready var _hint: RichTextLabel = $Root/Center/Panel/Box/Hint
+
+
+## Adds or replaces a menu item. enabled, visible and disabled_reason (all -> bool / String)
+## are evaluated each time the menu opens; a disabled item shows greyed with the reason under it.
+static func register_item(
+	id: StringName,
+	label_key: String,
+	order: int,
+	action: Callable,
+	enabled: Callable = Callable(),
+	visible: Callable = Callable(),
+	disabled_reason: Callable = Callable()
+) -> void:
+	_registry[id] = {
+		"id": id,
+		"label_key": label_key,
+		"order": order,
+		"action": action,
+		"enabled": enabled,
+		"visible": visible,
+		"disabled_reason": disabled_reason,
+	}
+
+
+static func unregister_item(id: StringName) -> void:
+	_registry.erase(id)
+
+
+static func is_registered(id: StringName) -> bool:
+	return _registry.has(id)
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	visible = false
+	_register_builtins()
+	if not InputRouter.command.is_connected(_on_command):
+		InputRouter.command.connect(_on_command)
+	if not InputRouter.device_changed.is_connected(_on_device_changed):
+		InputRouter.device_changed.connect(_on_device_changed)
+
+
+func _exit_tree() -> void:
+	if _open:
+		close()
+
+
+func open() -> void:
+	if _open:
+		return
+	if InputRouter.help_open():
+		InputRouter.hide_help()  # its own pause is released first, so ours records the player's
+	_open = true
+	# The controller-lost screen's pause is not the player's: closing the menu resumes.
+	_was_paused = Clock.paused and not InputRouter.controller_lost_shown()
+	Clock.paused = true
+	InputRouter.request_context(InputRouter.Context.MENUS, true)
+	visible = true
+	_pages.clear()
+	_page_titles.clear()
+	for c: Node in _page_host.get_children():
+		_page_host.remove_child(c)
+		c.queue_free()
+	_push_page(_build_top(), "PAUSE_TITLE")
+	_update_hint()
+	opened.emit()
+
+
+func close() -> void:
+	if not _open:
+		return
+	if InputRouter.help_open():
+		InputRouter.hide_help()
+	_open = false
+	_help_focus = null
+	var f: Control = get_viewport().gui_get_focus_owner() if is_inside_tree() else null
+	if f != null and is_ancestor_of(f):
+		f.release_focus()
+	visible = false
+	InputRouter.request_context(InputRouter.Context.MENUS, false)
+	Clock.paused = _was_paused
+	closed.emit()
+
+
+func is_open() -> bool:
+	return _open
+
+
+## Visible item ids of the top page, in order (as built at the last open).
+func item_ids() -> Array[StringName]:
+	if _pages.is_empty():
+		return []
+	return _pages[0].ids()
+
+
+## The page on top (the one shown).
+func current_page() -> MenuList:
+	return _pages.back() if not _pages.is_empty() else null
+
+
+func page_depth() -> int:
+	return _pages.size()
+
+
+## B / Esc / Menu: one page back, or close on the top page.
+func back() -> void:
+	if _pages.size() <= 1:
+		close()
+		return
+	var p: MenuList = _pages.pop_back()
+	_page_titles.pop_back()
+	_page_host.remove_child(p)
+	p.queue_free()
+	var top: MenuList = _pages.back()
+	top.visible = true
+	_title.text = tr(_page_titles.back())
+	top.focus_item(StringName(top.get_meta(&"return_focus", &"")))
+	if top.get_viewport() != null and top.get_viewport().gui_get_focus_owner() == null:
+		top.focus_first()
+
+
+## Opens the Auto-sail page (Cruise only).
+func open_auto_sail() -> void:
+	var page := AutoSailPage.new(autopilot)
+	page.build()
+	_push_page(page, page.title_key())
+
+
+## The "Quit? Unsaved progress is lost." page: Yes / No, No focused.
+func open_quit_confirm(on_yes: Callable) -> void:
+	var page := MenuList.new()
+	page.name = "QuitConfirm"
+	page.add_text(tr("PAUSE_QUIT_CONFIRM"))
+	page.add_button(&"yes", tr("UI_YES"), on_yes)
+	page.add_button(&"no", tr("UI_NO"), back)
+	_push_page(page, _page_titles.back() if not _page_titles.is_empty() else "PAUSE_TITLE")
+	page.focus_item(&"no")
+
+
+func _push_page(page: MenuList, title_key: String) -> void:
+	if not _pages.is_empty():
+		var prev: MenuList = _pages.back()
+		var f: Control = get_viewport().gui_get_focus_owner()
+		for id: StringName in prev.ids():
+			if prev.item(id) == f:
+				prev.set_meta(&"return_focus", id)
+		prev.visible = false
+	_pages.append(page)
+	_page_titles.append(title_key)
+	_page_host.add_child(page)
+	page.wire_focus()
+	_title.text = tr(title_key)
+	page.focus_first()
+
+
+func _build_top() -> MenuList:
+	var list := MenuList.new()
+	list.name = "Top"
+	for it: Dictionary in _visible_items():
+		var enabled: bool = _call_bool(it["enabled"], true)
+		var reason: String = ""
+		if not enabled and (it["disabled_reason"] as Callable).is_valid():
+			reason = str((it["disabled_reason"] as Callable).call())
+		list.add_button(it["id"], tr(String(it["label_key"])), it["action"], enabled, reason)
+	return list
+
+
+## Registered items that are visible now, sorted by order (then id).
+func _visible_items() -> Array[Dictionary]:
+	var learn: bool = Game.mode == &"learn"
+	var out: Array[Dictionary] = []
+	for it: Dictionary in _registry.values():
+		if learn and not LEARN_IDS.has(it["id"]):
+			continue
+		if not _call_bool(it["visible"], true):
+			continue
+		out.append(it)
+	out.sort_custom(
+		func(a: Dictionary, b: Dictionary) -> bool:
+			if a["order"] != b["order"]:
+				return int(a["order"]) < int(b["order"])
+			return String(a["id"]) < String(b["id"])
+	)
+	return out
+
+
+static func _call_bool(c: Callable, default: bool) -> bool:
+	if not c.is_valid():
+		return default
+	return bool(c.call())
+
+
+static func _is_learn() -> bool:
+	return Game.mode == &"learn"
+
+
+static func _is_cruise() -> bool:
+	return Game.mode != &"learn"
+
+
+func _register_builtins() -> void:
+	register_item(&"resume", "PAUSE_RESUME", ORDER_RESUME, close)
+	register_item(
+		&"autosail",
+		"PAUSE_AUTOSAIL",
+		ORDER_AUTOSAIL,
+		open_auto_sail,
+		func() -> bool: return autopilot != null,
+		_is_cruise
+	)
+	register_item(&"controls", "PAUSE_CONTROLS", ORDER_CONTROLS, _on_controls)
+	var quit_key: String = (
+		"PAUSE_QUIT_MAIN" if ResourceLoader.exists(MAIN_MENU_SCENE) else "PAUSE_QUIT_GAME"
+	)
+	register_item(&"quit", quit_key, ORDER_QUIT, _on_quit, Callable(), _is_cruise)
+	# Learn mode: ticket 57 re-registers these with the real actions.
+	_register_placeholder(&"retry", "PAUSE_RETRY", ORDER_RETRY, close)
+	_register_placeholder(&"brief", "PAUSE_BRIEF", ORDER_BRIEF, close)
+	_register_placeholder(&"quit_lesson", "PAUSE_QUIT_LESSON", ORDER_QUIT, _on_quit)
+
+
+## Registers a learn-mode stand-in unless another ticket has registered the real item.
+func _register_placeholder(id: StringName, label_key: String, order: int, action: Callable) -> void:
+	if is_registered(id) and not (_registry[id] as Dictionary).get("placeholder", false):
+		return
+	register_item(id, label_key, order, action, Callable(), _is_learn)
+	_registry[id]["placeholder"] = true
+
+
+func _on_controls() -> void:
+	InputRouter.show_help()
+
+
+func _on_quit() -> void:
+	open_quit_confirm(_quit_now)
+
+
+func _quit_now() -> void:
+	close()
+	if ResourceLoader.exists(MAIN_MENU_SCENE):
+		get_tree().change_scene_to_file(MAIN_MENU_SCENE)
+	else:
+		get_tree().quit()
+
+
+func _on_command(name: StringName) -> void:
+	if name == &"pause" and not _open:
+		open()
+
+
+func _on_device_changed(_kind: StringName) -> void:
+	if _open:
+		_update_hint()
+
+
+func _process(_delta: float) -> void:
+	var lost: bool = InputRouter.controller_lost_shown()
+	if lost and not _lost_seen and not _open:
+		open()
+	_lost_seen = lost
+	if not _open:
+		return
+	Clock.paused = true  # the help overlay or the controller-lost screen may release it
+	if InputRouter.help_open():
+		if _help_focus == null:
+			_help_focus = get_viewport().gui_get_focus_owner()
+			if _help_focus != null:
+				_help_focus.release_focus()
+	elif _help_focus != null:
+		if is_instance_valid(_help_focus) and _help_focus.is_visible_in_tree():
+			_help_focus.grab_focus()
+		_help_focus = null
+
+
+func _input(event: InputEvent) -> void:
+	if not _open or InputRouter.help_open() or InputRouter.controller_lost_shown():
+		return
+	if event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause"):
+		get_viewport().set_input_as_handled()
+		back()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and pause_on_focus_out and is_inside_tree():
+		open()
+
+
+## "A Select · B Back" with the glyphs of the active device.
+func _update_hint() -> void:
+	_hint.clear()
+	var device: StringName = InputRouter.last_device()
+	var text: String = tr("HINT_SELECT_BACK")
+	var parts: PackedStringArray = (
+		text
+		. replace("{cancel}", "\u0001{cancel}\u0001")
+		. replace("{accept}", "\u0001{accept}\u0001")
+		. split("\u0001")
+	)
+	_hint.push_paragraph(HORIZONTAL_ALIGNMENT_CENTER)
+	for part: String in parts:
+		if part == "{accept}" or part == "{cancel}":
+			var action: StringName = &"ui_accept" if part == "{accept}" else &"ui_cancel"
+			_add_glyph(action, device)
+		elif part != "":
+			_hint.add_text(part)
+	_hint.pop()
+
+
+func _add_glyph(action: StringName, device: StringName) -> void:
+	var names: Array[StringName] = Glyphs.names_for_action(action, device)
+	if names.is_empty():
+		return
+	var tex: Texture2D = Glyphs.texture(names[0])
+	if tex != null:
+		_hint.add_image(tex, HINT_GLYPH_PX, HINT_GLYPH_PX, Color.WHITE, INLINE_ALIGNMENT_CENTER)
+	else:
+		_hint.add_text(Glyphs.fallback_text(names[0]))
