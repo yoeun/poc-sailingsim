@@ -55,7 +55,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 10 | [Input map and input contexts](10-input.md) | M1 Core sailing | 01 | done |
 | 11 | [HUD frame and core boxes](11-hud.md) | M1 Core sailing | 05, 06, 07, 08, 10 | done |
 | 12 | [Headless simulation runner and triangle course test](12-headless-tests.md) | M1 Core sailing | 08 | done |
-| 50 | [Pause menu](50-pause-menu.md) | M1 Core sailing | 10 | todo |
+| 50 | [Pause menu](50-pause-menu.md) | M1 Core sailing | 10 | doing |
 | 67 | [Debug panels F3, F4, F5](67-debug-panels.md) | M1 Core sailing | 01, 04 | todo |
 | 68 | [Automated quality loop](68-quality-loop.md) | M1 Core sailing | 01, 12, 67 | todo |
 | 13 | [Weather kinds and weather plan](13-weather.md) | M2 Weather and sky | 02, 03, 68 | todo |
