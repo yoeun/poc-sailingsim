@@ -94,3 +94,60 @@ def test_evaluate_marks_pass_and_fail():
     assert res[0]["passed"] is False and res[0]["value"] == 1.0
     runs["x"].info["grounding_events"] = 0
     assert M.evaluate(targets, runs, {"x"})[0]["passed"] is True
+
+
+def weather_run(jump: bool = False) -> M.Run:
+    """Two kinds, 600 s each: sunny 11 kn then rain 18 kn, ideal ramps (ticket 13)."""
+    n = 12000
+    t = np.arange(n) * 0.1
+    kinds = [
+        {"id": "sunny", "t": 0.0, "wind_kn": 11.0, "cloud": 0.05, "overcast": 0.0, "dark": 0.0,
+         "rain": 0.0, "fog": 0.0018, "light": 1.0},
+        {"id": "rain", "t": 600.0, "wind_kn": 18.0, "cloud": 1.0, "overcast": 0.85,
+         "dark": 0.35, "rain": 0.6, "fog": 0.005, "light": 0.79},
+    ]
+    b = np.clip((t - 600.0) * 0.03, 0.0, 1.0)
+    w = np.clip((t - 600.0) / 90.0, 0.0, 1.0)
+
+    def lerp(key):
+        return kinds[0][key] + (kinds[1][key] - kinds[0][key]) * b
+
+    base = 11.0 + 7.0 * w
+    sea_target = np.clip((base * M.KN / 7.0) ** 2, 0.15, 7.0)
+    sea = np.empty(n)
+    s = sea_target[0]
+    for i in range(n):
+        s += (sea_target[i] - s) * (1.0 - math.exp(-0.1 / 120.0))
+        sea[i] = s
+    # 4 s waves, Hs 0.6 m at 12 kn, 1.2 m at 18 kn (4 x std of a sine = 2.83 x amplitude).
+    amp = np.where(t < 600.0, 0.55, 1.2) / (4.0 / math.sqrt(2.0))
+    period = np.where(t < 600.0, 3.5, 4.5)
+    h = amp * np.sin(2 * math.pi * t / period)
+    rain = lerp("rain")
+    if jump:
+        rain[7000:] = np.minimum(rain[7000:] + 0.1, 1.0)
+    cols = {"t": t, "tws_kn": base, "wx_base_kn": base, "wx_sea_scale": sea, "water_h_m": h,
+            "wx_rain": rain, "wx_dark": lerp("dark"), "wx_cloud": lerp("cloud"),
+            "wx_overcast": lerp("overcast"), "wx_fog": lerp("fog"), "wx_light": lerp("light"),
+            "wx_sky": 0.7 - 0.3 * lerp("overcast")}
+    info = {"kinds": kinds, "kind_s": 600.0, "wind_ramp_s": 90.0, "blend_per_s": 0.03,
+            "sea_tau_s": 120.0, "sea_ref_wind_mps": 7.0, "sea_wind_exponent": 2.0,
+            "sea_scale_min": 0.15, "sea_scale_max": 7.0}
+    return M.Run("weather_cycle", cols, info)
+
+
+def test_water_hs_and_tp():
+    r = weather_run()
+    hs = M.m_water_hs({"weather_cycle": r}, "weather_cycle")
+    # Sunny: 0.55 m at 11 kn vs 0.533 interpolated (+3%); rain 1.2 m at 18 kn (0%).
+    assert abs(hs - 3.1) < 1.0
+    tp = M.m_water_tp({"weather_cycle": r}, "weather_cycle")
+    assert abs(tp) < 1e-9  # 3.5 s in 2.83-3.83, 4.5 s in 4-5
+    assert abs(M.peak_period(np.sin(2 * math.pi * np.arange(3000) * 0.1 / 4.0)) - 4.0) < 0.1
+
+
+def test_weather_ramp_clean_and_with_a_jump():
+    assert M.weather_ramp_failures(weather_run()) == []
+    fails = M.weather_ramp_failures(weather_run(jump=True))
+    assert any("wx_rain: jump" in f for f in fails)
+    assert M.m_weather_ramp({"weather_cycle": weather_run()}, "weather_cycle") == 0.0

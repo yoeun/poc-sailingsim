@@ -39,11 +39,22 @@ const COLUMNS := [
 	"heave_m",
 	"water_h_m",
 	"throttle",
+	# ticket 13: the weather's wind, sea and blended visuals
+	"wx_base_kn",
+	"wx_sea_scale",
+	"wx_blend",
+	"wx_cloud",
+	"wx_overcast",
+	"wx_dark",
+	"wx_rain",
+	"wx_fog",
+	"wx_light",
+	"wx_sky",
 ]
 const PERIOD_S: float = 0.1
 const KN: float = 0.514444
 
-var weather: String = ""  # the scenario's weather kind, written in every row
+var weather: String = ""  # the scenario's weather kind; the weather's target kind once it runs
 
 var _file: FileAccess
 var _next_t: float = 0.0
@@ -68,6 +79,7 @@ func sample(world: Node) -> void:
 	var p: BoatPhysics = boat.physics
 	var h: float = Clock.time_of_day()
 	var g: Grounding = world.get("grounding") as Grounding
+	var wx: Weather = Weather.main
 	var row: PackedStringArray = [
 		"%.2f" % Clock.sim_time,
 		"%.2f" % p.pos.x,
@@ -89,7 +101,7 @@ func sample(world: Node) -> void:
 		"%.1f" % rad_to_deg(p.awa),
 		"%.3f" % Wind.main.gust_at(p.pos),
 		"%.2f" % Waves.significant_height(),
-		weather,
+		String(wx.target.id) if wx != null else weather,
 		"day" if h >= 6.0 and h < 18.0 else "night",
 		"1" if g != null and g.is_grounded() else "0",
 		"%.3f" % (g.penetration if g != null else 0.0),
@@ -104,8 +116,26 @@ func sample(world: Node) -> void:
 		"%.3f" % p.vis_height if p.visuals else "",
 		"%.3f" % Waves.height(p.pos),
 		"%.3f" % _throttle(boat),
+		"%.3f" % (Wind.main.base_speed / KN),
+		"%.4f" % Waves.sea_scale,
 	]
+	row.append_array(_weather_cols(wx))
 	_file.store_line(",".join(row))
+
+
+static func _weather_cols(wx: Weather) -> PackedStringArray:
+	if wx == null:
+		return ["", "", "", "", "", "", "", ""]
+	return [
+		"%.4f" % wx.blend,
+		"%.4f" % wx.cloud_cover,
+		"%.4f" % wx.overcast,
+		"%.4f" % wx.darkness,
+		"%.4f" % wx.rain,
+		"%.6f" % wx.fog_density,
+		"%.4f" % wx.light_level,
+		"%.4f" % wx.sky_color.get_luminance(),
+	]
 
 
 static func _throttle(boat: PlayerBoat) -> float:

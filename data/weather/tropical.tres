@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="WeatherConfig" format=3]
+
+[ext_resource type="Script" path="res://world/weather/weather_config.gd" id="1_wc"]
+
+[resource]
+script = ExtResource("1_wc")
+mix = {
+&"cloudy": 0.15,
+&"hurricane": 0.01,
+&"partly_cloudy": 0.3,
+&"rain": 0.13,
+&"stormy": 0.06,
+&"sunny": 0.35
+}
+prevailing_from_deg = 75.0
+dir_drift_deg = 20.0
+p_stay = 0.6
+p_step = 0.35
+p_jump = 0.05
+plan_steps = 8
+no_hurricane_days = 3
+visual_blend_per_s = 0.03
+forecast_off_chance = 0.1

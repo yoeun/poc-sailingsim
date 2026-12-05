@@ -1,8 +1,8 @@
 extends Node3D
 ## Play scene. Owns the simulation step (sim_step: clock, waves, wind, boat systems, physics in
 ## a fixed order), holds the player boat and its grounding contact, the chase camera rig, the
-## HUD, the birds and the pause menu, and loads the region (ticket 54): islands, sea floor,
-## depth and shelter maps.
+## HUD, the birds, the pause menu and the weather (ticket 13), and loads the region (ticket 54):
+## islands, sea floor, depth and shelter maps.
 
 const KN: float = 0.514444
 const START_WIND_FROM_DEG: float = 75.0  # open water (no region): tropical prevailing wind
@@ -22,6 +22,7 @@ var region: RegionData  # null in open water
 var islands: Array[Island] = []
 var seabed_mesh: SeabedMesh
 var grounding: Grounding  # the boat's ground contact; runs inside physics.step (ticket 19)
+var weather: Weather  # ticket 13; also Weather.main
 var debug_root: CanvasLayer  # F2-F5 panels (ticket 67); null unless Game.debug_build
 var sim_step_usec: int = 0  # wall-clock time of the last sim_step in play (F3 overlay only)
 var physics_ticks: int = 0  # sim_step calls from _physics_process so far (F3 overlay)
@@ -36,6 +37,7 @@ var physics_ticks: int = 0  # sim_step calls from _physics_process so far (F3 ov
 
 func _ready() -> void:
 	var from_deg: float = START_WIND_FROM_DEG
+	Waves.reset_phase()
 	_load_region()
 	grounding = Grounding.new(_boat.physics, load(Grounding.CONFIG_PATH) as GroundingConfig)
 	if region != null:
@@ -43,12 +45,14 @@ func _ready() -> void:
 	Wind.main = Wind.new(
 		Game.rng_seed(Game.RNG_WIND), deg_to_rad(from_deg), START_WIND_KN * KN, START_GUSTINESS
 	)
+	_add_weather()
 	_rig.target = _boat
 	_ocean.set("follow_target", _rig.look_target)
 	_hud.boat = _boat
 	_hud.rig = _rig
 	_pause_menu.autopilot = _boat.autopilot
 	_birds.boat = _boat
+	_birds.stormy_source = func() -> bool: return weather.is_stormy()
 	_birds.setup(islands)
 	if Game.debug_build:
 		_add_debug_root()
@@ -57,6 +61,17 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if region != null:
 		RegionLoader.clear()  # the next World (or test) starts from a clean Seabed
+
+
+## The weather starts sunny (the wind above) and plans the next game day from the seed. The
+## World's Environment is copied first: the scene's sub-resource is shared by every instance.
+func _add_weather() -> void:
+	weather = Weather.new()
+	add_child(weather)
+	weather.setup(Game.rng_seed(Game.RNG_WEATHER), region)
+	var we: WorldEnvironment = $WorldEnvironment
+	we.environment = we.environment.duplicate() as Environment
+	weather.attach(we.environment, $Sun as DirectionalLight3D)
 
 
 ## Region maps, islands, the sea floor and the boat's start (open water when region_path is "").
@@ -96,15 +111,21 @@ func sim_step(dt: float) -> void:
 	if Clock.paused:
 		return
 	Clock.advance(dt)
+	weather.tick(dt)
 	Waves.time = Clock.sim_time
 	Wind.main.step(dt)
 	var sf: Vector2 = Wind.main.speed_from_at(_boat.physics.pos)
+	Waves.phase_anchor = _boat.physics.pos
 	Waves.update_sea_state(dt, sf.x, sf.y)
 	_boat.sim_step(dt)
 
 
 func boat() -> PlayerBoat:
 	return _boat
+
+
+func get_weather() -> Weather:
+	return weather
 
 
 func hud() -> Hud:
@@ -144,6 +165,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			from += deg_to_rad(DEBUG_DIR_STEP_DEG)
 		KEY_F9:
 			set_test_seabed(not Seabed.depth_override.is_valid())
+			get_viewport().set_input_as_handled()
+			return
+		KEY_K:
+			weather.cycle_kind()
 			get_viewport().set_input_as_handled()
 			return
 		_:

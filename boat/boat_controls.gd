@@ -451,10 +451,13 @@ func _tick_events(dt: float) -> void:
 	var p: BoatPhysics = physics
 	var cfg: BoatConfig = p.cfg
 	var half_pi: float = PI * 0.5
+	# No "Tacking" / "Jibing" toast for a boat under bare poles (the events still fire).
+	var sails: bool = main_hoist > 0.0 or p.jib_furl > 0.0
 	if _have_prev:
 		if signf(p.twa) != signf(_prev_twa) and absf(p.twa) < half_pi and absf(_prev_twa) < half_pi:
 			Events.tacked.emit()
-			_msg("MSG_TACKING", &"info")
+			if sails:
+				_msg("MSG_TACKING", &"info")
 		if signf(p.awa) != signf(_prev_awa):
 			if absf(p.awa) < half_pi and absf(_prev_awa) < half_pi:
 				# Apparent wind crossed the bow: L2 held keeps the jib on its old side.
@@ -463,7 +466,8 @@ func _tick_events(dt: float) -> void:
 					_backed = true
 			elif absf(p.awa) > half_pi and absf(_prev_awa) > half_pi:
 				Events.jibed.emit()
-				_msg("MSG_JIBING", &"info")
+				if sails:
+					_msg("MSG_JIBING", &"info")
 	_have_prev = true
 	_prev_twa = p.twa
 	_prev_awa = p.awa

@@ -97,7 +97,8 @@ func forecast(from_step: int) -> Array[Dictionary]   # what ticket 40 shows: eac
 ## 5. Behaviour
 
 - **Steps:** every `TimeConfig.weather_step_game_h` (3) game hours (15 real minutes at day rate 12) the weather moves to the next planned step. At start the plan is filled with 8 steps (24 game hours) from the seed; whenever a step is consumed, one more is rolled at the end, so the plan always reaches 24 game hours ahead and reality always follows the plan.
-- **Markov roll** (`roll_next`): stay 60%; move one step up or down the ladder (sunny … hurricane) 35% (17.5% each way; at sunny or hurricane the whole 35% goes the one possible way); jump to a kind drawn from the region mix 5%. Wind direction for the step: prevailing (075°) + uniform(−20°, +20°).
+- **Markov roll** (`roll_next`): stay 60%; move one step up or down the ladder (sunny … hurricane) about 35%; jump to a kind drawn from the region mix 5%. Wind direction for the step: prevailing (075°) + uniform(−20°, +20°).
+  (Corrected in 13: the rung move is weighted toward the mix, a Metropolis–Hastings step: propose up or down half each (the one way at an end of the ladder), accept with min(1, mix ratio × proposal ratio), else stay; the share of rolls that try a rung move is set so the overall stay rate is `p_stay`. The plain 17.5%/17.5% walk settles near 16/27/21/17/13/6% whatever the mix, so hurricanes came six times and stormy twice as often as the mix and sunny half as often, which fails the ±40% test below, and a region without hurricanes in its mix would still get them.)
 - **Hurricane rules:** never in the first 3 game days (re-roll as Stormy). A hurricane may only enter the plan as a newly rolled step at the end, which is 24 game hours ahead, so it always comes with a 24 h warning: emit `hurricane_warning(at)` and send the message "Hurricane warning: arrives Day 4 around 09:00. Seek shelter in a harbour" (alarm). The HUD shows a "Seek shelter" banner (in `slot_objective`, red) from the warning until it arrives, unless docked. When it arrives emit `hurricane_arrived`; ticket 56 handles the free tow for a boat at anchor or sailing (until then, just the message "Hurricane! Head for harbour").
 - **Changing kind:** wind ramps over 90 real seconds through `Wind.main.set_target(from, kind.wind_kn × 0.514444, kind.gustiness)`. The visual parameters (cloud cover, overcast, darkness, rain, fog density, lightning rate) blend from the previous kind toward the new one at 0.03 per real second (33 s for a full change), linear in `blend`, never a jump.
 - **Environment:** this ticket owns the `WorldEnvironment`. Fog: depth fog on, density = blended `fog_density`, colour from the sky horizon (ticket 15 sets it; until then #9fb7c6 mixed toward #59656d by `darkness`). Ambient light energy × (1 − 0.6 × darkness). Volumetric fog off (Deck).
@@ -108,6 +109,10 @@ func forecast(from_step: int) -> Array[Dictionary]   # what ticket 40 shows: eac
 - **Messages:** on each kind change: "Weather: Rain" (info); Stormy and Hurricane as warning/alarm. Keys `WX_SUNNY`, `WX_PARTLY_CLOUDY`, `WX_CLOUDY`, `WX_RAIN`, `WX_STORMY`, `WX_HURRICANE`, `MSG_WX_CHANGE`, `MSG_HURRICANE_WARNING`, `MSG_HURRICANE`, `BANNER_SEEK_SHELTER`.
 - **Save:** current, target, blend, plan steps, RNG state (`rng.state`), locked.
 - **Debug:** K cycles kinds with `set_kind` (kept from the proof of concept); the pause menu's debug Weather page lists the six kinds, "Next step now" and "Force hurricane warning".
+
+- **Region (corrected in 13):** ticket 54 is done, so a loaded region's `weather_mix` and `prevailing_from_deg` replace `tropical.tres`'s (open water and tests use `data/weather/tropical.tres`).
+- **Sea phases (ticket 02 fix, found by this ticket's gate):** the Gerstner phase `k (d·p) − ω t` jumped whenever the sea state changed late in a run (ω t with t in the thousands of seconds): after a weather change the waves raced and the measured peak period was off by up to a second. `Waves.wave_phase` (per component) is rebased in `update_sea_state` so the phase stays continuous at `Waves.phase_anchor` (the boat; World.sim_step sets it); the ocean shader takes the same offsets (`wave_phase[4]`), World start resets them, `SimSnapshot` saves them.
+- **Until tickets 14 and 15:** the background colour greys toward the fog colour with overcast (half fogged at the horizon), and the sun's energy is × (1 − 0.75 × overcast) (`Weather.sun_factor`); the sky and sun tickets take these over.
 
 ## 6. Steps
 
@@ -133,6 +138,7 @@ Run `tools/quality.sh --ticket 13` (scenario `weather_cycle`):
 - Each kind's wind, sea, rain and light reach their targets within the ramp time; no visible step change (no frame-to-frame change over 5% in sky brightness, fog density or rain rate).
 - Water targets (ticket 02) are re-measured in this scenario: significant wave height and period per wind.
 - Rubric "Weather": each kind is recognisable from one still (rain and lightning visuals arrive in 16, the sky in 15: score only what exists).
+- How it is measured (13): the boat lies with bare poles on a mooring at the origin (the script holds its position, so the wave period at the boat has no Doppler shift). Hs and Tp are taken from the water height at the boat over each kind's last 5 min, interpolated by the mean TWS at the boat; kinds whose wind is outside the 6–23 kn table (stormy, hurricane) have no target, and a window where the sea is still catching up with the wind (mean `sea_scale` over 15% off; the sunny after the hurricane) is left to `weather_ramp`, which checks each kind's wind within the 90 s ramp, the visuals within 33.3 s, the sea within the ramp + 3 time constants (15% of the target or of the change), and no 10 Hz step over 5% of full scale in sky brightness, light, fog or rain.
 
 ## 9. Out of scope
 
@@ -140,5 +146,5 @@ Run `tools/quality.sh --ticket 13` (scenario `weather_cycle`):
 
 ## 10. Done when
 
-- [ ] Tests pass; the quality gate passes; the weather changes by itself in play and the pill shows it.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#13 Weather kinds and weather plan".
+- [x] Tests pass; the quality gate passes; the weather changes by itself in play and the pill shows it.
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#13 Weather kinds and weather plan".

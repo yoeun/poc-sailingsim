@@ -15,6 +15,13 @@ static var time: float = 0.0  # wave clock in seconds; World.sim_step sets it to
 static var sea_dir: Vector2 = Vector2(0, 1)  # unit vector, direction the waves TRAVEL (x, z)
 static var sea_scale: float = 1.0
 static var shelter_fn: Callable = Callable()  # func(p: Vector2) -> float in 0..1; empty = 1.0
+## Per-component phase offsets (rad, Gerstner). A component's phase is k (d . p) - omega t +
+## wave_phase[i]; when update_sea_state changes the wavelengths or the direction, the offsets
+## are rebased so the phase stays continuous at phase_anchor (the boat, set by World.sim_step).
+## Without them omega t jumps when omega changes late in a run (ticket 13: a weather change at
+## t = 40 min sent the waves racing and the measured period off by a second). Empty = zeros.
+static var wave_phase: PackedFloat64Array = PackedFloat64Array()
+static var phase_anchor: Vector2 = Vector2.ZERO
 static var _backend: WaveBackend
 static var _backend_name: StringName = &""
 
@@ -105,9 +112,42 @@ static func current(_p: Vector2) -> Vector2:
 	return Vector2.ZERO
 
 
-## Move sea_scale and sea_dir toward the state the wind asks for.
+## Move sea_scale and sea_dir toward the state the wind asks for (and keep the phases
+## continuous at phase_anchor).
 static func update_sea_state(dt: float, tws_mps: float, wind_from: float) -> void:
+	var gerstner: bool = backend_name() == &"gerstner"
+	var before: Array[Vector4] = components_now().duplicate() if gerstner else []
 	backend().update_sea_state(dt, tws_mps, wind_from)
+	if gerstner:
+		_rebase_phase(before, components_now())
+
+
+## Phase offset of component i (0 when none).
+static func phase(i: int) -> float:
+	return wave_phase[i] if i < wave_phase.size() else 0.0
+
+
+## A new sea (World start, tests): no phase offsets.
+static func reset_phase() -> void:
+	wave_phase = PackedFloat64Array()
+
+
+static func _rebase_phase(old: Array[Vector4], now: Array[Vector4]) -> void:
+	if old.size() != now.size():
+		return
+	if wave_phase.size() != now.size():
+		wave_phase.resize(now.size())
+	var p: Vector2 = phase_anchor
+	for i in now.size():
+		var a: Vector4 = old[i]
+		var b: Vector4 = now[i]
+		if a == b:
+			continue
+		var ka: float = TAU / a.w
+		var kb: float = TAU / b.w
+		var fa: float = ka * (a.x * p.x + a.y * p.y) - sqrt(G * ka) * time
+		var fb: float = kb * (b.x * p.x + b.y * p.y) - sqrt(G * kb) * time
+		wave_phase[i] = fposmod(wave_phase[i] + fa - fb, TAU)
 
 
 ## Amplitude factor for a wave of the given length in water of the given depth.

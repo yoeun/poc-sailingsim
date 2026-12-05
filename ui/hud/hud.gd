@@ -3,6 +3,7 @@ extends CanvasLayer
 ## The HUD frame: a left column (panel slot, speed, heel, depth chart slot), a right column
 ## (Main, Reef and Jib boxes, wind rose, caption), the top strip (compass tape, objective slot,
 ## mode chip, top-right and gust slots, event messages) and the engine pill at the bottom centre.
+## Ticket 13 adds the weather pill (top right) and the "Seek shelter" banner (objective slot).
 ## Nothing but the top strip and the engine pill enters the middle third of the screen. Boxes
 ## draw themselves; this script reads settings, refreshes them and lays them out every frame.
 
@@ -15,7 +16,7 @@ const HOLD_TARGETS: Dictionary = {
 	&"chart_open": &"compass",
 	&"systems_overlay": &"mode_chip",
 }
-const TOP_STRIP: Array[StringName] = [&"compass", &"mode_chip", &"events"]
+const TOP_STRIP: Array[StringName] = [&"compass", &"mode_chip", &"events", &"shelter"]
 const LOOK_INDICATOR := preload("res://ui/hud/look_indicator.tscn")
 
 var boat: Node  # PlayerBoat (physics, controls, motor, anchor, autopilot)
@@ -41,6 +42,8 @@ var anchor_panel: AnchorPanel
 var event_bar: EventBar
 var hold_ring: HoldRing
 var look_indicator: LookIndicator
+var weather_pill: WeatherPill
+var shelter_banner: ShelterBanner
 
 var _boxes: Dictionary = {}  # StringName -> HudBox
 
@@ -71,6 +74,8 @@ func _ready() -> void:
 	engine_pill = _add(&"engine", EnginePill.new())
 	event_bar = _add(&"events", EventBar.new())
 	anchor_panel = _add(&"anchor", AnchorPanel.new(), slot_left_panel)
+	weather_pill = _add(&"weather", WeatherPill.new(), slot_top_right)
+	shelter_banner = _add(&"shelter", ShelterBanner.new(), slot_objective)
 	look_indicator = LOOK_INDICATOR.instantiate() as LookIndicator
 	look_indicator.hud = self
 	slot_top_right.add_child(look_indicator)
@@ -271,6 +276,8 @@ func _update() -> void:
 	reef_box.visible = has_boat and not main_box.collapsed and not main_box.merge_reef
 	wind_rose.visible = has_boat and show_rose
 	compass.visible = has_boat and show_compass
+	weather_pill.visible = has_boat and Weather.main != null
+	shelter_banner.visible = has_boat and shelter_banner.wanted()
 	look_indicator.refresh()
 	_layout()
 
@@ -282,7 +289,12 @@ func _layout() -> void:
 	# top strip
 	_size(compass)
 	compass.position = Vector2(roundf((vs.x - compass.size.x) * 0.5), HudStyle.COMPASS_TOP)
-	slot_objective.size = slot_objective.get_combined_minimum_size()
+	slot_objective.size = _children_size(slot_objective)
+	for c: Node in slot_objective.get_children():
+		if c is Control:
+			(c as Control).position.x = roundf(
+				(slot_objective.size.x - (c as Control).size.x) * 0.5
+			)
 	slot_objective.position = Vector2(
 		roundf((vs.x - slot_objective.size.x) * 0.5), HudStyle.OBJECTIVE_TOP
 	)
@@ -320,6 +332,17 @@ func _layout() -> void:
 		vs.y - HudStyle.ENGINE_BOTTOM - engine_pill.size.y
 	)
 	_place_ring()
+
+
+## A plain Control slot's size: its own minimum, or the largest visible child (the objective
+## slot holds boxes that size themselves).
+static func _children_size(slot: Control) -> Vector2:
+	var s: Vector2 = slot.get_combined_minimum_size()
+	for c: Node in slot.get_children():
+		var k := c as Control
+		if k != null and k.visible:
+			s = s.max(k.size)
+	return s
 
 
 func _size(b: HudBox) -> void:

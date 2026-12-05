@@ -1,17 +1,11 @@
 class_name DebugWeatherPage
 extends MenuList
-## Pause menu > Debug weather (ticket 67, debug builds): wind speed (0-80 kn), direction
-## (0-359 deg, where it blows from) and gustiness (0-1.5) sliders; each change calls
-## Wind.main.set_target, so the wind ramps there over WindConfig.ramp_time_s. Ticket 13
-## replaces this page with the six weather kinds.
+## Pause menu > Debug weather (ticket 67's page, ticket 13's content; debug builds): the six
+## weather kinds (each blends there with Weather.set_kind), "Next step now" (the next plan step
+## happens at once) and "Force hurricane warning" (the step 24 game hours ahead becomes a
+## hurricane, with its warning). A line on top shows the kind now and the next planned step.
 
-const KN: float = 0.514444
-const MAX_KN: float = 80.0
-const MAX_GUST: float = 1.5
-
-var speed: HSlider
-var direction: HSlider
-var gust: HSlider
+var status: Label
 
 
 func _init() -> void:
@@ -25,33 +19,42 @@ func title_key() -> String:
 
 func build() -> void:
 	clear()
-	var w: Wind = Wind.main
-	var kn: float = w.base_speed / KN if w != null else 0.0
-	var from_deg: float = fposmod(rad_to_deg(w.base_from), 360.0) if w != null else 0.0
-	var g: float = w.gustiness if w != null else 0.0
-	speed = add_slider(&"wind_speed", "", 0.0, MAX_KN, 1.0, roundf(kn), _on_changed)
-	direction = add_slider(&"wind_dir", "", 0.0, 359.0, 1.0, roundf(from_deg), _on_changed)
-	gust = add_slider(&"gustiness", "", 0.0, MAX_GUST, 0.05, g, _on_changed)
-	_labels()
+	status = add_text("")
+	for id: StringName in WeatherPlan.ORDER:
+		var k: WeatherKind = Weather.main.kind(id) if Weather.main != null else null
+		var key: String = k.label_key if k != null else String(id)
+		add_button(id, tr(key), set_kind.bind(id))
+	add_button(&"next_step", tr("DEBUG_WX_NEXT_STEP"), next_step)
+	add_button(&"force_hurricane", tr("DEBUG_WX_FORCE_HURRICANE"), force_hurricane)
+	_refresh()
 
 
-## The wind the sliders ask for now: (from rad, speed m/s, gustiness).
-func target() -> Vector3:
-	return Vector3(deg_to_rad(direction.value), speed.value * KN, gust.value)
+func set_kind(id: StringName) -> void:
+	if Weather.main != null:
+		Weather.main.set_kind(id)
+	_refresh()
 
 
-func _on_changed(_v: float) -> void:
-	_labels()
-	if Wind.main != null:
-		var t: Vector3 = target()
-		Wind.main.set_target(t.x, t.y, t.z)
+func next_step() -> void:
+	if Weather.main != null:
+		Weather.main.next_step_now()
+	_refresh()
 
 
-func _labels() -> void:
-	_label(speed, tr("DEBUG_WIND_SPEED") % speed.value)
-	_label(direction, tr("DEBUG_WIND_DIR") % direction.value)
-	_label(gust, tr("DEBUG_GUSTINESS") % gust.value)
+func force_hurricane() -> void:
+	if Weather.main != null:
+		Weather.main.force_hurricane_warning()
+	_refresh()
 
 
-static func _label(s: HSlider, text: String) -> void:
-	(s.get_parent().get_node("Label") as Label).text = text
+func _refresh() -> void:
+	var w: Weather = Weather.main
+	if status == null or w == null or w.plan == null or w.plan.steps.is_empty():
+		return
+	var s: Dictionary = w.plan.steps[0]
+	var nk: WeatherKind = w.kind(s["kind"])
+	var tod: float = fposmod(float(s["at_game_time"]), WeatherPlan.DAY_S) / 3600.0
+	status.text = (
+		tr("DEBUG_WX_NOW")
+		% [tr(w.target.label_key), tr(nk.label_key), "%02d:%02d" % [int(tod), int(tod * 60.0) % 60]]
+	)

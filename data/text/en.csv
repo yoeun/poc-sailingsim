@@ -186,8 +186,18 @@ BOTTOM_WEED,weed
 BOTTOM_LAND,land
 DEBUG_WEATHER,Debug: weather
 DEBUG_TIME,Debug: time of day
-DEBUG_WIND_SPEED,Wind speed: %d kn
-DEBUG_WIND_DIR,Wind from: %03d°
-DEBUG_GUSTINESS,Gustiness: %.2f
+DEBUG_WX_NOW,"Now: %s, next step %s at %s"
+DEBUG_WX_NEXT_STEP,Next step now
+DEBUG_WX_FORCE_HURRICANE,Force hurricane warning
 DEBUG_JUMP_TO,Jump to %s
 DEBUG_TIME_OF_DAY,Time of day: %s
+WX_SUNNY,Sunny
+WX_PARTLY_CLOUDY,Partly cloudy
+WX_CLOUDY,Cloudy
+WX_RAIN,Rain
+WX_STORMY,Stormy
+WX_HURRICANE,Hurricane
+MSG_WX_CHANGE,Weather: %s
+MSG_HURRICANE_WARNING,Hurricane warning: arrives Day %d around %s. Seek shelter in a harbour
+MSG_HURRICANE,Hurricane! Head for harbour
+BANNER_SEEK_SHELTER,Seek shelter

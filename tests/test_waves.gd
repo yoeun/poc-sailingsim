@@ -14,6 +14,7 @@ func before_each() -> void:
 	Waves.sea_dir = Vector2(0, 1)
 	Waves.shelter_fn = Callable()
 	Waves.time = 0.0
+	Waves.reset_phase()
 	_rng.seed = 42
 
 
@@ -35,12 +36,14 @@ func _target(tws: float) -> float:
 func _shader_disp(p: Vector2, t: float) -> Vector3:
 	var steep: float = Waves.cfg().steepness
 	var out := Vector3.ZERO
-	for w: Vector4 in Waves.components_now():
+	var comps: Array[Vector4] = Waves.components_now()
+	for i in comps.size():
+		var w: Vector4 = comps[i]
 		var d := Vector2(w.x, w.y)
 		var a: float = w.z
 		var k: float = 6.2831853 / w.w
 		var om: float = sqrt(9.81 * k)
-		var f: float = k * d.dot(p) - om * t
+		var f: float = k * d.dot(p) - om * t + Waves.phase(i)
 		var h: float = minf(steep / (4.0 * k), a)
 		out += Vector3(d.x * h * cos(f), a * sin(f), d.y * h * cos(f))
 	return out
@@ -158,3 +161,26 @@ func test_peak_period() -> void:
 			longest = maxf(longest, w.w)
 		var period: float = sqrt(TAU * longest / Waves.G)
 		assert_between(period, lo[i] - 0.1, lo[i] + 1.1, "%s kn period %s s" % [winds[i], period])
+
+
+## Ticket 13: a fast sea-state change late in a run keeps the surface at the anchor continuous
+## (the phases are rebased), and the shader port still matches.
+func test_phase_continuous_while_the_sea_changes() -> void:
+	var dt: float = 1.0 / 60.0
+	Waves.time = 3000.0
+	Waves.sea_scale = 1.0
+	Waves.phase_anchor = Vector2(120.0, -340.0)
+	var prev: float = Waves.height(Waves.phase_anchor)
+	var worst: float = 0.0
+	for i in 1200:
+		Waves.time += dt
+		var wind: float = 7.0 + 10.0 * float(i) / 1200.0
+		Waves.update_sea_state(dt * 20.0, wind, deg_to_rad(float(i) * 0.05))
+		var h: float = Waves.height(Waves.phase_anchor)
+		worst = maxf(worst, absf(h - prev))
+		prev = h
+	assert_gt(Waves.sea_scale, 3.0, "the sea did change")
+	assert_lt(worst, 0.06, "largest height step per tick at the anchor %.3f m" % worst)
+	for i in 20:
+		var p := _rand_p()
+		assert_almost_eq(_shader_disp(p, Waves.time).y, Waves.displacement(p).y, 0.01)

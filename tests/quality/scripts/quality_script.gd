@@ -54,6 +54,7 @@ func open_water(parent: Node, heading_deg: float, region: bool = false) -> void:
 	if not region:
 		world.set("region_path", "")
 	parent.add_child(world)
+	TriangleRun.lock_weather(world, sc.weather)
 	set_wind(sc.wind_kn, sc.wind_from_deg, TriangleRun.gustiness_for(sc.weather))
 	boat = world.call("boat")
 	if not region:

@@ -7,6 +7,7 @@ render_mode cull_disabled, diffuse_lambert, specular_schlick_ggx, depth_draw_alw
 uniform vec2 wave_dirs[4];
 uniform float wave_amp[4];
 uniform float wave_len[4];
+uniform float wave_phase[4]; // Waves.wave_phase: continuous phases while the sea state changes
 uniform float steepness = 0.55;
 uniform float time = 0.0;
 uniform bool far = false;
@@ -81,7 +82,7 @@ vec3 gerstner_disp(vec2 p) {
 		vec2 d = wave_dirs[i];
 		float k = TWO_PI / wave_len[i];
 		float om = sqrt(G * k);
-		float f = k * dot(d, p) - om * time;
+		float f = k * dot(d, p) - om * time + wave_phase[i];
 		float h = min(steepness / (4.0 * k), a);
 		o += vec3(d.x * h * cos(f), a * sin(f), d.y * h * cos(f));
 	}
@@ -102,7 +103,7 @@ vec3 gerstner_normal(vec2 p) {
 		vec2 d = wave_dirs[i];
 		float k = TWO_PI / wave_len[i];
 		float om = sqrt(G * k);
-		float f = k * dot(d, p) - om * time;
+		float f = k * dot(d, p) - om * time + wave_phase[i];
 		float h = min(steepness / (4.0 * k), a);
 		float s = sin(f);
 		float c = cos(f);

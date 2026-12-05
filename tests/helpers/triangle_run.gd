@@ -110,6 +110,16 @@ static func gustiness_for(weather: StringName) -> float:
 	return float(GUSTINESS.get(weather, 0.8))
 
 
+## Scenarios fix the weather (ticket 13): the scenario's kind at once, no plan steps. The
+## caller sets the scenario's own wind afterwards.
+static func lock_weather(world: Node, kind: StringName) -> void:
+	var wx: Weather = world.get("weather") as Weather
+	if wx == null:
+		return
+	wx.set_kind_now(kind)
+	wx.locked = true
+
+
 ## Puts a fresh World under parent with the scenario's seed, wind, open water and the boat at
 ## M1 heading 45 degrees, auto-sail on and looping the triangle.
 static func setup_world(parent: Node, sc: Scenario, marks: Array[Vector2]) -> Node:
@@ -124,6 +134,7 @@ static func setup_world(parent: Node, sc: Scenario, marks: Array[Vector2]) -> No
 	var w: Node = (load(WORLD_SCENE) as PackedScene).instantiate()
 	w.set("region_path", "")  # open water: the course crosses where Port Calder stands
 	parent.add_child(w)
+	lock_weather(w, sc.weather)
 	var from: float = deg_to_rad(sc.wind_from_deg)
 	var tws: float = sc.wind_kn * KN
 	Wind.main.set_now(from, tws, gustiness_for(sc.weather))

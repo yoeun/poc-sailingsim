@@ -1,7 +1,7 @@
 class_name SimSnapshot
 extends RefCounted
 ## Captures and restores the whole simulation state of a World: Clock, Game seed, Wind, the
-## Waves sea state, and the boat's physics, controls, motor, anchor and autopilot.
+## weather (ticket 13), the Waves sea state, and the boat's physics, controls, motor, anchor and autopilot.
 ## Each system's to_dict() (the save-game view, ticket 25) is stored and restored through
 ## from_dict(); on top of that every plain script variable is copied ("exact"), so a restored
 ## run continues bit for bit like the unbroken one (timers, rates and filters that a save file
@@ -31,11 +31,13 @@ static func capture(world: Node) -> Dictionary:
 		"seed": Game.seed_text,
 		"clock": Clock.to_dict(),
 		"wind": Wind.main.to_dict(),
+		"weather": Weather.main.to_dict() if Weather.main != null else {},
 		"waves":
 		{
 			"time": Waves.time,
 			"sea_dir": Waves.sea_dir,
 			"sea_scale": Waves.sea_scale,
+			"wave_phase": Waves.wave_phase.duplicate(),
 		},
 		"physics": boat.physics.to_dict(),
 		"controls": boat.controls.to_dict(),
@@ -52,10 +54,13 @@ static func restore(world: Node, d: Dictionary) -> void:
 		Game.set_seed(str(d["seed"]))
 	Clock.from_dict(d.get("clock", {}))
 	Wind.main.from_dict(d.get("wind", {}))
+	if Weather.main != null and not (d.get("weather", {}) as Dictionary).is_empty():
+		Weather.main.from_dict(d["weather"])
 	var w: Dictionary = d.get("waves", {})
 	Waves.time = float(w.get("time", Clock.sim_time))
 	Waves.sea_dir = w.get("sea_dir", Waves.sea_dir)
 	Waves.sea_scale = float(w.get("sea_scale", Waves.sea_scale))
+	Waves.wave_phase = PackedFloat64Array(w.get("wave_phase", PackedFloat64Array()))
 	boat.physics.from_dict(d.get("physics", {}))
 	boat.controls.from_dict(d.get("controls", {}))
 	boat.motor.from_dict(d.get("motor", {}))
@@ -84,6 +89,9 @@ static func _systems(world: Node) -> Array[Object]:
 	var g: Object = world.get("grounding")
 	if g != null:
 		out.append(g)
+	var wx: Object = world.get("weather")
+	if wx != null:
+		out.append(wx)
 	return out
 
 

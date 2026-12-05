@@ -95,7 +95,7 @@ func _disp(p: Vector2, t: float) -> Vector3:
 			continue
 		var dx: float = _dx[i]
 		var dy: float = _dy[i]
-		var f: float = _k[i] * (dx * p.x + dy * p.y) - _omega[i] * t
+		var f: float = _k[i] * (dx * p.x + dy * p.y) - _omega[i] * t + Waves.phase(i)
 		var hc: float = minf(_hcap[i], a) * cos(f)
 		ox += dx * hc
 		oy += a * sin(f)
@@ -132,7 +132,7 @@ func velocity(p: Vector2, t: float) -> Vector3:
 		if a <= 0.0:
 			continue
 		var om: float = _omega[i]
-		var f: float = _k[i] * (_dx[i] * p.x + _dy[i] * p.y) - om * t
+		var f: float = _k[i] * (_dx[i] * p.x + _dy[i] * p.y) - om * t + Waves.phase(i)
 		var hs: float = minf(_hcap[i], a) * om * sin(f)
 		out += Vector3(_dx[i] * hs, -a * om * cos(f), _dy[i] * hs)
 	return out

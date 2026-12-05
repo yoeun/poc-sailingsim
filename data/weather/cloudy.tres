@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WeatherKind" format=3]
+
+[ext_resource type="Script" path="res://world/weather/weather_kind.gd" id="1_wk"]
+
+[resource]
+script = ExtResource("1_wk")
+id = &"cloudy"
+label_key = "WX_CLOUDY"
+index = 2
+cloud_cover = 0.85
+overcast = 0.7
+darkness = 0.15
+rain = 0.0
+wind_kn = 15.0
+gustiness = 0.9
+fog_density = 0.0026
+lightning_per_min = 0.0

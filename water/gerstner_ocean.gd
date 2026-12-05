@@ -74,7 +74,9 @@ func _update_uniforms() -> void:
 	var dirs := PackedVector2Array()
 	var amps := PackedFloat32Array()
 	var lens := PackedFloat32Array()
+	var phases := PackedFloat32Array()
 	for w: Vector4 in Waves.components_now():
+		phases.append(Waves.phase(dirs.size()))
 		dirs.append(Vector2(w.x, w.y))
 		amps.append(w.z)
 		lens.append(w.w)
@@ -82,10 +84,12 @@ func _update_uniforms() -> void:
 		dirs.append(Vector2(0, 1))
 		amps.append(0.0)
 		lens.append(1.0)
+		phases.append(0.0)
 	for m: ShaderMaterial in [_near_mat, _far_mat]:
 		m.set_shader_parameter("wave_dirs", dirs)
 		m.set_shader_parameter("wave_amp", amps)
 		m.set_shader_parameter("wave_len", lens)
+		m.set_shader_parameter("wave_phase", phases)
 		m.set_shader_parameter("steepness", Waves.cfg().steepness)
 		m.set_shader_parameter("time", Clock.sim_time)
 

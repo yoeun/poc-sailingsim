@@ -482,6 +482,186 @@ def m_grounding_events(runs: dict, sc: str) -> float | None:
     return float(r.info["grounding_events"])
 
 
+# --- weather_cycle (ticket 13): water targets (ticket 02) and the weather ramp ---
+
+WATER_TABLE_KN = [6.0, 12.0, 18.0, 23.0]
+WATER_HS_M = [0.2, 0.6, 1.2, 2.0]
+WATER_TP_LO_S = [2.0, 3.0, 4.0, 5.0]  # band lo .. lo + 1 s
+SEA_WINDOW_S = 300.0  # each kind's last 5 min
+JUMP_SHARE = 0.05  # no change between samples over 5% of the full scale
+SKY_SCALE = 1.0  # sky brightness (luminance) and light: 0..1
+RAIN_SCALE = 1.0
+FOG_SCALE = 0.012  # the densest kind's fog (hurricane)
+SEA_REACH_TOL = 0.15  # sea_scale within 15% of what the wind asks for
+VIS_TOL = 0.005  # blended visuals at the kind's value (fog: relative)
+
+
+def weather_segments(r: Run) -> list[dict]:
+    """Each kind of the weather_cycle run with its start and end time (sim s)."""
+    kinds = r.info.get("kinds", [])
+    kind_s = float(r.info.get("kind_s", 600.0))
+    out = []
+    for k in kinds:
+        d = dict(k)
+        d["t0"] = float(k["t"])
+        d["t1"] = float(k["t"]) + kind_s
+        out.append(d)
+    return out
+
+
+def _sea_rows(r: Run, seg: dict) -> tuple[np.ndarray, float] | None:
+    """The water height at the boat over the kind's last 5 min and the mean TWS there (the
+    weather_cycle boat is held on a mooring, so there is no Doppler shift).
+
+    None when the kind's wind is outside the 6-23 kn table (stormy, hurricane: no target) or
+    when the sea is still catching up with the wind in that window (mean sea_scale more than
+    SEA_REACH_TOL off what the wind asks for: the sunny after the hurricane; the weather_ramp
+    metric checks the catching up)."""
+    m = r.window(seg["t1"] - SEA_WINDOW_S, seg["t1"])
+    if m.sum() < 100 or not r.has("water_h_m"):
+        return None
+    tws = float(np.nanmean(r["tws_kn"][m]))
+    if tws < WATER_TABLE_KN[0] or tws > WATER_TABLE_KN[-1]:
+        return None
+    if r.has("wx_sea_scale"):
+        want = _sea_target(r, r["tws_kn"][m])
+        if abs(float(np.mean(r["wx_sea_scale"][m])) / want - 1.0) > SEA_REACH_TOL:
+            return None
+    return r["water_h_m"][m], tws
+
+
+def _sea_target(r: Run, tws_kn: np.ndarray) -> float:
+    """Mean sea_scale the wind at the boat asks for (ticket 02's law) over these rows."""
+    ref = float(r.info.get("sea_ref_wind_mps", 7.0))
+    ex = float(r.info.get("sea_wind_exponent", 2.0))
+    lo = float(r.info.get("sea_scale_min", 0.15))
+    hi = float(r.info.get("sea_scale_max", 7.0))
+    return float(np.mean(np.clip((tws_kn * KN / ref) ** ex, lo, hi)))
+
+
+def m_water_hs(runs: dict, sc: str) -> float | None:
+    """Worst kind: significant wave height (4 x std of the height at the boat) vs the table,
+    interpolated by the kind's mean TWS, in percent."""
+    r = runs.get(sc)
+    if r is None:
+        return None
+    worst = None
+    for seg in weather_segments(r):
+        rows = _sea_rows(r, seg)
+        if rows is None:
+            continue
+        h, tws = rows
+        hs = 4.0 * float(np.nanstd(h))
+        want = float(np.interp(tws, WATER_TABLE_KN, WATER_HS_M))
+        err = (hs / want - 1.0) * 100.0
+        if worst is None or abs(err) > abs(worst):
+            worst = err
+    return worst
+
+
+def peak_period(h: np.ndarray, dt: float = 0.1) -> float | None:
+    """Peak period (s) of a height series: the largest bin of its Hann-windowed spectrum in
+    0.05-1 Hz."""
+    x = np.asarray(h, dtype=float)
+    x = x[np.isfinite(x)]
+    if len(x) < 64:
+        return None
+    x = (x - x.mean()) * np.hanning(len(x))
+    p = np.abs(np.fft.rfft(x)) ** 2
+    f = np.fft.rfftfreq(len(x), dt)
+    band = (f >= 0.05) & (f <= 1.0)
+    if not band.any():
+        return None
+    return float(1.0 / f[band][np.argmax(p[band])])
+
+
+def m_water_tp(runs: dict, sc: str) -> float | None:
+    """Worst kind: distance (s) of the peak period outside its band (negative below, positive
+    above, 0 inside), the band interpolated by the kind's mean TWS."""
+    r = runs.get(sc)
+    if r is None:
+        return None
+    worst = None
+    for seg in weather_segments(r):
+        rows = _sea_rows(r, seg)
+        if rows is None:
+            continue
+        h, tws = rows
+        tp = peak_period(h)
+        if tp is None:
+            continue
+        lo = float(np.interp(tws, WATER_TABLE_KN, WATER_TP_LO_S))
+        d = tp - (lo + 1.0) if tp > lo + 1.0 else (tp - lo if tp < lo else 0.0)
+        if worst is None or abs(d) > abs(worst):
+            worst = d
+    return worst
+
+
+def _first_reach(t: np.ndarray, ok: np.ndarray) -> float | None:
+    """First time from which ok holds to the end."""
+    if len(ok) == 0 or not ok[-1]:
+        return None
+    bad = np.where(~ok)[0]
+    return float(t[0]) if len(bad) == 0 else float(t[min(bad[-1] + 1, len(t) - 1)])
+
+
+def weather_ramp_failures(r: Run) -> list[str]:
+    """Each kind: the base wind at its speed within the wind ramp; the blended rain, darkness,
+    cloud, overcast, fog and light at the kind's values within the blend time (1 / blend rate);
+    the sea at what the wind at the boat asks for within the wind ramp + 3 sea time constants
+    (within 15% of it, or of the change when that is larger).
+    Whole run: no sample-to-sample change over 5% of full scale in sky brightness, light, fog
+    density or rain. Returns one line per failure."""
+    fails = []
+    segs = weather_segments(r)
+    if not segs or not r.has("wx_rain"):
+        return ["no weather telemetry"]
+    ramp = float(r.info.get("wind_ramp_s", 90.0))
+    blend_s = 1.0 / float(r.info.get("blend_per_s", 0.03))
+    tau = float(r.info.get("sea_tau_s", 120.0))
+    for seg in segs:
+        m = r.window(seg["t0"], seg["t1"])
+        t = r.t[m]
+        name = seg["id"] + "@" + str(int(seg["t0"]))
+        wind_ok = np.abs(r["wx_base_kn"][m] - seg["wind_kn"]) <= 0.1
+        tw = _first_reach(t, wind_ok)
+        if tw is None or tw - seg["t0"] > ramp + 0.5:
+            fails.append(f"{name}: wind not at {seg['wind_kn']} kn by {ramp:.0f} s")
+        for col, key in (("wx_rain", "rain"), ("wx_dark", "dark"), ("wx_cloud", "cloud"),
+                         ("wx_overcast", "overcast"), ("wx_light", "light"), ("wx_fog", "fog")):
+            tol = VIS_TOL * (seg[key] if col == "wx_fog" else 1.0)
+            tv = _first_reach(t, np.abs(r[col][m] - seg[key]) <= tol + 1e-9)
+            if tv is None or tv - seg["t0"] > blend_s + 0.5:
+                fails.append(f"{name}: {key} not at {seg[key]} by {blend_s:.1f} s")
+        target = _sea_target(r, r["tws_kn"][m][t >= seg["t1"] - SEA_WINDOW_S])
+        sea_at = seg["t0"] + ramp + 3.0 * tau
+        k = np.searchsorted(t, sea_at)
+        if k >= len(t) or k == 0:
+            fails.append(f"{name}: run too short for the sea check")
+        else:
+            sea = r["wx_sea_scale"][m]
+            # Within 15% of the target, or of the change after a big one (3 time constants
+            # cover 95% of it: 7 -> 0.7 after the hurricane is still 0.33 off at 450 s).
+            scale = max(target, abs(float(sea[0]) - target))
+            dev = float(np.max(np.abs(sea[k:] - target)) / scale)
+            if dev > SEA_REACH_TOL:
+                fails.append(f"{name}: sea_scale {dev:.0%} off {target:.2f} after {sea_at - seg['t0']:.0f} s")
+    for col, scale in (("wx_sky", SKY_SCALE), ("wx_light", SKY_SCALE), ("wx_fog", FOG_SCALE),
+                       ("wx_rain", RAIN_SCALE)):
+        d = np.abs(np.diff(r[col]))
+        if len(d) and float(np.nanmax(d)) > JUMP_SHARE * scale:
+            fails.append(f"{col}: jump {float(np.nanmax(d)):.4f} between samples")
+    return fails
+
+
+def m_weather_ramp(runs: dict, sc: str) -> float | None:
+    r = runs.get(sc)
+    if r is None or not r.info.get("kinds"):
+        return None
+    return float(len(weather_ramp_failures(r)))
+
+
+
 def m_not_yet(runs: dict, sc: str) -> float | None:
     """Metrics whose scenario needs a later ticket (13, 14, 17): that ticket implements them."""
     return None
@@ -513,9 +693,9 @@ METRICS = {
     "pitch_period": m_pitch_period,
     "bobbing": m_bobbing,
     "grounding_events": m_grounding_events,
-    "water_hs": m_not_yet,
-    "water_tp": m_not_yet,
-    "weather_ramp": m_not_yet,
+    "water_hs": m_water_hs,
+    "water_tp": m_water_tp,
+    "weather_ramp": m_weather_ramp,
     "sun_times": m_not_yet,
     "squall_front": m_not_yet,
 }

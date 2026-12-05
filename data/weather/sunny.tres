@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WeatherKind" format=3]
+
+[ext_resource type="Script" path="res://world/weather/weather_kind.gd" id="1_wk"]
+
+[resource]
+script = ExtResource("1_wk")
+id = &"sunny"
+label_key = "WX_SUNNY"
+index = 0
+cloud_cover = 0.05
+overcast = 0.0
+darkness = 0.0
+rain = 0.0
+wind_kn = 11.0
+gustiness = 0.6
+fog_density = 0.0018
+lightning_per_min = 0.0

@@ -1,0 +1,108 @@
+class_name WeatherPill
+extends HudBox
+## Top right (ticket 13): a 20 px weather icon (sun, sun with cloud, cloud, cloud with rain,
+## cloud with lightning, hurricane spiral; simple vector shapes) and the kind's name, panel
+## style. During a change it shows the kind the weather is changing to.
+
+const PILL_H: float = 32.0
+const ICON_PX: float = 20.0
+const TEXT_PX: float = 15.0
+const PAD: float = 12.0
+const ICON_GAP: float = 8.0
+const SUN := Color("#ffd76a")
+const CLOUD := Color("#e8f1f5")
+const CLOUD_DARK := Color("#9fb3c0")
+const RAIN := Color("#7fb6ff")
+const BOLT := Color("#ffd76a")
+const SPIRAL := Color("#ff7a66")
+const SPIRAL_TURNS: float = 1.75
+
+var kind_id: StringName = &"sunny"
+var label: String = ""
+
+
+func box_size() -> Vector2:
+	var w: float = PAD * 2.0 + px(ICON_PX) + ICON_GAP + text_w(label, &"semibold", TEXT_PX)
+	return Vector2(roundf(w), maxf(PILL_H, px(TEXT_PX) + 14.0))
+
+
+func refresh() -> void:
+	var w: Weather = Weather.main
+	if w != null and w.target != null:
+		kind_id = w.target.id
+		label = tr(w.target.label_key)
+	var s: Vector2 = box_size()
+	if custom_minimum_size != s:
+		custom_minimum_size = s
+		size = s
+	queue_redraw()
+
+
+func _draw() -> void:
+	draw_style_box(HudStyle.panel(HudStyle.PANEL, int(size.y * 0.5)), Rect2(Vector2.ZERO, size))
+	var ip: float = px(ICON_PX)
+	draw_icon(self, kind_id, Vector2(PAD + ip * 0.5, size.y * 0.5), ip)
+	var bl: float = baseline(0.0, size.y, &"semibold", TEXT_PX)
+	text(label, Vector2(PAD + ip + ICON_GAP, bl), &"semibold", TEXT_PX, HudStyle.TEXT)
+
+
+## Draws the icon of a weather kind centred at c, s pixels across.
+static func draw_icon(ci: CanvasItem, id: StringName, c: Vector2, s: float) -> void:
+	var u: float = s / 20.0
+	match id:
+		&"sunny":
+			_sun(ci, c, 4.5 * u, u)
+		&"partly_cloudy":
+			_sun(ci, c + Vector2(-3.0, -3.0) * u, 3.5 * u, u)
+			_cloud(ci, c + Vector2(2.0, 3.0) * u, 0.8 * u, CLOUD)
+		&"cloudy":
+			_cloud(ci, c + Vector2(0.0, 1.0) * u, u, CLOUD)
+		&"rain":
+			_cloud(ci, c + Vector2(0.0, -2.5) * u, 0.9 * u, CLOUD_DARK)
+			for i in 3:
+				var x: float = (-4.5 + 4.5 * float(i)) * u
+				ci.draw_line(
+					c + Vector2(x + 1.0 * u, 4.0 * u), c + Vector2(x - 1.0 * u, 9.0 * u), RAIN, 1.5
+				)
+		&"stormy":
+			_cloud(ci, c + Vector2(0.0, -2.5) * u, 0.9 * u, CLOUD_DARK)
+			var bolt := PackedVector2Array(
+				[
+					c + Vector2(1.0, 1.0) * u,
+					c + Vector2(-2.5, 6.0) * u,
+					c + Vector2(0.0, 6.0) * u,
+					c + Vector2(-1.5, 10.0) * u,
+					c + Vector2(3.0, 4.5) * u,
+					c + Vector2(0.5, 4.5) * u,
+					c + Vector2(2.5, 1.0) * u,
+				]
+			)
+			ci.draw_colored_polygon(bolt, BOLT)
+		_:
+			_spiral(ci, c, 9.0 * u)
+
+
+static func _sun(ci: CanvasItem, c: Vector2, r: float, u: float) -> void:
+	ci.draw_circle(c, r, SUN)
+	for i in 8:
+		var d := Vector2.from_angle(TAU * float(i) / 8.0)
+		ci.draw_line(c + d * (r + 1.5 * u), c + d * (r + 4.0 * u), SUN, 1.5 * maxf(u, 1.0))
+
+
+static func _cloud(ci: CanvasItem, c: Vector2, u: float, col: Color) -> void:
+	ci.draw_circle(c + Vector2(-4.0, 1.0) * u, 3.5 * u, col)
+	ci.draw_circle(c + Vector2(0.5, -1.5) * u, 5.0 * u, col)
+	ci.draw_circle(c + Vector2(5.0, 1.5) * u, 3.0 * u, col)
+	ci.draw_rect(Rect2(c + Vector2(-4.0, 0.5) * u, Vector2(9.0, 4.0) * u), col)
+
+
+static func _spiral(ci: CanvasItem, c: Vector2, r: float) -> void:
+	for arm in 2:
+		var pts := PackedVector2Array()
+		var n: int = 24
+		for i in n + 1:
+			var f: float = float(i) / float(n)
+			var a: float = PI * float(arm) + TAU * SPIRAL_TURNS * f
+			pts.append(c + Vector2.from_angle(a) * r * (0.15 + 0.85 * f))
+		ci.draw_polyline(pts, SPIRAL, 2.0, true)
+	ci.draw_circle(c, r * 0.18, SPIRAL)

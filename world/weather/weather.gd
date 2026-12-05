@@ -1,0 +1,324 @@
+class_name Weather
+extends Node
+## The weather (ticket 13): steps through the WeatherPlan every TimeConfig.weather_step_game_h
+## game hours, ramps the wind to each kind (Wind.set_target, WindConfig.ramp_time_s) and blends
+## the visual parameters toward it at visual_blend_per_s, never a jump. Owns the World's
+## Environment: exponential depth fog, fog colour, ambient light and, until the sky (15) and the
+## sun (14) take them over, the background colour and the sun's energy. Created by world.gd,
+## stepped from World.sim_step; reachable as Weather.main.
+
+signal kind_changed(kind: WeatherKind)
+signal hurricane_warning(arrives_game_time: float)
+signal hurricane_arrived
+
+const KN: float = 0.514444
+const CONFIG_PATH := "res://data/weather/tropical.tres"
+const KIND_DIR := "res://data/weather/"
+const FOG_CLEAR := Color("#9fb7c6")  # until ticket 15 gives the sky's horizon colour
+const FOG_DARK := Color("#59656d")
+const AMBIENT_DARKEN: float = 0.6  # ambient energy x (1 - this x darkness)
+## Until tickets 14 and 15: the sun dims and the background greys with overcast.
+const SUN_OVERCAST_DIM: float = 0.75
+const SKY_OVERCAST_GREY: float = 0.9
+const SKY_FOG_AFFECT: float = 0.5  # half-fogged background: no hard horizon, still blue
+const STORMY_INDEX: int = 4
+const HURRICANE: StringName = &"hurricane"
+const START_KIND: StringName = &"sunny"
+## The blended outputs, in the order of _from and values_of().
+const VISUALS: Array[StringName] = [
+	&"cloud_cover", &"overcast", &"darkness", &"rain", &"fog_density", &"lightning_per_min"
+]
+
+static var main: Weather
+
+var config: WeatherConfig
+var kinds: Dictionary = {}  # StringName -> WeatherKind
+var current: WeatherKind
+var target: WeatherKind
+var blend: float = 1.0  # 0..1 visual blend from previous to target
+var plan: WeatherPlan
+var locked: bool = false  # Learn lessons and scenarios fix the weather
+var warning_at: float = -1.0  # game time the announced hurricane arrives; -1 = none
+# blended outputs (read by sky 15, rain 16, squalls 17, environment)
+var cloud_cover: float
+var overcast: float
+var darkness: float
+var rain: float
+var fog_density: float
+var lightning_per_min: float
+var light_level: float = 1.0  # ambient factor 1 - 0.6 x darkness
+var sun_factor: float = 1.0  # until ticket 14: the sun's energy factor
+var fog_color: Color = FOG_CLEAR
+var sky_color: Color = Color.WHITE  # background colour until ticket 15
+var environment: Environment  # the World's (a copy, set by world.gd)
+var sun: DirectionalLight3D
+
+var _from: PackedFloat32Array = PackedFloat32Array()  # visual values the blend starts from
+var _base_sky: Color = Color("#8fb8d8")
+var _base_ambient: float = 1.0
+var _base_sun: float = 1.0
+
+
+func _init() -> void:
+	name = "Weather"
+	config = load(CONFIG_PATH) as WeatherConfig
+	if config == null:
+		config = WeatherConfig.new()
+	for id: StringName in WeatherPlan.ORDER:
+		var k := load(KIND_DIR + String(id) + ".tres") as WeatherKind
+		if k != null:
+			kinds[id] = k
+	current = kinds[START_KIND]
+	target = current
+	_from = values_of(current)
+	_update_outputs()
+
+
+func _enter_tree() -> void:
+	main = self
+
+
+func _exit_tree() -> void:
+	if main == self:
+		main = null
+
+
+## Rolls the plan from the seed (the next 24 game hours) starting from sunny now. A region's
+## weather mix and prevailing wind (ticket 54) replace the config's.
+func setup(seed_value: int, region: RegionData = null) -> void:
+	plan = WeatherPlan.new(seed_value)
+	if region != null:
+		plan.configure(config, region.weather_mix, region.prevailing_from_deg)
+	else:
+		plan.configure(config)
+	var s: float = step_s()
+	plan.fill(target.id, (floorf(Clock.game_time / s) + 1.0) * s, s)
+
+
+## Game seconds per plan step.
+static func step_s() -> float:
+	var h: float = Clock.config.weather_step_game_h if Clock.config != null else 3.0
+	return h * 3600.0
+
+
+## Wires the World's environment and sun (their current values are the clear-weather base).
+func attach(env: Environment, sun_light: DirectionalLight3D) -> void:
+	environment = env
+	sun = sun_light
+	if env != null:
+		_base_sky = env.background_color
+		_base_ambient = env.ambient_light_energy
+	if sun_light != null:
+		_base_sun = sun_light.light_energy
+	_apply_environment()
+
+
+func kind(id: StringName) -> WeatherKind:
+	return kinds.get(id, null) as WeatherKind
+
+
+## One simulation tick (real seconds): due plan steps, the visual blend, the environment.
+func tick(dt: float) -> void:
+	if not locked and plan != null:
+		_advance_plan()
+	if blend < 1.0:
+		blend = minf(1.0, blend + config.visual_blend_per_s * dt)
+		if blend >= 1.0:
+			current = target
+	_update_outputs()
+	_apply_environment()
+
+
+## Tests, scenarios, lessons: this kind at once, no blend; the wind is set at once too (from
+## wind_from_deg, or the wind's direction now when NAN).
+func set_kind_now(id: StringName, wind_from_deg: float = NAN) -> void:
+	var k: WeatherKind = kind(id)
+	if k == null:
+		return
+	var changed: bool = k != target
+	current = k
+	target = k
+	blend = 1.0
+	_from = values_of(k)
+	if Wind.main != null:
+		var from: float = (
+			deg_to_rad(wind_from_deg) if is_finite(wind_from_deg) else Wind.main.base_from
+		)
+		Wind.main.set_now(from, k.wind_kn * KN, k.gustiness)
+	_update_outputs()
+	_apply_environment()
+	if changed:
+		kind_changed.emit(k)
+		Events.weather_changed.emit(k.id)
+
+
+## Blends to this kind (debug K, the debug page); the wind keeps its direction.
+func set_kind(id: StringName) -> void:
+	var from_deg: float = rad_to_deg(Wind.main.base_from) if Wind.main != null else NAN
+	_change_to(id, from_deg)
+
+
+## Debug K: the next kind up the ladder (hurricane wraps to sunny).
+func cycle_kind() -> void:
+	var i: int = (target.index + 1) % WeatherPlan.ORDER.size()
+	set_kind(WeatherPlan.ORDER[i])
+
+
+## Debug: the next plan step happens now.
+func next_step_now() -> void:
+	if plan == null:
+		return
+	var s: Dictionary = _consume()
+	_change_to(s["kind"], float(s["wind_from_deg"]))
+
+
+## Debug: the last planned step (24 game hours ahead) becomes a hurricane, with its warning.
+func force_hurricane_warning() -> void:
+	if plan == null or plan.steps.is_empty():
+		return
+	var last: Dictionary = plan.steps[-1]
+	last["kind"] = HURRICANE
+	_announce(float(last["at_game_time"]))
+
+
+## Stormy or worse (birds roost, ticket 28).
+func is_stormy() -> bool:
+	return target != null and target.index >= STORMY_INDEX
+
+
+## A hurricane has been announced and has not arrived yet ("Seek shelter" banner).
+func warning_active() -> bool:
+	return warning_at >= 0.0 and Clock.game_time < warning_at
+
+
+static func values_of(k: WeatherKind) -> PackedFloat32Array:
+	return PackedFloat32Array(
+		[k.cloud_cover, k.overcast, k.darkness, k.rain, k.fog_density, k.lightning_per_min]
+	)
+
+
+func to_dict() -> Dictionary:
+	return {
+		"current": String(current.id),
+		"target": String(target.id),
+		"blend": blend,
+		"from": Array(_from),
+		"plan": plan.to_dict() if plan != null else {},
+		"locked": locked,
+		"warning_at": warning_at,
+	}
+
+
+func from_dict(d: Dictionary) -> void:
+	current = kinds.get(StringName(str(d.get("current", START_KIND))), current)
+	target = kinds.get(StringName(str(d.get("target", target.id))), target)
+	blend = float(d.get("blend", 1.0))
+	var f: Array = d.get("from", [])
+	_from = PackedFloat32Array(f) if f.size() == VISUALS.size() else values_of(current)
+	locked = bool(d.get("locked", false))
+	warning_at = float(d.get("warning_at", -1.0))
+	var p: Dictionary = d.get("plan", {})
+	if not p.is_empty():
+		if plan == null:
+			plan = WeatherPlan.new(int(str(p.get("seed", 0))))
+		plan.from_dict(p)
+	_update_outputs()
+	_apply_environment()
+
+
+# --- internals ---
+
+
+func _advance_plan() -> void:
+	var due: Dictionary = {}
+	while not plan.steps.is_empty() and Clock.game_time >= float(plan.steps[0]["at_game_time"]):
+		due = _consume()
+	if not due.is_empty():
+		_change_to(due["kind"], float(due["wind_from_deg"]))
+
+
+## Takes the first plan step and rolls one more at the end (a hurricane only ever enters
+## there, 24 game hours ahead, so it always comes with its warning).
+func _consume() -> Dictionary:
+	var s: Dictionary = plan.steps.pop_front()
+	var added: Dictionary = plan.append_next(
+		step_s(), s["kind"], float(s["at_game_time"]) + step_s()
+	)
+	if added["kind"] == HURRICANE:
+		_announce(float(added["at_game_time"]))
+	return s
+
+
+func _change_to(id: StringName, wind_from_deg: float) -> void:
+	var k: WeatherKind = kind(id)
+	if k == null:
+		return
+	if Wind.main != null:
+		var from: float = (
+			deg_to_rad(wind_from_deg) if is_finite(wind_from_deg) else Wind.main.base_from
+		)
+		Wind.main.set_target(from, k.wind_kn * KN, k.gustiness)
+	if k == target:
+		return
+	_from = _values_now()
+	current = target
+	target = k
+	blend = 0.0
+	kind_changed.emit(k)
+	Events.weather_changed.emit(k.id)
+	var level: StringName = &"info"
+	if k.id == HURRICANE:
+		level = &"alarm"
+	elif k.index >= STORMY_INDEX:
+		level = &"warning"
+	Events.message.emit(tr("MSG_WX_CHANGE") % tr(k.label_key), level)
+	if k.id == HURRICANE:
+		warning_at = -1.0
+		hurricane_arrived.emit()
+		Events.message.emit(tr("MSG_HURRICANE"), &"alarm")
+
+
+func _announce(at: float) -> void:
+	warning_at = at
+	hurricane_warning.emit(at)
+	var tod: float = fposmod(at, WeatherPlan.DAY_S) / 3600.0
+	var hhmm: String = "%02d:%02d" % [int(tod), int(roundf((tod - floorf(tod)) * 60.0)) % 60]
+	Events.message.emit(tr("MSG_HURRICANE_WARNING") % [WeatherPlan.day_of(at), hhmm], &"alarm")
+
+
+func _values_now() -> PackedFloat32Array:
+	return PackedFloat32Array(
+		[cloud_cover, overcast, darkness, rain, fog_density, lightning_per_min]
+	)
+
+
+func _update_outputs() -> void:
+	var to: PackedFloat32Array = values_of(target)
+	var v := PackedFloat32Array()
+	v.resize(VISUALS.size())
+	for i in VISUALS.size():
+		v[i] = lerpf(_from[i], to[i], blend)
+	cloud_cover = v[0]
+	overcast = v[1]
+	darkness = v[2]
+	rain = v[3]
+	fog_density = v[4]
+	lightning_per_min = v[5]
+	light_level = 1.0 - AMBIENT_DARKEN * darkness
+	sun_factor = 1.0 - SUN_OVERCAST_DIM * overcast
+	fog_color = FOG_CLEAR.lerp(FOG_DARK, darkness)
+	sky_color = _base_sky.lerp(fog_color, overcast * SKY_OVERCAST_GREY)
+
+
+func _apply_environment() -> void:
+	if environment != null:
+		environment.fog_enabled = true
+		environment.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+		environment.fog_density = fog_density
+		environment.fog_light_color = fog_color
+		environment.fog_sky_affect = SKY_FOG_AFFECT
+		environment.volumetric_fog_enabled = false
+		environment.ambient_light_energy = _base_ambient * light_level
+		environment.background_color = sky_color
+	if sun != null:
+		sun.light_energy = _base_sun * sun_factor
