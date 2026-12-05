@@ -51,7 +51,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 06 | [Auxiliary motor](06-motor.md) | M1 Core sailing | 04, 10 | todo |
 | 07 | [Anchor](07-anchor.md) | M1 Core sailing | 04, 10 | todo |
 | 08 | [Auto-sail](08-auto-sail.md) | M1 Core sailing | 05, 06, 07 | todo |
-| 09 | [Chase camera](09-camera.md) | M1 Core sailing | 01 | todo |
+| 09 | [Chase camera](09-camera.md) | M1 Core sailing | 01 | doing |
 | 10 | [Input map and input contexts](10-input.md) | M1 Core sailing | 01 | todo |
 | 11 | [HUD frame and core boxes](11-hud.md) | M1 Core sailing | 05, 06, 07, 08, 10 | todo |
 | 12 | [Headless simulation runner and triangle course test](12-headless-tests.md) | M1 Core sailing | 08 | todo |
@@ -100,12 +100,12 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 44 | [Second region: cold-water archipelago](44-second-region.md) | M9 Other locations | 43, 39 | todo |
 | 45 | [Ocean upgrade evaluation](45-ocean-upgrade.md) | M10 Ocean upgrade | 02 | todo |
 | 57 | [Learn framework, progress file, logbook screen](57-learn-framework.md) | M12 Learn mode | 08, 33, 51 | todo |
-| 58 | [Manual docking, slips and moorings](58-manual-docking.md) | M12 Learn mode | 06, 18, 65 | todo |
+| 58 | [Manual docking, slips and moorings](58-manual-docking.md) | M12 Learn mode | 06, 18, 65, 57 | todo |
 | 59 | [Crew command wheel](59-command-wheel.md) | M12 Learn mode | 57 | todo |
-| 60 | [Boat systems](60-boat-systems.md) | M12 Learn mode | 50 | todo |
+| 60 | [Boat systems](60-boat-systems.md) | M12 Learn mode | 50, 42, 57 | todo |
 | 61 | [Emergencies](61-emergencies.md) | M12 Learn mode | 56, 60 | todo |
-| 62 | [Fog and sound signals](62-fog-signals.md) | M12 Learn mode | 13, 36 | todo |
-| 63 | [Quiz system and question banks](63-quiz.md) | M12 Learn mode | 57 | todo |
+| 62 | [Fog and sound signals](62-fog-signals.md) | M12 Learn mode | 13, 36, 59 | todo |
+| 63 | [Quiz system and question banks](63-quiz.md) | M12 Learn mode | 57, 40 | todo |
 | 64 | [Keelboat and Coastal Cruising lesson content](64-lesson-content.md) | M12 Learn mode | 34–42, 57–63 | todo |
 
 Milestone M11 (v2 real-world sailing, issues 46–49) is not ticketed yet; it stays out of v1.

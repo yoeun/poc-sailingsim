@@ -71,7 +71,7 @@ func from_dict(d: Dictionary) -> void
 
 **Player warnings** (spec section 25 and I16): when the player and an AI boat have CPA under 50 m within 3 min, an amber event message under the compass tape: "Collision course: sailboat 30° to starboard, 1.8 min", followed by the role text from `Colregs.describe`: "Give way: power-driven vessel on your starboard bow" / "Stand on: hold your course and speed". Re-shown every 20 s while it lasts. Under auto-sail: auto-sail does the give-way action itself (same rules as the AI above); as stand-on it holds course (ticket 08 gets a small hook `Autopilot.avoid_override(course, speed_factor, until)`).
 
-**Contact** (spec section 26): each AI boat has a 12-point hull outline scaled to its length; contact uses 65's spring and damper on both boats (the AI boat's response uses its own mass: sloop 5,000 kg, motorboat 4,000 kg, freighter immovable); damage to the player 10% per m/s of closing speed above 0.5 m/s; the AI boat stops and holds 10 s after contact, then resumes. A hard touch message "Collision!" (alarm).
+**Contact** (spec section 26): every contact episode between the player and an AI boat emits `Events.boat_contact(ai_id, closing_speed_mps)` once (the signal is declared by ticket 57; Learn fails any such contact). Each AI boat has a 12-point hull outline scaled to its length; contact uses 65's spring and damper on both boats (the AI boat's response uses its own mass: sloop 5,000 kg, motorboat 4,000 kg, freighter immovable); damage to the player 10% per m/s of closing speed above 0.5 m/s; the AI boat stops and holds 10 s after contact, then resumes. A hard touch message "Collision!" (alarm).
 
 **Lights** at night: sloops under sail: sidelights + stern; motorboats and sloops under power: + steaming light; freighter: two masthead lights (forward lower, aft higher), sidelights, stern light (reuse `NavLights` with a per-type config).
 
@@ -89,7 +89,7 @@ func from_dict(d: Dictionary) -> void
 - **20 scripted crossings** (spec acceptance): `spawn_encounter` for each kind at several angles (20 cases): each AI boat gives way or stands on as the rules require, and CPA ends ≥ 100 m when the AI gives way.
 - Routes never enter water shallower than draft + 1 m or come within 1 m of contact shapes (sample every 2 m).
 - Player warning appears for a CPA of 40 m at 2 min and names the right role.
-- Contact: a motorboat driven into the player at 2 m/s → both pushed apart, damage (2 − 0.5) × 10 = 15% ± 1, AI holds 10 s.
+- Contact: a motorboat driven into the player at 2 m/s → both pushed apart, damage (2 − 0.5) × 10 = 15% ± 1, AI holds 10 s; `Events.boat_contact` emitted once per contact episode.
 - Save and load restores every AI boat's state.
 
 ## 8. Quality gates

@@ -150,7 +150,7 @@ None.
 
 ## 9. Out of scope
 
-- Remapping screen and hold-to-toggle accessibility setting: ticket 52. Steam Input template for the Deck: ticket 31. The HUD progress ring: ticket 11. Systems overlay: ticket 60. Command wheel: ticket 59.
+- Remapping screen (custom key and controller rebinding with clash warnings) and hold-to-toggle accessibility setting: ticket 52. This ticket only provides `apply_overrides()`, glyph lookup through the current `InputMap` binding (never hard-coded per action), and `InputMapTable.SHARED_OK` (the default pairs that share a button on purpose: A `engine`/`secure`, A `engine`/`dock`, D-pad left `anchor`/`prev_berth`, D-pad right `helm_lock`/`next_berth`, X `reef_in`/`passage`, Y `jib_furl`/`chart_tools`, D-pad up/down throttle/`passage_factor_up/down`). Steam Input template for the Deck: ticket 31. The HUD progress ring: ticket 11. Systems overlay: ticket 60. Command wheel: ticket 59.
 
 ## 10. Done when
 

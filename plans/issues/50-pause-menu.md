@@ -48,7 +48,7 @@ func is_open() -> bool
 | 40 | Settings | 52 | |
 | 50 | Skip time | 14 | only docked or anchored |
 | 60 | Auto-sail | 50 | opens the Auto-sail page |
-| 70 | Controls | 50 | the help overlay (ticket 10) for the active device |
+| 70 | Controls | 50 | the help overlay (ticket 10) for the active device; once ticket 52 exists, opens Settings > Controls (rebinding) directly, with the help overlay one button away |
 | 80 | Call for a tow | 56 | |
 | 90 | Weather (debug) | 67 | debug builds only |
 | 95 | Time of day (debug) | 67 | debug builds only |
