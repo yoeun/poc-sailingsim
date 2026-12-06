@@ -23,6 +23,7 @@ None new. Tuning numbers (e.g. `Spray.SLAM_MPS`, particle size) become config ex
 
 - **Wake:** a smooth, continuous foam ribbon that follows the wave surface without being chopped into chunks by wave facets (sample height per wake vertex more finely, or offset slightly above the surface, soft alpha edges, no posterized bands).
 - **Bow wave:** visible from the 15 m chase camera.
+- **Lit by the scene, day and night (Yoeun, 2026-12-05):** the wake and bow wave are not bright white at night. Today `shaders/wake.gdshader` is `unshaded` and `fog_disabled`, so the foam keeps its daytime brightness at 22:00 (a grey-white ribbon far brighter than the sea and hull; see the night clip in the 2026-12-05 orchestrator session). Make the foam take the scene light (shaded, or tinted by the sun/moon/ambient light that ticket 14's `Celestial` and ticket 13's `Weather` set) and take fog, so at night it is a faint, moonlit grey a little lighter than the water and at noon it stays bright. Same for spray.
 - **Spray:** at 20 kn true wind with slamming, soft, round, varied droplets and sheets (not square specks), scaling with sea state; check `Spray.SLAM_MPS` (27 noted slams were rare).
 - **Flag:** cloth that ripples and streams with apparent wind, not a stiff block.
 - **Windex:** large enough to read the wind direction from the chase camera.
@@ -34,10 +35,11 @@ None new. Tuning numbers (e.g. `Spray.SLAM_MPS`, particle size) become config ex
 ## 7. Tests
 
 - Existing tests in `tests/` for the wake and spray still pass.
+- New: render the wake at 12:00 and 22:00 (moonless and full moon); the wake's mean luminance at 22:00 is at most 2× the surrounding water's and at most 25% of its noon value.
 
 ## 8. Quality gates
 
-`tools/quality.sh wake_spray triangle_12 triangle_18`: **Wake and spray** and **Boat details** each score at least 3 in every scenario and average at least 4; no other line drops; image checks pass. Up to 5 fix rounds, then `## Blocked`.
+`tools/quality.sh wake_spray triangle_12 triangle_18` plus a night run of wake_spray (game_time_h 22; add it as a scenario `wake_night` if needed): **Wake and spray** and **Boat details** each score at least 3 in every scenario and average at least 4; no other line drops; image checks pass. Up to 5 fix rounds, then `## Blocked`.
 
 ## 9. Out of scope
 
