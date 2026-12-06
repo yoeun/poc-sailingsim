@@ -43,7 +43,7 @@ func refresh() -> void:
 
 
 func _draw() -> void:
-	draw_style_box(HudStyle.panel(HudStyle.PANEL, HudStyle.RADIUS), Rect2(Vector2.ZERO, SIZE))
+	draw_style_box(HudStyle.box_panel(HudStyle.PANEL, HudStyle.RADIUS), Rect2(Vector2.ZERO, SIZE))
 	var fp: FirstPersonRig = _rig()
 	var yaw: float = fp.look_yaw if fp != null else 0.0
 	var pitch: float = fp.look_pitch if fp != null else 0.0

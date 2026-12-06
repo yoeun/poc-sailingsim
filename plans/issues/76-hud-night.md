@@ -46,5 +46,5 @@ None of its own. Check by eye: render the HUD at 12:00 and 22:00 in sunny weathe
 
 ## 10. Done when
 
-- [ ] Moon icon at night; HUD boxes keep visible edges at night; day look unchanged.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#76 Fix HUD readable at night".
+- [x] Moon icon at night; HUD boxes keep visible edges at night; day look unchanged.
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#76 Fix HUD readable at night".

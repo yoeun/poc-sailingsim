@@ -29,7 +29,7 @@ func refresh() -> void:
 
 
 func _draw() -> void:
-	draw_style_box(HudStyle.panel(HudStyle.PANEL, HudStyle.RADIUS), Rect2(Vector2.ZERO, size))
+	draw_style_box(HudStyle.box_panel(HudStyle.PANEL, HudStyle.RADIUS), Rect2(Vector2.ZERO, size))
 	var top: float = PAD_Y
 	var b1: float = baseline(top, px(TIME_PX) + 2.0, &"num", TIME_PX)
 	text(

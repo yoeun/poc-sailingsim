@@ -30,6 +30,12 @@ const TRUE_WIND_ON_FACE := Color("#2f6fd0")
 const APP_WIND_ON_FACE := Color("#c98a00")
 const SHADOW := Color(0.0, 0.0, 0.0, 0.55)
 
+## Night (ticket 76): below this sun elevation (the sunrise and sunset rule) the HUD boxes get a
+## thin light edge and the clear-sky weather icons turn to the moon.
+const NIGHT_ELEV_DEG: float = 90.0 - SunCalc.ZENITH_RISE_DEG
+const NIGHT_EDGE := Color(1.0, 1.0, 1.0, 0.2)
+const NIGHT_EDGE_PX: int = 1
+
 const RADIUS: int = 14
 const CHIP_RADIUS: int = 4
 const CHIP_PX: float = 10.0
@@ -60,6 +66,8 @@ const FONTS: Dictionary = {
 
 static var _fonts: Dictionary = {}
 static var _panels: Dictionary = {}
+static var _night_t: float = NAN
+static var _night: bool = false
 
 
 ## A HUD font by kind (&"regular", &"medium", &"semibold", &"bold", &"num_medium",
@@ -85,6 +93,30 @@ static func panel(color: Color = PANEL, radius: int = RADIUS) -> StyleBoxFlat:
 	sb.bg_color = color
 	sb.set_corner_radius_all(radius)
 	sb.anti_aliasing = true
+	_panels[key] = sb
+	return sb
+
+
+## True while the sun is below the horizon at the game time (cached per game time).
+static func is_night() -> bool:
+	var t: float = Clock.game_time
+	if t != _night_t:
+		_night_t = t
+		_night = SunCalc.elevation_deg(t) < NIGHT_ELEV_DEG
+	return _night
+
+
+## A HUD box panel: panel() plus, at night, the light edge that keeps it visible against the dark
+## scene (its alpha follows the fill's, so fading boxes fade their edge too).
+static func box_panel(color: Color = PANEL, radius: int = RADIUS) -> StyleBoxFlat:
+	if not is_night():
+		return panel(color, radius)
+	var key: String = "n%s/%d" % [color.to_html(), radius]
+	if _panels.has(key):
+		return _panels[key]
+	var sb: StyleBoxFlat = panel(color, radius).duplicate() as StyleBoxFlat
+	sb.set_border_width_all(NIGHT_EDGE_PX)
+	sb.border_color = Color(NIGHT_EDGE, NIGHT_EDGE.a * minf(color.a / PANEL.a, 1.0))
 	_panels[key] = sb
 	return sb
 

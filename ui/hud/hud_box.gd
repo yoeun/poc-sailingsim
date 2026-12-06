@@ -50,7 +50,7 @@ func text(
 
 func draw_panel(rect: Rect2 = Rect2(Vector2.ZERO, size), color: Color = HudStyle.PANEL) -> void:
 	var r: int = mini(HudStyle.RADIUS, int(rect.size.y * 0.5))
-	draw_style_box(HudStyle.panel(color, r), rect)
+	draw_style_box(HudStyle.box_panel(color, r), rect)
 
 
 func chip_size(action: StringName) -> Vector2:

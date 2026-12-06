@@ -100,6 +100,9 @@ func _draw() -> void:
 	var r_out: float = D * 0.5
 	var r_face: float = r_out - BEZEL
 	draw_circle(c, r_out, HudStyle.ROSE_BEZEL, true, -1.0, true)
+	if HudStyle.is_night():
+		var w: float = float(HudStyle.NIGHT_EDGE_PX)
+		draw_arc(c, r_out - w * 0.5, 0.0, TAU, 64, HudStyle.NIGHT_EDGE, w, true)
 	draw_circle(c, r_face, HudStyle.ROSE_FACE, true, -1.0, true)
 	for i in 36:
 		var d: Vector2 = _dir(deg_to_rad(i * 10.0))

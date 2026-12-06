@@ -113,7 +113,7 @@ func _draw() -> void:
 		var r := Rect2(roundf((size.x - w) * 0.5), y, w, h)
 		var bg: Color = HudStyle.PANEL
 		bg.a *= alpha
-		draw_style_box(HudStyle.panel(bg, int(h * 0.5)), r)
+		draw_style_box(HudStyle.box_panel(bg, int(h * 0.5)), r)
 		var col: Color = kind_color(l["kind"])
 		col.a *= alpha
 		text(

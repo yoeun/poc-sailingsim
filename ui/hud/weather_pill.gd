@@ -15,6 +15,10 @@ const CLOUD_DARK := Color("#9fb3c0")
 const RAIN := Color("#7fb6ff")
 const BOLT := Color("#ffd76a")
 const SPIRAL := Color("#ff7a66")
+const MOON := Color("#e9e6c9")
+const MOON_R: float = 4.5  # reference px at 20 px icon size
+const MOON_INNER_R: float = 3.9
+const MOON_INNER_DX: float = 2.8
 const SPIRAL_TURNS: float = 1.75
 
 var kind_id: StringName = &"sunny"
@@ -39,11 +43,24 @@ func refresh() -> void:
 
 
 func _draw() -> void:
-	draw_style_box(HudStyle.panel(HudStyle.PANEL, int(size.y * 0.5)), Rect2(Vector2.ZERO, size))
+	draw_style_box(HudStyle.box_panel(HudStyle.PANEL, int(size.y * 0.5)), Rect2(Vector2.ZERO, size))
 	var ip: float = px(ICON_PX)
-	draw_icon(self, kind_id, Vector2(PAD + ip * 0.5, size.y * 0.5), ip)
+	draw_icon(self, shown_icon(), Vector2(PAD + ip * 0.5, size.y * 0.5), ip)
 	var bl: float = baseline(0.0, size.y, &"semibold", TEXT_PX)
 	text(label, Vector2(PAD + ip + ICON_GAP, bl), &"semibold", TEXT_PX, HudStyle.TEXT)
+
+
+## The icon id shown now: the clear-sky kinds become their moon versions while the sun is down.
+func shown_icon() -> StringName:
+	return night_icon(kind_id, HudStyle.is_night())
+
+
+static func night_icon(id: StringName, night: bool) -> StringName:
+	if night and id == &"sunny":
+		return &"moon"
+	if night and id == &"partly_cloudy":
+		return &"partly_cloudy_moon"
+	return id
 
 
 ## Draws the icon of a weather kind centred at c, s pixels across.
@@ -54,6 +71,11 @@ static func draw_icon(ci: CanvasItem, id: StringName, c: Vector2, s: float) -> v
 			_sun(ci, c, 4.5 * u, u)
 		&"partly_cloudy":
 			_sun(ci, c + Vector2(-3.0, -3.0) * u, 3.5 * u, u)
+			_cloud(ci, c + Vector2(2.0, 3.0) * u, 0.8 * u, CLOUD)
+		&"moon":
+			_moon(ci, c, MOON_R * 1.15 * u, u)
+		&"partly_cloudy_moon":
+			_moon(ci, c + Vector2(-3.0, -3.0) * u, MOON_R * u, u)
 			_cloud(ci, c + Vector2(2.0, 3.0) * u, 0.8 * u, CLOUD)
 		&"cloudy":
 			_cloud(ci, c + Vector2(0.0, 1.0) * u, u, CLOUD)
@@ -87,6 +109,25 @@ static func _sun(ci: CanvasItem, c: Vector2, r: float, u: float) -> void:
 	for i in 8:
 		var d := Vector2.from_angle(TAU * float(i) / 8.0)
 		ci.draw_line(c + d * (r + 1.5 * u), c + d * (r + 4.0 * u), SUN, 1.5 * maxf(u, 1.0))
+
+
+## A crescent of outer radius r: the outer circle minus a smaller one shifted right.
+static func _moon(ci: CanvasItem, c: Vector2, r: float, _u: float) -> void:
+	var r2: float = r * MOON_INNER_R / MOON_R
+	var dx: float = r * MOON_INNER_DX / MOON_R
+	var x: float = (dx * dx + r * r - r2 * r2) / (2.0 * dx)
+	var y: float = sqrt(maxf(r * r - x * x, 0.0))
+	var th: float = atan2(y, x)
+	var psi: float = atan2(y, x - dx)
+	var pts := PackedVector2Array()
+	var n: int = 16
+	for i in n + 1:
+		var a: float = lerpf(th, TAU - th, float(i) / float(n))
+		pts.append(c + Vector2.from_angle(a) * r)
+	for i in n + 1:
+		var a: float = lerpf(TAU - psi, psi, float(i) / float(n))
+		pts.append(c + Vector2(dx, 0.0) + Vector2.from_angle(a) * r2)
+	ci.draw_colored_polygon(pts, MOON)
 
 
 static func _cloud(ci: CanvasItem, c: Vector2, u: float, col: Color) -> void:

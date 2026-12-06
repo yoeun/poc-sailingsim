@@ -114,7 +114,7 @@ func _draw() -> void:
 
 
 func _draw_pill() -> void:
-	draw_style_box(HudStyle.panel(HudStyle.PANEL, int(size.y * 0.5)), Rect2(Vector2.ZERO, size))
+	draw_style_box(HudStyle.box_panel(HudStyle.PANEL, int(size.y * 0.5)), Rect2(Vector2.ZERO, size))
 	var h: float = size.y
 	var x: float = 14.0
 	var bl: float = baseline(0.0, h, &"semibold", TEXT_PX)

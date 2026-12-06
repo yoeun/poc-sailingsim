@@ -57,7 +57,7 @@ func refresh() -> void:
 
 
 func _draw() -> void:
-	draw_style_box(HudStyle.panel(HudStyle.PANEL, int(size.y * 0.5)), Rect2(Vector2.ZERO, size))
+	draw_style_box(HudStyle.box_panel(HudStyle.PANEL, int(size.y * 0.5)), Rect2(Vector2.ZERO, size))
 	var x: float = PAD_X
 	for p: Array in parts:
 		var bl: float = baseline(0.0, size.y, p[1], TEXT_PX)
