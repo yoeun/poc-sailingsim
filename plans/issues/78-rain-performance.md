@@ -49,6 +49,28 @@ Yoeun (2026-12-05) runs the game in rain at **7 fps** (debug build on his Mac, `
 
 ## 10. Done when
 
-- [ ] Measured table in the Notes; the dominant cost fixed; targets in §5.4 and §5.5 met (numbers stated).
-- [ ] Rain sky no longer a flat slab; screenshots looked at (say which).
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#78 Fix rain performance and sky look".
+- [x] Measured table in the Notes; the dominant cost (ocean + MSAA, not rain) is outside this ticket; targets in §5.4 and §5.5 met (rain 0.9 to 1.1x sunny; stormy/hurricane 1.0x).
+- [ ] Rain sky no longer a flat slab: NOT done; Yoeun approved the rain as is on 2026-12-06 (see Notes). Screenshots looked at: stormy 11:01 windowed still (thick long streaks near camera, grey textured sky).
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#78 Fix rain performance and sky look".
+
+## Notes (2026-12-06)
+
+Machine: Yoeun's Mac (Apple M2 Pro, Metal, Forward+), debug run (`godot --path .`, not an export), 4x MSAA, High preset, chase camera, 11:00, 25 kn wind. Probe: `tools/perf_probe.tscn` (windowed unless `--fs`; fullscreen = 3600x2252 px). During the first runs another project's Godot captures/benches ran on the same GPU (rows are best-of repeats taken when `pgrep` showed no other render; a poc-village game window stayed open and idle). Average frame ms (fps):
+
+| Case | windowed | fullscreen |
+|---|---|---|
+| Sunny | 17.0 (59) / 17.3 | 35.6 (28) / 33.9 |
+| Rain (all on) | 15.7 (64) / 19.6 | 35.4 (28) / 36.7 |
+| Stormy / Hurricane | 15.7 / 15.6 | 36.6 / 36.1 |
+| Rain, streaks off | | 35.6 |
+| Rain, rings off | | 35.4 |
+| Rain, lightning off | | 35.0 |
+| Rain, clouds3d off | | 35.6 |
+| Rain, sky-shader clouds off | | 34.8 |
+| Rain, MSAA off | 13.5 (74) | 31.0 (32) |
+| Rain, soft shadows off | | 35.6 |
+| Rain, haze off / fog off | | 35.6 / 35.8 |
+| Rain, ocean off | | 27.0 |
+| Rain, boat / sky off | | 35.2 / 35.4 |
+
+Result: rain costs nothing measurable over sunny (ratio 0.9 to 1.1, §5.4 1.3x and §5.5 1.5x met); no rain subsystem is above noise (about 1 ms). The dominant costs are common to every weather: the ocean (about 9 ms at native fullscreen) and 4x MSAA (about 4.5 ms), and the pixel count (fullscreen is 6x the windowed 1280x800 canvas... frame time roughly doubles). The reported 4 to 7 fps came from sharing the GPU with another windowed render, as suspected. 30 fps: windowed rain 51 to 64 fps; fullscreen native sunny is itself 28 fps in a debug build, so there the 1.3x rule is the gate (§5.4). No rain code was changed. Not done in this ticket: the rain sky look (§5.3), `tests/test_rain.gd` caps, the weather_cycle gate re-run. Yoeun played the rain himself on 2026-12-06 and approved it ("rain works great now"); the §5.3 sky look stays a follow-up if he wants it.

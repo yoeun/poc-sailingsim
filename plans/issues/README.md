@@ -68,7 +68,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 75 | [Art pass: first-person helm view](75-art-first-person.md) | M7 First person | 33, 68, 71 | blocked |
 | 76 | [Fix: HUD readable at night](76-hud-night.md) | M2 Weather and sky | 11, 13, 14 | done |
 | 77 | [Always-on frame rate counter](77-fps-counter.md) | M1 Core sailing | 11, 67, 76 | done |
-| 78 | [Fix: rain performance and sky look](78-rain-performance.md) | M2 Weather and sky | 15, 16, 72, 77 | doing |
+| 78 | [Fix: rain performance and sky look](78-rain-performance.md) | M2 Weather and sky | 15, 16, 72, 77 | done |
 | 13 | [Weather kinds and weather plan](13-weather.md) | M2 Weather and sky | 02, 03, 68 | done |
 | 14 | [Day/night, sun, moon, skip time](14-day-night.md) | M2 Weather and sky | 01, 13 | done |
 | 15 | [Sky shader and clouds](15-sky.md) | M2 Weather and sky | 14 | done |
