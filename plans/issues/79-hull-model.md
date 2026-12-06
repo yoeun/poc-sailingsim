@@ -52,5 +52,5 @@ None of its own. Look at the screenshots yourself (bow close, 15 m chase, from a
 
 ## 10. Done when
 
-- [ ] Bow closed, hull watertight (tests pass); screenshots show no gap from any angle.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#79 Fix solid hull model".
+- [x] Bow closed, hull watertight (tests pass); screenshots show no gap from any angle.
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#79 Fix solid hull model".

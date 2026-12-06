@@ -20,18 +20,28 @@ const DECK_Y: float = 0.85
 const BOOM_ABOVE_DECK: float = 1.15  # gooseneck 2.0 m above the waterline
 const BOOM_LENGTH: float = 4.2
 const RUDDER_Z: float = 4.2
-const JIB_TACK := Vector3(0.0, 1.2, -4.6)  # stemhead, SailRig.TACK
-## Stations bow to stern: z, half beam, deck height, keel line height.
+const JIB_TACK := Vector3(0.0, 1.22, -4.9)  # stemhead, SailRig.TACK
+## Stations bow to stern: z, half beam, deck height, keel line height. The first station is
+## a point (half beam 0: the stem line); the last is the sloped transom.
 const STATIONS: Array[Vector4] = [
-	Vector4(-4.9, 0.05, 1.1, 0.25),
-	Vector4(-3.6, 0.95, 0.98, -0.35),
-	Vector4(-1.8, 1.5, 0.9, -0.55),
-	Vector4(0.2, 1.75, 0.85, -0.6),
-	Vector4(2.4, 1.65, 0.85, -0.5),
-	Vector4(4.85, 1.3, 0.9, -0.2),
+	Vector4(-4.9, 0.0, 1.22, 0.3),
+	Vector4(-4.2, 0.62, 1.1, -0.15),
+	Vector4(-3.3, 1.12, 1.02, -0.38),
+	Vector4(-2.2, 1.5, 0.92, -0.52),
+	Vector4(-0.9, 1.72, 0.86, -0.6),
+	Vector4(0.5, 1.75, 0.84, -0.62),
+	Vector4(1.9, 1.7, 0.84, -0.56),
+	Vector4(3.3, 1.55, 0.87, -0.42),
+	Vector4(4.85, 1.25, 0.95, -0.15),
 ]
+## Per station: flare (the hull narrows below the deck edge) and rake (lower profile points
+## move aft by rake * height below the deck edge; negative on the transom slopes it).
+const SUBDIV: int = 3  # smooth sections per station interval
+const FLARE: Array[float] = [0.12, 0.1, 0.07, 0.04, 0.02, 0.0, 0.0, 0.0, 0.0]
+const RAKE: Array[float] = [0.55, 0.35, 0.15, 0.0, 0.0, 0.0, 0.0, 0.0, -0.12]
 
 static var _material: StandardMaterial3D
+static var _hull_material: StandardMaterial3D
 
 
 ## Builds the boat under `root`; returns {"boom": Node3D pivot, "rudder": Node3D pivot}.
@@ -79,42 +89,89 @@ static func build(root: Node3D) -> Dictionary:
 static func _hull() -> MeshInstance3D:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in STATIONS.size() - 1:
-		for side: float in [1.0, -1.0]:
-			var a: Array[Vector3] = _profile(STATIONS[i], side)
-			var b: Array[Vector3] = _profile(STATIONS[i + 1], side)
-			var colors: Array[Color] = [WHITE, STRIPE, BOTTOM, BOTTOM]
-			for k in colors.size():
-				_quad(st, a[k], a[k + 1], b[k + 1], b[k], colors[k])
-		var pa: Array[Vector3] = _profile(STATIONS[i], -1.0)
-		var sa: Array[Vector3] = _profile(STATIONS[i], 1.0)
-		var pb: Array[Vector3] = _profile(STATIONS[i + 1], -1.0)
-		var sb: Array[Vector3] = _profile(STATIONS[i + 1], 1.0)
+	var colors: Array[Color] = [WHITE, STRIPE, BOTTOM, BOTTOM]
+	var n: int = (STATIONS.size() - 1) * SUBDIV
+	for i in n:
+		var pa: Array[Vector3] = _profile(float(i) / SUBDIV, -1.0)
+		var sa: Array[Vector3] = _profile(float(i) / SUBDIV, 1.0)
+		var pb: Array[Vector3] = _profile(float(i + 1) / SUBDIV, -1.0)
+		var sb: Array[Vector3] = _profile(float(i + 1) / SUBDIV, 1.0)
+		for k in colors.size():
+			_quad(st, sa[k], sa[k + 1], sb[k + 1], sb[k], colors[k])
+			_quad(st, pa[k], pb[k], pb[k + 1], pa[k + 1], colors[k])
 		_quad(st, pa[0], sa[0], sb[0], pb[0], DECK)
 	# Transom.
-	var sp: Array[Vector3] = _profile(STATIONS[STATIONS.size() - 1], -1.0)
-	var ss: Array[Vector3] = _profile(STATIONS[STATIONS.size() - 1], 1.0)
+	var sp: Array[Vector3] = _profile(float(STATIONS.size() - 1), -1.0)
+	var ss: Array[Vector3] = _profile(float(STATIONS.size() - 1), 1.0)
 	_quad(st, sp[0], ss[0], ss[1], sp[1], WHITE)
 	_quad(st, sp[1], ss[1], ss[2], sp[2], STRIPE)
 	_quad(st, sp[2], ss[2], ss[3], sp[3], BOTTOM)
-	_tri(st, sp[3], ss[3], ss[4], BOTTOM)
+	_tri(st, sp[3], ss[3], sp[4], BOTTOM)
 	var mesh := st.commit()
-	mesh.surface_set_material(0, material())
+	mesh.surface_set_material(0, hull_material())
 	var mi := MeshInstance3D.new()
 	mi.name = "Hull"
 	mi.mesh = mesh
 	return mi
 
 
-## Deck edge, stripe top, stripe bottom, bilge, keel line for one station and side.
-static func _profile(s: Vector4, side: float) -> Array[Vector3]:
-	return [
-		Vector3(s.y * side, s.z, s.x),
-		Vector3(s.y * 0.96 * side, 0.25, s.x),
-		Vector3(s.y * 0.92 * side, 0.05, s.x),
-		Vector3(s.y * 0.8 * side, -0.2, s.x),
-		Vector3(0.0, s.w, s.x),
-	]
+## Smooth (Catmull-Rom) section at station coordinate u (0 = bow ... STATIONS.size() - 1 =
+## transom): z, half beam, deck height, keel height, flare, rake.
+static func _section(u: float) -> PackedFloat32Array:
+	var last: int = STATIONS.size() - 1
+	var i: int = mini(int(u), last - 1)
+	var t: float = u - i
+	var out := PackedFloat32Array()
+	for c in 6:
+		var v: Array[float] = []
+		for j in [i - 1, i, i + 1, i + 2]:
+			v.append(_param(clampi(j, 0, last), c))
+		var t2: float = t * t
+		var t3: float = t2 * t
+		out.append(
+			(
+				0.5
+				* (
+					2.0 * v[1]
+					+ (v[2] - v[0]) * t
+					+ (2.0 * v[0] - 5.0 * v[1] + 4.0 * v[2] - v[3]) * t2
+					+ (3.0 * v[1] - v[0] - 3.0 * v[2] + v[3]) * t3
+				)
+			)
+		)
+	return out
+
+
+static func _param(i: int, c: int) -> float:
+	match c:
+		4:
+			return FLARE[i]
+		5:
+			return RAKE[i]
+		_:
+			var s: Vector4 = STATIONS[i]
+			return [s.x, s.y, s.z, s.w][c]
+
+
+## Deck edge, stripe top, stripe bottom, bilge, keel line for one section and side.
+static func _profile(u: float, side: float) -> Array[Vector3]:
+	var s: PackedFloat32Array = _section(u)
+	var half: float = maxf(s[1], 0.0)
+	var f: float = s[4]
+	var keel: float = s[3]
+	var top: float = clampf(0.25, keel + 0.06, s[2] - 0.1)
+	var bot: float = clampf(0.05, keel + 0.03, top - 0.02)
+	var bilge: float = clampf(-0.2, keel + 0.015, bot - 0.02)
+	var xs: Array[float] = [1.0, 0.96 - f, 0.92 - f * 1.5, 0.8 - f * 2.0, 0.0]
+	if half < 0.001 and bilge - keel < 0.03:
+		# On the stem line the bilge folds into the keel point (no sliver faces).
+		bilge = keel
+		xs[3] = 0.0
+	var ys: Array[float] = [s[2], top, bot, bilge, keel]
+	var out: Array[Vector3] = []
+	for k in ys.size():
+		out.append(Vector3(half * xs[k] * side, ys[k], s[0] + s[5] * (s[2] - ys[k])))
+	return out
 
 
 static func _rigging() -> MeshInstance3D:
@@ -143,6 +200,15 @@ static func _rigging() -> MeshInstance3D:
 	mat.albedo_color = RIG
 	mi.material_override = mat
 	return mi
+
+
+## The hull's own material: vertex colours, single sided (the hull is a closed surface).
+static func hull_material() -> StandardMaterial3D:
+	if _hull_material == null:
+		_hull_material = StandardMaterial3D.new()
+		_hull_material.vertex_color_use_as_albedo = true
+		_hull_material.roughness = 0.85
+	return _hull_material
 
 
 ## One shared material: vertex colours, double sided, matte.
