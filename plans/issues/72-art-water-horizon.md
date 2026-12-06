@@ -76,3 +76,7 @@ Built (kept and merged, status `blocked`):
 - **Scenario:** region_tour's Blue Lagoon (chase and top), and Saltwind stills are set to `game_time_h` 12 (the tour reached them at 16:30 and 19:57, dusk and night after ticket 14).
 
 To unblock: Yoeun to decide whether the Water average is re-judged after 54's sea floor and 73's wake improve, or whether region_tour's lagoon complaint should move to a sea-floor line.
+
+## Decision (Yoeun, 2026-12-05)
+
+Re-judge Water once 73 (wake) and 15 (sky) are done, since the judge's remaining Water complaints are the blotchy wake and the grey sky (plus the flat lagoon floor). The status is back to `todo` with 73 and 15 added as dependencies; when rebuilt, start from the current main (this ticket's work is already merged), re-run the gate, and only change the water if it still falls short.
