@@ -27,6 +27,8 @@ const DEFAULT_SETTLE_S: float = 3.0
 const FF_BUDGET_MS: int = 150  # fast-forward work per rendered frame (keeps the window alive)
 const MAX_SCRIPT_S: float = 4.0 * 3600.0
 const CHASE_LOW_PITCH: float = 0.1
+const LOOK_CAM_UP_M: float = 4.5
+const LOOK_CAM_BACK_M: float = 16.0
 const TOP_DOWN_PITCH: float = 1.3
 const TOP_DOWN_DIST_M: float = 80.0
 const SIDE_PITCH: float = 0.15
@@ -400,7 +402,7 @@ func _set_camera(kind: StringName) -> void:
 	match kind:
 		&"chase", &"chase_low":
 			rig.set_view_mode(CameraRig.ViewMode.BOAT_UP)
-			rig.yaw_offset = 0.0
+			rig.yaw_offset = deg_to_rad(float(_shot.get("yaw_deg", 0.0)))
 			rig.zoom_scale = 1.0
 			rig.pitch = CHASE_LOW_PITCH if kind == &"chase_low" else CameraRig.DEFAULT_PITCH
 			rig.camera.current = true
@@ -437,6 +439,14 @@ func _place_camera() -> void:
 				look
 				+ (-fwd * cos(TOP_DOWN_PITCH) + Vector3.UP * sin(TOP_DOWN_PITCH)) * TOP_DOWN_DIST_M
 			)
+		&"look":
+			# Near the stern, 4.5 m up, looking along a compass bearing (still: bearing_deg,
+			# pitch_deg) with the boat small in the foreground: the sky and the horizon (ticket 17).
+			var br: float = deg_to_rad(float(_shot.get("bearing_deg", 0.0)))
+			var pt: float = deg_to_rad(float(_shot.get("pitch_deg", 8.0)))
+			var dir := Vector3(sin(br), 0.0, -cos(br))
+			pos = Vector3(bp.x, LOOK_CAM_UP_M, bp.z) - dir * LOOK_CAM_BACK_M
+			look = pos + (dir * cos(pt) + Vector3.UP * sin(pt)) * 100.0
 		&"side":
 			# 90 degrees off the bow on the windward side: the deck and the sails' faces show.
 			var side: Vector3 = stbd if boat.physics.twa >= 0.0 else -stbd

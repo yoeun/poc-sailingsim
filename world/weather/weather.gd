@@ -59,8 +59,8 @@ var warning_at: float = -1.0  # game time the announced hurricane arrives; -1 = 
 # blended outputs (read by sky 15, rain 16, squalls 17, environment)
 var cloud_cover: float
 var overcast: float
-var darkness: float
-var rain: float
+var darkness: float  # the kind's darkness + a squall's (Squalls.main), what the world shows
+var rain: float  # the kind's rain, or a squall's if more (ticket 17)
 var fog_density: float
 var lightning_per_min: float
 var light_level: float = 1.0  # ambient factor 1 - 0.6 x darkness
@@ -75,6 +75,8 @@ var environment: Environment  # the World's (a copy, set by world.gd)
 var sky: SkyController  # ticket 15: owns the background; its horizon colour is the fog colour
 
 var _from: PackedFloat32Array = PackedFloat32Array()  # visual values the blend starts from
+var _kind_darkness: float = 0.0  # darkness and rain without the squall boost (what blends)
+var _kind_rain: float = 0.0
 var _base_sky: Color = Color("#8fb8d8")
 var _base_ambient: float = 1.0
 
@@ -305,7 +307,7 @@ func _announce(at: float) -> void:
 
 func _values_now() -> PackedFloat32Array:
 	return PackedFloat32Array(
-		[cloud_cover, overcast, darkness, rain, fog_density, lightning_per_min]
+		[cloud_cover, overcast, _kind_darkness, _kind_rain, fog_density, lightning_per_min]
 	)
 
 
@@ -317,8 +319,14 @@ func _update_outputs() -> void:
 		v[i] = lerpf(_from[i], to[i], blend)
 	cloud_cover = v[0]
 	overcast = v[1]
-	darkness = v[2]
-	rain = v[3]
+	_kind_darkness = v[2]
+	_kind_rain = v[3]
+	darkness = _kind_darkness
+	rain = _kind_rain
+	var sq: Squalls = Squalls.main
+	if sq != null:  # inside a squall cell: heavy rain and a darker sky (ticket 17)
+		rain = maxf(rain, sq.rain_boost_at(sq.boat_pos))
+		darkness = minf(darkness + sq.darkness_boost_at(sq.boat_pos), 1.0)
 	fog_density = v[4]
 	lightning_per_min = v[5]
 	light_level = 1.0 - AMBIENT_DARKEN * darkness

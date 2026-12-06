@@ -578,7 +578,9 @@ func _reef_rules(dt: float) -> void:
 	var gust: bool = _gust.want_reef(cfg) and r < 2 and _since_reef >= cfg.gust_reef_interval_s
 	if gust:
 		want = maxi(want, r + 1)
-	if want == r or (_since_reef < cfg.reef_min_interval_s and not gust):
+	var pre: int = _gust.squall_reef(physics, avg, cfg)  # a squall ahead: reef before it hits
+	want = maxi(want, pre)
+	if want == r or (_since_reef < cfg.reef_min_interval_s and not gust and pre <= r):
 		return
 	_gust.reefed()
 	# One change per interval; a jump of two reefs is one change (the second is queued).

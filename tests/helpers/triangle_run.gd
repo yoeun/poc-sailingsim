@@ -19,6 +19,8 @@ const GUSTINESS: Dictionary = {
 	&"cloudy": 0.9,
 	&"stormy": 1.3,
 }
+const SQUALL_UPWIND_M: float = 3000.0  # where a scripted squall forms (ticket 17)
+const SQUALL_ACROSS_M: float = 500.0  # ... alternately to the left and the right of the boat
 const LAP_TIME_FACTOR: float = 1.5
 const LEG_SPEED_TOL: float = 0.15
 const IRONS_MAX_S: float = 15.0
@@ -85,6 +87,7 @@ var _after_r2: int = 0
 var _snap: Dictionary = {}
 var _snap_arrivals: int = 0
 var _prev_t: float = 0.0
+var _squall_key: int = -1  # sim time / squall_every_s at the last tick
 
 
 func _init(sc: Scenario, lap_count: int = -1) -> void:
@@ -221,6 +224,7 @@ func _free_world() -> void:
 
 
 func _tick() -> bool:
+	_place_squalls(Clock.sim_time)
 	if _run_b:
 		return _arrivals >= laps * 3
 	var t: float = Clock.sim_time
@@ -249,6 +253,22 @@ func _tick() -> bool:
 			)
 		)
 	return false
+
+
+## Ticket 17: a scenario with squall_every_s forms a squall every that many sim seconds, in the
+## World's own Squalls (a restored run B has the snapshot's cells and continues the schedule).
+func _place_squalls(t: float) -> void:
+	var every: float = scenario.squall_every_s
+	var sq: Squalls = Squalls.main
+	if every <= 0.0 or sq == null:
+		return
+	var key: int = floori(t / every)
+	if _squall_key < 0:  # the first tick of this world: the last tick's interval is the baseline
+		_squall_key = maxi(floori((t - SimRunner.DT + 1e-6) / every), 0)
+	if key > _squall_key:
+		_squall_key = key
+		var side: float = 1.0 if key % 2 == 0 else -1.0
+		sq.spawn_now(SQUALL_UPWIND_M, side * SQUALL_ACROSS_M)
 
 
 ## The per-tick fail rules; the reason, or "" when all is well.
@@ -449,6 +469,7 @@ func _check_reef() -> void:
 func _check_save_load(end_a: Vector2) -> void:
 	_free_world()
 	_run_b = true
+	_squall_key = -1
 	_world = setup_world(_parent, scenario, _marks)
 	SimSnapshot.restore(_world, _snap)
 	_attach()

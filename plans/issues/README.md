@@ -71,7 +71,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 14 | [Day/night, sun, moon, skip time](14-day-night.md) | M2 Weather and sky | 01, 13 | done |
 | 15 | [Sky shader and clouds](15-sky.md) | M2 Weather and sky | 14 | done |
 | 16 | [Rain and lightning](16-rain-lightning.md) | M2 Weather and sky | 13 | done |
-| 17 | [Squalls and gust warning](17-squalls.md) | M2 Weather and sky | 13, 11 | doing |
+| 17 | [Squalls and gust warning](17-squalls.md) | M2 Weather and sky | 13, 11 | done |
 | 65 | [Hull contact layer](65-hull-contact.md) | M2 Weather and sky | 04, 18 | todo |
 | 18 | [Island scene kit and docks](18-island-kit.md) | M3 Islands and navigation | 01 | done |
 | 54 | [World data: region file, depth and bottom maps, real Seabed](54-world-data.md) | M3 Islands and navigation | 18 | done |

@@ -776,8 +776,59 @@ def _sky_metric(name: str):
     return fn
 
 
+# --- squall_pass (ticket 17): the front's wind jump, its veer, the reef before it ---
+
+SQUALL_RISE_KN = (8.0, 15.0)
+SQUALL_VEER_DEG = (10.0, 30.0)
+SQUALL_PRE_S = 30.0  # the wind before the front: this many seconds up to the "front" marker
+SQUALL_JUMP_S = (22.0, 30.0)  # the wind after it: the jump is complete, still within 30 s
+
+
+def _circ_mean_deg(a: np.ndarray) -> float:
+    r = np.deg2rad(a)
+    return float(np.rad2deg(np.arctan2(np.mean(np.sin(r)), np.mean(np.cos(r)))))
+
+
+def squall_front_failures(r: Run) -> list[str]:
+    """The squall front at the boat (marker "front" = the first speed jump reaching it): the TWS
+    rises 8-15 kn and the wind veers (clockwise) 10-30 deg, mean of the 30 s before against the
+    mean of 22-30 s after; and the reef is in by the front when the wind it brings (TWS x
+    (1 + the cell's boost), from the run's JSON) is over a reef line. One line per failure."""
+    tf = r.marker("front")
+    if tf is None:
+        return ["the front never reached the boat"]
+    pre = r.window(tf - SQUALL_PRE_S, tf)
+    post = r.window(tf + SQUALL_JUMP_S[0], tf + SQUALL_JUMP_S[1])
+    if not pre.any() or not post.any():
+        return ["run too short around the front"]
+    fails = []
+    tws0 = float(np.mean(r["tws_kn"][pre]))
+    rise = float(np.mean(r["tws_kn"][post])) - tws0
+    if not SQUALL_RISE_KN[0] <= rise <= SQUALL_RISE_KN[1]:
+        fails.append(f"TWS rose {rise:.1f} kn (want {SQUALL_RISE_KN[0]:.0f}-{SQUALL_RISE_KN[1]:.0f})")
+    d0 = _circ_mean_deg(r["wind_from_deg"][pre])
+    veer = (_circ_mean_deg(r["wind_from_deg"][post]) - d0 + 180.0) % 360.0 - 180.0
+    if not SQUALL_VEER_DEG[0] <= veer <= SQUALL_VEER_DEG[1]:
+        fails.append(f"wind veered {veer:.1f} deg (want {SQUALL_VEER_DEG[0]:.0f}-{SQUALL_VEER_DEG[1]:.0f})")
+    peak = tws0 * (1.0 + float(r.info.get("boost", 0.0)))
+    need = 2 if peak >= float(r.info.get("reef2_kn", 21.0)) else (
+        1 if peak >= float(r.info.get("reef1_kn", 16.0)) else 0)
+    k = int(np.searchsorted(r.t, tf))
+    reef = int(r["reef"][min(k, len(r.t) - 1)])
+    if reef < need:
+        fails.append(f"reef {reef} at the front, want {need} (the squall brings {peak:.0f} kn)")
+    return fails
+
+
+def m_squall_front(runs: dict, sc: str) -> float | None:
+    r = runs.get(sc)
+    if r is None or not r.has("tws_kn"):
+        return None
+    return float(len(squall_front_failures(r)))
+
+
 def m_not_yet(runs: dict, sc: str) -> float | None:
-    """Metrics whose scenario needs a later ticket (13, 14, 17): that ticket implements them."""
+    """Metrics whose scenario needs a later ticket: that ticket implements them."""
     return None
 
 
@@ -812,7 +863,7 @@ METRICS = {
     "weather_ramp": m_weather_ramp,
     "sun_times": m_sun_times,
     "light_curve": m_light_curve,
-    "squall_front": m_not_yet,
+    "squall_front": m_squall_front,
     **{k: _sky_metric(k) for k in SKY_STILLS},
 }
 

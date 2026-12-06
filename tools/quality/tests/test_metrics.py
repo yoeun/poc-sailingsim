@@ -195,3 +195,28 @@ def test_sky_luma_is_the_top_third_mean(tmp_path):
     Image.fromarray(img).save(path)
     assert abs(M.sky_luma(str(path)) - 1.0) < 1e-6
     assert M.sky_luma(str(tmp_path / "none.png")) is None
+
+
+def squall_run(rise: float = 11.0, veer: float = 25.0, reef_before: int = 2) -> M.Run:
+    """18 kn Rain, the squall front at 120 s: the TWS and the wind direction step up over 20 s."""
+    n = 2400
+    ramp = lambda t: np.clip((t - 120.0) / 20.0, 0.0, 1.0)  # noqa: E731
+    return run(
+        n, "squall_pass", {"markers": {"front": 120.0}, "boost": 0.6},
+        tws_kn=lambda t: 17.0 + rise * ramp(t), wind_from_deg=lambda t: 359.0 + veer * ramp(t),
+        reef=lambda t: np.where(t >= 60.0, reef_before, 1),
+    )
+
+
+def test_squall_front_passes_and_fails():
+    assert M.squall_front_failures(squall_run()) == []
+    assert M.m_squall_front({"squall_pass": squall_run()}, "squall_pass") == 0.0
+    assert len(M.squall_front_failures(squall_run(rise=5.0))) == 1
+    assert len(M.squall_front_failures(squall_run(rise=18.0))) == 1
+    assert len(M.squall_front_failures(squall_run(veer=5.0))) == 1
+    assert len(M.squall_front_failures(squall_run(veer=-25.0))) == 1  # backing, not veering
+    late = M.squall_front_failures(squall_run(reef_before=1))
+    assert len(late) == 1 and "reef 1" in late[0]
+    r = squall_run()
+    r.info["markers"] = {}
+    assert M.squall_front_failures(r) == ["the front never reached the boat"]

@@ -200,6 +200,8 @@ WX_HURRICANE,Hurricane
 MSG_WX_CHANGE,Weather: %s
 MSG_HURRICANE_WARNING,Hurricane warning: arrives Day %d around %s. Seek shelter in a harbour
 MSG_HURRICANE,Hurricane! Head for harbour
+MSG_SQUALL,Squall approaching from %03d°
+HUD_GUST_PILL,Gust in %d s · %d kn
 BANNER_SEEK_SHELTER,Seek shelter
 HUD_DAY,Day %d
 PAUSE_SKIP_TIME,Skip time
@@ -210,3 +212,4 @@ SKIP_SUNSET,Sunset (%s)
 SKIP_NIGHTFALL,Nightfall (%s)
 SKIP_DAWN,Dawn (%s)
 SKIP_STOP_STORMY,Skip stopped: the weather is turning stormy
+SKIP_STOP_SQUALL,Skip stopped: a squall is close

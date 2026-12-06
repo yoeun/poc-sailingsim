@@ -1,6 +1,7 @@
 {
-  "Boat motion": 2,
+  "Boat motion": 3,
   "Overall": 3,
-  "Water": 4,
-  "Wind": 4
+  "Water": 3,
+  "Weather": 4,
+  "Wind": 3
 }

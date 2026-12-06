@@ -31,6 +31,7 @@ var celestial: Celestial  # ticket 14: sun and moon; also Celestial.main
 var sky: SkyController  # ticket 15: sky shader and clouds; also SkyController.main
 var rain: Rain  # ticket 16: streaks and rings, follows Weather.main.rain
 var lightning: Lightning  # ticket 16: strikes at Weather.main.lightning_per_min
+var squalls: Squalls  # ticket 17: dark cells with a wind jump; also Squalls.main
 ## Skip time stop checks (ticket 14), each () -> String: a non-empty message stops the skip
 ## after the step it fires in. Tide (39), contract deadline (24) and squall (17) checks append.
 var skip_checks: Array[Callable] = []
@@ -74,6 +75,7 @@ func _ready() -> void:
 		return deg_to_rad(SunCalc.elevation_deg(Clock.game_time))
 	_birds.setup(islands)
 	skip_checks.append(_check_stormy)
+	skip_checks.append(squalls.skip_check)
 	PauseMenu.register_item(
 		&"skip_time",
 		"PAUSE_SKIP_TIME",
@@ -118,6 +120,9 @@ func _add_weather() -> void:
 	lightning = Lightning.new()
 	lightning.boat = _boat
 	add_child(lightning)
+	squalls = Squalls.new()
+	add_child(squalls)
+	squalls.setup(Wind.main)
 
 
 ## Region maps, islands, the sea floor and the boat's start (open water when region_path is "").
@@ -158,6 +163,9 @@ func sim_step(dt: float) -> void:
 		return
 	Clock.advance(dt)
 	celestial.update(Clock.game_time)
+	squalls.boat_pos = _boat.physics.pos
+	squalls.boat_heading = _boat.physics.heading
+	squalls.tick(dt)
 	weather.tick(dt)
 	lightning.tick(dt)
 	Waves.time = Clock.sim_time

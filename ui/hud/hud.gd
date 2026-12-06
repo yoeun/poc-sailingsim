@@ -46,6 +46,7 @@ var look_indicator: LookIndicator
 var clock_pill: ClockPill
 var weather_pill: WeatherPill
 var shelter_banner: ShelterBanner
+var gust_pill: GustPill
 
 var _boxes: Dictionary = {}  # StringName -> HudBox
 
@@ -79,6 +80,7 @@ func _ready() -> void:
 	clock_pill = _add(&"clock", ClockPill.new(), slot_top_right)
 	weather_pill = _add(&"weather", WeatherPill.new(), slot_top_right)
 	shelter_banner = _add(&"shelter", ShelterBanner.new(), slot_objective)
+	gust_pill = _add(&"gust", GustPill.new(), slot_gust)
 	look_indicator = LOOK_INDICATOR.instantiate() as LookIndicator
 	look_indicator.hud = self
 	slot_top_right.add_child(look_indicator)
@@ -281,6 +283,7 @@ func _update() -> void:
 	compass.visible = has_boat and show_compass
 	weather_pill.visible = has_boat and Weather.main != null
 	shelter_banner.visible = has_boat and shelter_banner.wanted()
+	gust_pill.visible = has_boat and gust_pill.shown
 	look_indicator.refresh()
 	_layout()
 

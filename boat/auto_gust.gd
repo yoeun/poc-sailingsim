@@ -25,6 +25,22 @@ func want_reef(cfg: AutoConfig) -> bool:
 	return over_s >= cfg.gust_reef_s
 
 
+## The reef a squall ahead calls for (0, 1 or 2), tuck it in before the front arrives (ticket 17):
+## a cell about to reach the boat (Squalls.incoming_boost) would push the TWS to `tws_kn` x
+## (1 + its boost); that against the reef thresholds. The main's normal reef-in interval is skipped.
+func squall_reef(physics: BoatPhysics, tws_kn: float, cfg: AutoConfig) -> int:
+	var sq: Squalls = Squalls.main
+	if sq == null or sq.cells.is_empty():
+		return 0
+	var boost: float = sq.incoming_boost(physics.pos, physics.heading, sq.config.reef_distance_m)
+	if boost <= 0.0:
+		return 0
+	var peak: float = tws_kn * (1.0 + boost)
+	if peak >= cfg.reef2_kn:
+		return 2
+	return 1 if peak >= cfg.reef1_kn else 0
+
+
 ## After a reef change: the next reef needs a new, full gust_reef_s.
 func reefed() -> void:
 	over_s = 0.0

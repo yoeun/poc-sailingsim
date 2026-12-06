@@ -15,8 +15,10 @@ extends Resource
 @export var duration_s: float = 0.0  # 0 = until the laps are done (script: until it says done)
 ## Each still: { name: String, t: float (sim s) or at: String (a marker the telemetry run
 ## wrote), camera: StringName (&"chase", &"chase_low", &"top_down", &"side", &"bow",
-## &"first_person", &"first_person_telltales"), game_time_h: float (optional), settle_s: float
-## (optional, default 3), hud: bool (optional, default true; false hides the HUD) }.
+## &"first_person", &"first_person_telltales", &"look" (behind the boat, looking along bearing_deg
+## with pitch_deg up)), game_time_h: float (optional), settle_s: float
+## (optional, default 3), hud: bool (optional, default true; false hides the HUD), yaw_deg: float
+## (optional, chase cameras: orbit the camera this many degrees from behind the boat) }.
 @export var stills: Array[Dictionary] = []
 ## Non-empty: a known shortfall (ticket 12 notes). Its failures are printed but do not fail
 ## the --ci run; clear it once the tuning makes the scenario pass.
@@ -29,6 +31,9 @@ extends Resource
 @export var clip_offset_s: float = 0.0  # added to the clip_at marker
 @export var clip_s: float = 20.0
 @export var clip_camera: StringName = &"chase"
+## Ticket 17: > 0 = a squall forms upwind of the boat every this many sim seconds (the weather is
+## locked, so none form by themselves); the triangle course (TriangleRun) places them.
+@export var squall_every_s: float = 0.0
 @export var tickets: Array[int] = []  # tickets whose targets and rubric lines this measures
 ## Rubric headings to score; empty = every line whose tickets meet `tickets`, plus Overall.
 @export var rubric: Array[String] = []

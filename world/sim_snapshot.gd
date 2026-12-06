@@ -32,6 +32,7 @@ static func capture(world: Node) -> Dictionary:
 		"clock": Clock.to_dict(),
 		"wind": Wind.main.to_dict(),
 		"weather": Weather.main.to_dict() if Weather.main != null else {},
+		"squalls": Squalls.main.to_dict() if Squalls.main != null else {},
 		"waves":
 		{
 			"time": Waves.time,
@@ -56,6 +57,8 @@ static func restore(world: Node, d: Dictionary) -> void:
 	Wind.main.from_dict(d.get("wind", {}))
 	if Weather.main != null and not (d.get("weather", {}) as Dictionary).is_empty():
 		Weather.main.from_dict(d["weather"])
+	if Squalls.main != null and not (d.get("squalls", {}) as Dictionary).is_empty():
+		Squalls.main.from_dict(d["squalls"])
 	var w: Dictionary = d.get("waves", {})
 	Waves.time = float(w.get("time", Clock.sim_time))
 	Waves.sea_dir = w.get("sea_dir", Waves.sea_dir)
@@ -92,6 +95,9 @@ static func _systems(world: Node) -> Array[Object]:
 	var wx: Object = world.get("weather")
 	if wx != null:
 		out.append(wx)
+	var sq: Object = world.get("squalls")
+	if sq != null:
+		out.append(sq)
 	return out
 
 
