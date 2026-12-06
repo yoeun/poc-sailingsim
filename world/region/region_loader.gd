@@ -75,4 +75,5 @@ static func ocean_params() -> Dictionary:
 		"shelter_rect": Vector4(sr.position.x, sr.position.y, sr.size.x, sr.size.y),
 		"shelter_tex_enabled": true,
 		"visibility_m": Waves.cfg().visibility_m,
+		"alpha_min": Waves.cfg().alpha_min,
 	}

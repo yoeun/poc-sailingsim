@@ -11,6 +11,16 @@ uniform float noise_scale = 0.12; // texture repeats per metre
 uniform float scroll_speed = 0.04; // texture units per second
 uniform float edge_soft = 0.2; // breakup threshold softness (no hard popping edges)
 uniform float cells = 6.0; // posterize steps: flat, low-poly looking patches
+// The ribbon samples the sea height once per point on its centre line, so the wave facets in
+// between rose through it and cut the foam into a jagged zigzag of chunks (ticket 72). Drawing
+// it this far toward the camera keeps it on top of the sea it rides.
+uniform float ride_bias_m = 0.4;
+
+void vertex() {
+	vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vec3 to_cam = normalize(CAMERA_POSITION_WORLD - wp);
+	VERTEX += (inverse(MODEL_MATRIX) * vec4(to_cam * ride_bias_m, 0.0)).xyz;
+}
 
 void fragment() {
 	vec2 p = vec2(UV.x * 3.0, UV.y) * noise_scale;

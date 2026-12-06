@@ -48,3 +48,31 @@ None new. New look knobs go in `WaterConfig` with values in `data/water_config.t
 
 - [ ] Water line averages ≥ 4 on the four scenarios, none under 3; image checks pass.
 - [ ] `tools/check.sh` prints `CHECK PASSED`; baseline re-accepted; status done; squash-merged as "#72 Art pass: water and horizon".
+
+## Blocked (2026-12-05)
+
+Five fix rounds of `tools/quality.sh triangle_12 flat_calm region_tour harbor_visit` (judge claude-sonnet-5-5). Water line per round (triangle_12 / flat_calm / region_tour / harbor_visit):
+
+| Round | Scores | Avg |
+|---|---|---|
+| 0 (reproduce, main) | 2 / 3 / 3 / 3 | 2.75 |
+| 1 | 3 / 4 / 3 / 3 | 3.25 |
+| 2 | 3 / 4 / 3 / 3 | 3.25 |
+| 3 | 4 / 4 / 3 / 3 | 3.5 |
+| 4 | 4 / 4 / 3 / 3 | 3.5 |
+| 5 | 4 / 4 / 3 / 4 | 3.75 |
+
+Passing: none under 3; every image check passes (triangle_12 1207/1207, was 1113/1207 on main: the horizon check found wake/glare edges instead of the weak horizon); no rubric line dropped against round 0 (Overall rose to 4 on triangle_12 and flat_calm). Failing: the average-4 rule (3.75). The baseline was **not** re-accepted. `heel_upwind_10` shows "n/a (no data)" only because these four scenarios exclude triangle_06 and tack_jibe, which the metric needs.
+
+What is still holding region_tour at 3 is outside this ticket's files: the Blue Lagoon shallows read as "flat turquoise with no sand, reef or sea floor" from the top-down still (the sea floor mesh and bottom map, ticket 54; the water was made clearer to show it, see below), the "blotchy camouflage" wake (73), and the grey sky (15). The judge also keeps naming stair-stepped distant island silhouettes (island/terrain meshes, 18/54) under Overall.
+
+Built (kept and merged, status `blocked`):
+- **Horizon:** wave normals are filtered by pixel footprint (each Gerstner component fades out where its phase changes faster than `normal_aa_lo..hi` per pixel), near-grid flat facets blend to the filtered smooth normal once they are under `facet_full_px..facet_smooth_px` on screen, roughness/specular fade with lost detail. The shader writes its own `FOG`: the Environment's exponential density plus a horizon haze, in the background colour x `haze_dim` (Weather's `by_day` colours, read each frame), so the sea ends in a clean line a little darker than the sky. A new `HorizonHaze` (world/horizon_haze.gd, shaders/horizon_haze.gdshader) draws a soft band of the fog colour 3° above the horizon on a camera-centred cylinder at 3.5 km (inside the 4000 m camera far plane). The fresnel sky colour now follows the background (it glowed at night).
+- **Glare:** custom `light()`: Lambert diffuse on the flat facets, the sun's sheen on the smooth filtered normal (`sheen_strength`, `sheen_power`), so whole facets no longer go white toward a low sun. Roughness 0.4 kept for the sky reflection.
+- **Calm water:** crest lightening fades in with the summed amplitude (`crest_min_m..crest_full_m`; in a calm the tiny crests lit up as stray pale blobs) and calm water exaggerates facet tilt for shading only (`calm_facet_gain`), so flat calm reads faceted. Wave heights untouched (02's parity tests pass).
+- **Shadows:** project soft shadow filter high, sun shadow range 80 m and blur 1.5 (Celestial); the sea takes 60% of a shadow when opaque and none when see-through (the floor below takes it). 4x MSAA for 3D (`rendering/anti_aliasing/quality/msaa_3d`; ticket 32/52 may want it in the settings presets).
+- **Shallows:** `visibility_m` 12 -> 16 and a new `alpha_min` 0.2 (was a fixed 0.35) so the floor shows through more. The optional FFT shader still uses 12 / 0.35.
+- **Wake clipping:** `shaders/wake.gdshader` (ticket 27) now draws the ribbon `ride_bias_m` 0.4 m toward the camera: the wave facets between its centre-line height samples cut it into a jagged zigzag of chunks. Its look stays ticket 73's.
+- **Scenario:** region_tour's Blue Lagoon (chase and top), and Saltwind stills are set to `game_time_h` 12 (the tour reached them at 16:30 and 19:57, dusk and night after ticket 14).
+
+To unblock: Yoeun to decide whether the Water average is re-judged after 54's sea floor and 73's wake improve, or whether region_tour's lagoon complaint should move to a sea-floor line.

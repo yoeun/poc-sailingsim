@@ -14,6 +14,12 @@ const GOLDEN_COLOR := Color(1.0, 0.62, 0.32)  # 10 degrees
 const SUNSET_COLOR := Color(1.0, 0.35, 0.15)  # 0 degrees and below
 const MOON_COLOR := Color(0.75, 0.82, 1.0)
 const SHADOW_MIN_ENERGY: float = 0.05
+## Sun shadows (ticket 72): a shorter range puts the shadow map's texels where the chase camera
+## looks (the boat within ~40 m), and a little blur with the project's high soft-shadow filter
+## (rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality) keeps the hull
+## and sail shadow edges smooth instead of dithered or stair-stepped.
+const SHADOW_MAX_DISTANCE_M: float = 80.0
+const SHADOW_BLUR: float = 1.5
 
 static var main: Celestial
 
@@ -26,6 +32,8 @@ var sun_elevation_deg: float = 0.0
 func _init() -> void:
 	name = "Celestial"
 	sun = _light("Sun", true)
+	sun.directional_shadow_max_distance = SHADOW_MAX_DISTANCE_M
+	sun.shadow_blur = SHADOW_BLUR
 	moon = _light("Moon", false)  # no moon shadows: a hard mast shadow read as a line on the sea
 	moon.light_color = MOON_COLOR
 

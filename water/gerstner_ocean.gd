@@ -49,6 +49,7 @@ func _ready() -> void:
 	_far.position.y = FAR_Y
 	_far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_far)
+	_set_look()
 	_update_uniforms()
 
 
@@ -68,6 +69,52 @@ func _process(_delta: float) -> void:
 		_near.global_position = Vector3(x, 0.0, z)
 		_far.global_position = Vector3(x, FAR_Y, z)
 	_update_uniforms()
+
+
+## Distance look knobs (WaterConfig, ticket 72).
+func _set_look() -> void:
+	var c: WaterConfig = Waves.cfg()
+	for m: ShaderMaterial in [_near_mat, _far_mat]:
+		m.set_shader_parameter("cell_m", size_m / float(grid_cells))
+		m.set_shader_parameter("facet_full_px", c.facet_full_px)
+		m.set_shader_parameter("facet_smooth_px", c.facet_smooth_px)
+		m.set_shader_parameter("calm_facet_gain", c.calm_facet_gain)
+		m.set_shader_parameter("calm_amp_lo_m", c.calm_amp_lo_m)
+		m.set_shader_parameter("calm_amp_hi_m", c.calm_amp_hi_m)
+		m.set_shader_parameter("aa_lo", c.normal_aa_lo)
+		m.set_shader_parameter("aa_hi", c.normal_aa_hi)
+		m.set_shader_parameter("rough_far", c.rough_far)
+		m.set_shader_parameter("spec_far", c.spec_far)
+		m.set_shader_parameter("crest_min_m", c.crest_min_m)
+		m.set_shader_parameter("crest_full_m", c.crest_full_m)
+		m.set_shader_parameter("shadow_strength", c.shadow_strength)
+		m.set_shader_parameter("sheen_strength", c.sheen_strength)
+		m.set_shader_parameter("sheen_power", c.sheen_power)
+		m.set_shader_parameter("haze_start_m", c.haze_start_m)
+		m.set_shader_parameter("haze_end_m", c.haze_end_m)
+		m.set_shader_parameter("haze_max", c.haze_max)
+
+
+## The shader draws its own fog (the Environment's exponential density plus the horizon haze),
+## so it follows Weather (density, and the background colour by day and overcast). Its colour is
+## the background darkened by WaterConfig.haze_dim, not the fog colour: the far sea then melts
+## into a horizon a little darker than the sky (a clean line, no pale band above darker water).
+func _update_fog() -> void:
+	var env: Environment = null
+	if is_inside_tree():
+		var w3d: World3D = get_viewport().find_world_3d()
+		if w3d != null:
+			env = w3d.environment
+	var on: bool = env != null and env.fog_enabled
+	for m: ShaderMaterial in [_near_mat, _far_mat]:
+		m.set_shader_parameter("fog_enabled", on)
+		if on:
+			m.set_shader_parameter("fog_density", env.fog_density)
+			var dim: float = Waves.cfg().haze_dim
+			m.set_shader_parameter("haze_color", env.background_color * Color(dim, dim, dim))
+		if env != null:
+			# the sea reflects the sky it is under (the fixed day colour glowed at night)
+			m.set_shader_parameter("sky_color", env.background_color)
 
 
 func _update_uniforms() -> void:
@@ -92,6 +139,7 @@ func _update_uniforms() -> void:
 		m.set_shader_parameter("wave_phase", phases)
 		m.set_shader_parameter("steepness", Waves.cfg().steepness)
 		m.set_shader_parameter("time", Clock.sim_time)
+	_update_fog()
 
 
 ## Flat annulus in the xz plane, so the near grid shows through the hole.

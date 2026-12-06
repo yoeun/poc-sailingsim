@@ -24,6 +24,9 @@ func _ready() -> void:
 			_view.set(prop, get(prop))
 	_view.set("follow_target", follow_target)
 	add_child(_view)
+	var haze := HorizonHaze.new()
+	haze.name = "HorizonHaze"
+	add_child(haze)
 	if not _region_params.is_empty():
 		set_region_maps(_region_params)
 

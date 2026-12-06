@@ -12,8 +12,10 @@ extends Resource
 @export var wavelength_scale: float = 0.8  # tuning knob, range 0.6-1.2
 @export var sea_scale_tau_s: float = 120.0  # time constant toward the target
 @export var sea_dir_turn_rate: float = deg_to_rad(2.0)  # rad/s
-## Shallow water is see-through (ticket 54): ALPHA = clamp(1 − exp(−depth / visibility_m), 0.35, 1).
-@export var visibility_m: float = 12.0  # tropical
+## Shallow water is see-through (ticket 54): ALPHA = clamp(1 − exp(−depth / visibility_m),
+## alpha_min, 1). Ticket 72: 16 m and 0.2 (was 12 and 0.35) so the sand and reef show through.
+@export var visibility_m: float = 16.0  # tropical
+@export var alpha_min: float = 0.2
 ## Components relative to sea_dir: x = angle (rad), y = amplitude (m), z = wavelength (m).
 @export var components: Array[Vector3] = [
 	Vector3(0.0, 0.35, 34.0),
@@ -21,6 +23,47 @@ extends Resource
 	Vector3(-0.6, 0.12, 11.0),
 	Vector3(1.1, 0.07, 9.0),
 ]
+
+@export_group("Distance look (ticket 72)")
+## Near grid: flat facets at least facet_full_px wide on screen stay flat (low-poly look);
+## facets facet_smooth_px or smaller blend to the smooth wave normal (no per-pixel facet flicker).
+@export var facet_full_px: float = 5.0
+@export var facet_smooth_px: float = 2.0
+## Calm water (lagoons, shallows, light airs) keeps a readable low-poly facet pattern: the
+## facets' tilt is multiplied by calm_facet_gain for shading only (never the heights), fading to
+## x1 as the local summed wave amplitude goes from calm_amp_lo_m to calm_amp_hi_m.
+@export var calm_facet_gain: float = 2.5
+@export var calm_amp_lo_m: float = 0.05
+@export var calm_amp_hi_m: float = 0.35
+## A wave's normal fades out between these phase changes per pixel (rad): waves too short for
+## the pixel footprint go flat instead of shimmering (mip-style).
+@export var normal_aa_lo: float = 0.35
+@export var normal_aa_hi: float = 1.2
+## Roughness and specular where the wave normals have faded (near: 0.4 and 0.3).
+@export var rough_far: float = 0.75
+@export var spec_far: float = 0.12
+## Soft crest lightening (ticket 68) fades in with the sea: none below crest_min_m of summed
+## wave amplitude, full from crest_full_m.
+@export var crest_min_m: float = 0.15
+@export var crest_full_m: float = 0.6
+## Share of the boat's shadow the opaque sea shows (see-through shallows show none: the floor
+## below takes it).
+@export var shadow_strength: float = 0.6
+## The sun's sheen: drawn on the smooth wave normal (soft glitter path, no white facets).
+@export var sheen_strength: float = 0.25
+@export var sheen_power: float = 90.0
+## Horizon haze on top of the Environment's fog density: 0 at haze_start_m, haze_max at
+## haze_end_m. The sea's fog and haze colour is the background colour x haze_dim.
+@export var haze_start_m: float = 200.0
+@export var haze_end_m: float = 4000.0
+@export var haze_max: float = 0.85
+@export var haze_dim: float = 0.72
+## Horizon haze band above the sea (HorizonHaze): the fog colour at this alpha at the horizon,
+## fading out horizon_haze_deg above it; a cylinder of this radius around the camera (inside
+## the camera's 4000 m far plane).
+@export var horizon_haze_alpha: float = 0.6
+@export var horizon_haze_deg: float = 3.0
+@export var horizon_haze_radius_m: float = 3500.0
 
 @export_group("Backend (ticket 45)")
 ## &"gerstner" (ticket 02) or &"fft" (GodotOceanWaves). See plans/issues/ref/ocean_upgrade_report.md.
