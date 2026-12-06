@@ -13,3 +13,4 @@ group_size = Vector2i(5, 10)
 behaviours = PackedStringArray("circle_island", "follow_boat")
 length_m = 1.2
 swim_speed_mps = 10.0
+display_scale = 1.6

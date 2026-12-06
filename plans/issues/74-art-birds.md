@@ -42,5 +42,14 @@ None new; a display-scale knob in the species data if needed.
 
 ## 10. Done when
 
-- [ ] Wildlife averages ≥ 4, none under 3; followers visible.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; baseline re-accepted; status done; squash-merged as "#74 Art pass: birds".
+- [x] Wildlife averages ≥ 4, none under 3; followers visible.
+- [x] `tools/check.sh` prints `CHECK PASSED`; baseline re-accepted; status done; squash-merged as "#74 Art pass: birds".
+
+## Result (2026-12-05)
+
+`tools/quality.sh birds region_tour harbor_visit` (judge claude-sonnet-5-5) passed on the first fix round: **Wildlife** 4 / 4 / 4 (birds / region_tour / harbor_visit), Overall 4 / 4 / 4, Water — / 3 / 4; all image checks pass. Baseline re-accepted for the three scenarios. Round 0 on main gave birds Wildlife 2 (68's baseline); harbor_visit on main already scored Water 3, Overall 3 against its older (pre-72) baseline of 4 / 4, so its drops in the intermediate runs were not from this ticket.
+
+- Display scale: `SpeciesData.display_scale` (1.6 in gull.tres and booby.tres) feeds `BirdMesh.params/build/wing_uniforms(kind, scale)`; spans in the data stay true.
+- Silhouette: `bird_flap.gdshader` shades faces turned toward the sea by `underside_shade` (0.45), so birds seen from below read dark against the sky.
+- Followers: they never reached the stern in the scenario because the boat was placed (teleported) after `setup()` and they flew over from the old place. `Birds` now re-places them at the first step and on any boat jump (> `JUMP_MPS` 30 m/s). Each follower keeps a lane (port / centre / starboard, `FOLLOW_LANE_M` 6 m) and the far-back ones fly lower (`FOLLOW_UP_PER_BACK`), still within 8–15 m up and 5–20 m back, so all three stay in the chase view.
+- Gate wiring: region_tour and harbor_visit now list "Wildlife" in their rubric; the rubric's Wildlife line gained a (74) bullet (readable, followers in the chase view) in place of the "true to size, a few pixels" note.

@@ -13,6 +13,9 @@ uniform float hand_amp = 0.3; // rad at the elbow
 uniform float hand_lag = 0.7; // rad of phase
 uniform float glide_dihedral = 0.08; // rad
 uniform float glide_hand = -0.05; // rad
+// Ticket 74: faces turned to the sea are shaded down to this, so a bird seen from below reads as
+// a clear silhouette against the bright sky.
+uniform float underside_shade = 0.45;
 
 varying float v_fade;
 
@@ -45,6 +48,7 @@ void fragment() {
 		nrm = -nrm;
 	}
 	NORMAL = nrm;
-	ALBEDO = COLOR.rgb;
+	float down = -(INV_VIEW_MATRIX * vec4(nrm, 0.0)).y;
+	ALBEDO = COLOR.rgb * mix(1.0, underside_shade, smoothstep(0.0, 0.7, down));
 	ROUGHNESS = 0.9;
 }

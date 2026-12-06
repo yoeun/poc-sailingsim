@@ -26,13 +26,15 @@ const ELBOW_F: float = 0.4  # fraction of the wing length (shoulder to tip)
 const WRIST_F: float = 0.72
 
 
-## Shape and colours per kind: span (m), body length (m), body radius (m), colours.
-static func params(kind: Kind) -> Dictionary:
+## Shape and colours per kind: span (m), body length (m), body radius (m), colours. `scale` is
+## the display scale (ticket 74, SpeciesData.display_scale): the whole bird is drawn that much
+## larger than life so it reads from the chase camera; 1.0 = true size.
+static func params(kind: Kind, scale: float = 1.0) -> Dictionary:
 	if kind == Kind.BOOBY:
 		return {
-			"span": 1.5,
-			"length": 0.72,
-			"radius": 0.085,
+			"span": 1.5 * scale,
+			"length": 0.72 * scale,
+			"radius": 0.085 * scale,
 			"belly": Color(0.96, 0.96, 0.94),
 			"back": Color(0.27, 0.2, 0.15),
 			"head": Color(0.3, 0.22, 0.16),
@@ -42,9 +44,9 @@ static func params(kind: Kind) -> Dictionary:
 			"beak": Color(0.86, 0.84, 0.55),
 		}
 	return {
-		"span": 1.2,
-		"length": 0.48,
-		"radius": 0.065,
+		"span": 1.2 * scale,
+		"length": 0.48 * scale,
+		"radius": 0.065 * scale,
 		"belly": Color(0.96, 0.96, 0.94),
 		"back": Color(0.64, 0.67, 0.71),
 		"head": Color(0.96, 0.96, 0.94),
@@ -56,15 +58,15 @@ static func params(kind: Kind) -> Dictionary:
 
 
 ## Shader uniforms that match the mesh geometry: wing_root and wing_elbow (m).
-static func wing_uniforms(kind: Kind) -> Dictionary:
-	var p: Dictionary = params(kind)
+static func wing_uniforms(kind: Kind, scale: float = 1.0) -> Dictionary:
+	var p: Dictionary = params(kind, scale)
 	var w0: float = _shoulder_x(p)
 	var reach: float = float(p["span"]) * 0.5 - w0
 	return {"wing_root": w0, "wing_elbow": reach * ELBOW_F}
 
 
-static func build(kind: Kind) -> ArrayMesh:
-	var p: Dictionary = params(kind)
+static func build(kind: Kind, scale: float = 1.0) -> ArrayMesh:
+	var p: Dictionary = params(kind, scale)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_body(st, p)

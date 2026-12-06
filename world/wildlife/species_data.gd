@@ -16,6 +16,8 @@ extends Resource
 @export var behaviours: PackedStringArray
 @export var length_m: float
 @export var swim_speed_mps: float
+## Birds (ticket 74): drawn this much larger than length_m so they read from the chase camera.
+@export var display_scale: float = 1.0
 @export var min_boat_distance_m: float = 2.0
 @export var seasons: PackedStringArray = []  # e.g. ["dry"]; empty = all year
 # Room for later fishing and diving (unused in v1, keep in the data):

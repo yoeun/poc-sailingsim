@@ -18,4 +18,4 @@ stills = Array[Dictionary]([{"name": "dock", "camera": &"chase", "t": 20.0, "set
 clip_start_s = 90.0
 clip_s = 15.0
 clip_camera = &"chase"
-judge_notes = "'dock': the boat lies 40 m off Palm Cay's dock, gulls and boobies circle the island. 'booby_cay': 200 m off Little Cay, boobies circle it. The clip ('followers'): motoring along the cay's shore, 3 gulls follow over the stern. Birds are true to size, so far ones are a few pixels."
+judge_notes = "'dock': the boat lies 40 m off Palm Cay's dock, gulls and boobies circle the island. 'booby_cay': 200 m off Little Cay, boobies circle it. The clip ('followers'): motoring along the cay's shore, 3 gulls follow over the stern. Birds are drawn larger than life (ticket 74) so they read from the chase camera."

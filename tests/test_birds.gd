@@ -141,6 +141,22 @@ func test_followers_near_land_only() -> void:
 	assert_eq(b.followers(), 3, "back within 2 km of land")
 
 
+func test_followers_behind_the_stern_after_a_teleport() -> void:
+	# Ticket 74: the boat jumps (teleport, load) to within 2 km of land; the followers come along
+	# and sit behind and above the stern at once, not after a long flight from the old place.
+	var b: Birds = _birds(Vector3(6000.0, 0.0, -6000.0))
+	_run(b, 5.0)
+	assert_eq(b.followers(), 0, "none far from land")
+	_boat.position = Vector3(400.0, 0.0, 300.0)
+	_run(b, 2.0, Vector3(0.0, 0.0, -3.0))
+	assert_eq(b.followers(), 3, "3 followers within 2 km of land")
+	for p: Vector3 in b.follower_positions():
+		var rel: Vector3 = p - _boat.position
+		assert_between(rel.y, 6.0, 17.0, "height above the boat")
+		assert_between(rel.z, 0.0, 30.0, "behind the stern")
+		assert_lt(absf(rel.x), 11.0, "over the wake, not off to the side")
+
+
 func test_bank_angle() -> void:
 	assert_almost_eq(rad_to_deg(Birds.bank_angle(10.0, 50.0)), 11.5, 0.5)
 	assert_almost_eq(rad_to_deg(Birds.bank_angle(30.0, 10.0)), 35.0, 1e-4, "clamped to 35 deg")
@@ -215,6 +231,14 @@ func test_meshes() -> void:
 		var span: float = m.get_aabb().size.x
 		var want: float = 1.2 if kind == BirdMesh.Kind.GULL else 1.5
 		assert_almost_eq(span, want, 0.02, "wingspan")
+		var scaled: ArrayMesh = BirdMesh.build(kind, 1.6)
+		assert_almost_eq(scaled.get_aabb().size.x, want * 1.6, 0.03, "display-scaled wingspan")
+
+
+func test_display_scale_from_species() -> void:
+	var b: Birds = _birds()
+	for kind: int in [BirdMesh.Kind.GULL, BirdMesh.Kind.BOOBY]:
+		assert_gt(b.display_scale(kind), 1.0, "drawn larger than life (ticket 74)")
 
 
 func test_region_budget() -> void:

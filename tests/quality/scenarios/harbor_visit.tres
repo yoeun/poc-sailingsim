@@ -12,6 +12,6 @@ tickets = Array[int]([18])
 wind_kn = 12.0
 weather = &"sunny"
 duration_s = 900.0
-rubric = Array[String](["Overall", "Water"])
+rubric = Array[String](["Overall", "Water", "Wildlife"])
 stills = Array[Dictionary]([{"name": "d400_chase", "camera": &"chase", "at": "d400", "settle_s": 20.0}, {"name": "d400_bow", "camera": &"bow", "at": "d400", "offset": 1.0, "settle_s": 20.0}, {"name": "d150_chase", "camera": &"chase", "at": "d150", "settle_s": 20.0}, {"name": "d150_bow", "camera": &"bow", "at": "d150", "offset": 1.0, "settle_s": 20.0}, {"name": "thead_chase", "camera": &"chase", "at": "thead", "offset": 5.0, "settle_s": 20.0}, {"name": "thead_bow", "camera": &"bow", "at": "thead", "offset": 6.0, "settle_s": 20.0}])
 judge_notes = "Auto-sail brings the boat on a beam reach from 600 m off Palm Cay (a harbour island with a T-head dock) to the dock's approach point, 30 m off the T-head. Stills at 400 m and 150 m from the T-head and on arrival, from the chase camera and from 20 m ahead of the bow looking aft. Compare the island style with the proof-of-concept references (Overall); for Water, check that the shoreline meets the water cleanly."

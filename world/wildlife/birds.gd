@@ -27,6 +27,11 @@ const FOLLOW_LAND_M: float = 2000.0
 const FOLLOW_UP_M := Vector2(8.0, 15.0)
 const FOLLOW_BACK_M := Vector2(5.0, 20.0)
 const FOLLOW_SIDE_M: float = 4.0
+## Ticket 74: each follower keeps its own lane (port, centre, starboard of the wake) so the three
+## do not stack on the mast in the chase view, and the far-back ones fly lower (m of height lost
+## per m further back than FOLLOW_BACK_M.x) so they stay under the top of the chase view.
+const FOLLOW_LANE_M: float = 6.0
+const FOLLOW_UP_PER_BACK: float = 0.2
 const FOLLOW_NOISE_PERIOD_S: float = 3.0
 const TRANSIT_MPS: float = 12.0
 const ARRIVE_M: float = 3.0
@@ -41,6 +46,7 @@ const FLOOR_SAMPLES: int = 48  # terrain floor table along each circling ellipse
 const FLOOR_SUBSAMPLES: int = 6  # terrain samples per table gap
 const FLOOR_MARGIN_M: float = 0.5
 const FOLLOWER_SEED_OFFSET: int = 100000
+const JUMP_MPS: float = 30.0  # faster boat motion is a teleport or a load, not sailing
 const SPECIES_PATHS: Array[String] = [
 	"res://world/wildlife/species/gull.tres", "res://world/wildlife/species/booby.tres"
 ]
@@ -76,6 +82,7 @@ class Bird:
 	var glide_cycle: float = 10.0
 	var glide_off: float = 0.0
 	var seed: int = 0
+	var lane: float = 0.0  # followers: -1 port, 0 centre, +1 starboard
 	var drawn: bool = false
 
 
@@ -109,10 +116,11 @@ func _ready() -> void:
 	for kind: int in [BirdMesh.Kind.GULL, BirdMesh.Kind.BOOBY]:
 		var mat := ShaderMaterial.new()
 		mat.shader = shader
-		var u: Dictionary = BirdMesh.wing_uniforms(kind)
+		var scale: float = display_scale(kind)
+		var u: Dictionary = BirdMesh.wing_uniforms(kind, scale)
 		for k: String in u:
 			mat.set_shader_parameter(k, u[k])
-		var mesh: ArrayMesh = BirdMesh.build(kind)
+		var mesh: ArrayMesh = BirdMesh.build(kind, scale)
 		mesh.surface_set_material(0, mat)
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -155,6 +163,7 @@ func setup(islands: Array[Island]) -> void:
 			var b := Bird.new()
 			b.kind = BirdMesh.Kind.GULL
 			b.follower = true
+			b.lane = float(k) - float(FOLLOWERS - 1) * 0.5
 			_init_common(b, rng)
 			_birds.append(b)
 		_start_followers()
@@ -230,6 +239,13 @@ func set_forced_hidden(h: bool) -> void:
 		_presence = 1.0 if _out_allowed() else 0.0
 	else:
 		_presence = 0.0
+
+
+## Display scale of a species' mesh (SpeciesData.display_scale; ticket 74).
+func display_scale(kind: int) -> float:
+	if kind < _species.size() and _species[kind] != null:
+		return _species[kind].display_scale
+	return 1.0
 
 
 ## Bank angle (rad) for a level turn of radius r (m) at speed v (m/s), clamped to 35°.
@@ -408,6 +424,7 @@ func _start_followers() -> void:
 	for b: Bird in _birds:
 		if not b.follower:
 			continue
+		b.snap = Vector3.ZERO
 		if near:
 			b.mode = Mode.FOLLOW
 			b.pos = _follow_target(b)
@@ -538,9 +555,11 @@ func _follow_target(b: Bird) -> Vector3:
 	var n2: float = _noise.get_noise_2d(_t, s + 50.0) * 0.5 + 0.5
 	var n3: float = _noise.get_noise_2d(_t, s + 100.0)
 	var back: float = lerpf(FOLLOW_BACK_M.x, FOLLOW_BACK_M.y, n1)
-	var up: float = lerpf(FOLLOW_UP_M.x, FOLLOW_UP_M.y, n2)
+	var top: float = FOLLOW_UP_M.y - (back - FOLLOW_BACK_M.x) * FOLLOW_UP_PER_BACK
+	var up: float = lerpf(FOLLOW_UP_M.x, maxf(top, FOLLOW_UP_M.x), n2)
 	var bp: Vector3 = boat.global_position
-	return Vector3(bp.x, 0.0, bp.z) - fwd * back + side * n3 * FOLLOW_SIDE_M + Vector3.UP * up
+	var off: float = b.lane * FOLLOW_LANE_M + n3 * FOLLOW_SIDE_M
+	return Vector3(bp.x, 0.0, bp.z) - fwd * back + side * off + Vector3.UP * up
 
 
 ## Night and storm exit: blend toward a low point over the home island's centre.
@@ -602,12 +621,17 @@ func _track_boat(dt: float) -> void:
 	if boat == null or dt <= 0.0:
 		return
 	var p: Vector3 = boat.global_position
-	if _boat_prev != Vector3.INF:
+	if _boat_prev == Vector3.INF:
+		_start_followers()  # the boat may have been placed after setup()
+	else:
 		var v: Vector3 = (p - _boat_prev) / dt
 		v.y = 0.0
-		# A jump (teleport, load) is not a speed.
-		if v.length() < 30.0:
+		# A jump (teleport, load) is not a speed; the followers come along with the boat.
+		if v.length() < JUMP_MPS:
 			_boat_vel = _boat_vel.lerp(v, 1.0 - exp(-dt * 2.0))
+		else:
+			_boat_vel = Vector3.ZERO
+			_start_followers()
 	_boat_prev = p
 
 
