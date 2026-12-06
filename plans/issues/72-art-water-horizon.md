@@ -80,3 +80,8 @@ To unblock: Yoeun to decide whether the Water average is re-judged after 54's se
 ## Decision (Yoeun, 2026-12-05)
 
 Re-judge Water once 73 (wake) and 15 (sky) are done, since the judge's remaining Water complaints are the blotchy wake and the grey sky (plus the flat lagoon floor). The status is back to `todo` with 73 and 15 added as dependencies; when rebuilt, start from the current main (this ticket's work is already merged), re-run the gate, and only change the water if it still falls short.
+
+
+## Note from ticket 15 (sky, merged)
+
+The background is now the sky shader (`SkyController`); `env.background_color` and the fog colour are the sky's horizon colour (`SkyController.colors_for`, keyframes by sun elevation, greyed by overcast, dimmed by darkness and at night), and `fog_sky_affect` is 0. Re-judge the Water line against the new stills: the sea at golden hour and sunset (17:30, 18:15 in `day_24h`) reads darker than the sky because ambient light is still Weather's. Water reflections (`sky_color`) and the haze band follow the horizon colour automatically. The triangle_12 horizon image check still passes with the sky.

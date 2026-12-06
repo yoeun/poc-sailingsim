@@ -84,5 +84,13 @@ Run `tools/quality.sh --ticket 15` (scenarios `day_24h`, `weather_cycle`):
 
 ## 10. Done when
 
-- [ ] Tests and the quality gate pass; reference images are saved for Yoeun's review.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#15 Sky shader and clouds".
+- [x] Tests and the quality gate pass; reference images are saved for Yoeun's review. The 14 stills `tests/reference/sky_<kind>_noon.png`, `_sunset.png` (18:15) and `sky_sunny_night_full_moon.png`, `sky_sunny_night_new_moon.png` (22:00) are in tests/reference/; copies in `tests/quality/reference/Sky/` and `Weather/`. They await Yoeun's approval at the milestone review (`--accept` has run so later tickets have a baseline).
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#15 Sky shader and clouds".
+
+## Built notes (for later tickets)
+
+- The sky is `world/sky/sky_controller.gd` (`SkyController.main`, `World.sky`), shader `shaders/sky.gdshader`, puffs `world/sky/clouds3d.gd` + `shaders/clouds3d.gdshader` (not fogged; sea haze lies far below them). `Weather.sky` makes `Weather._apply_environment` take the background and fog colour from `SkyController.fog_color_for(...)` (the sky's horizon colour) and set `fog_sky_affect` to 0 (the sky is never fogged); `Weather.by_day` is now only the fallback without a sky. `colors_for` has an optional 4th argument `moon` (moonlight blue in the dark).
+- Ambient light stays Weather's colour with the 0.04 night floor (not `AMBIENT_SOURCE_SKY`): it keeps the water, HUD night and baselines of 13, 14, 72, 73, 76 unchanged. The Sky's radiance map only feeds reflections.
+- Throttle: every uniform (and so the radiance) refreshes every 0.5 s real time, at once when game time jumps more than 900 s (skip time) or on `update_now()`. `flash` (ticket 16) is a property on the controller and applies at once.
+- Image checks added: `sky_luma_noon` (12:00), `sky_luma_sunset` (18:15), `sky_luma_night` (21:00) on `day_24h`, mean luminance of the top third of the still. They live in tools/quality/metrics.py (`SKY_STILLS`).
+- The 3D puffs sit 600-1,200 m up inside +-900 m, so the chase camera sees them only when it looks well above the horizon; the shader's cloud deck carries the view toward the horizon.

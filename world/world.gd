@@ -28,6 +28,7 @@ var seabed_mesh: SeabedMesh
 var grounding: Grounding  # the boat's ground contact; runs inside physics.step (ticket 19)
 var weather: Weather  # ticket 13; also Weather.main
 var celestial: Celestial  # ticket 14: sun and moon; also Celestial.main
+var sky: SkyController  # ticket 15: sky shader and clouds; also SkyController.main
 ## Skip time stop checks (ticket 14), each () -> String: a non-empty message stops the skip
 ## after the step it fires in. Tide (39), contract deadline (24) and squall (17) checks append.
 var skip_checks: Array[Callable] = []
@@ -102,6 +103,10 @@ func _add_weather() -> void:
 	celestial.update(Clock.game_time)
 	var we: WorldEnvironment = $WorldEnvironment
 	we.environment = we.environment.duplicate() as Environment
+	sky = SkyController.new()  # ticket 15: the background and the fog colour
+	add_child(sky)
+	weather.sky = sky
+	sky.attach(we.environment)
 	weather.attach(we.environment)
 
 
@@ -212,6 +217,7 @@ func skip_to(target: float) -> String:
 				break
 	celestial.update(Clock.game_time)
 	weather.tick(0.0)
+	sky.update_now()
 	if stop != "":
 		Events.message.emit(stop, &"warning")
 	return stop

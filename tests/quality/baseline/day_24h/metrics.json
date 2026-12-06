@@ -1,4 +1,7 @@
 {
   "light_curve": 0.0,
+  "sky_luma_night": 0.11693025380373001,
+  "sky_luma_noon": 0.6704252362251282,
+  "sky_luma_sunset": 0.4285324811935425,
   "sun_times": 0.0002192360646101103
 }

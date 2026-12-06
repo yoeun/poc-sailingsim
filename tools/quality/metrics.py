@@ -752,6 +752,30 @@ def m_light_curve(runs: dict, sc: str) -> float | None:
     return float(len(light_curve_failures(r)))
 
 
+# Ticket 15: the mean luminance (0..1) of the top third of a day_24h still (the sky). The
+# sunset still is the golden hour one, 17:30, with the sun low and the sky warm.
+SKY_STILLS = {"sky_luma_noon": "h1200", "sky_luma_sunset": "h1815", "sky_luma_night": "h2100"}
+STILL_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tests",
+                         "quality", "out")
+
+
+def sky_luma(path: str) -> float | None:
+    """Mean luminance of the top third of the image at path; None when it does not exist."""
+    if not os.path.exists(path):
+        return None
+    import image_checks
+
+    lum = image_checks.luminance(image_checks.load(path))
+    return float(lum[: lum.shape[0] // 3].mean())
+
+
+def _sky_metric(name: str):
+    def fn(runs: dict, sc: str) -> float | None:
+        return sky_luma(os.path.join(STILL_DIR, sc, SKY_STILLS[name] + ".png"))
+
+    return fn
+
+
 def m_not_yet(runs: dict, sc: str) -> float | None:
     """Metrics whose scenario needs a later ticket (13, 14, 17): that ticket implements them."""
     return None
@@ -789,6 +813,7 @@ METRICS = {
     "sun_times": m_sun_times,
     "light_curve": m_light_curve,
     "squall_front": m_not_yet,
+    **{k: _sky_metric(k) for k in SKY_STILLS},
 }
 
 

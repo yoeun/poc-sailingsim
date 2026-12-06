@@ -72,6 +72,7 @@ var night_lift: float = 0.0  # 0..1: moonlight brightens the night colour toward
 var fog_color: Color = FOG_CLEAR
 var sky_color: Color = Color.WHITE  # background colour until ticket 15
 var environment: Environment  # the World's (a copy, set by world.gd)
+var sky: SkyController  # ticket 15: owns the background; its horizon colour is the fog colour
 
 var _from: PackedFloat32Array = PackedFloat32Array()  # visual values the blend starts from
 var _base_sky: Color = Color("#8fb8d8")
@@ -343,6 +344,13 @@ func _apply_environment() -> void:
 			_base_ambient * maxf(light_level * day_ambient, SunCalc.NIGHT_FLOOR)
 		)
 		environment.background_color = by_day(sky_color)
+		if sky != null:
+			# the sky draws the background; its horizon colour is the fog (and what the sea
+			# reflects), and the sky itself is not fogged
+			var h: Color = sky.fog_color_for(sun_elev_deg, darkness, overcast, night_lift)
+			environment.fog_light_color = h
+			environment.background_color = h
+			environment.fog_sky_affect = 0.0
 
 
 ## A day colour c at the sun's elevation now: golden, then rose near the horizon (less under

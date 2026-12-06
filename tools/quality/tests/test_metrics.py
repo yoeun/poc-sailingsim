@@ -184,3 +184,14 @@ def test_light_curve_floor_and_jumps():
     assert M.m_light_curve({"day_24h": day_run()}, "day_24h") == 0.0
     fails = M.light_curve_failures(day_run(dip=True))
     assert len(fails) == 2
+
+
+def test_sky_luma_is_the_top_third_mean(tmp_path):
+    from PIL import Image
+
+    img = np.zeros((90, 40, 3), dtype=np.uint8)
+    img[:30] = 255  # a white top third, a black rest
+    path = tmp_path / "s.png"
+    Image.fromarray(img).save(path)
+    assert abs(M.sky_luma(str(path)) - 1.0) < 1e-6
+    assert M.sky_luma(str(tmp_path / "none.png")) is None
