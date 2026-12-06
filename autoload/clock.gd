@@ -11,12 +11,21 @@ var game_time: float = 0.0
 var day_rate: float = 12.0
 var passage_factor: int = 1
 var paused: bool = false
+## True once a caller chose the time (set_start: scenarios, the main menu (51), lessons (57);
+## from_dict: a loaded save (25)). A World launched as the game applies
+## TimeConfig.start_time_game_h only while this is false (ticket 80).
+var start_set: bool = false
 
 
-func _ready() -> void:
+## The config loads in _init, not _ready: the main scene's _enter_tree (World, ticket 80) runs
+## before the autoloads' _ready.
+func _init() -> void:
 	config = load(CONFIG_PATH) as TimeConfig
 	if config == null:
 		config = TimeConfig.new()
+
+
+func _ready() -> void:
 	set_mode(&"cruise")
 
 
@@ -50,6 +59,7 @@ func day() -> int:
 func set_start(_day_of_year_unused: int, hour: float) -> void:
 	game_time = hour * 3600.0
 	sim_time = 0.0
+	start_set = true
 
 
 ## Skip time (ticket 14): game time moves on, sim time does not; day_changed fires per day.
@@ -67,3 +77,4 @@ func to_dict() -> Dictionary:
 func from_dict(d: Dictionary) -> void:
 	sim_time = float(d.get("sim_time", 0.0))
 	game_time = float(d.get("game_time", 0.0))
+	start_set = true

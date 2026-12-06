@@ -49,6 +49,15 @@ None of its own; do NOT run `tools/quality.sh --accept` (Yoeun runs accepts). Ru
 
 ## 10. Done when
 
-- [ ] A fresh launch (debug and exported) opens at 08:00 in daylight; screenshot looked at.
-- [ ] The release-build Skip time and anchor findings are written in the ticket notes.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#80 Fix midnight start".
+- [x] A fresh launch (debug and exported) opens at 08:00 in daylight; screenshot looked at.
+- [x] The release-build Skip time and anchor findings are written in the ticket notes.
+- [ ] `tools/check.sh` prints `CHECK PASSED` (skipped: Yoeun stopped the run and asked to merge without it, 2026-12-06; run it before the next merge). Status done; squash-merged as "#80 Fix: game starts at midnight".
+
+## Notes (build, 2026-12-06)
+
+- **How a game start is told apart:** `Clock.start_set` (new) becomes true in `Clock.set_start` and `Clock.from_dict`, i.e. whenever a caller (scenario, menu 51, lesson 57, save 25) chose the time. `World._enter_tree` calls `Clock.set_start(1, Clock.config.start_time_game_h)` only when `start_set` is false and the World is a direct child of the root (the main scene, or a `change_scene_to_file`). `current_scene` is not set yet in the main scene's `_enter_tree`, so it cannot be used. Scenario, triangle and headless runners, `perf_probe`, `hud_screenshots` and GUT tests add the World under their own node, so they are unaffected. `World.force_game_start` lets tests treat a child World as a game start. `_enter_tree` runs before any child's `_ready` reads the clock.
+- `Clock.config` now loads in `Clock._init` (was `_ready`): the main scene's `_enter_tree` runs before the autoloads' `_ready`.
+- **Checked:** debug launch of the main scene, a `change_scene_to_file` launch and the exported macOS app (`tools/export.sh --skip-checks`, Movie Maker frames) all open at 08:00 Day 1, sunny, sun up (22 deg at 08:00); before the fix both debug and exported opened at 00:00 at night.
+- **Skip time in a release build:** the item is visible (only hidden in Learn mode, not gated by `Game.debug_build`) and when greyed shows its reason line under it. The en.csv text of `SKIP_ONLY_ANCHORED` is "Only when docked or anchored" (this ticket quoted "Skip time only while anchored"; the csv is right).
+- **Anchoring at the start position:** `(-846, 308)` is 17.3 m of sand. The drop limit is `rode_total_m / 3` = 18.3 m (and at least draft + 0.5 m), so the anchor can be dropped and set right at the start (scope 55/17.3 = 3.2, above `set_min_scope` 1.5), but only just: depths within 300 m range 5.8 to 34 m, so drifting a little the wrong way makes it too deep. Not a blocker; question for Yoeun: move `start_position` into ~8-12 m of sand so a new player can reliably anchor and skip time?
+- `flat_calm` quality before/after (`--no-judge`): telemetry CSV identical, `heeled.png` byte-identical, `calm.png` differs in about one pixel (render noise), both runs QUALITY PASSED. Baselines unaffected.

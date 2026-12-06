@@ -70,7 +70,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 77 | [Always-on frame rate counter](77-fps-counter.md) | M1 Core sailing | 11, 67, 76 | done |
 | 78 | [Fix: rain performance and sky look](78-rain-performance.md) | M2 Weather and sky | 15, 16, 72, 77 | done |
 | 79 | [Fix: solid, better-looking hull](79-hull-model.md) | M1 Core sailing | 04, 27 | done |
-| 80 | [Fix: game starts at midnight (highest priority)](80-start-time-fix.md) | M2 Weather and sky | 01, 14, 15 | doing |
+| 80 | [Fix: game starts at midnight (highest priority)](80-start-time-fix.md) | M2 Weather and sky | 01, 14, 15 | done |
 | 13 | [Weather kinds and weather plan](13-weather.md) | M2 Weather and sky | 02, 03, 68 | done |
 | 14 | [Day/night, sun, moon, skip time](14-day-night.md) | M2 Weather and sky | 01, 13 | done |
 | 15 | [Sky shader and clouds](15-sky.md) | M2 Weather and sky | 14 | done |

@@ -67,7 +67,7 @@ static func light_level(game_time: float, darkness: float) -> float   # 0..1 for
 - Markets and contracts refresh at most once per game day during a skip; the overnight fee is charged per game midnight crossed while docked (ticket 24 handles it from `Clock.day_changed`).
 - A screen fade (0.3 s out, 0.3 s in) hides the jump.
 
-**New game start times** (used by ticket 51): Morning 08:00 (default), Afternoon 15:00, Sunset (computed sunset, shown "Sunset (18:04)"), Night 21:00. `TimeConfig.start_time_game_h` is the default.
+**New game start times** (used by ticket 51): Morning 08:00 (default), Afternoon 15:00, Sunset (computed sunset, shown "Sunset (18:04)"), Night 21:00. `TimeConfig.start_time_game_h` is the default. Ticket 80: a World launched as the game (a direct child of the root) applies it in `_enter_tree` when no caller has set the clock (`Clock.start_set`); ticket 51's menu overrides it with `Clock.set_start`.
 
 **Debug T key** (ticket 67) keeps jumping to 06:00, 09:00, 12:00, 17:30, 21:00.
 

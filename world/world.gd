@@ -22,6 +22,8 @@ const ORDER_SKIP: int = 50  # pause menu order
 
 ## The region to sail in; empty = open water with no islands (headless course tests).
 @export_file("*.tres") var region_path: String = RegionLoader.DEFAULT_PATH
+## Treat this World as the game start even when it is not the tree's current scene (tests).
+var force_game_start: bool = false
 
 var region: RegionData  # null in open water
 var islands: Array[Island] = []
@@ -53,6 +55,23 @@ var _fade: ColorRect
 @onready var _hud: Hud = $Hud
 @onready var _birds: Birds = $Birds
 @onready var _pause_menu: PauseMenu = $PauseMenu
+
+
+## Ticket 80: a World launched as the game (a direct child of the root: the main scene, or
+## later a scene change from the main menu; current_scene is not set yet in _enter_tree) opens
+## at TimeConfig.start_time_game_h on day 1, unless a caller already chose the time
+## (Clock.start_set: menu, lesson, loaded save). Runs in _enter_tree, before any child's _ready
+## reads the clock. Scenario, triangle and headless runners, tools and tests add the World under
+## their own scene, so it never applies to them and they keep the time they set.
+func _enter_tree() -> void:
+	if is_game_start():
+		Clock.set_start(1, Clock.config.start_time_game_h)
+
+
+func is_game_start() -> bool:
+	if Clock.start_set:
+		return false
+	return force_game_start or (is_inside_tree() and get_parent() == get_tree().root)
 
 
 func _ready() -> void:
