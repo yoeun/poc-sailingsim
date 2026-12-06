@@ -66,7 +66,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 73 | [Art pass: wake, spray, flag and Windex](73-art-wake-spray-flag.md) | M5 Feel and wildlife | 05, 27, 68, 71 | blocked |
 | 74 | [Art pass: birds](74-art-birds.md) | M5 Feel and wildlife | 28, 54, 68, 71 | done |
 | 75 | [Art pass: first-person helm view](75-art-first-person.md) | M7 First person | 33, 68, 71 | blocked |
-| 76 | [Fix: HUD readable at night](76-hud-night.md) | M2 Weather and sky | 11, 13, 14 | todo |
+| 76 | [Fix: HUD readable at night](76-hud-night.md) | M2 Weather and sky | 11, 13, 14 | doing |
 | 13 | [Weather kinds and weather plan](13-weather.md) | M2 Weather and sky | 02, 03, 68 | done |
 | 14 | [Day/night, sun, moon, skip time](14-day-night.md) | M2 Weather and sky | 01, 13 | done |
 | 15 | [Sky shader and clouds](15-sky.md) | M2 Weather and sky | 14 | todo |
