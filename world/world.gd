@@ -15,6 +15,7 @@ const DEBUG_SEABED_DEPTH_M: float = 6.0  # F9: test anchorage, 6 m of sand every
 const MAX_DELTA: float = 0.1  # a long frame never advances the simulation more than this
 ## Debug panels (ticket 67), loaded by path so release builds can leave ui/debug/ out.
 const DEBUG_ROOT_SCENE := "res://ui/debug/debug_root.tscn"
+const FPS_LAYER: int = 11  # above the HUD (10), below the pause menu and debug panels
 const SKIP_STEP_S: float = 600.0  # skip time runs in 10 game-minute steps
 const SKIP_FADE_S: float = 0.3
 const ORDER_SKIP: int = 50  # pause menu order
@@ -38,6 +39,7 @@ var skip_checks: Array[Callable] = []
 ## Called with the step's game seconds on each skip step (tides, ticket 39).
 var skip_hook: Callable = Callable()
 var skipping: bool = false  # a skip (with its fades) is running
+var fps_counter: FpsCounter  # ticket 77: always on, every build; null in clean renders
 var debug_root: CanvasLayer  # F2-F5 panels (ticket 67); null unless Game.debug_build
 var sim_step_usec: int = 0  # wall-clock time of the last sim_step in play (F3 overlay only)
 var physics_ticks: int = 0  # sim_step calls from _physics_process so far (F3 overlay)
@@ -86,6 +88,8 @@ func _ready() -> void:
 		func() -> String: return tr("SKIP_ONLY_ANCHORED")
 	)
 	_add_fade()
+	if not FpsCounter.clean_render:
+		_add_fps_counter()
 	if Game.debug_build:
 		_add_debug_root()
 
@@ -276,6 +280,17 @@ func hud() -> Hud:
 
 func pause_menu() -> PauseMenu:
 	return _pause_menu
+
+
+func _add_fps_counter() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "FpsLayer"
+	layer.layer = FPS_LAYER
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(layer)
+	fps_counter = FpsCounter.new()
+	fps_counter.hud = _hud
+	layer.add_child(fps_counter)
 
 
 func _add_debug_root() -> void:

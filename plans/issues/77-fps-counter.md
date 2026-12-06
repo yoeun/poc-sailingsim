@@ -57,5 +57,5 @@ None. Do not re-accept any baseline: the counter must be absent from quality sti
 
 ## 10. Done when
 
-- [ ] Counter shows at all times in a windowed run; absent from quality stills.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#77 Always-on FPS counter".
+- [x] Counter shows at all times in a windowed run; absent from quality stills.
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#77 Always-on FPS counter".

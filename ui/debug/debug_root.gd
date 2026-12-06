@@ -170,7 +170,11 @@ func _place_perf() -> void:
 		perf.position = Vector2(PERF_GAP_PX, PERF_GAP_PX)
 		return
 	var chip: Control = hud.mode_chip
-	perf.position = Vector2(chip.position.x, chip.position.y + chip.size.y + PERF_GAP_PX)
+	var y: float = chip.position.y + chip.size.y + PERF_GAP_PX
+	var fps: FpsCounter = world.get("fps_counter") as FpsCounter
+	if fps != null and fps.visible:
+		y = fps.position.y + fps.size.y + PERF_GAP_PX  # below the always-on counter (ticket 77)
+	perf.position = Vector2(chip.position.x, y)
 
 
 func _show_side(panel: Control, on: bool) -> void:

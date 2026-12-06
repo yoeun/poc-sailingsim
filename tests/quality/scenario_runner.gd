@@ -205,6 +205,7 @@ func _connect_events() -> void:
 
 func _start_render() -> void:
 	get_window().size = SHOT_SIZE
+	FpsCounter.clean_render = true  # no FPS counter in stills (ticket 77)
 	var tele: Dictionary = _read_json(OUT_DIR + String(sc.id) + ".json")
 	markers = tele.get("markers", {})
 	_plan_shots()

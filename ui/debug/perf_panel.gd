@@ -50,12 +50,9 @@ func _process(delta: float) -> void:
 ## second), ticks_per_frame (World physics ticks this frame), substeps_per_tick (BoatPhysics),
 ## draw_calls, memory_mb (static).
 func stats() -> Dictionary:
-	var sum: float = 0.0
-	var mx: float = 0.0
-	for f: Vector2 in _frames:
-		sum += f.y
-		mx = maxf(mx, f.y)
-	var avg: float = sum / float(_frames.size()) if not _frames.is_empty() else 0.0
+	var fm: Vector2 = PerfPanel.frame_avg_max(_frames)
+	var avg: float = fm.x
+	var mx: float = fm.y
 	var sim_ms: float = float(world.get("sim_step_usec")) / 1000.0 if world != null else 0.0
 	var sim_max: float = 0.0
 	for s: Vector2 in _sim_ms:
@@ -176,11 +173,27 @@ static func clock_lines() -> PackedStringArray:
 	return out
 
 
+## (average, max) frame ms of a window of (real time s, frame ms) samples. The F3 panel and the
+## always-on FpsCounter (ticket 77) both read their numbers through this and push_frame.
+static func frame_avg_max(frames: Array[Vector2]) -> Vector2:
+	var sum: float = 0.0
+	var mx: float = 0.0
+	for f: Vector2 in frames:
+		sum += f.y
+		mx = maxf(mx, f.y)
+	return Vector2(sum / float(frames.size()) if not frames.is_empty() else 0.0, mx)
+
+
+## Adds this frame at real time clock_s to the window and drops samples older than WINDOW_S.
+static func push_frame(frames: Array[Vector2], clock_s: float, delta: float) -> void:
+	frames.append(Vector2(clock_s, delta * 1000.0))
+	while not frames.is_empty() and frames[0].x < clock_s - WINDOW_S:
+		frames.pop_front()
+
+
 func _sample(delta: float) -> void:
 	_clock_s += delta
-	_frames.append(Vector2(_clock_s, delta * 1000.0))
-	while not _frames.is_empty() and _frames[0].x < _clock_s - WINDOW_S:
-		_frames.pop_front()
+	PerfPanel.push_frame(_frames, _clock_s, delta)
 	if world == null:
 		return
 	var ticks: int = int(world.get("physics_ticks"))
