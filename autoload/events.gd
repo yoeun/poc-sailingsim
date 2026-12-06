@@ -12,3 +12,5 @@ signal camera_shake(seconds: float, amplitude: float)  # crash jibe, grounding: 
 signal crash_jibe
 signal tacked
 signal jibed
+signal lightning(distance_m: float)  # a flash (ticket 16); sounds and captions: 26, 52
+signal thunder(distance_m: float)  # its thunder, distance / 343 s later (real seconds)

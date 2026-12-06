@@ -29,6 +29,8 @@ var grounding: Grounding  # the boat's ground contact; runs inside physics.step 
 var weather: Weather  # ticket 13; also Weather.main
 var celestial: Celestial  # ticket 14: sun and moon; also Celestial.main
 var sky: SkyController  # ticket 15: sky shader and clouds; also SkyController.main
+var rain: Rain  # ticket 16: streaks and rings, follows Weather.main.rain
+var lightning: Lightning  # ticket 16: strikes at Weather.main.lightning_per_min
 ## Skip time stop checks (ticket 14), each () -> String: a non-empty message stops the skip
 ## after the step it fires in. Tide (39), contract deadline (24) and squall (17) checks append.
 var skip_checks: Array[Callable] = []
@@ -108,6 +110,14 @@ func _add_weather() -> void:
 	weather.sky = sky
 	sky.attach(we.environment)
 	weather.attach(we.environment)
+	rain = preload("res://world/weather/rain.tscn").instantiate() as Rain
+	rain.boat = _boat
+	rain.physics = _boat.physics
+	rain.look = _rig.look_target
+	add_child(rain)
+	lightning = Lightning.new()
+	lightning.boat = _boat
+	add_child(lightning)
 
 
 ## Region maps, islands, the sea floor and the boat's start (open water when region_path is "").
@@ -149,6 +159,7 @@ func sim_step(dt: float) -> void:
 	Clock.advance(dt)
 	celestial.update(Clock.game_time)
 	weather.tick(dt)
+	lightning.tick(dt)
 	Waves.time = Clock.sim_time
 	Wind.main.step(dt)
 	var sf: Vector2 = Wind.main.speed_from_at(_boat.physics.pos)

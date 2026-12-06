@@ -36,6 +36,7 @@ func strike(at: Vector2) -> void        # tests and debug
 - **Rings on the water:** a second particle layer spawning expanding ring quads on the water within 40 m of the boat at 60 × `rain` per second, each growing from 0.05 to 0.5 m over 0.6 s while fading, placed at `Waves.height`.
 - **Screen droplets** only in first person (ticket 33 adds the overlay).
 - **Lightning:** strikes come as a Poisson process at `lightning_per_min` (Stormy 3/min, Hurricane 6/min). Each strike at a random point 1–6 km from the boat: an `OmniLight3D` (white-blue, range 4 km, energy 12) flashes for 0.15 s with 2 flickers (on 0.04 s, off 0.03 s, on 0.08 s); the sky `flash` uniform goes to 1 and decays over 0.2 s; a jagged bolt mesh (6–9 segments, unshaded white, 1.5 m wide ribbon from cloud base 700 m to the water) shows for 0.2 s. Emit `Events.lightning(distance)` at the flash and `Events.thunder(distance)` after `distance / 343` s (real seconds).
+- **Built as (notes):** the rings are a CPU pool in one MultiMesh (48 slots, each at `Waves.height`), not a GPU particle layer, because a GPU particle cannot read the wave height. Rain freezes while `Clock.paused`. The camera's far plane is 4 km, so a bolt farther than 3.5 km is drawn at 3.5 km along the same bearing, scaled about the boat (same angular size). Photosensitivity: two flashes per strike, strikes at least 1.5 s apart, so at most 3 flashes in any second.
 - **Accessibility:** Settings `accessibility/reduced_flashes` (default off; ticket 52 adds it to the screen): flash energy × 0.3, no sky flash.
 
 ## 6. Steps
@@ -61,5 +62,5 @@ Run `tools/quality.sh --ticket 16` (scenario `weather_cycle`): rubric "Weather":
 
 ## 10. Done when
 
-- [ ] Tests and the quality gate pass; rain and lightning look right in play.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#16 Rain and lightning".
+- [x] Tests and the quality gate pass; rain and lightning look right in play.
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#16 Rain and lightning".
