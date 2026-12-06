@@ -127,3 +127,15 @@ func test_flag_flies_downwind() -> void:
 	var x_axis := Vector3(cos(yaw), 0.0, -sin(yaw))
 	assert_almost_eq(x_axis.z, 1.0, 1e-5)
 	assert_gt(Flag.flap_hz(10.0), Flag.flap_hz(2.0), "flaps faster in more wind")
+
+
+func test_foam_night_tint() -> void:
+	assert_almost_eq(WakeTrail.tint_at(1.0), 1.0, 1e-6, "full brightness by day")
+	assert_almost_eq(WakeTrail.tint_at(SunCalc.NIGHT_FLOOR), WakeTrail.NIGHT_TINT, 1e-6)
+	assert_lt(WakeTrail.tint_at(0.16), 0.6, "dim under a full moon")
+
+
+func test_spray_burst_strength_scales_with_slam_and_sea() -> void:
+	assert_almost_eq(Spray.burst_strength(Spray.SLAM_MPS, 0.0), 0.0, 1e-6)
+	assert_almost_eq(Spray.burst_strength(-Spray.FULL_SLAM_MPS, 0.0), 1.0, 1e-6)
+	assert_gt(Spray.burst_strength(0.0, 2.0), Spray.burst_strength(0.0, 1.2), "bigger sea")

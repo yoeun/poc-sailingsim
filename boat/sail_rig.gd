@@ -17,6 +17,8 @@ const SPAR := Color(0.75, 0.76, 0.78)
 const PORT_RED := Color(0.85, 0.12, 0.1)
 const STBD_GREEN := Color(0.1, 0.7, 0.25)
 const VANE := Color(0.12, 0.12, 0.14)
+const WINDEX_FIN := Color(0.95, 0.55, 0.12)  # the vane and tabs (ticket 73: readable)
+const WINDEX_SCALE: float = 2.2
 const ROPE := Color(0.25, 0.22, 0.18)
 
 const MAST_X: float = 0.9
@@ -325,27 +327,36 @@ func _telltale(q: Vector3, d: Vector3, curl: Vector3, color: Color, face: Vector
 	SailMesh.ribbon(_cloth, PackedVector3Array([q, m, e]), w, face, color)
 
 
-## Windex at the masthead: the arrow points into the apparent wind.
+## Windex at the masthead: the arrow points into the apparent wind. Ticket 73: WINDEX_SCALE
+## times the real size (about 0.8 m), with a light vane on a dark arrow, so the wind direction
+## reads from the chase camera 15 m back.
 func _windex(p: BoatPhysics) -> void:
-	var c: Vector3 = bf(MAST_X, MAST_TOP + 0.15, 0.0)
+	var k: float = WINDEX_SCALE
+	var c: Vector3 = bf(MAST_X, MAST_TOP + 0.15 * k, 0.0)
 	var into: Vector3 = bf(cos(p.awa), 0.0, sin(p.awa))
 	var side: Vector3 = into.cross(Vector3.UP).normalized()
-	var tip: Vector3 = c + into * 0.45
-	var tail: Vector3 = c - into * 0.35
-	SailMesh.cylinder(_cloth, bf(MAST_X, MAST_TOP, 0.0), c, 0.015, 4, VANE)
-	SailMesh.ribbon(_cloth, PackedVector3Array([tail, tip - into * 0.1]), 0.03, Vector3.UP, VANE)
+	var tip: Vector3 = c + into * 0.45 * k
+	var tail: Vector3 = c - into * 0.35 * k
+	SailMesh.cylinder(_cloth, bf(MAST_X, MAST_TOP, 0.0), c, 0.015 * k, 4, VANE)
+	SailMesh.ribbon(
+		_cloth, PackedVector3Array([tail, tip - into * 0.1 * k]), 0.03 * k, Vector3.UP, VANE
+	)
+	var head_l: float = 0.12 * k
+	var head_w: float = 0.06 * k
 	SailMesh.tri(
-		_cloth, tip, tip - into * 0.12 + side * 0.06, tip - into * 0.12 - side * 0.06, VANE
+		_cloth, tip, tip - into * head_l + side * head_w, tip - into * head_l - side * head_w, VANE
 	)
 	SailMesh.quad(
 		_cloth,
 		tail,
-		tail + into * 0.15,
-		tail + into * 0.12 + Vector3.UP * 0.12,
-		tail + Vector3.UP * 0.15,
-		VANE
+		tail + into * 0.15 * k,
+		tail + into * 0.12 * k + Vector3.UP * 0.12 * k,
+		tail + Vector3.UP * 0.15 * k,
+		WINDEX_FIN
 	)
 	# Fixed reference tabs 30 deg either side of dead aft.
 	for s: float in [-1.0, 1.0]:
 		var r: Vector3 = bf(-cos(deg_to_rad(30.0)), 0.0, s * sin(deg_to_rad(30.0)))
-		SailMesh.ribbon(_cloth, PackedVector3Array([c, c + r * 0.3]), 0.02, Vector3.UP, VANE)
+		SailMesh.ribbon(
+			_cloth, PackedVector3Array([c, c + r * 0.3 * k]), 0.02 * k, Vector3.UP, WINDEX_FIN
+		)

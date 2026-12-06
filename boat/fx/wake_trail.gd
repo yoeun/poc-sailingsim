@@ -14,8 +14,16 @@ const WIDTH_PER_MPS: float = 0.35
 const SPREAD_MPS: float = 0.15
 const FULL_ALPHA_STW_MPS: float = 3.0
 const RIDE_M: float = 0.03
+const ACROSS: int = 4  # grid cells across the ribbon, each corner on the sea
 const TRANSOM_Z: float = 4.85  # boat local, aft of the CoG (HullMesh STATIONS)
 const NOISE_SIZE: int = 128
+## Foam at night (ticket 73, Yoeun): the foam is lit by the scene, but white foam under the
+## moon still stood out far brighter than the dark sea, so its albedo is also tinted down to
+## NIGHT_TINT as Celestial's light level falls from DAY_LEVEL to NIGHT_LEVEL (a faint moonlit
+## grey a little lighter than the water). The spray and the prop wash use the same tint.
+const NIGHT_TINT: float = 0.35
+const NIGHT_LEVEL: float = 0.04
+const DAY_LEVEL: float = 0.5
 
 var physics: BoatPhysics
 var boat: Node3D  # the interpolated boat visual; its transform gives the transom
@@ -39,6 +47,16 @@ func _ready() -> void:
 
 static func width_at_speed(stw_mps: float) -> float:
 	return BASE_WIDTH_M + WIDTH_PER_MPS * maxf(stw_mps, 0.0)
+
+
+## Albedo factor for foam at the light level now: 1 by day, NIGHT_TINT in the dark.
+static func night_tint() -> float:
+	var level: float = Celestial.main.light_level if Celestial.main != null else 1.0
+	return tint_at(level)
+
+
+static func tint_at(light_level: float) -> float:
+	return lerpf(NIGHT_TINT, 1.0, smoothstep(NIGHT_LEVEL, DAY_LEVEL, light_level))
 
 
 ## Shared foam material (wake and bow wave).
@@ -108,7 +126,13 @@ func _process(_delta: float) -> void:
 	if Clock.sim_time < _now:  # clock went back (snapshot restore)
 		clear()
 	advance(Clock.sim_time, transom, physics.stw)
+	update_tint()
 	_rebuild(transom)
+
+
+## Foam brightness for the light now (night_tint).
+func update_tint() -> void:
+	(material_override as ShaderMaterial).set_shader_parameter("tint", night_tint())
 
 
 ## Ribbon from the oldest point to the live transom (alpha of the newest point there).
@@ -131,7 +155,10 @@ func _rebuild(transom: Vector2) -> void:
 	widths.append(width_at_speed(physics.stw))
 	if pts.size() < 2:
 		return
-	_imesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	# A grid ACROSS cells wide: every vertex sits on the sea under it, so wave facets between
+	# the centre-line points no longer rise through the foam and chop it into chunks.
+	var rows: Array[PackedVector3Array] = []
+	var along_v := PackedFloat32Array()
 	var along: float = 0.0
 	for i in pts.size():
 		var a: Vector2 = pts[maxi(i - 1, 0)]
@@ -142,11 +169,28 @@ func _rebuild(transom: Vector2) -> void:
 		var side: Vector2 = Vector2(-tan.y, tan.x).normalized() * (widths[i] * 0.5)
 		if i > 0:
 			along += pts[i].distance_to(pts[i - 1])
-		var col := Color(1.0, 1.0, 1.0, alphas[i])
-		var y: float = Waves.height(pts[i]) + RIDE_M  # one sample per point keeps it cheap
-		for k: int in [0, 1]:
-			var q: Vector2 = pts[i] + side * (1.0 if k == 0 else -1.0)
-			_imesh.surface_set_color(col)
-			_imesh.surface_set_uv(Vector2(float(k), along))
-			_imesh.surface_add_vertex(Vector3(q.x, y, q.y))
+		along_v.append(along)
+		var row := PackedVector3Array()
+		for k in ACROSS + 1:
+			var q: Vector2 = pts[i] + side * (1.0 - 2.0 * float(k) / float(ACROSS))
+			row.append(Vector3(q.x, Waves.height(q) + RIDE_M, q.y))
+		rows.append(row)
+	_imesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in range(1, pts.size()):
+		for k in ACROSS:
+			var u0: float = float(k) / float(ACROSS)
+			var u1: float = float(k + 1) / float(ACROSS)
+			_vert(rows[i - 1][k], u0, along_v[i - 1], alphas[i - 1])
+			_vert(rows[i - 1][k + 1], u1, along_v[i - 1], alphas[i - 1])
+			_vert(rows[i][k + 1], u1, along_v[i], alphas[i])
+			_vert(rows[i - 1][k], u0, along_v[i - 1], alphas[i - 1])
+			_vert(rows[i][k + 1], u1, along_v[i], alphas[i])
+			_vert(rows[i][k], u0, along_v[i], alphas[i])
 	_imesh.surface_end()
+
+
+func _vert(p: Vector3, u: float, v: float, alpha: float) -> void:
+	_imesh.surface_set_color(Color(1.0, 1.0, 1.0, alpha))
+	_imesh.surface_set_normal(Vector3.UP)
+	_imesh.surface_set_uv(Vector2(u, v))
+	_imesh.surface_add_vertex(p)

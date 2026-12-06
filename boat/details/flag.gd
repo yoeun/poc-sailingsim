@@ -8,14 +8,16 @@ extends MeshInstance3D
 const BACKSTAY_TOP := Vector3(0.0, HullMesh.MAST_TOP_Y, HullMesh.MAST_Z)
 const BACKSTAY_FOOT := Vector3(0.0, 0.95, 4.8)
 const HOIST_Y: float = 3.2  # top of the hoist, m above the waterline
-const WIDTH_M: float = 0.6
-const HEIGHT_M: float = 0.4
-const COLS: int = 6
-const ROWS: int = 2
+const WIDTH_M: float = 0.75  # ticket 73: a little larger, to read from the chase camera
+const HEIGHT_M: float = 0.5
+const COLS: int = 12  # enough facets for the ripples to show (ticket 73)
+const ROWS: int = 6
 const HZ_BASE: float = 0.5
 const HZ_PER_MPS: float = 0.25
 const FULL_LIFT_AWS_MPS: float = 3.0
-const AMP_M: float = 0.1
+const AMP_M: float = 0.16  # ripple at the fly end, m, at FULL_AMP_AWS_MPS and over
+const MIN_AMP_SHARE: float = 0.7  # share of AMP_M in light air
+const FULL_AMP_AWS_MPS: float = 10.0
 const COLOR := Color(0.8, 0.1, 0.12)
 
 var physics: BoatPhysics
@@ -30,11 +32,12 @@ func _ready() -> void:
 	position = BACKSTAY_TOP.lerp(BACKSTAY_FOOT, t)
 	mesh = _build_mesh()
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	custom_aabb = AABB(Vector3(-0.7, -0.7, -0.2), Vector3(1.4, 1.4, 0.4))  # shader moves it
+	custom_aabb = AABB(Vector3(-0.9, -0.9, -0.3), Vector3(1.8, 1.8, 0.6))  # shader moves it
 	_mat = ShaderMaterial.new()
 	_mat.shader = load("res://shaders/flag.gdshader") as Shader
 	_mat.set_shader_parameter("flag_color", COLOR)
 	_mat.set_shader_parameter("flag_w", WIDTH_M)
+	_mat.set_shader_parameter("flag_h", HEIGHT_M)
 	_mat.set_shader_parameter("amp", AMP_M)
 	material_override = _mat
 
@@ -59,6 +62,12 @@ func _process(_delta: float) -> void:
 	rotation = Vector3(0.0, yaw_for(physics.awa), 0.0)
 	_mat.set_shader_parameter("phase", _phase)
 	_mat.set_shader_parameter("lift", clampf(physics.aws / FULL_LIFT_AWS_MPS, 0.0, 1.0))
+	_mat.set_shader_parameter("amp", amp_at(physics.aws))
+
+
+## Ripple amplitude at the fly end (m): stronger as the apparent wind builds (ticket 73).
+static func amp_at(aws_mps: float) -> float:
+	return AMP_M * lerpf(MIN_AMP_SHARE, 1.0, clampf(aws_mps / FULL_AMP_AWS_MPS, 0.0, 1.0))
 
 
 func _build_mesh() -> ArrayMesh:
