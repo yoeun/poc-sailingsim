@@ -23,6 +23,8 @@ const DAMAGE_PCT_PER_MPS: float = 10.0
 const _FACE_NORMALS: Array[Vector2] = [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]
 
 var outline: PackedVector2Array
+## Ticket 23: false inside a marina's breakwater in Cruise: contact still pushes, never damages.
+var damage_enabled: bool = true
 var in_contact: bool = false  # any point penetrating this sub-step
 var penetration: float = 0.0  # deepest penetration this sub-step, metres
 var episode_active: bool = false
@@ -330,7 +332,7 @@ func _report(speed: float) -> void:
 		Events.hull_contact.emit(speed, false, 0.0)
 		return
 	var dmg: float = 0.0
-	if speed > DAMAGE_MPS:
+	if speed > DAMAGE_MPS and damage_enabled:
 		var before: float = _physics.hull_damage
 		_physics.hull_damage = clampf(
 			before + (speed - DAMAGE_MPS) * DAMAGE_PCT_PER_MPS, 0.0, 100.0

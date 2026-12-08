@@ -82,6 +82,10 @@ var friction_limits: Array[Callable] = []
 ## once per sub-step after integration and before the position update (impacts, the land wall).
 var velocity_filters: Array[Callable] = []
 var hull_damage: float = 0.0  # 0..100 (tickets 19, 56, 65)
+## Ticket 23: true while automatic docking drives the boat along its curve or holds it at a
+## berth: step() integrates no forces (the visual heave, pitch and roll filters still follow
+## the water) and the docking sequence sets pos, heading, u and yaw_rate itself.
+var sleeping: bool = false
 ## Bilge water (ticket 56, HullState): kg added to the surge and sway inertia, and a factor on
 ## hull friction and residuary resistance. 0 and 1.0 with a dry bilge.
 var extra_mass_kg: float = 0.0
@@ -151,6 +155,10 @@ func step(dt: float) -> void:
 		return
 	var n: int = maxi(1, ceili(dt * cfg.substep_hz - 1e-9))
 	var h: float = dt / float(n)
+	if sleeping:
+		if visuals:
+			_step_visual(n, h)
+		return
 	var t_end: float = Waves.time
 	for k in n:
 		Waves.time = t_end - dt + float(k + 1) * h

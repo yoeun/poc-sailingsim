@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"docking"
+course = &"script"
+script_path = "res://tests/quality/scripts/docking.gd"
+requires_ticket = 23
+tickets = Array[int]([23])
+wind_kn = 12.0
+wind_from_deg = 75.0
+weather = &"sunny"
+duration_s = 2400.0
+rubric = Array[String](["Docking", "HUD", "Overall"])
+stills = Array[Dictionary]([{"name": "ring_approach", "camera": &"chase", "at": "r300", "settle_s": 10.0}, {"name": "ring_near", "camera": &"chase", "at": "r120", "settle_s": 6.0}, {"name": "docking_glide", "camera": &"chase", "at": "dock_start", "offset": 14.0, "settle_s": 10.0}, {"name": "docked_trade", "camera": &"chase", "at": "docked", "offset": 2.0, "settle_s": 6.0}, {"name": "docked_lines", "camera": &"bow", "at": "stayed", "offset": 8.0, "settle_s": 6.0}, {"name": "marina_gate_picker", "camera": &"chase", "at": "gate_picker", "offset": 2.0, "settle_s": 8.0}])
+clip_at = "dock_start"
+clip_s = 24.0
+clip_camera = &"chase"
+judge_notes = "The boat motors in (sails down) from 500 m off Palm Cay (a T-head dock) toward its dock zone and, entering it, docks as auto-sail does: a dashed gold ring on the water around the approach point with white floats and a 'Dock zone - enter below 3 kn' label (still ring_approach, 300 m out, where the flat ring is only beginning to fade in; ring_near 120 m out). Inside the zone the crew docks the boat automatically: sails away, engine on, a smooth glide onto the berth (clip from the start of the docking, still docking_glide 14 s in; the ring turns green and the banner reads 'Docking... B Cancel'). Docked: fenders on the berth side, bow and stern lines to the dock, and the 760 px trade screen shell open in the middle (still docked_trade; its only tab says trading arrives soon); docked_lines is the same berth with the screen closed, seen from 20 m ahead of the bow, to show the fenders and lines. Last still: stopped 70 m off Port Calder's breakwater gap, the dashed gold gate line across the gap and the berth picker 'Cargo quay - Fuel dock - Visitor slip' in the top-centre banner (marina_gate_picker)."

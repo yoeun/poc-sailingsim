@@ -307,13 +307,17 @@ func target() -> Dictionary:
 	return {"kind": &"mark", "id": id, "p": hovered["p"]}
 
 
-## A dock's approach point (30 m off the T-head along its heading).
+## A dock's approach point (30 m off the T-head along its heading); a marina dock's entrance
+## point, 60 m outside the breakwater gap (ticket 23: auto-sail stops there and the docking
+## sequence takes the boat through the gate).
 static func dock_target(id: StringName, fallback: Vector2) -> Vector2:
 	var r: RegionData = Seabed.region
 	if r == null:
 		return fallback
 	for d: DockData in r.docks:
 		if d.id == id:
+			if d.entrance_point != Vector2.INF:
+				return d.entrance_point
 			if d.approach_point != Vector2.ZERO:
 				return d.approach_point
 			var h: float = deg_to_rad(d.heading_deg)

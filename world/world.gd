@@ -7,7 +7,9 @@ extends Node3D
 ## 26: AudioDirector), the marine life (ticket 29: MarineLife, stepped in sim_step) and the hull
 ## leak and towing (ticket 56: HullState and Tow, ticked in sim_step after the physics) and the
 ## hull contact with docks, pilings and boats (ticket 65: HullContact, inside the physics) and
-## the region's navigation marks and lights (ticket 66: MarksLayer) and reef surf.
+## the region's navigation marks and lights (ticket 66: MarksLayer) and reef surf, and automatic
+## docking (ticket 23: DockingSequence with its dock zones, marina gates and mooring pickup,
+## ticked after the boat; the trade screen shell).
 
 const KN: float = 0.514444
 const START_WIND_FROM_DEG: float = 75.0  # open water (no region): trade wind from 075°
@@ -27,6 +29,7 @@ const TIDE_KEEL_M: float = 0.3  # skip time stops when the tide leaves less wate
 const ALARM_EVERY: int = 15  # sim steps between shallow alarm checks (4 a second)
 const FULL_CHART_SCENE := preload("res://ui/chart/full_chart.tscn")
 const TOW_PROMPT_SCENE := preload("res://ui/tow_prompt.tscn")
+const TRADE_SCREEN_SCENE := preload("res://ui/trade/trade_screen.tscn")
 
 ## The region to sail in (RegionIndex.path_for(id); ticket 51's new game sets it); default the
 ## index's first region, or the one the F2 menu or a --region=<id> argument chose
@@ -64,6 +67,8 @@ var audio: AudioDirector  # ticket 26: continuous layers, mix rules, one-shots o
 var marine_life: MarineLife  # ticket 29: fish schools, dolphins, turtles, mantas, sharks, whales
 var hull_state: HullState  # ticket 56: leak, bilge water, pumps
 var tow: Tow  # ticket 56: tow offers, the tow, the hurricane rescue
+var docking: DockingSequence  # ticket 23: docking, the docked state, moorings
+var trade_screen: TradeScreen  # ticket 23: opens when docked
 var _alarm_ticks: int = 0
 
 var _skip_start_kind: WeatherKind
@@ -139,6 +144,7 @@ func _ready() -> void:
 		func() -> String: return tr("SKIP_ONLY_ANCHORED")
 	)
 	_add_fade()
+	_add_docking()
 	_add_tow()
 	_add_audio()
 	if not FpsCounter.clean_render:
@@ -245,13 +251,19 @@ func sim_step(dt: float) -> void:
 	Waves.phase_anchor = _boat.physics.pos
 	Waves.update_sea_state(dt, sf.x, sf.y)
 	_boat.sim_step(dt)
-	hull_state.tick(dt, tow.is_docked())
+	docking.tick(dt)
+	hull_state.tick(dt, docking.state == DockingSequence.State.DOCKED)
 	tow.tick(dt)
 	marine_life.step(dt)
 	track.update(_boat.physics.pos)
 	_alarm_ticks += 1
 	if _alarm_ticks >= ALARM_EVERY:
 		_alarm_ticks = 0
+		# Ticket 23: silent while the crew docks, casts off or the boat lies docked.
+		shallow_alarm.docked = (
+			docking.state != DockingSequence.State.NONE
+			and (docking.state != DockingSequence.State.MOORED)
+		)
 		shallow_alarm.tick(_boat.physics)
 
 
@@ -263,10 +275,13 @@ func _on_towed(_dock_id: StringName, _cost: float, _free: bool) -> void:
 # --- skip time (ticket 14) ---
 
 
-## Skip time is offered while anchored with the anchor SET and not dragging (docked: ticket 23).
+## Skip time is offered while anchored with the anchor SET and not dragging, docked or on a
+## mooring (ticket 23).
 func can_skip() -> bool:
 	if skipping:
 		return false
+	if docking != null and docking.is_docked():
+		return true
 	var a: Anchor = _boat.anchor
 	return a != null and a.state == Anchor.State.SET and not a.dragging
 
@@ -412,6 +427,29 @@ func _add_marine_life() -> void:
 	marine_life.setup()
 
 
+## Ticket 23: the docking sequence (zones, gates, moorings) and the trade screen.
+func _add_docking() -> void:
+	trade_screen = TRADE_SCREEN_SCENE.instantiate() as TradeScreen
+	add_child(trade_screen)
+	docking = DockingSequence.new()
+	docking.name = "Docking"
+	docking.hull_contact = hull_contact
+	docking.trade_screen = trade_screen
+	add_child(docking)
+	var dl: Array[DockData] = []
+	var ml: Array[MarkData] = []
+	if region != null:
+		dl.assign(region.docks)
+		ml.assign(region.marks)
+	docking.setup(_boat, dl, ml)
+	_hud.docking = docking
+	trade_screen.closed.connect(
+		func(cast: bool) -> void:
+			if cast:
+				docking.cast_off()
+	)
+
+
 ## Ticket 56: the hull's bilge and the tow (after the fade rect, which the tow uses).
 func _add_tow() -> void:
 	hull_state = HullState.new(_boat.physics)
@@ -426,6 +464,7 @@ func _add_tow() -> void:
 	tow.pause_menu = _pause_menu
 	tow.prompt = prompt
 	tow.fade = _fade
+	tow.docking = docking
 	if region != null:
 		tow.docks.assign(region.docks)
 	add_child(tow)

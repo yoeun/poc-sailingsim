@@ -55,8 +55,13 @@ Knobs: FirstPersonRig.HELM_X (eye offset to windward, line of sight past the mas
 - (-) Reads like a real nautical chart: clean, continuous contour lines, readable soundings, land, reefs and depth bands clearly told apart, no clutter, island names legible.
 - (22) Where wind lines are drawn over an island, the arrows visibly shorten and swirl in its lee (downwind of it) and stay long and parallel in open water.
 
-## HUD (20)
+## HUD (20, 23)
+- (23) When the docking banner or the trade modal is in view: the banner sits top centre under the compass where the objective pill goes, with readable button chips; the trade modal (760 px) is centred and clears both HUD columns.
 - (-) The round depth chart sits at the bottom of the left column like the reference HUD: round, with a thin dark ring, a red N badge on the rim at north, the boat icon in the middle, and a legible depth number inside the bottom of the circle.
+
+## Docking (23)
+- (23) The docking glide looks smooth and boat-like (a steady motoring approach that slows onto the berth, no pops, jumps or spins); once docked the fenders hang on the berth side and the bow and stern lines run to the dock; the dock zone ring reads clearly on the water as a dashed gold circle with white floats (green while docking), and the marina gate is a dashed line across the breakwater gap.
+Knobs: data/docking_config.tres (glide_kn, slow_m, slow_kn, yaw_max_deg_s, ring_width_m, ring_dashes, path_width_m), BoatProps FENDER_* and LINE_W, shaders/dock_ring.gdshader edge softness.
 
 ## Islands (44, 66)
 - (66) A tropical atoll reads as an atoll: a ring of reef with white surf on its ocean side, a calm clear lagoon with coral showing through, sandy motus with palms and a deep pass; the marina town is busy and town-like (breakwater, pontoons full of boats, a freighter at the quay, colourful townhouses climbing from the waterfront, a church tower), in the approved PoC low-poly style.

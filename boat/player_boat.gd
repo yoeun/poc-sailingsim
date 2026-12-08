@@ -7,7 +7,9 @@ extends Node3D
 ## foam, AnchorVisual the rode, anchor, buoy and anchor ball, NavLights the navigation lights
 ## (ticket 30), WakeTrail, BowWave and Spray the water effects, Wheel and Flag the moving
 ## details and CockpitDetail the close-up cockpit (ticket 33). Its Autopilot (auto-sail) runs
-## first each tick and drives the others through their command APIs.
+## first each tick and drives the others through their command APIs. BoatProps holds the fenders
+## and dock lines; `docking` (ticket 23, World sets it) drives the boat kinematically around the
+## physics step while it docks, casts off or lies at a berth.
 
 const CONFIG_PATH := "res://data/boat_config.tres"
 const DEBUG_DEST_M: float = 1852.0  # F8 (debug builds): destination 1 nm upwind
@@ -18,6 +20,8 @@ var motor: Motor
 var anchor: Anchor
 var autopilot: Autopilot
 var nav_lights: NavLights
+var props: BoatProps  # ticket 23: fenders and dock lines
+var docking: DockingSequence  # ticket 23; null = no docking (open water tests)
 var heading: float = 0.0  # interpolated visual heading, rad (compass); read by CameraRig
 
 var _boom: Node3D
@@ -82,6 +86,9 @@ func _ready() -> void:
 	nav_lights.motor = motor
 	nav_lights.anchor = anchor
 	add_child(nav_lights)
+	props = BoatProps.new()
+	props.name = "BoatProps"
+	add_child(props)
 	_add_water_fx()
 	_cur = _snapshot()
 	_prev = _cur
@@ -112,7 +119,11 @@ func sim_step(delta: float) -> void:
 	controls.tick(delta)
 	motor.tick(delta)
 	anchor.tick(delta)
+	if docking != null:
+		docking.pre_physics(delta)
 	physics.step(delta)
+	if docking != null:
+		docking.post_physics(delta)
 	_prev = _cur
 	_cur = _snapshot()
 

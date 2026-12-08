@@ -6,8 +6,8 @@ extends Node
 ## condition episode. A hurricane catching the boat away from a dock brings a free tow.
 ## Child of World; World.sim_step calls tick after the physics.
 ##
-## Until docking exists (ticket 23) a towed boat is held at its berth (docked) until the player
-## starts the engine or sets a sail, which casts off (Events.cast_off).
+## A towed boat lies docked at the dock's first berth (DockingSequence.dock_now, ticket 23) until
+## the player casts off.
 
 signal offered(reason: StringName)
 
@@ -34,6 +34,7 @@ var pause_menu: PauseMenu
 var prompt: TowPrompt
 var fade: ColorRect  # World's fade rect; null = tow at once (tests)
 var docks: Array[DockData] = []  # empty: Seabed.region's docks
+var docking: DockingSequence  # ticket 23: owns the docked state; null = Events only (tests)
 var dismasted: bool = false  # ticket 60's rigging failure sets it
 var docked_id: StringName = &""  # the dock the boat is held at, &"" = not docked
 var towing: bool = false
@@ -41,8 +42,6 @@ var towing: bool = false
 var _calm_t: float = 0.0
 var _shown: Dictionary = {}  # trigger -> true while its episode's prompt has been shown
 var _rescue_pending: bool = false
-var _berth_pos: Vector2
-var _berth_heading: float = 0.0
 var _weather: Weather
 var _last_cost: float = 0.0
 
@@ -77,6 +76,8 @@ func watch_weather(w: Weather) -> void:
 
 
 func is_docked() -> bool:
+	if docking != null:
+		return docking.is_docked()
 	return docked_id != &""
 
 
@@ -152,7 +153,7 @@ func do_tow(free: bool = false) -> void:
 	)
 
 
-## Called by World.sim_step after the physics: holds a docked boat, watches the conditions.
+## Called by World.sim_step after the physics: watches the conditions.
 func tick(dt: float) -> void:
 	if _rescue_pending:
 		_rescue_pending = false
@@ -160,7 +161,6 @@ func tick(dt: float) -> void:
 			do_tow(true)
 			return
 	if is_docked():
-		_hold()
 		return
 	_tick_calm(dt)
 	_auto_offer()
@@ -222,9 +222,10 @@ func _place(dock: DockData, free: bool) -> void:
 	if grounding != null:
 		grounding.reset()
 	boat.snap_visual()
-	_berth_pos = p.pos
-	_berth_heading = p.heading
-	Events.docked.emit(dock.id)
+	if docking != null:
+		docking.dock_now(dock, 0)  # emits Events.docked
+	else:
+		Events.docked.emit(dock.id)
 	Clock.skip_game_seconds((d / TOW_SPEED_MPS) * Clock.day_rate)
 	if not free:
 		Events.charge.emit(cost, &"tow")
@@ -275,19 +276,6 @@ func _announce(dock: DockData, free: bool) -> void:
 		Events.message.emit(tr("MSG_TOW_RESCUE"), &"info")
 	else:
 		Events.message.emit(tr("MSG_TOWED") % [dock_name(dock), roundi(_last_cost)], &"info")
-
-
-## Keeps a docked boat at its berth; the engine starting or a sail going up casts off.
-func _hold() -> void:
-	var p: BoatPhysics = boat.physics
-	if boat.motor.state != Motor.State.OFF or p.main_hoist > 0.0 or p.jib_furl > 0.0:
-		Events.cast_off.emit()
-		return
-	p.pos = _berth_pos
-	p.heading = _berth_heading
-	p.u = 0.0
-	p.v = 0.0
-	p.yaw_rate = 0.0
 
 
 func _no_fuel_calm() -> bool:

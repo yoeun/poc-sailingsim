@@ -75,6 +75,7 @@ var motor: Motor
 var anchor: Anchor
 
 var enabled: bool = false  # L3 / P
+var paused_by_sequence: bool = false  # ticket 23: automatic docking owns the boat; no tick
 var assist_helm: bool = true
 var assist_trim: bool = true
 var assist_reef: bool = true  # reefing, furling, hoisting
@@ -229,7 +230,7 @@ func is_hand(task: StringName) -> bool:
 
 
 func tick(dt: float) -> void:
-	if physics == null or dt <= 0.0:
+	if physics == null or dt <= 0.0 or paused_by_sequence:
 		return
 	_dt = dt
 	if enabled and Game.mode != &"cruise":

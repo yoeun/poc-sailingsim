@@ -73,7 +73,7 @@ const SAILING_ROUTES: Dictionary = {
 ## Per-context overrides of SAILING_ROUTES; [] = ignored. Actions not listed keep their Sailing
 ## meaning, except in EXCLUSIVE contexts where they are ignored.
 const CONTEXT_ROUTES: Dictionary = {
-	Context.DOCK_PROMPT: {&"engine": [&"dock"]},
+	Context.DOCK_PROMPT: {&"engine": [&"dock", &"dock_hold"]},  # hold: cast off (ticket 23)
 	Context.MARINA_APPROACH: {&"anchor": [&"prev_berth"], &"helm_lock": [&"next_berth"]},
 	Context.AUTOMATED:
 	{

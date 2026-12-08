@@ -205,17 +205,24 @@ func test_tow_skip_doubles_at_day_rate_24() -> void:
 	assert_almost_eq(Clock.game_time - game, 34562.0, 2.0)
 
 
-func test_docked_boat_is_held_until_cast_off() -> void:
+func test_docked_boat_lies_at_the_berth_until_cast_off() -> void:
 	_boat.physics.pos = Vector2(BERTH.x, BERTH.z + 500.0)
 	_tow.do_tow()
-	_boat.physics.u = 1.0
+	var seq: DockingSequence = _world.get("docking")
+	assert_eq(seq.state, DockingSequence.State.DOCKED, "ticket 23 owns the docked state")
+	assert_true(_boat.physics.sleeping)
+	Clock.paused = false
 	_boat.physics.pos += Vector2(5.0, 0.0)
-	_tow.tick(1.0 / 60.0)
+	_world.call("sim_step", 1.0 / 60.0)
 	assert_almost_eq(_boat.physics.pos.x, BERTH.x, 1e-3, "held at the berth")
 	assert_eq(_boat.physics.u, 0.0)
-	_boat.physics.main_hoist = 0.1  # a sail going up casts off
-	_tow.tick(1.0 / 60.0)
-	assert_false(_tow.is_docked())
+	_boat.physics.main_hoist = 0.1  # a sail no longer casts off (ticket 56's stopgap)
+	_world.call("sim_step", 1.0 / 60.0)
+	assert_true(_tow.is_docked())
+	(_world.get("trade_screen") as TradeScreen).close()
+	seq.cast_off()
+	Clock.paused = true
+	assert_false(_tow.is_docked(), "casting off")
 
 
 func test_hull_drains_at_the_dock() -> void:
@@ -249,14 +256,13 @@ func test_hurricane_rescue_while_anchored() -> void:
 
 
 func test_hurricane_while_docked_does_nothing() -> void:
-	_boat.physics.pos = Vector2(BERTH.x, BERTH.z + 1852.0)
-	Events.docked.emit(&"test_dock")
+	(_world.get("docking") as DockingSequence).dock_now(_dock, 0)
 	_events.clear()
 	var w: Weather = _world.get("weather")
 	w.hurricane_arrived.emit()
 	_tow.tick(1.0 / 60.0)
 	assert_eq(_has(&"towed"), [])
-	assert_eq(_boat.physics.pos, Vector2(BERTH.x, BERTH.z + 1852.0))
+	assert_eq(_boat.physics.pos, Vector2(BERTH.x, BERTH.z))
 
 
 func test_tow_from_the_prompt() -> void:

@@ -63,6 +63,7 @@ var _jib_luff_t: float = 0.0
 var _main_over_t: float = 0.0
 var _jib_over_t: float = 0.0
 var _heel_shown: bool = false
+var _lower_mps: float = 0.0  # > 0: cmd_lower_main's halyard speed for this lowering
 
 
 func _ready() -> void:
@@ -134,6 +135,26 @@ func cmd_hoist_or_drop() -> void:
 			_set_state(MainState.LOWERING)
 		else:
 			_msg("HINT_REEF_TWICE", &"info")
+
+
+## Ticket 23 (automatic docking): roll the jib away completely.
+func cmd_furl_all() -> void:
+	_player_furl = false
+	_furl_pressed = false
+	_furl_target = 0.0
+
+
+## Ticket 23: lower the main from any reef (a reef change in progress is dropped) at speed_mps
+## of halyard (0 = the configured hoist speed).
+func cmd_lower_main(speed_mps: float = 0.0) -> void:
+	if main_state == MainState.DOWN or main_state == MainState.LOWERING:
+		return
+	if main_state == MainState.REEFING:
+		reef_queue = 0
+		_sheet_eased = false
+		_sheet_return_rate = 0.0
+	_lower_mps = speed_mps
+	_set_state(MainState.LOWERING)
 
 
 func cmd_jib_hold_backed(active: bool) -> void:
@@ -210,8 +231,10 @@ func _tick_main(dt: float) -> void:
 				_set_state(MainState.UP)
 				_msg("MSG_MAIN_UP", &"info")
 		MainState.LOWERING:
-			main_hoist = maxf(0.0, main_hoist - hoist_rate * dt)
+			var rate: float = _lower_mps / cfg.main_luff_m if _lower_mps > 0.0 else hoist_rate
+			main_hoist = maxf(0.0, main_hoist - rate * dt)
 			if main_hoist <= 0.0:
+				_lower_mps = 0.0
 				_set_state(MainState.DOWN)
 				_msg("MSG_MAIN_DOWN", &"info")
 		MainState.REEFING:

@@ -19,15 +19,27 @@ const HOLD_TARGETS: Dictionary = {
 	&"anchor_hold": &"anchor",
 	&"chart_open": &"compass",
 	&"systems_overlay": &"mode_chip",
+	&"dock_hold": &"docking",
 }
-const TOP_STRIP: Array[StringName] = [&"compass", &"mode_chip", &"events", &"shelter", &"objective"]
+const TOP_STRIP: Array[StringName] = [
+	&"compass", &"mode_chip", &"events", &"shelter", &"objective", &"docking"
+]
 ## Boxes that stay over the full chart (ticket 21): the top strip and the top-right pills.
 const CHART_KEEP: Array[StringName] = [
-	&"compass", &"mode_chip", &"events", &"shelter", &"objective", &"clock", &"weather", &"gust"
+	&"compass",
+	&"mode_chip",
+	&"events",
+	&"shelter",
+	&"objective",
+	&"docking",
+	&"clock",
+	&"weather",
+	&"gust",
 ]
 const LOOK_INDICATOR := preload("res://ui/hud/look_indicator.tscn")
 const DEPTH_CHART := preload("res://ui/hud/depth_chart.tscn")
 const OBJECTIVE_PILL := preload("res://ui/hud/objective_pill.tscn")
+const DOCKING_BANNER := preload("res://ui/hud/docking_banner.tscn")
 
 var boat: Node  # PlayerBoat (physics, controls, motor, anchor, autopilot)
 var rig: CameraRig  # for boat-up / north-up; null = boat-up
@@ -61,6 +73,8 @@ var gust_pill: GustPill
 var depth_chart: DepthChart  # ticket 20, in slot_depth_chart
 var tide_widget: TideWidget  # ticket 39, under the depth chart (not in _boxes)
 var objective_pill: ObjectivePill  # ticket 21, in slot_objective
+var docking_banner: DockingBanner  # ticket 23, in slot_objective
+var docking: DockingSequence  # ticket 23 (World sets it); null = no docking banner
 ## Ticket 20: World's shallow-water alarms and track (the depth chart shows them).
 var shallow_alarm: ShallowAlarm:
 	set(v):
@@ -108,6 +122,7 @@ func _ready() -> void:
 		&"objective", OBJECTIVE_PILL.instantiate() as ObjectivePill, slot_objective
 	)
 	shelter_banner = _add(&"shelter", ShelterBanner.new(), slot_objective)
+	docking_banner = _add(&"docking", DOCKING_BANNER.instantiate() as DockingBanner, slot_objective)
 	gust_pill = _add(&"gust", GustPill.new(), slot_gust)
 	look_indicator = LOOK_INDICATOR.instantiate() as LookIndicator
 	look_indicator.hud = self
@@ -327,7 +342,13 @@ func _update() -> void:
 	compass.visible = has_boat and show_compass
 	weather_pill.visible = has_boat and Weather.main != null
 	shelter_banner.visible = has_boat and shelter_banner.wanted()
-	objective_pill.visible = has_boat and objective_pill.wanted() and not shelter_banner.visible
+	docking_banner.visible = has_boat and docking_banner.wanted() and not shelter_banner.visible
+	objective_pill.visible = (
+		has_boat
+		and objective_pill.wanted()
+		and not shelter_banner.visible
+		and not docking_banner.visible
+	)
 	gust_pill.visible = has_boat and gust_pill.shown
 	depth_chart.visible = has_boat and not chart_open
 	tide_widget.visible = depth_chart.visible and TideWidget.wanted()

@@ -40,3 +40,6 @@ tests/test_region_format.gd  ^(data/regions/|data/text/en\.csv$|world/wildlife/s
 tests/test_region.gd         ^data/regions/
 tests/test_seabed_real.gd    ^data/regions/
 tests/test_marks.gd          ^(world/marks/|data/marks_config\.tres$)
+tests/test_docking.gd        ^(world/docking/|ui/trade/|ui/hud/docking_banner|boat/boat_props\.gd$|shaders/dock_ring|data/docking_config\.tres$)
+tests/test_marina_gate.gd    ^(world/docking/|world/island/(marina_builder|shapes)\.gd$|data/docking_config\.tres$)
+tests/test_mooring.gd        ^(world/docking/|world/marks/|data/docking_config\.tres$)

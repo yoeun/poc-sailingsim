@@ -872,6 +872,17 @@ def m_wildlife_ms(runs: dict, sc: str) -> float | None:
     return float(r.info["wildlife_ms_max"])
 
 
+def _info_metric(key: str):
+    """A number the scenario script put in its JSON result (ticket 23: dock_smoke)."""
+    def fn(runs: dict, sc: str) -> float | None:
+        r = runs.get(sc)
+        if r is None or key not in r.info or r.info[key] is None:
+            return None
+        v = float(r.info[key])
+        return None if v < 0 else v
+    return fn
+
+
 def m_not_yet(runs: dict, sc: str) -> float | None:
     """Metrics whose scenario needs a later ticket: that ticket implements them."""
     return None
@@ -913,6 +924,10 @@ METRICS = {
     "lee_tws": m_lee_tws,
     "lee_stw": m_lee_stw,
     "wildlife_ms": m_wildlife_ms,
+    "docks_completed": _info_metric("docks_completed"),
+    "dock_time": _info_metric("dock_time_s"),
+    "marina_dock_time": _info_metric("marina_dock_time_s"),
+    "hull_contact_events": _info_metric("hull_contact_events"),
     **{k: _sky_metric(k) for k in SKY_STILLS},
 }
 
