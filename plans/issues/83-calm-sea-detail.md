@@ -8,7 +8,7 @@ From the water and horizon art pass (72, `## Blocked again`, 2026-12-07): in fla
 
 ## 2. Depends on
 
-- 02 (ocean), 72 (filtered normals, haze, tone noise; merged).
+- 02 (ocean). 72 is `blocked` but its filtered normals, haze and tone noise are merged, so it is not a dependency.
 
 ## 3. Files
 

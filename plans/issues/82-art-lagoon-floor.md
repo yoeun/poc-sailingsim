@@ -8,7 +8,7 @@ From the water and horizon art pass (72, `## Blocked again`, 2026-12-07): the ju
 
 ## 2. Depends on
 
-- 54 (region file, depth and bottom maps, `SeabedMesh`), 72 (sea floor shader patches and caustics, merged). Both merged.
+- 54 (region file, depth and bottom maps, `SeabedMesh`). 72 is `blocked` but its sea floor patches and caustics are merged, so it is not a dependency.
 
 ## 3. Files
 
