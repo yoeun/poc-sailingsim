@@ -70,6 +70,7 @@ var _tacks: Array[Dictionary] = []  # {lap, leg, t}
 var _jibes: Array[Dictionary] = []
 var _crash_jibes: int = 0
 var _groundings: int = 0  # Events.grounded emissions (ticket 19): any one fails the run
+var _contacts: int = 0  # Events.hull_contact emissions (ticket 65): any one fails the run
 var _irons_t: float = 0.0
 var _irons_total: float = 0.0
 var _heel_t: float = 0.0
@@ -176,6 +177,7 @@ func run(parent: Node) -> bool:
 	Events.jibed.connect(_on_jibed)
 	Events.crash_jibe.connect(_on_crash_jibe)
 	Events.grounded.connect(_on_grounded)
+	Events.hull_contact.connect(_on_hull_contact)
 	_lap_start_t = Clock.sim_time
 	_leg_start_t = Clock.sim_time
 	_prev_t = Clock.sim_time
@@ -187,6 +189,7 @@ func run(parent: Node) -> bool:
 	Events.jibed.disconnect(_on_jibed)
 	Events.crash_jibe.disconnect(_on_crash_jibe)
 	Events.grounded.disconnect(_on_grounded)
+	Events.hull_contact.disconnect(_on_hull_contact)
 	if _telemetry != null:
 		_telemetry.close()
 	if not _done and not _abort and scenario.duration_s <= 0.0:
@@ -289,6 +292,8 @@ func _check_state(t: float, dt: float, p: BoatPhysics) -> String:
 		reason = "in irons for over %.0f s" % IRONS_MAX_S
 	elif _groundings > 0:
 		reason = "grounded at (%.0f, %.0f)" % [p.pos.x, p.pos.y]
+	elif _contacts > 0:
+		reason = "hull contact at (%.0f, %.0f)" % [p.pos.x, p.pos.y]
 	return reason if reason == "" else "%s at t=%.1f s" % [reason, t]
 
 
@@ -401,6 +406,11 @@ func _on_crash_jibe() -> void:
 func _on_grounded(_severity: float) -> void:
 	if not _run_b:
 		_groundings += 1
+
+
+func _on_hull_contact(_speed: float, _hard: bool, _damage: float) -> void:
+	if not _run_b:
+		_contacts += 1
 
 
 func _event_at() -> Dictionary:

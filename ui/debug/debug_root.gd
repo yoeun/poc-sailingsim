@@ -3,7 +3,8 @@ extends CanvasLayer
 ## Debug builds only (ticket 67): created by world.gd when Game.debug_build is true. Holds the
 ## F3 performance overlay (PerfPanel), the F4 time editor (TimePanel), the F5 physics editor
 ## (PhysicsPanel) and the F2 debug menu (DebugMenu); T jumps to the next of 06:00, 09:00,
-## 12:00, 17:30, 21:00; registers the pause menu's Debug weather (90) and Debug time (95)
+## 12:00, 17:30, 21:00; F3 also draws the hull contact shapes and outline (ticket 65);
+## registers the pause menu's Debug weather (90) and Debug time (95)
 ## pages. While a field in here has focus the InputRouter context is MENUS (no boat input);
 ## the clocks keep running.
 
@@ -17,6 +18,7 @@ var perf: PerfPanel
 var time_panel: TimePanel
 var physics_panel: PhysicsPanel
 var menu: DebugMenu
+var contact_draw: ContactDebugDraw  # F3 also shows the hull contact shapes (ticket 65)
 
 var _menus_held: bool = false
 
@@ -45,6 +47,12 @@ func _ready() -> void:
 	menu.world = world
 	menu.visible = false
 	root.add_child(menu)
+	contact_draw = ContactDebugDraw.new()
+	contact_draw.name = "ContactDraw"
+	var boat: PlayerBoat = _boat()
+	contact_draw.physics = boat.physics if boat != null else null
+	contact_draw.hull = world.get("hull_contact") as HullContact if world != null else null
+	add_child(contact_draw)
 	PauseMenu.register_item(
 		&"debug_weather", "DEBUG_WEATHER", ORDER_DEBUG_WEATHER, open_weather_page
 	)
@@ -61,6 +69,7 @@ func _exit_tree() -> void:
 
 func toggle_perf() -> void:
 	perf.visible = not perf.visible
+	contact_draw.visible = perf.visible
 
 
 ## F4 and F5 share the right side: opening one closes the other.
@@ -82,6 +91,7 @@ func toggle_menu() -> void:
 ## Hides every panel and the menu (clean renders).
 func hide_all() -> void:
 	perf.visible = false
+	contact_draw.visible = false
 	_show_side(time_panel, false)
 	_show_side(physics_panel, false)
 	menu.close()

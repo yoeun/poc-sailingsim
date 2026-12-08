@@ -10,6 +10,8 @@ const HEAD_LEN: float = 16.0  # along the shore
 const HEAD_D: float = 4.0  # across, shore to sea
 const PILING_STEP: float = 4.0
 const PILING_W: float = 0.3
+const PILING_R: float = 0.15  # contact circle of a piling (ticket 65)
+const PIER_OVERLAP_M: float = 0.5  # the pier's contact box reaches this far into the T-head
 const CLEAT_STEP: float = 4.0
 const BERTH_OFF: float = 2.2  # berth centreline from the T-head edge
 const BOAT_LEN: float = 9.75  # design boat (32 ft sloop)
@@ -85,6 +87,54 @@ func berths() -> Array[Transform3D]:
 
 func approach_point() -> Vector3:
 	return Vector3(head_center.x, 0.0, head_center.z) + dir * APPROACH_M
+
+
+## Hull contact shapes (ticket 65), island-local at sea level: one box under the pier deck
+## (reaching 0.5 m into the T-head so its inner end face is never the nearest), one under the
+## T-head, and a circle for every piling.
+func contact_shapes() -> Array[ContactShape]:
+	var b: Basis = basis()
+	var out: Array[ContactShape] = []
+	var length: float = start.distance_to(end)
+	var pier_mid: Vector3 = start.lerp(end + dir * PIER_OVERLAP_M, 0.5)
+	out.append(
+		ContactShape.box(
+			Transform3D(b, Vector3(pier_mid.x, 0.0, pier_mid.z)),
+			Vector2((length + PIER_OVERLAP_M) * 0.5, PIER_W * 0.5),
+			DECK_Y
+		)
+	)
+	out.append(
+		ContactShape.box(
+			Transform3D(b, Vector3(head_center.x, 0.0, head_center.z)),
+			Vector2(HEAD_D * 0.5, HEAD_LEN * 0.5),
+			DECK_Y
+		)
+	)
+	for p: Vector4 in piling_spots():
+		out.append(ContactShape.circle(Vector3(p.x, 0.0, p.z), PILING_R, p.w))
+	return out
+
+
+## Every piling: Vector4(x, y, z, top height above sea level), island-local.
+func piling_spots() -> Array[Vector4]:
+	var out: Array[Vector4] = []
+	var length: float = start.distance_to(end)
+	var t: float = 0.0
+	while t <= length + 0.01:
+		for s: float in [-1.0, 1.0]:
+			var p: Vector3 = start + dir * t + side * s * (PIER_W * 0.5 + 0.1)
+			out.append(Vector4(p.x, 0.0, p.z, DECK_Y - 0.05))
+		t += PILING_STEP
+	var k: float = -HEAD_LEN * 0.5
+	while k <= HEAD_LEN * 0.5 + 0.01:
+		var sea: Vector3 = end + dir * (HEAD_D + 0.1) + side * k
+		out.append(Vector4(sea.x, 0.0, sea.z, DECK_Y + 0.85))
+		if absf(k) > PIER_W * 0.5 + 0.3:
+			var shore: Vector3 = end - dir * 0.1 + side * k
+			out.append(Vector4(shore.x, 0.0, shore.z, DECK_Y + 0.85))
+		k += PILING_STEP
+	return out
 
 
 ## Detailed dock mesh. `height_fn(p: Vector2) -> float` is the island's local ground height;

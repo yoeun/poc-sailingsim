@@ -187,6 +187,8 @@ UI_NO,No
 HINT_SELECT_BACK,{accept} Select   ·   {cancel} Back
 MSG_GROUND_SOFT,Touched bottom (%s)
 MSG_GROUND_HARD,Hard aground on %s! Hull damage %d%%
+MSG_BUMP,Bump!
+MSG_BUMP_HARD,Hard bump! Hull damage %d%%
 BOTTOM_SAND,sand
 BOTTOM_MUD,mud
 BOTTOM_CORAL,coral

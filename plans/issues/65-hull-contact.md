@@ -88,5 +88,19 @@ None of section 36's targets; contact feel is judged in the docking tickets (23,
 
 ## 10. Done when
 
-- [ ] Tests pass; in play the boat bumps and rides off docks and pilings with the right messages.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#65 Hull contact layer".
+- [x] Tests pass; in play the boat bumps and rides off docks and pilings with the right messages.
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#65 Hull contact layer".
+
+## Build notes (what differs from the text above, and why)
+
+- **Sample points:** fixed shapes (boxes) test the 12 outline points plus 7 more along each edge (96 points, `HullContact.SAMPLES_PER_EDGE`). With only the 12 vertices a broadside drift at 0.2 m/s sinks 0.057 m into the dock (one point carries the boat), over the test's 0.05 m. Moving boats use the 12 vertices.
+- **Held contact directions:** a point that enters a box stays tied to the face it came in through; a piling or box corner inside the hull keeps the push direction it had at first touch (measured with the hull's support line). Without this, a deep point jumps to the far face of a thin box, and a piling in the narrow bow slides the boat past it. A 1 m/s bow-on hit sinks the piling about 0.35 m into the bow outline: that comes from the spec's spring (60,000 N/m).
+- **Box corners and pilings against the hull polygon:** besides outline points inside boxes, box corners and piling circles are tested against the hull polygon, so a piling or a dock corner between two outline points still pushes.
+- **Dock shapes:** one box under the whole pier deck and one under the whole T-head, instead of 0.6 m boxes along each edge. A thin edge box let deep points (1 m/s gives about 0.35 m) cross to its far face. The pier box reaches 0.5 m into the T-head so its inner end face is never the nearest one. Pilings are circles of r 0.15 m. A boat at either berth lies 0.17 m off the nearest piling and touches nothing (tested).
+- **Only shapes that exist today get contact:** the T-dock (all regions use `DockBuilder`) and moored boats (3 × 9 m floating boxes). Pontoons, slip fingers, breakwaters, the cargo quay and the freighter do not exist yet. Ticket 66, which builds them, must add `ContactShape.box(...)` nodes the same way (`floats = true` for pontoons). Floating ice in Glacier Inlet has no contact.
+- **Tide:** a fixed shape only touches while `base_y + top_height_m > Waves.tide_m`. The T-dock deck is at 1.3 m, and the northwest tide reaches about +2.2 m at springs, so the deck boxes drop out at the top of a big tide. The deck mesh is under water then too: that is a deck-height problem for the docks or tides tickets, not something this ticket handles. The T-head pilings (top 2.15 m) stay solid.
+- **Two boats head-on:** two pointed bows meeting dead-on glance off each other instead of stopping. They are pushed apart sideways, slowed from 0.5 m/s, and slide past clear. The test checks that and that the forces are equal and opposite on every sub-step.
+- **Moving boats** (`ContactWorld.moving`, for AI traffic, ticket 36): objects with `pos`, `heading`, `vel`, `outline`, `mass`, optionally `yaw_rate`. They receive their reaction through an optional `add_contact_force(force: Vector2, at: Vector2)` (world, N), which they integrate with their own mass.
+- **Messages:** "Bump!" (warning) for a hard touch, and "Hard bump! Hull damage N%" (alarm, N = the total hull damage, as grounding does) above 0.5 m/s. In Learn there is no message, only the event. Damage goes into `physics.hull_damage`, which `HullState` (56) leaks from.
+- **Fail rule:** the triangle runs fail on any `Events.hull_contact`. No smoke scene exists yet.
+- The wall-clock query test puts `test_hull_contact` in check.sh's solo shard. The query takes about 0.0015 ms with 200 shapes.

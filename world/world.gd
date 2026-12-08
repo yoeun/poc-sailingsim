@@ -5,7 +5,8 @@ extends Node3D
 ## the region (ticket 54): islands, sea floor, depth and shelter maps, and runs skip time (ticket
 ## 14: pause menu > Skip time while anchored), the full chart (ticket 21), the sound (ticket
 ## 26: AudioDirector), the marine life (ticket 29: MarineLife, stepped in sim_step) and the hull
-## leak and towing (ticket 56: HullState and Tow, ticked in sim_step after the physics).
+## leak and towing (ticket 56: HullState and Tow, ticked in sim_step after the physics) and the
+## hull contact with docks, pilings and boats (ticket 65: HullContact, inside the physics).
 
 const KN: float = 0.514444
 const START_WIND_FROM_DEG: float = 75.0  # open water (no region): trade wind from 075°
@@ -37,6 +38,7 @@ var region: RegionData  # null in open water
 var islands: Array[Island] = []
 var seabed_mesh: SeabedMesh
 var grounding: Grounding  # the boat's ground contact; runs inside physics.step (ticket 19)
+var hull_contact: HullContact  # docks, pilings and boats (ticket 65); inside physics.step
 var weather: Weather  # ticket 13; also Weather.main
 var celestial: Celestial  # ticket 14: sun and moon; also Celestial.main
 var sky: SkyController  # ticket 15: sky shader and clouds; also SkyController.main
@@ -95,6 +97,8 @@ func _ready() -> void:
 	Waves.reset_phase()
 	_load_region()
 	grounding = Grounding.new(_boat.physics, load(Grounding.CONFIG_PATH) as GroundingConfig)
+	hull_contact = HullContact.new(_boat.physics)
+	Events.towed.connect(_on_towed)
 	if region != null:
 		from_deg = region.prevailing_from_deg
 	Wind.main = Wind.new(
@@ -143,6 +147,8 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	PauseMenu.unregister_item(&"skip_time")
+	if Events.towed.is_connected(_on_towed):
+		Events.towed.disconnect(_on_towed)
 	if region != null:
 		RegionLoader.clear()  # the next World (or test) starts from a clean Seabed
 
@@ -241,6 +247,11 @@ func sim_step(dt: float) -> void:
 	if _alarm_ticks >= ALARM_EVERY:
 		_alarm_ticks = 0
 		shallow_alarm.tick(_boat.physics)
+
+
+## A tow placed the boat at a berth: the contact episode it was in is over.
+func _on_towed(_dock_id: StringName, _cost: float, _free: bool) -> void:
+	hull_contact.reset()
 
 
 # --- skip time (ticket 14) ---

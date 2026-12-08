@@ -52,6 +52,8 @@ const ROCK_VARIANTS: int = 3
 
 const MOOR_MIN_M: float = 40.0
 const MOOR_MAX_M: float = 80.0
+const MOORED_HALF := Vector2(1.5, 4.5)  # contact box of a moored boat: 3 m beam, 9 m long
+const MOORED_TOP_M: float = 1.0
 
 const C_SAND := Color("#e6d8a8")
 const C_SAND_WET := Color(0.80, 0.74, 0.56)
@@ -511,6 +513,9 @@ func _build_dock(rng: RandomNumberGenerator, simple: SurfaceTool) -> void:
 	am.position = _dock.approach_point()
 	_adopt(am, "Approach")
 	_docks.append(dd)
+	var shapes: Array[ContactShape] = _dock.contact_shapes()
+	for i: int in shapes.size():
+		_adopt(shapes[i], "DockContact%d" % i)
 
 
 ## A spot along the shore: `side_m` metres along the beach from the pier (+ = dock side),
@@ -607,6 +612,10 @@ func _build_moorings(rng: RandomNumberGenerator) -> void:
 		var bb := Basis(Vector3.UP, heading)
 		boat.transform = Transform3D(bb, p + bb * Vector3(0, 0, 8.0))  # lying back from the buoy
 		_adopt(boat, "MooredBoat%d" % placed.size(), 0.0, LOD_IMPOSTOR_M)
+		var hull := ContactShape.box(
+			Transform3D(bb, boat.position), MOORED_HALF, MOORED_TOP_M, true
+		)
+		_adopt(hull, "MooredContact%d" % placed.size())  # ticket 65: a 3 × 9 m box
 		_moored.append(buoy)
 		_moored.append(boat)
 
