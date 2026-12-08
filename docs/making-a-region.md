@@ -56,8 +56,10 @@ default (the game, tests and bake tools use it when given no id).
    EXR maps are imported as Image resources, because exported builds have no EXR reader.
 6. Review the chart (F2 debug menu, "Save chart base PNG") and a `region_tour`-style quality
    scenario for the new region (sail its harbours, a top-down still over a reef or patch).
-7. To sail in it before the new game screen (ticket 51) exists: F2 debug menu, "Sail in region:
-   <name>", or run the game with `-- --region=<id>` (`RegionIndex.play_path()`).
+7. To sail in it: the main menu's Cruise > New game region picker (once it is in the index, step
+   8), the F2 debug menu "Sail in region: <name>", or `-- --region=<id>` (skips the menu and
+   starts the World there, `RegionIndex.play_path()`; an F2 pick also preselects the picker). Set the
+   region's `start_dock_id` to the dock a new game starts at (ticket 51).
 8. Add the region to `data/regions/index.tres` (`id`, `name_key`, `description_key`,
    `unlocked`) and its name and one-line description to `data/text/en.csv`. The new game
    picker (`RegionPicker`) and the loading screen read them from there.

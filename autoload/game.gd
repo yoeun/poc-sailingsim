@@ -18,6 +18,17 @@ var debug_build: bool = OS.is_debug_build()
 ## Ticket 25: a save (SaveGame.read) for the next World to load; World._ready restores it and
 ## clears this. The main menu (51) and the slots (53) set it, then change to the World scene.
 var pending_load: Dictionary = {}
+## Ticket 51: the New game screen's choices for the next World (World._enter_tree and _ready
+## apply them, then clear this): { "start_hour": float, "seed_text": String, "region": StringName
+## (a RegionIndex id),
+## "message": String (optional tr key shown once the game starts) }.
+var new_game_options: Dictionary = {}
+## True until the first Cruise game has been started once (Settings progress/first_cruise_done).
+var first_cruise: bool:
+	get:
+		return not bool(Settings.get_value("progress", "first_cruise_done", false))
+	set(v):
+		Settings.set_value("progress", "first_cruise_done", not v)
 
 
 func _ready() -> void:

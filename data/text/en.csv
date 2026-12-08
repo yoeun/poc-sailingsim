@@ -381,3 +381,41 @@ SAVE_CORRUPT,Save file damaged
 SAVE_MISSING,No saved game
 MSG_GAME_SAVED,Game saved
 MSG_SAVE_FAILED,Could not save the game
+MENU_TITLE,Sloop 32
+MENU_TAGLINE,Island cruising under sail
+MENU_CONTINUE,Continue
+MENU_CRUISE,Cruise
+MENU_LEARN,Learn
+MENU_LOAD,Load
+MENU_SETTINGS,Settings
+MENU_CREDITS,Credits
+MENU_QUIT,Quit
+MENU_COMING_SOON,Coming soon
+MENU_NO_SAVE,No saved game yet
+NEWGAME_TITLE,New cruise
+NEWGAME_REGION,Region
+NEWGAME_TIME,Start time
+NEWGAME_TIME_MORNING,Morning (08:00)
+NEWGAME_TIME_AFTERNOON,Afternoon (15:00)
+NEWGAME_TIME_SUNSET,Sunset ({time})
+NEWGAME_TIME_NIGHT,Night (21:00)
+NEWGAME_SEED,Seed
+NEWGAME_SEED_RANDOM,Random
+NEWGAME_SEED_TYPE,Type a seed
+NEWGAME_SEED_PLACEHOLDER,Any word or number
+NEWGAME_START,Start
+FIRST_LAUNCH_TITLE,New to sailing?
+FIRST_LAUNCH_BODY,"The crew can teach you the basics in short lessons, or you can set sail right away and pick things up as you go."
+FIRST_LAUNCH_TEACH,"Yes, teach me"
+FIRST_LAUNCH_CRUISE,"No, let me cruise"
+CREDITS_TITLE,Credits
+UI_BACK,Back
+MSG_LESSONS_SOON,Lessons arrive soon
+PAUSE_QUIT_MAIN_CONFIRM,Quit to the main menu? Unsaved progress since your last save will be lost.
+HINT_LABEL,Hint
+HINT_CHART,Hold View (or G) to open the chart. Pick a destination with A and the crew sails there.
+HINT_STEER,Left stick steers. Click the left stick to give the boat back to the crew.
+HINT_TRIM,"R2 / R1 ease and trim the main, L2 / L1 the jib. Ease until the sail starts to flutter, then trim in a little."
+HINT_TACK,"To go upwind, zigzag: steer the bow through the wind. The jib switches sides as you turn."
+HINT_DOCK,Slow below 3 kn inside the gold ring and the crew docks for you.
+HINT_TRADE,L1 / R1 switch tabs. Contracts pay best; deliver before the deadline.

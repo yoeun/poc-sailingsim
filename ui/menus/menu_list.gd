@@ -7,6 +7,10 @@ extends VBoxContainer
 
 const ITEM_MIN_H: float = 44.0
 
+## Theme type variations of buttons and their greyed reasons (the main menu uses its own, 51).
+var item_variation: StringName = &"MenuItem"
+var reason_variation: StringName = &"MenuReason"
+var item_min_h: float = ITEM_MIN_H
 var _items: Array[Control] = []  # focusable controls in order
 var _ids: Array[StringName] = []
 
@@ -23,9 +27,9 @@ func add_button(
 	var b := Button.new()
 	b.name = String(id)
 	b.text = text
-	b.theme_type_variation = &"MenuItem"
+	b.theme_type_variation = item_variation
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.custom_minimum_size = Vector2(0.0, ITEM_MIN_H)
+	b.custom_minimum_size = Vector2(0.0, item_min_h)
 	b.disabled = not enabled
 	if enabled and action.is_valid():
 		b.pressed.connect(_click)
@@ -40,7 +44,7 @@ func add_button(
 		var r := Label.new()
 		r.name = "Reason"
 		r.text = reason
-		r.theme_type_variation = &"MenuReason"
+		r.theme_type_variation = reason_variation
 		r.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		row.add_child(r)
 		add_child(row)

@@ -1,0 +1,99 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://ui/menus/main_menu.gd" id="1_mm"]
+[ext_resource type="Theme" path="res://ui/menus/menu_theme.tres" id="2_theme"]
+
+[sub_resource type="Gradient" id="Gradient_shade"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.0235294, 0.0941176, 0.141176, 0.62, 0.0235294, 0.0941176, 0.141176, 0.18, 0.0235294, 0.0941176, 0.141176, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_shade"]
+gradient = SubResource("Gradient_shade")
+width = 256
+height = 4
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_mm")
+
+[node name="Shade" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 620.0
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_shade")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 0
+offset_left = 96.0
+offset_top = 96.0
+offset_right = 620.0
+offset_bottom = 156.0
+theme_type_variation = &"MainTitle"
+text = "MENU_TITLE"
+
+[node name="Tagline" type="Label" parent="."]
+layout_mode = 0
+offset_left = 99.0
+offset_top = 158.0
+offset_right = 620.0
+offset_bottom = 180.0
+theme_type_variation = &"MainTagline"
+text = "MENU_TAGLINE"
+
+[node name="Items" type="Control" parent="."]
+layout_mode = 0
+offset_left = 96.0
+offset_top = 300.0
+offset_right = 416.0
+offset_bottom = 760.0
+mouse_filter = 2
+
+[node name="Message" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 96.0
+offset_top = -56.0
+offset_right = 620.0
+offset_bottom = -32.0
+grow_vertical = 0
+theme_type_variation = &"MainMenuReason"
+autowrap_mode = 3
+
+[node name="Version" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -200.0
+offset_top = -36.0
+offset_right = -24.0
+offset_bottom = -16.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_type_variation = &"MenuCorner"
+horizontal_alignment = 2
+
+[node name="Screens" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

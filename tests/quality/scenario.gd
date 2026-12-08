@@ -16,7 +16,8 @@ extends Resource
 ## Each still: { name: String, t: float (sim s) or at: String (a marker the telemetry run
 ## wrote), camera: StringName (&"chase", &"chase_low", &"top_down", &"side", &"bow",
 ## &"first_person", &"first_person_telltales", &"look" (behind the boat, looking along bearing_deg
-## with pitch_deg up)), game_time_h: float (optional), settle_s: float
+## with pitch_deg up), &"scene" (the scene's own camera, ticket 51)), game_time_h: float
+## (optional), settle_s: float
 ## (optional, default 3), hud: bool (optional, default true; false hides the HUD), yaw_deg: float
 ## (optional, chase cameras: orbit the camera this many degrees from behind the boat), north_up:
 ## bool (optional, chase cameras: the rig in north-up view), zoom: float (optional, chase

@@ -76,5 +76,9 @@ Knobs: data/marks_config.tres (min_px, energy, buoy_glow_m, lighthouse_glow_m, r
 - (44) A northern region's sky and light read cooler and greyer than the tropics (a paler, greyer blue, grey haze toward the horizon), while a clear day still looks like a clear day.
 Knobs: RegionData.sky_palette "grey" (0.2-0.45), water_palette colours.
 
+## Menus (51)
+- (-) Readable at 1280 x 800: the title, every item and every line of text are legible over the moving scene; the focused item is clearly marked (a gold bar on its left); greyed items read as unavailable; the composition is calm (the menu on the left, the scene open on the right, nothing crowded or overlapping); the background looks like the game at its best (warm low light, the boat under sail near an island).
+Knobs: ui/menus/menu_theme.tres (MainMenuItem, MainTitle, MenuPanel), main_menu.tscn Shade gradient and positions, MenuBackground ORBIT_* and START_H.
+
 ## Overall
 - (-) The still could pass as a screenshot from a polished low-poly game; nothing looks broken, placeholder or out of style.

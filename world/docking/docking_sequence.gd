@@ -371,8 +371,9 @@ func start_mooring(ball: MarkData) -> void:
 	_set_state(State.MOORING)
 
 
-## Ticket 56: a tow placed the boat at a dock: it lies docked there (same as arriving).
-func dock_now(d: DockData, i: int) -> void:
+## Ticket 56: a tow placed the boat at a dock: it lies docked there (same as arriving). Ticket
+## 51's new game starts docked without the trade screen (open_trade false).
+func dock_now(d: DockData, i: int, open_trade: bool = true) -> void:
 	if d == null or i < 0 or i >= d.berths.size():
 		return
 	_gliding = false
@@ -383,7 +384,7 @@ func dock_now(d: DockData, i: int) -> void:
 	berth_index = i
 	mooring = null
 	_take_boat()
-	_arrive()
+	_arrive(open_trade)
 
 
 ## Marinas: D-pad left / right while docking re-routes to the newly picked dock's best berth.
@@ -694,7 +695,7 @@ func _segment_done() -> void:
 # --- arriving, casting off, cancel ---
 
 
-func _arrive() -> void:
+func _arrive(open_trade: bool = true) -> void:
 	var p: BoatPhysics = boat.physics
 	var b: Transform3D = dock.berths[berth_index]
 	_berth_pos = Vector2(b.origin.x, b.origin.z)
@@ -714,7 +715,7 @@ func _arrive() -> void:
 	_set_ctx(InputRouter.Context.AUTOMATED, false)
 	_set_state(State.DOCKED)
 	Events.docked.emit(dock_id)
-	if trade_screen != null:
+	if trade_screen != null and open_trade:
 		trade_screen.open(dock)
 
 

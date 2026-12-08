@@ -12,7 +12,9 @@ extends Node3D
 ## ticked after the boat; the trade screen shell) and the economy (ticket 24: Economy, ticked
 ## after every clock change; its Market, Contracts and Services tabs on the trade screen) and
 ## saving and loading (ticket 25: every system registers with SaveGame; Game.pending_load is
-## restored before the first sim_step; the pause menu's quick Save and Load).
+## restored before the first sim_step; the pause menu's quick Save and Load) and the new game
+## setup and first-time hints (ticket 51: Game.new_game_options, Hints; the main menu's
+## background runs a World in attract mode).
 
 const KN: float = 0.514444
 const START_WIND_FROM_DEG: float = 75.0  # open water (no region): trade wind from 075°
@@ -33,6 +35,7 @@ const ALARM_EVERY: int = 15  # sim steps between shallow alarm checks (4 a secon
 const FULL_CHART_SCENE := preload("res://ui/chart/full_chart.tscn")
 const TOW_PROMPT_SCENE := preload("res://ui/tow_prompt.tscn")
 const TRADE_SCREEN_SCENE := preload("res://ui/trade/trade_screen.tscn")
+const HINT_CARD_SCENE := preload("res://ui/hud/hint_card.tscn")
 
 ## The region to sail in (RegionIndex.path_for(id); ticket 51's new game sets it); default the
 ## index's first region, or the one the F2 menu or a --region=<id> argument chose
@@ -40,6 +43,9 @@ const TRADE_SCREEN_SCENE := preload("res://ui/trade/trade_screen.tscn")
 @export_file("*.tres") var region_path: String = RegionIndex.play_path()
 ## Treat this World as the game start even when it is not the tree's current scene (tests).
 var force_game_start: bool = false
+## Ticket 51: the main menu's background (set before it enters the tree): no FPS counter, debug
+## panels, quick save or hints; the menu hides the HUD and disables the pause menu itself.
+var attract: bool = false
 
 var region: RegionData  # null in open water
 var islands: Array[Island] = []
@@ -76,6 +82,7 @@ var economy: Economy  # ticket 24: money, hold, markets, contracts; also Economy
 ## Ticket 55 sets its Passage here (SaveRules reads `active`); null = no passage mode.
 var passage: Object = null
 var quick_save: QuickSave  # ticket 25: pause menu Save / Load (ticket 53 replaces it)
+var hints: Hints  # ticket 51: first-time hints (a game start in Cruise only); null otherwise
 var _alarm_ticks: int = 0
 
 var _skip_start_kind: WeatherKind
@@ -95,10 +102,14 @@ var _fade: ColorRect
 ## (Clock.start_set: menu, lesson, loaded save). Runs in _enter_tree, before any child's _ready
 ## reads the clock. Scenario, triangle and headless runners, tools and tests add the World under
 ## their own scene, so it never applies to them and they keep the time they set.
+## Ticket 51: a new game from the main menu (Game.new_game_options) starts at its chosen hour.
 func _enter_tree() -> void:
 	var load_d: Dictionary = Game.pending_load
 	if not load_d.is_empty():  # ticket 25: a loaded game keeps its saved time
 		Clock.from_dict((load_d.get("systems", {}) as Dictionary).get("clock", {}))
+	elif is_new_game():
+		var h: float = float(Game.new_game_options.get("start_hour", 0.0))
+		Clock.set_start(1, h if h > 0.0 else Clock.config.start_time_game_h)
 	elif is_game_start():
 		Clock.set_start(1, Clock.config.start_time_game_h)
 
@@ -106,16 +117,34 @@ func _enter_tree() -> void:
 func is_game_start() -> bool:
 	if Clock.start_set:
 		return false
+	return _launched_as_game()
+
+
+## A new game from the main menu's New game screen (its options wait in Game.new_game_options).
+func is_new_game() -> bool:
+	return not attract and not Game.new_game_options.is_empty() and _launched_as_game()
+
+
+func _launched_as_game() -> bool:
 	return force_game_start or (is_inside_tree() and get_parent() == get_tree().root)
 
 
 func _ready() -> void:
 	var load_d: Dictionary = Game.pending_load
 	Game.pending_load = {}
+	var new_game: Dictionary = {}
+	if load_d.is_empty() and is_new_game():
+		new_game = Game.new_game_options
+	Game.new_game_options = {}
 	if not load_d.is_empty():  # ticket 25: the save's region, seed and mode, then a new game
 		region_path = SaveGame.region_path(load_d)
 		Game.set_seed(str(load_d.get("seed_text", Game.seed_text)))
 		Game.mode = StringName(str(load_d.get("game_mode", "cruise")))
+	elif not new_game.is_empty():  # ticket 51: the New game screen's region and seed
+		var rid := StringName(str(new_game.get("region", RegionIndex.default_id())))
+		region_path = RegionIndex.path_for(rid)
+		Game.set_seed(str(new_game.get("seed_text", Game.seed_text)))
+		Game.mode = &"cruise"
 	var from_deg: float = START_WIND_FROM_DEG
 	Waves.reset_phase()
 	_load_region()
@@ -164,13 +193,17 @@ func _ready() -> void:
 	_add_tow()
 	_add_economy()
 	_add_audio()
-	if not FpsCounter.clean_render:
+	if not FpsCounter.clean_render and not attract:
 		_add_fps_counter()
-	if Game.debug_build:
+	if Game.debug_build and not attract:
 		_add_debug_root()
 	_register_saves()
 	if not load_d.is_empty():
 		SaveGame.apply(self, load_d)
+	if not new_game.is_empty():
+		_start_new_game(new_game)
+	if not attract and Game.mode == &"cruise" and _launched_as_game():
+		_add_hints()
 
 
 func _exit_tree() -> void:
@@ -275,6 +308,8 @@ func sim_step(dt: float) -> void:
 	Waves.update_sea_state(dt, sf.x, sf.y)
 	_boat.sim_step(dt)
 	docking.tick(dt)
+	if hints != null:
+		hints.tick(dt)
 	hull_state.tick(dt, docking.state == DockingSequence.State.DOCKED)
 	tow.tick(dt)
 	marine_life.step(dt)
@@ -516,6 +551,8 @@ func _register_saves() -> void:
 	SaveGame.register(&"track", track)
 	SaveGame.register(&"tow", tow)
 	SaveGame.register(&"contact", hull_contact, true)
+	if attract:
+		return  # the menu's background is never saved
 	quick_save = QuickSave.new()
 	quick_save.name = "QuickSave"
 	quick_save.world = self
@@ -531,6 +568,54 @@ func after_load() -> void:
 	celestial.update(Clock.game_time)
 	sky.update_now()
 	_rig.set("_snapped", false)
+
+
+## Ticket 51: a new Cruise game lies docked at the region's start dock (Port Calder's visitor
+## berth) with auto-sail and auto-anchor on; the money comes from the economy (data/economy.tres).
+func _start_new_game(opts: Dictionary) -> void:
+	var d: DockData = null
+	if region != null and region.start_dock_id != &"":
+		d = docking.dock_by_id(region.start_dock_id)
+	if d != null:
+		var free: Array[int] = docking.free_berths(d)
+		if not free.is_empty():
+			docking.dock_now(d, free[0], false)
+	var ap: Autopilot = _boat.autopilot
+	ap.auto_anchor = true
+	if not ap.enabled:
+		ap.toggle()
+	Game.first_cruise = false
+	var msg: String = str(opts.get("message", ""))
+	if msg != "":
+		Events.message.emit(tr(msg), &"info")
+
+
+## Ticket 51: the first-time hints and their card under the mode chip.
+func _add_hints() -> void:
+	hints = Hints.new()
+	hints.physics = _boat.physics
+	hints.controls = _boat.controls
+	hints.autopilot = _boat.autopilot
+	var card := HINT_CARD_SCENE.instantiate() as HintCard
+	card.fps_counter = fps_counter
+	_hud.slot_lesson_card.add_child(card)
+	hints.card = card
+	hints.chart_open = func() -> bool: return full_chart != null and full_chart.is_open
+	hints.trade_open = func() -> bool: return trade_screen != null and trade_screen.is_open()
+	hints.near_dock = _near_dock_zone
+	add_child(hints)
+
+
+## Within Hints.DOCK_NEAR_M of a dock zone's ring (not while docked or docking).
+func _near_dock_zone() -> bool:
+	if docking == null or docking.state != DockingSequence.State.NONE:
+		return false
+	var p: Vector2 = _boat.physics.pos
+	for z: Node in docking.zones:
+		var dz := z as DockZone
+		if dz != null and p.distance_to(dz.center) - dz.radius() < Hints.DOCK_NEAR_M:
+			return true
+	return false
 
 
 ## Ticket 56: the hull's bilge and the tow (after the fade rect, which the tow uses).

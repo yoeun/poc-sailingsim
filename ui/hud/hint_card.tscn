@@ -1,0 +1,28 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/hud/hint_card.gd" id="1_hint"]
+
+[node name="HintCard" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 320.0
+offset_bottom = 80.0
+mouse_filter = 2
+script = ExtResource("1_hint")
+
+[node name="Box" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 10.0
+offset_right = 306.0
+offset_bottom = 70.0
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="Box"]
+layout_mode = 2
+text = "HINT_LABEL"
+
+[node name="Text" type="Label" parent="Box"]
+custom_minimum_size = Vector2(292, 0)
+layout_mode = 2
+autowrap_mode = 3

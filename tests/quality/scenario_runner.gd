@@ -455,6 +455,8 @@ func _set_camera(kind: StringName) -> void:
 			rig.chase_fov = float(_shot.get("fov_deg", CameraRig.CHASE_FOV))
 			rig.pitch = CHASE_LOW_PITCH if kind == &"chase_low" else CameraRig.DEFAULT_PITCH
 			rig.camera.current = true
+		&"scene":
+			pass  # the scene's own camera (ticket 51: the main menu's orbit)
 		&"first_person", &"first_person_telltales":
 			rig.set_view_mode(CameraRig.ViewMode.FIRST_PERSON)
 			rig.camera.current = true

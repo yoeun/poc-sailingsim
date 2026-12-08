@@ -90,5 +90,5 @@ func _show() -> void:
 	var id: StringName = selected_id()
 	var arrows: bool = _ids.size() > 1
 	var title: String = index.display_name(id) if id != &"" else ""
-	_name.text = ("<  %s  >" % title) if arrows else title
+	_name.text = ("‹  %s  ›" % title) if arrows else title
 	_desc.text = index.description(id) if id != &"" else ""

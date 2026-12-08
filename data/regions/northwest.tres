@@ -474,6 +474,7 @@ shelf_run_m = 450.0
 cold_water = true
 start_position = Vector2(150, 630)
 start_heading_deg = 160.0
+start_dock_id = &"harlow_visitor"
 economy = SubResource("Econ_northwest")
 species_ids = PackedStringArray("harbor_seal", "orca", "humpback", "gull")
 species_seasons = {

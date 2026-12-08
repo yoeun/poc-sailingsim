@@ -102,6 +102,7 @@ var pause_menu: PauseMenu
 ## Ticket 66 provides the surf bands; until then there is no surf.
 var surf_source: Callable = Callable()
 var passage: bool = false  # passage mode (ticket 55 calls set_passage on started / stopped)
+var ambience_only: bool = false  # ticket 51: the main menu's background plays only Ambience
 
 var _targets: Dictionary = {}  # layer -> target dB
 var _levels: Dictionary = {}  # layer -> smoothed linear gain (of the full level)
@@ -194,7 +195,7 @@ func update_targets() -> void:
 	var stormy: bool = weather != null and weather.is_stormy()
 	a[&"music_calm"] = 0.0 if passage else 1.0
 	a[&"music_tense"] = 1.0 if stormy and not passage else 0.0
-	if passage:
+	if passage or ambience_only:
 		for layer: StringName in LAYERS:
 			var cue: CueDef = _cue(layer)
 			if cue != null and cue.bus != &"Ambience":
@@ -389,6 +390,8 @@ func _triggers(dt: float) -> void:
 	for k: StringName in _hold:
 		_hold[k] = maxf(0.0, float(_hold[k]) - dt)
 	_furler_t = maxf(0.0, _furler_t - dt)
+	if ambience_only:
+		return  # no winch, flog or chain one-shots under the menu
 	if physics != null:
 		_watch_lines(dt)
 		_flogging(dt)

@@ -14,6 +14,7 @@ const ORDER_BRIEF: int = 15
 const ORDER_AUTOSAIL: int = 60
 const ORDER_CONTROLS: int = 70
 const ORDER_QUIT: int = 99
+const ORDER_QUIT_MAIN: int = 90  # ticket 51: Quit to main menu
 ## Learn mode shows exactly these items (when registered), in order.
 const LEARN_IDS: Array[StringName] = [
 	&"resume", &"retry", &"brief", &"settings", &"controls", &"quit_lesson"
@@ -26,6 +27,8 @@ static var _registry: Dictionary = {}
 
 var autopilot: Autopilot  # set by World; null hides nothing but disables the Auto-sail page
 var pause_on_focus_out: bool = true
+## Ticket 51: the main menu's background World (attract mode) never opens its pause menu.
+var disabled: bool = false
 
 var _open: bool = false
 var _was_paused: bool = false
@@ -86,7 +89,7 @@ func _exit_tree() -> void:
 
 
 func open() -> void:
-	if _open:
+	if _open or disabled:
 		return
 	if InputRouter.help_open():
 		InputRouter.hide_help()  # its own pause is released first, so ours records the player's
@@ -168,11 +171,12 @@ func open_auto_sail() -> void:
 	_push_page(page, page.title_key())
 
 
-## The "Quit? Unsaved progress is lost." page: Yes / No, No focused.
-func open_quit_confirm(on_yes: Callable) -> void:
+## The "Quit? Unsaved progress is lost." page (to the main menu: "Unsaved progress since your
+## last save will be lost."): Yes / No, No focused.
+func open_quit_confirm(on_yes: Callable, text_key: String = "PAUSE_QUIT_CONFIRM") -> void:
 	var page := MenuList.new()
 	page.name = "QuitConfirm"
-	page.add_text(tr("PAUSE_QUIT_CONFIRM"))
+	page.add_text(tr(text_key))
 	page.add_button(&"yes", tr("UI_YES"), on_yes)
 	page.add_button(&"no", tr("UI_NO"), back)
 	_push_page(page, _page_titles.back() if not _page_titles.is_empty() else "PAUSE_TITLE")
@@ -256,10 +260,10 @@ func _register_builtins() -> void:
 		_is_cruise
 	)
 	register_item(&"controls", "PAUSE_CONTROLS", ORDER_CONTROLS, _on_controls)
-	var quit_key: String = (
-		"PAUSE_QUIT_MAIN" if ResourceLoader.exists(MAIN_MENU_SCENE) else "PAUSE_QUIT_GAME"
-	)
-	register_item(&"quit", quit_key, ORDER_QUIT, _on_quit, Callable(), _is_cruise)
+	var to_main: bool = ResourceLoader.exists(MAIN_MENU_SCENE)
+	var quit_key: String = "PAUSE_QUIT_MAIN" if to_main else "PAUSE_QUIT_GAME"
+	var order: int = ORDER_QUIT_MAIN if to_main else ORDER_QUIT
+	register_item(&"quit", quit_key, order, _on_quit, Callable(), _is_cruise)
 	# Learn mode: ticket 57 re-registers these with the real actions.
 	_register_placeholder(&"retry", "PAUSE_RETRY", ORDER_RETRY, close)
 	_register_placeholder(&"brief", "PAUSE_BRIEF", ORDER_BRIEF, close)
@@ -285,7 +289,8 @@ func panel_visible() -> bool:
 
 
 func _on_quit() -> void:
-	open_quit_confirm(_quit_now)
+	var to_main: bool = ResourceLoader.exists(MAIN_MENU_SCENE) and Game.mode != &"learn"
+	open_quit_confirm(_quit_now, "PAUSE_QUIT_MAIN_CONFIRM" if to_main else "PAUSE_QUIT_CONFIRM")
 
 
 func _quit_now() -> void:
@@ -297,7 +302,7 @@ func _quit_now() -> void:
 
 
 func _on_command(name: StringName) -> void:
-	if name == &"pause" and not _open:
+	if name == &"pause" and not _open and not disabled:
 		open()
 
 
@@ -308,7 +313,7 @@ func _on_device_changed(_kind: StringName) -> void:
 
 func _process(_delta: float) -> void:
 	var lost: bool = InputRouter.controller_lost_shown()
-	if lost and not _lost_seen and not _open:
+	if lost and not _lost_seen and not _open and not disabled:
 		open()
 	_lost_seen = lost
 	if not _open:
@@ -347,7 +352,12 @@ func _input(event: InputEvent) -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and pause_on_focus_out and is_inside_tree():
+	if (
+		what == NOTIFICATION_APPLICATION_FOCUS_OUT
+		and pause_on_focus_out
+		and not disabled
+		and is_inside_tree()
+	):
 		open()
 
 

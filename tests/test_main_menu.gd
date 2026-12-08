@@ -1,0 +1,331 @@
+extends GutTest
+## Ticket 51: the main menu, the New game screen, the first-launch card and a new game's World.
+
+const MENU_SCENE := preload("res://ui/menus/main_menu.tscn")
+const WORLD_SCENE := preload("res://world/world.tscn")
+const FIXTURE := "res://tests/fixtures/saves/v1_sailing.json"
+const SAVE_PATH := "user://test_saves/menu_quick.json"
+const CALDER_LAT: float = 15.0
+const CALDER_LON: float = -61.0
+
+var _cfg_text: String
+var _clock: Dictionary
+var _start_set: bool
+var _scenes: Array[String] = []
+var _quits: int = 0
+var _menu: MainMenu
+
+
+func before_all() -> void:
+	InputSetup.apply_defaults()
+	_cfg_text = Settings.cfg.encode_to_text()
+
+
+func after_all() -> void:
+	Settings.cfg.clear()
+	Settings.cfg.parse(_cfg_text)
+	Settings.cfg.save(Settings.PATH)
+	DirAccess.remove_absolute(SAVE_PATH)
+
+
+func before_each() -> void:
+	_clock = Clock.to_dict()
+	_start_set = Clock.start_set
+	_scenes.clear()
+	_quits = 0
+	_menu = null
+	Settings.cfg.set_value("progress", "first_launch_done", true)
+	DirAccess.remove_absolute(SAVE_PATH)
+	Game.new_game_options = {}
+	Game.pending_load = {}
+
+
+func after_each() -> void:
+	Clock.from_dict(_clock)
+	Clock.start_set = _start_set
+	Game.new_game_options = {}
+	Game.pending_load = {}
+	Game.mode = &"cruise"
+	Game.set_seed("1234")
+	InputRouter.reset()
+	Clock.paused = false
+
+
+func _make_menu(background: bool = false) -> MainMenu:
+	var m := MENU_SCENE.instantiate() as MainMenu
+	m.background_enabled = background
+	m.save_path = SAVE_PATH
+	m.change_scene = func(p: String) -> void: _scenes.append(p)
+	m.quit_game = func() -> void: _quits += 1
+	add_child_autofree(m)
+	_menu = m
+	return m
+
+
+func _write_save() -> void:
+	DirAccess.make_dir_recursive_absolute(SAVE_PATH.get_base_dir())
+	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	f.store_string(FileAccess.get_file_as_string(FIXTURE))
+	f.close()
+
+
+func _joy(button: JoyButton) -> void:
+	for pressed: bool in [true, false]:
+		var ev := InputEventJoypadButton.new()
+		ev.button_index = button
+		ev.pressed = pressed
+		Input.parse_input_event(ev)
+		Input.flush_buffered_events()
+
+
+func _focus() -> Control:
+	return get_viewport().gui_get_focus_owner()
+
+
+func _menu_button(id: StringName) -> Button:
+	return _menu.list.item(id) as Button
+
+
+func test_every_item_reachable_with_dpad_and_a_activates() -> void:
+	_write_save()
+	_make_menu()
+	await wait_process_frames(2)
+	assert_eq(
+		_menu.item_ids(),
+		(
+			[&"continue", &"cruise", &"learn", &"load", &"settings", &"credits", &"quit"]
+			as Array[StringName]
+		)
+	)
+	assert_eq(_focus(), _menu_button(&"continue"), "Continue is focused with a save")
+	var seen: Array[Control] = []
+	for i: int in _menu.item_ids().size():
+		seen.append(_focus())
+		_joy(JOY_BUTTON_DPAD_DOWN)
+	assert_eq(_focus(), _menu_button(&"continue"), "D-pad down wraps round")
+	for id: StringName in _menu.item_ids():
+		assert_true(seen.has(_menu_button(id)), "%s reachable with D-pad down" % id)
+	_joy(JOY_BUTTON_DPAD_UP)
+	assert_eq(_focus(), _menu_button(&"quit"), "D-pad up wraps to the bottom")
+	# A on each enabled item.
+	_joy(JOY_BUTTON_A)
+	assert_eq(_quits, 1, "A on Quit quits")
+	_menu.list.focus_item(&"credits")
+	_joy(JOY_BUTTON_A)
+	assert_true(_menu.screen is CreditsScreen, "A on Credits opens the credits")
+	_joy(JOY_BUTTON_B)
+	assert_null(_menu.screen, "B closes the credits")
+	assert_eq(_focus(), _menu_button(&"credits"))
+	_menu.list.focus_item(&"cruise")
+	_joy(JOY_BUTTON_A)
+	assert_true(_menu.screen is NewGameScreen, "A on Cruise opens New game")
+	_joy(JOY_BUTTON_B)
+	_menu.list.focus_item(&"continue")
+	_joy(JOY_BUTTON_A)
+	assert_eq(_scenes, ["res://world/world.tscn"] as Array[String], "A on Continue loads the save")
+	assert_false(Game.pending_load.is_empty())
+	assert_false(Game.pending_load.has("error"))
+	for id: StringName in [&"learn", &"settings"]:
+		var b: Button = _menu_button(id)
+		assert_true(b.disabled, "%s is greyed until its ticket" % id)
+		assert_ne(b.focus_mode, Control.FOCUS_NONE, "%s still takes focus" % id)
+
+
+func test_b_on_new_game_returns_to_the_menu() -> void:
+	_make_menu()
+	await wait_process_frames(2)
+	_menu.list.focus_item(&"cruise")
+	_joy(JOY_BUTTON_A)
+	var ng := _menu.screen as NewGameScreen
+	assert_not_null(ng)
+	await wait_process_frames(2)
+	assert_eq(_focus(), ng.region_picker, "the region row has focus")
+	var seen: Array[Control] = []
+	for i: int in ng.items().size():
+		seen.append(_focus())
+		_joy(JOY_BUTTON_DPAD_DOWN)
+	assert_eq(seen.size(), 4, "region, start time, seed, Start")
+	assert_true(seen.has(ng.start_button))
+	assert_false((_menu.get_node("Items") as Control).visible, "the item column hides")
+	_joy(JOY_BUTTON_B)
+	assert_null(_menu.screen)
+	assert_true((_menu.get_node("Items") as Control).visible)
+	assert_eq(_focus(), _menu_button(&"cruise"))
+
+
+func test_continue_hidden_without_a_save_and_shown_with_one() -> void:
+	_make_menu()
+	assert_false(_menu.item_ids().has(&"continue"))
+	assert_true(_menu_button(&"load").disabled, "Load is greyed without a save")
+	_menu.free()
+	_write_save()
+	_make_menu()
+	assert_true(_menu.item_ids().has(&"continue"))
+	assert_false(_menu_button(&"continue").disabled)
+	assert_false(_menu_button(&"load").disabled)
+
+
+func test_unreadable_save_greys_continue_with_the_reason() -> void:
+	DirAccess.make_dir_recursive_absolute(SAVE_PATH.get_base_dir())
+	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	f.store_string("not json")
+	f.close()
+	_make_menu()
+	assert_true(_menu_button(&"continue").disabled)
+	var reason: Label = _menu.list.get_node("continueRow/Reason") as Label
+	assert_eq(reason.text, SaveGame.error_text("corrupt"))
+
+
+func test_sunset_label_is_the_computed_sunset_at_15_n() -> void:
+	_make_menu()
+	_menu.open_new_game()
+	var ng := _menu.screen as NewGameScreen
+	ng.region_picker.select(RegionIndex.default_id())
+	var lat: float = GeoUtil.origin_lat_deg
+	var lon: float = GeoUtil.origin_lon_deg
+	GeoUtil.origin_lat_deg = CALDER_LAT
+	GeoUtil.origin_lon_deg = CALDER_LON
+	var h: float = SunCalc.event_hour(1, &"sunset")
+	GeoUtil.origin_lat_deg = lat
+	GeoUtil.origin_lon_deg = lon
+	var m: int = roundi(h * 60.0)
+	var expected: String = "Sunset (%02d:%02d)" % [floori(float(m) / 60.0), m % 60]
+	assert_eq(ng.time_row.options[NewGameScreen.SUNSET_INDEX], expected)
+	assert_eq(ng.time_row.options[0], "Morning (08:00)", "Morning is the default")
+	assert_eq(ng.time_row.index, 0)
+	assert_almost_eq(
+		NewGameScreen.start_hour(NewGameScreen.SUNSET_INDEX, RegionIndex.default_id()), h, 1e-9
+	)
+	assert_eq(GeoUtil.origin_lat_deg, lat, "GeoUtil's origin is put back")
+
+
+func test_typed_seed_is_hashed() -> void:
+	_make_menu()
+	_menu.open_new_game()
+	var ng := _menu.screen as NewGameScreen
+	var got: Array[Dictionary] = []
+	ng.start_requested.connect(func(o: Dictionary) -> void: got.append(o))
+	assert_false(ng.seed_edit.visible)
+	ng.seed_row.step(1)
+	assert_true(ng.seed_edit.visible, "Type a seed shows the field")
+	assert_true(ng.items().has(ng.seed_edit), "and it joins the focus order")
+	ng.seed_edit.text = "trade winds"
+	ng.start()
+	assert_eq(got.size(), 1)
+	assert_eq(got[0]["seed_text"], "trade winds")
+	assert_eq(Game.seed, hash("trade winds"))
+	assert_eq(_scenes, ["res://world/world.tscn"] as Array[String])
+	assert_eq(Game.new_game_options["seed_text"], "trade winds")
+
+
+func test_random_seed_is_unix_time_text() -> void:
+	_make_menu()
+	_menu.open_new_game()
+	var ng := _menu.screen as NewGameScreen
+	var s: String = ng.seed_text()
+	assert_true(s.is_valid_int())
+	assert_almost_eq(float(int(s)), Time.get_unix_time_from_system(), 5.0)
+
+
+func test_start_gives_a_docked_world_at_the_chosen_hour() -> void:
+	_make_menu()
+	_menu.open_new_game()
+	var ng := _menu.screen as NewGameScreen
+	ng.time_row.select(1)  # Afternoon 15:00
+	var opts: Dictionary = ng.options()
+	assert_eq(opts["start_hour"], 15.0)
+	assert_eq(opts["region"], RegionIndex.default_id())
+	_menu.start_game(opts)
+	_menu.free()
+	Clock.start_set = false  # as after the attract World: the new game sets it again
+	var w: Node = WORLD_SCENE.instantiate()
+	w.set("force_game_start", true)
+	add_child_autofree(w)
+	assert_almost_eq(Clock.time_of_day(), 15.0, 1e-6)
+	assert_eq(Clock.day(), 1)
+	assert_eq((w.get("economy") as Economy).money, 500.0)
+	var docking: DockingSequence = w.get("docking")
+	assert_true(docking.is_docked())
+	assert_eq(docking.dock_id, &"port_calder_visitor")
+	assert_false((w.get("trade_screen") as TradeScreen).is_open(), "starts on deck, not trading")
+	var ap: Autopilot = (w.call("boat") as PlayerBoat).autopilot
+	assert_true(ap.enabled, "auto-sail on")
+	assert_true(ap.auto_anchor, "auto-anchor on")
+	assert_eq(Game.mode, &"cruise")
+	assert_true(Game.new_game_options.is_empty(), "the options are used once")
+	assert_not_null(w.get("hints"), "a Cruise game start has hints")
+	assert_false(Game.first_cruise)
+
+
+func test_first_launch_appears_once() -> void:
+	Settings.cfg.set_value("progress", "first_launch_done", false)
+	_make_menu()
+	assert_true(_menu.screen is FirstLaunchCard, "New to sailing? on first launch")
+	var card := _menu.screen as FirstLaunchCard
+	assert_eq(card.list.ids(), [&"teach", &"cruise"] as Array[StringName])
+	card.choose(false)
+	assert_true(FirstLaunchCard.done())
+	assert_true(_menu.screen is NewGameScreen, "No, let me cruise: the New game screen")
+	_menu.free()
+	_make_menu()
+	assert_null(_menu.screen, "never again")
+
+
+func test_teach_me_starts_a_cruise_game_with_hints_until_learn_exists() -> void:
+	Settings.cfg.set_value("progress", "first_launch_done", false)
+	Settings.cfg.set_value(Hints.SETTINGS_SECTION, Hints.SETTINGS_KEY, false)
+	_make_menu()
+	(_menu.screen as FirstLaunchCard).choose(true)
+	assert_eq(_scenes, ["res://world/world.tscn"] as Array[String])
+	assert_eq(Game.new_game_options.get("message"), "MSG_LESSONS_SOON")
+	assert_true(Hints.enabled(), "hints on")
+	assert_true(FirstLaunchCard.done())
+
+
+func test_deck_preset_is_stored_on_a_deck() -> void:
+	var had: bool = Settings.cfg.has_section_key("graphics", "preset")
+	var saved: Variant = Settings.cfg.get_value("graphics", "preset", "")
+	Settings.cfg.set_value("graphics", "preset", "high")
+	FirstLaunchCard.pick_deck_preset(false)
+	assert_eq(Settings.get_value("graphics", "preset", ""), "high")
+	FirstLaunchCard.pick_deck_preset(true)
+	assert_eq(Settings.get_value("graphics", "preset", ""), "deck")
+	if had:
+		Settings.cfg.set_value("graphics", "preset", saved)
+	else:
+		Settings.cfg.erase_section_key("graphics", "preset")
+
+
+func test_attract_background() -> void:
+	_make_menu(true)
+	var bg: MenuBackground = _menu.background
+	assert_not_null(bg)
+	var w: Node = bg.world
+	assert_true(w.get("attract"))
+	assert_almost_eq(Clock.time_of_day(), MenuBackground.START_H, 1e-6, "17:30")
+	assert_eq(Game.seed_text, "1234")
+	assert_eq((w.get("weather") as Weather).target.id, &"partly_cloudy")
+	assert_false((w.call("hud") as CanvasLayer).visible, "HUD hidden")
+	assert_true((w.call("pause_menu") as PauseMenu).disabled)
+	assert_true((w.get("audio") as AudioDirector).ambience_only)
+	assert_null(w.get("quick_save"), "no saving")
+	assert_null(w.get("hints"))
+	assert_null(w.get("fps_counter"))
+	var boat: PlayerBoat = w.call("boat")
+	assert_true(boat.autopilot.enabled)
+	assert_eq(boat.autopilot.route.size(), MenuBackground.ROUTE_POINTS)
+	assert_true(boat.autopilot.route_loop)
+	assert_false(boat.controls.input_enabled, "no input to the boat")
+	assert_eq(InputRouter.context(), InputRouter.Context.MENUS)
+	for i: int in bg.route.size():
+		var a: Vector2 = bg.route[i]
+		var b: Vector2 = bg.route[(i + 1) % bg.route.size()]
+		assert_almost_eq(a.distance_to(bg.center), MenuBackground.ROUTE_RADIUS_M, 0.01)
+		assert_gt(QualityScript.min_depth(a, b), 4.0, "leg %d stays in deep water" % i)
+	var rig: CameraRig = w.get_node("CameraRig") as CameraRig
+	assert_almost_eq(rig.distance(), MenuBackground.ORBIT_DISTANCE_M, 0.01)
+	# No physics frames here: a World stepped in this process before test_save_game makes its
+	# file round trip differ in the last digit (some unsaved global state; see ticket 51 notes).
+	Clock.game_time += 3600.0
+	bg._physics_process(1.0 / 60.0)
+	assert_almost_eq(Clock.time_of_day(), MenuBackground.START_H, 1e-6, "the light stays at sunset")
