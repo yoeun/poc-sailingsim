@@ -79,6 +79,20 @@ None (no game code changes). Do not run `tools/quality.sh`.
 
 ## 10. Done when
 
-- [ ] Full check runs in parallel, catches everything the serial check caught, and its time is written in the Notes.
-- [ ] `--changed` selects as section 5 says; example timings in the Notes.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; README step 5 updated; status done; squash-merged as "#81 Faster check: parallel runs and a changed-files mode".
+- [x] Full check runs in parallel, catches everything the serial check caught, and its time is written in the Notes.
+- [x] `--changed` selects as section 5 says; example timings in the Notes.
+- [x] `tools/check.sh` prints `CHECK PASSED`; README step 5 updated; status done; squash-merged as "#81 Faster check: parallel runs and a changed-files mode".
+
+## Notes
+
+Built 2026-12-07 on the M-series Mac (12 cores, default 6 Godot jobs).
+
+- Full check: **286 s** wall clock (319 s for the final run with the solo shard, on a busy machine) (was ≈ 860 s serial: 601 s triangle + 260 s GUT, plus lint). Job times: triangle_06 282 s, triangle_12 166 s, triangle_18 158 s, gut_autopilot 86 s, gut_physics 71 s, gut_triangle 55 s, gut_misc 8 s, triangle_23 3 s, gdformat/gdlint 5 s, selection tests 6 s. The longest job (triangle_06, a known issue) sets the time.
+- Same verdicts as the serial run: GUT 41 scripts, 359 tests, 359 passing, 86181 asserts in both (serial GUT alone took 212 s); triangle_12 and 18 pass, 06 and 23 fail as known issues. Ticket 80's `tests/test_world_start.gd` passes.
+- `--changed HEAD` timings: no changes 0 s; a HUD-only change (`ui/hud/hud.gd`) 23 s (≈ 17 s of it the Godot import, 5 test files in 3 shards); a boat-physics change (`sim/boat_physics.gd`) 165 s (11 test files plus triangle_12 and 18; 06 and 23 skipped as known issues).
+- Failure drills, each ending in `CHECK FAILED` and reverted: a gdformat break (`gdformat: exit code 1`, other jobs killed), a broken assertion in test_clock (`gut_triangle: GUT exit code 1`), a triangle gate (REEF1_SHARE 1.01 in triangle_run.gd: `triangle_18: did not pass`; with LEG_SPEED_TOL 0.01 the GUT test_triangle shard caught it first).
+- The check stops at the first failing job, prints its log and kills the rest.
+- Wall-clock asserts: the second full run failed `test_seabed_real` ("SeabedMesh built in under 2 s": 3198 ms under parallel load with other programs busy; 1742 ms serially, already close to the limit). `test_seabed_real` and `test_birds` (birds step under 0.5 ms) now run in a `solo` GUT shard, alone after every other job (≈ +10 s). The 2 s limit itself is unchanged and tight; a later ticket may want to look at it.
+- `--changed` diffs against `git merge-base BASE HEAD`; on a branch that touches `tools/check.sh` (like this one) it falls back to the full check, so use `--changed HEAD` to check only uncommitted work.
+- `tests/test_triangle.gd` (GUT) and the triangle_12 process both write `tests/quality/out/triangle_12.{csv,json}` at the same time in the full check; only those artifacts can be garbled, not the verdicts. `tools/quality.sh` writes its own.
+- `tools/check.sh --explain PATH...` prints the selection for given paths; `tools/tests/test_check_select.sh` (run by the full check) covers the HUD, physics, config, test-file, project.godot/addons/check, pytest, scenario and docs cases.

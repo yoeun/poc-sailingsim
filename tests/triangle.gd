@@ -1,7 +1,8 @@
 class_name TriangleCourse
 extends Node
 ## The triangle course (ticket 12). With `-- --ci`: runs all four conditions headless, prints a
-## summary line each and exits with 0 (all passed) or 1. Without: the 12 kn condition (or
+## summary line each and exits with 0 (all passed) or 1; `-- --ci --condition=NN` runs only that
+## condition (ticket 81, one process per condition in tools/check.sh). Without: the 12 kn condition (or
 ## `-- --condition=18`) at normal speed with the HUD and camera, marks drawn as yellow buoys and
 ## a dotted course line; auto-sail is on, P / L3 takes the boat by hand.
 
@@ -24,19 +25,28 @@ var _buoys: Array[Node3D] = []
 func _ready() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	var condition: String = next_condition if next_condition != "" else "12"
+	var condition_arg: String = ""
 	for a: String in args:
 		if a.begins_with("--condition="):
-			condition = a.get_slice("=", 1).pad_zeros(2)
+			condition_arg = a.get_slice("=", 1).pad_zeros(2)
+			condition = condition_arg
 	if args.has("--ci"):
-		_run_ci.call_deferred()
+		var conditions: Array[String] = CONDITIONS
+		if condition_arg != "":
+			conditions = [condition_arg]
+		_run_ci.call_deferred(conditions)
 	else:
 		_run_windowed(condition)
 
 
-func _run_ci() -> void:
+func _run_ci(conditions: Array[String]) -> void:
 	var ok: bool = true
-	for c: String in CONDITIONS:
+	for c: String in conditions:
 		var sc := load(SCENARIO_PATH % c) as Scenario
+		if sc == null:
+			print("  FAIL triangle_%s: no scenario file" % c)
+			ok = false
+			continue
 		var run := TriangleRun.new(sc)
 		var passed: bool = run.run(self)
 		print(run.summary_line())

@@ -1,0 +1,36 @@
+# Changed-files rules for `tools/check.sh --changed` (ticket 81).
+# One rule per line: TARGET  REGEX. REGEX is an extended regular expression matched against the
+# changed path, relative to the repo root. TARGET is one of:
+#   FULL      any match runs the full check instead
+#   TRIANGLE  any match runs the triangle races (known-issue conditions skipped in --changed)
+#   PYTEST    any match runs the quality loop unit tests (pytest)
+#   a GUT test file path (tests/...): any match runs that test file
+# Besides these rules, a GUT test file also runs when it changed itself, or when it names a changed
+# script's class_name or autoload name, or a changed file's res:// path (a plain grep).
+
+FULL      ^project\.godot$
+FULL      ^addons/
+FULL      ^tools/check\.sh$
+FULL      ^tools/check_map\.txt$
+FULL      ^\.gutconfig\.json$
+
+TRIANGLE  ^boat/
+TRIANGLE  ^sim/
+TRIANGLE  ^autoload/
+TRIANGLE  ^water/
+TRIANGLE  ^world/world\.gd$
+TRIANGLE  ^tests/triangle
+TRIANGLE  ^tests/helpers/
+TRIANGLE  ^tests/quality/scenario\.gd$
+TRIANGLE  ^tests/quality/scenarios/triangle_
+TRIANGLE  ^data/(boat|auto|motor|water|wind)_config\.tres$
+TRIANGLE  ^data/weather/
+
+PYTEST    ^tools/quality/
+PYTEST    ^tools/quality\.sh$
+
+tests/test_triangle.gd       ^tests/helpers/
+tests/test_triangle.gd       ^tests/quality/scenarios/triangle_12\.tres$
+tests/test_polars.gd         ^data/boat_config\.tres$
+tests/test_autopilot.gd      ^data/(boat|auto)_config\.tres$
+tests/test_boat_physics.gd   ^data/boat_config\.tres$

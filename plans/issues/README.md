@@ -12,7 +12,7 @@ The design source these tickets were written from is the "Sailing sim requiremen
 2a. Planning updates: Claude (the planning thread) adds and edits ticket files directly in the main checkout without committing. Before creating the worktree, run `git status --porcelain plans CLAUDE.md` in the main checkout; if anything is new or changed there (including step 2's status change), commit it on `main` first: `git add plans CLAUDE.md && git commit -m "Planning: ticket updates"`. Re-read the README table afterwards (it may have new rows or tickets).
 3. Work in a git worktree, never in the main checkout (Yoeun, 2026-12-05). From the main checkout (`~/src/poc-sailingsim`, always on `main`): `git worktree add ../poc-sailingsim-wt/issue-NN-short-name -b issue/NN-short-name main` and `cd` into it. Run `godot --headless --path . --import` once there (each worktree has its own `.godot/` cache). Exception: ticket 01 runs in the main checkout on `main`, because the repo has no commits before it (a worktree needs one).
 4. Work through the ticket's **Steps** in order, inside the worktree. Commit as often as you like on the branch. Step 2's `doing` is made in the main checkout and committed with step 2a; step 8's `done` is made in the worktree's copy and reaches `main` with the merge.
-5. Run `tools/check.sh`. It must pass with no warnings from gdlint and no failing tests.
+5. Run `tools/check.sh` (the full check: everything in parallel, ≈ 5 min; logs in `tests/out/check/`). It must end in `CHECK PASSED`, with no warnings from gdlint and no failing tests. While working, `tools/check.sh --changed` runs only what the branch's changes can affect (rules in `tools/check_map.txt`; it ends in `CHECK PASSED (changed only)`); it never replaces the full check before the merge. `--jobs N` (or `CHECK_JOBS`) limits the parallel Godot processes. A new GUT test file goes into a shard list at the top of `tools/check.sh` (unlisted files still run, with a warning).
 6. If the ticket has a **Quality gates** section, run `tools/quality.sh <scenarios named in the ticket>` (the judge step uses the `claude` CLI and your existing Claude login; no API key). The gate must pass. If it fails, read `tests/quality/out/report.html` (metrics and judge reasons), change the tuning knobs the ticket names or fix the code, and run it again. After 5 failed rounds, stop and write what is failing at the bottom of the ticket under `## Blocked`, set status `blocked`, and move on to the next ticket that does not depend on it.
 7. Tick every box in the ticket's **Done when** list.
 8. Set the ticket's status to `done` in this table.
@@ -71,7 +71,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 78 | [Fix: rain performance and sky look](78-rain-performance.md) | M2 Weather and sky | 15, 16, 72, 77 | done |
 | 79 | [Fix: solid, better-looking hull](79-hull-model.md) | M1 Core sailing | 04, 27 | done |
 | 80 | [Fix: game starts at midnight (highest priority)](80-start-time-fix.md) | M2 Weather and sky | 01, 14, 15 | done |
-| 81 | [Faster check: parallel runs and a changed-files mode](81-faster-check.md) | M1 Core sailing | 01, 12, 68 | doing |
+| 81 | [Faster check: parallel runs and a changed-files mode](81-faster-check.md) | M1 Core sailing | 01, 12, 68 | done |
 | 13 | [Weather kinds and weather plan](13-weather.md) | M2 Weather and sky | 02, 03, 68 | done |
 | 14 | [Day/night, sun, moon, skip time](14-day-night.md) | M2 Weather and sky | 01, 13 | done |
 | 15 | [Sky shader and clouds](15-sky.md) | M2 Weather and sky | 14 | done |

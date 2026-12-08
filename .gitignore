@@ -13,3 +13,6 @@ build/
 # quality loop (ticket 68)
 tools/quality/.venv/
 __pycache__/
+
+# check logs (ticket 81)
+tests/out/
