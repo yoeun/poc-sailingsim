@@ -75,6 +75,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 82 | [Art pass: lagoon sea floor](82-art-lagoon-floor.md) | M3 Islands and navigation | 54 | todo |
 | 83 | [Art pass: non-repeating detail on a calm sea](83-calm-sea-detail.md) | M1 Core sailing | 02 | todo |
 | 84 | [Fix: triangle race top-down still in daylight](84-triangle-still-daylight.md) | M1 Core sailing | 12, 14, 68 | todo |
+| 85 | [Fix: auto-sail hoists into moored boats after cast off](85-autosail-after-cast-off.md) | M4 Cargo loop | 08, 23, 65, 66 | todo |
 | 13 | [Weather kinds and weather plan](13-weather.md) | M2 Weather and sky | 02, 03, 68 | done |
 | 14 | [Day/night, sun, moon, skip time](14-day-night.md) | M2 Weather and sky | 01, 13 | done |
 | 15 | [Sky shader and clouds](15-sky.md) | M2 Weather and sky | 14 | done |
@@ -91,7 +92,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 56 | [Hull damage, leaks, bilge pumps and towing](56-damage-tow.md) | M3 Islands and navigation | 13, 19, 50 | done |
 | 66 | [Atolls, the marina town, navigation marks and lights](66-island-types-marks.md) | M3 Islands and navigation | 14, 18, 54 | done |
 | 23 | [Dock zone, automatic docking, cast off, moorings and the trade screen shell](23-docking-trade.md) | M4 Cargo loop | 08, 10, 18, 65, 66 | done |
-| 24 | [Economy, markets, contracts and dock services](24-economy.md) | M4 Cargo loop | 23, 56 | todo |
+| 24 | [Economy, markets, contracts and dock services](24-economy.md) | M4 Cargo loop | 23, 56 | doing |
 | 25 | [Save and load (game state format)](25-save-load.md) | M4 Cargo loop | 24 | todo |
 | 51 | [Main menu, new game and first-time hints](51-main-menu.md) | M4 Cargo loop | 25 | todo |
 | 52 | [Settings screen](52-settings.md) | M4 Cargo loop | 50, 51 | todo |
