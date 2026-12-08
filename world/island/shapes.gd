@@ -10,13 +10,25 @@ extends RefCounted
 ## seed, so the editor, the bake and the game all see the same island.
 
 ## Bump when a shape function changes; the region file stores the version it was baked with.
-const VERSION: int = 1
+## 2 (ticket 66): the marina's 40 m entrance, flat basin, quay above the highest tide; the atoll
+## pass widening to 60 m at the reef edges; a clear practice area in the lagoon.
+const VERSION: int = 2
 ## The default Game seed (1234) + Game.RNG_ISLANDS (303), as ticket 18's editor preview used.
 const BASE_SEED: int = 1537
 
 const NO_HINT: int = -1
 
 static var _cache: Dictionary = {}  # IslandData -> Shape
+## The loaded region's highest astronomical tide above MSL (Σ tide amplitudes, ticket 39): docks,
+## quays and breakwaters stand above it (ticket 66). RegionLoader and the bake set it.
+static var high_water_m: float = 0.0
+
+
+## Sets high_water_m (and forgets the cached shapes when it changes).
+static func set_high_water(m: float) -> void:
+	if not is_equal_approx(m, high_water_m):
+		high_water_m = m
+		_cache.clear()
 
 
 static func seed_for(d: IslandData) -> int:
@@ -182,6 +194,7 @@ class HarborShape:
 			var phi: float = atan2(out_dir.z, out_dir.x)
 			var rd: float = radius_at(phi)
 			dock = DockBuilder.new()
+			dock.deck_y = DockBuilder.deck_for(IslandShapes.high_water_m)
 			dock.setup(out_dir, rd * DOCK_S0, _head_distance(out_dir, rd))
 			dock.head_depth = DockBuilder.HEAD_DEPTH + d.dredge_m
 			house_center = out_dir * rd * HOUSE_S + side_dir * HOUSE_SIDE
@@ -296,29 +309,65 @@ class HarborShape:
 
 
 ## The main town (PoC marina.gd): a big island whose waterfront faces dock_angle_deg, a basin
-## dredged to 4 m behind a rock breakwater, and a cargo quay. Layout in (a, b) metres from the
-## town quay: +a out to sea, +b along side_dir.
+## dredged flat to 4 m below chart datum behind a rock breakwater with a 40 m entrance facing
+## dock_angle_deg, a cargo quay, floating walkways with 20 slips and a fuel pontoon (ticket 66).
+## Layout in (a, b) metres from the town quay: +a out to sea, +b along side_dir. The quays and
+## the breakwater crest stand above the region's highest tide (IslandShapes.high_water_m).
+## MarinaBuilder draws it, MarkPlacer lights it and the bake writes its docks from this layout.
 class MarinaShape:
 	extends HarborShape
 
-	const QUAY_Y: float = 1.7
+	const QUAY_Y: float = 1.7  # lowest quay top above MSL
 	const QUAY_A: float = 8.0
-	const BASIN_Y: float = -4.5
-	# Breakwater centrelines in (a, b); the entrance is between the north and east arm ends.
+	const BASIN_Y: float = -4.5  # 4.0 m below chart datum in the tropics (datum 0.47 m)
+	const CREST_Y: float = 2.6  # lowest breakwater crest
+	const CREST_FREEBOARD_M: float = 1.2  # crest above the highest tide
+	const BREAKWATER_R2: float = 18.2  # rubble mound: dry within sqrt(18.2) = 4.27 m of its line
+	# Breakwater centrelines in (a, b); the 40 m entrance is the gap in the outer (east) wall.
 	const BREAKWATER: Array[Vector4] = [  # segment (a0, b0) -> (a1, b1)
 		Vector4(0, -108, 165, -108),
-		Vector4(165, -108, 165, 45),
-		Vector4(0, 108, 115, 108),
+		Vector4(165, -108, 165, -20.05),
+		Vector4(0, 108, 165, 108),
+		Vector4(165, 108, 165, 28.55),
 	]
-	const CARGO_QUAY := Rect2(QUAY_A, -104.0, 87.0, 24.0)  # a, b, size a, size b
+	const ENTRANCE := Vector2(165.0, 4.25)  # centre of the gap (a, b)
+	const ENTRANCE_OUT_M: float = 60.0  # DockData.entrance_point this far outside the gap
+	const CARGO_QUAY := Rect2(QUAY_A, -104.0, 87.0, 24.0)  # deck: a, b, size a, size b
+	## The solid part of the quay; the outer 8 m of the deck stand on piles over the basin, so
+	## the seabed images (5 m pixels) keep full depth at the berths alongside.
+	const CARGO_LAND := Rect2(QUAY_A, -104.0, 79.0, 16.0)
 	const BREAKWATER_ROCK_M: float = 8.0
+	# Floating walkways: (b, a start, a end); fingers every SLIP_W along a from FIRST_FINGER_A.
+	const WALKWAYS: Array[Vector3] = [
+		Vector3(-35.0, 14.0, 44.0), Vector3(5.0, 14.0, 44.0), Vector3(45.0, 14.0, 33.0)
+	]
+	const WALKWAY_W: float = 3.0
+	const FIRST_FINGER_A: float = 20.0
+	const SLIP_W: float = 5.5  # finger centre to finger centre
+	const FINGER_LEN: float = 8.0
+	const FINGER_W: float = 0.9
+	const SLIP_BOW_GAP_M: float = 0.6  # a berthed bow stops this far off the walkway
+	const BOAT_HALF_LEN: float = 4.87  # design boat (HullOutline.sloop32)
+	const FREE_SLIPS: int = 6  # visitor berths (ticket 23)
+	const FLOAT_TOP_M: float = 0.5  # pontoon deck above the water
+	const FUEL_DOCK := Rect2(60.0, 94.5, 24.0, 3.0)  # floating fuel pontoon (a, b, size a, size b)
+	const BERTH_OFF_M: float = 2.2  # an alongside berth's centreline off the face
+	const CARGO_BERTHS_A: Array[float] = [62.0, 75.0]
+	const FUEL_BERTHS_A: Array[float] = [66.25, 77.75]
+	const FREIGHTER_A: float = 31.0  # centre; 34 m long, 8 m beam, alongside the cargo quay
+	const FREIGHTER_HALF := Vector2(4.0, 17.0)
+	const APPROACH_M: float = 30.0
 
 	var p0 := Vector2.ZERO  # town quay origin, local
+	var quay_y: float = QUAY_Y
+	var crest_y: float = CREST_Y
 
 	func _init(d: IslandData) -> void:
 		super(d)
 		var phi: float = atan2(out_dir.z, out_dir.x)
 		p0 = Vector2(out_dir.x, out_dir.z) * radius_at(phi) * 0.92
+		quay_y = maxf(QUAY_Y, IslandShapes.high_water_m + DockBuilder.DECK_FREEBOARD_M)
+		crest_y = maxf(CREST_Y, IslandShapes.high_water_m + CREST_FREEBOARD_M)
 
 	func reach_m() -> float:
 		return maxf(radius * 2.4, radius + 260.0)
@@ -331,6 +380,24 @@ class MarinaShape:
 	func from_ab(a: float, b: float) -> Vector2:
 		return p0 + Vector2(out_dir.x, out_dir.z) * a + Vector2(side_dir.x, side_dir.z) * b
 
+	## Local 3D point of (a, b) at height y.
+	func at(a: float, b: float, y: float = 0.0) -> Vector3:
+		var l: Vector2 = from_ab(a, b)
+		return Vector3(l.x, y, l.y)
+
+	## World x, z of (a, b).
+	func world_ab(a: float, b: float) -> Vector2:
+		var w: Vector3 = world * at(a, b)
+		return Vector2(w.x, w.z)
+
+	## Local direction of (da, db).
+	func dir_ab(da: float, db: float) -> Vector3:
+		return (out_dir * da + side_dir * db).normalized()
+
+	## A berth (y = 0) at (a, b) with the bow (−Z) along (da, db).
+	func berth_ab(a: float, b: float, da: float, db: float) -> Transform3D:
+		return Transform3D(Basis.looking_at(dir_ab(da, db), Vector3.UP), at(a, b))
+
 	func breakwater_dist(q: Vector2) -> float:
 		var best: float = 1e9
 		for seg: Vector4 in BREAKWATER:
@@ -341,6 +408,16 @@ class MarinaShape:
 			best = minf(best, q.distance_to(s0 + sv * t))
 		return best
 
+	## The two breakwater heads either side of the entrance (a, b): [low b, high b].
+	func heads() -> Array[Vector2]:
+		return [
+			Vector2(BREAKWATER[1].z, BREAKWATER[1].w), Vector2(BREAKWATER[3].z, BREAKWATER[3].w)
+		]
+
+	## Dry half width of the rubble mound at the water line.
+	func mound_half_m() -> float:
+		return sqrt(BREAKWATER_R2)
+
 	func height_s(s: float, p: Vector2) -> float:
 		var h: float = super.height_s(s, p)
 		var q: Vector2 = ab(p)
@@ -348,14 +425,14 @@ class MarinaShape:
 		var b: float = absf(q.y)
 		if a <= QUAY_A:
 			var tw: float = smoothstep(-120.0, -80.0, a) * (1.0 - smoothstep(118.0, 150.0, b))
-			h = lerpf(h, QUAY_Y, tw)
+			h = lerpf(h, quay_y, tw)
 		else:
-			h = lerpf(h, minf(h, BASIN_Y - data.dredge_m), _basin_weight(q))
-			if CARGO_QUAY.has_point(q):
-				h = QUAY_Y
+			h = lerpf(h, BASIN_Y - data.dredge_m, _basin_weight(q))
+			if CARGO_LAND.has_point(q):
+				h = quay_y
 		if a > -5.0:
 			var d: float = breakwater_dist(q)
-			h = maxf(h, 2.6 - d * d / 7.0)
+			h = maxf(h, crest_y * (1.0 - d * d / BREAKWATER_R2))
 		return h
 
 	func sample(p: Vector2) -> Vector3:
@@ -373,6 +450,76 @@ class MarinaShape:
 	func _basin_weight(q: Vector2) -> float:
 		return (1.0 - smoothstep(112.0, 128.0, absf(q.y))) * (1.0 - smoothstep(172.0, 190.0, q.x))
 
+	# ------------------------------------------------------------ layout (ticket 66)
+
+	## Finger centres (a, b) of every walkway, both sides.
+	func fingers() -> Array[Vector2]:
+		var out: Array[Vector2] = []
+		for w: Vector3 in WALKWAYS:
+			var a: float = FIRST_FINGER_A
+			while a <= w.z - 1.0:
+				for sgn: float in [-1.0, 1.0]:
+					out.append(Vector2(a, w.x + sgn * (WALKWAY_W * 0.5 + FINGER_LEN * 0.5)))
+				a += SLIP_W
+		return out
+
+	## Every slip (local, y = 0, bow −Z toward its walkway), walkway by walkway.
+	func slips() -> Array[Transform3D]:
+		var out: Array[Transform3D] = []
+		var off: float = WALKWAY_W * 0.5 + SLIP_BOW_GAP_M + BOAT_HALF_LEN
+		for w: Vector3 in WALKWAYS:
+			var a: float = FIRST_FINGER_A
+			while a + SLIP_W <= w.z - 1.0 + 0.01:
+				for sgn: float in [-1.0, 1.0]:
+					out.append(berth_ab(a + SLIP_W * 0.5, w.x + sgn * off, 0.0, -sgn))
+				a += SLIP_W
+		return out
+
+	## Indices into slips() of the FREE_SLIPS visitor berths (seeded); the rest hold boats.
+	func free_slips() -> PackedInt32Array:
+		var n: int = slips().size()
+		var order: Array[int] = []
+		for i: int in n:
+			order.append(i)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = IslandShapes.seed_for(data) + 66
+		for i: int in range(n - 1, 0, -1):  # Fisher-Yates with the island's own seed
+			var j: int = rng.randi_range(0, i)
+			var t: int = order[i]
+			order[i] = order[j]
+			order[j] = t
+		var out := PackedInt32Array(order.slice(0, mini(FREE_SLIPS, n)))
+		out.sort()
+		return out
+
+	## Cargo quay berths alongside its face (bow toward the town, −a).
+	func cargo_berths() -> Array[Transform3D]:
+		var out: Array[Transform3D] = []
+		var b: float = CARGO_QUAY.end.y + BERTH_OFF_M
+		for a: float in CARGO_BERTHS_A:
+			out.append(berth_ab(a, b, -1.0, 0.0))
+		return out
+
+	## Fuel pontoon berths along its basin face (bow toward the town, −a).
+	func fuel_berths() -> Array[Transform3D]:
+		var out: Array[Transform3D] = []
+		var b: float = FUEL_DOCK.position.y - BERTH_OFF_M
+		for a: float in FUEL_BERTHS_A:
+			out.append(berth_ab(a, b, -1.0, 0.0))
+		return out
+
+	## The freighter moored alongside the cargo quay (local, y = 0, bow −Z out to sea).
+	func freighter_xf() -> Transform3D:
+		return berth_ab(FREIGHTER_A, CARGO_QUAY.end.y + FREIGHTER_HALF.x + 0.3, 1.0, 0.0)
+
+	## Local point APPROACH_M off a berth line, inside the basin: (a, b) of the line's centre
+	## and the direction (da, db) away from the berth face.
+	func approach_ab(a: float, b: float, da: float, db: float) -> Vector2:
+		return from_ab(a + da * APPROACH_M, b + db * APPROACH_M)
+
+	func entrance_local() -> Vector2:
+		return from_ab(ENTRANCE.x + ENTRANCE_OUT_M, ENTRANCE.y)
+
 
 ## Ring reef around a lagoon (PoC atoll.gd): motus on the ring, a deep pass facing
 ## dock_angle_deg (compass), a guaranteed motu on the north side (the lighthouse, ticket 66) and
@@ -380,7 +527,9 @@ class MarinaShape:
 class AtollShape:
 	extends Shape
 
-	const PASS_HALF: float = 14.0  # half width of the full-depth part of the pass (m)
+	const PASS_HALF: float = 14.0  # half width of the full-depth part of the pass (m) ...
+	const PASS_EDGE_HALF: float = 30.0  # ... widening to this at the reef edges (ticket 66)
+	const PASS_TAPER_M: float = 12.0  # shoaling to the reef over this beyond the deep part
 	const PASS_DEPTH: float = 6.5
 	const REEF_IN: float = 26.0  # reef flat width on the lagoon side of the ring line
 	const REEF_OUT: float = 10.0  # reef flat width on the ocean side
@@ -389,6 +538,9 @@ class AtollShape:
 	const LIGHT_MOTU_W: float = 30.0
 	const ANCHORAGE_M: float = 120.0  # anchorage offset from the centre toward the pass
 	const PATCHES: int = 10
+	const MOORING_FIELD_KEEP_M: float = 75.0
+	const PRACTICE_KEEP_M: float = 140.0  # the 200 m practice triangle (ticket 66) stays clear
+	const LIGHTHOUSE_IN_M: float = 9.0  # the lighthouse stands this far inside the ring line
 
 	var radius: float = 240.0
 	var pass_dir := Vector2.RIGHT  # local, out to sea through the pass
@@ -475,24 +627,62 @@ class AtollShape:
 	func _arc(th: float, phi: float, rr: float) -> float:
 		return wrapf(th - phi, -PI, PI) * rr
 
+	## 1 in the deep pass, 0 on the reef: PASS_HALF either side of the centreline in the middle of
+	## the reef flat, PASS_EDGE_HALF at its edges (28 m wide, 60 m at the edges).
 	func _pass_weight(arc: float, d: float) -> float:
+		var half: float = pass_half_at(d)
 		return (
-			smoothstep(PASS_HALF + 12.0, PASS_HALF, absf(arc))
+			smoothstep(half + PASS_TAPER_M, half, absf(arc))
 			* smoothstep(-REEF_IN - 40.0, -REEF_IN, d)
 		)
+
+	## Half width of the deep pass at d metres outside the ring line.
+	func pass_half_at(d: float) -> float:
+		var mid: float = (REEF_OUT - REEF_IN) * 0.5
+		var t: float = clampf(absf(d - mid) / ((REEF_OUT + REEF_IN) * 0.5), 0.0, 1.0)
+		return lerpf(PASS_HALF, PASS_EDGE_HALF, t * t)
+
+	## The side of the pass that is to port entering from sea (local, unit): +side.
+	func side_dir() -> Vector2:
+		return Vector2(-pass_dir.y, pass_dir.x)
+
+	## Lagoon radius used for the layout (inside the reef flat).
+	func lagoon_r() -> float:
+		return radius - REEF_IN - 30.0
+
+	## Centre of the mooring field (local): the sand nearest the pass, beside the channel.
+	func mooring_field_local() -> Vector2:
+		return pass_dir * (lagoon_r() - 50.0) + side_dir() * 55.0
+
+	## Centre of the practice area (local).
+	func practice_local() -> Vector2:
+		return pass_dir * lagoon_r() * 0.25 - side_dir() * lagoon_r() * 0.25
+
+	## The lighthouse on the northern motu (local).
+	func lighthouse_local() -> Vector2:
+		var r: float = radius_at(north_phi) - LIGHTHOUSE_IN_M
+		return Vector2(cos(north_phi), sin(north_phi)) * r
+
+	## Local point on the ring line (d = 0) at local angle th, plus out metres outward.
+	func ring_point(th: float, out: float) -> Vector2:
+		return Vector2(cos(th), sin(th)) * (radius_at(th) + out)
+
+	## Arc length (m) along the ring from the pass centreline at local angle th.
+	func pass_arc(th: float) -> float:
+		return _arc(th, pass_phi, radius_at(th))
 
 	## Patch reefs clear of the mooring field, practice area, anchorages and the pass channel.
 	func _place_patches(sd: int) -> void:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = sd
-		var side := Vector2(-pass_dir.y, pass_dir.x)
-		var lagoon_r: float = radius - REEF_IN - 30.0
-		var mf: Vector2 = pass_dir * (lagoon_r - 50.0) + side * 55.0
-		var pc: Vector2 = pass_dir * lagoon_r * 0.25 - side * lagoon_r * 0.25
-		var anch: Vector2 = -pass_dir * lagoon_r * 0.35 + side * lagoon_r * 0.35
+		var side: Vector2 = side_dir()
+		var lr: float = lagoon_r()
+		var mf: Vector2 = mooring_field_local()
+		var pc: Vector2 = practice_local()
+		var anch: Vector2 = -pass_dir * lr * 0.35 + side * lr * 0.35
 		var keep: Array[Vector3] = [
-			Vector3(mf.x, mf.y, 75.0),
-			Vector3(pc.x, pc.y, 95.0),
+			Vector3(mf.x, mf.y, MOORING_FIELD_KEEP_M),
+			Vector3(pc.x, pc.y, PRACTICE_KEEP_M),
 			Vector3(anch.x, anch.y, 70.0),
 			Vector3(anchorage_local().x, anchorage_local().y, 110.0),
 		]
@@ -501,7 +691,7 @@ class AtollShape:
 		while patches.size() < PATCHES and tries < 400:
 			tries += 1
 			var a: float = rng.randf() * TAU
-			var r: float = sqrt(rng.randf()) * (lagoon_r - 25.0)
+			var r: float = sqrt(rng.randf()) * (lr - 25.0)
 			var q := Vector2(cos(a) * r, sin(a) * r)
 			var ok: bool = true
 			for k: Vector3 in keep:
@@ -579,6 +769,7 @@ class RockyFirShape:
 			var phi: float = atan2(out_dir.z, out_dir.x)
 			var rd: float = radius_at(phi)
 			dock = DockBuilder.new()
+			dock.deck_y = DockBuilder.deck_for(IslandShapes.high_water_m)
 			dock.setup(out_dir, rd - PIER_IN_M, _head_distance(rd))
 			dock.head_depth = DockBuilder.HEAD_DEPTH + d.dredge_m
 			house_center = out_dir * (rd - PIER_IN_M - 6.0) + side_dir * (YARD_M * 0.9)
@@ -745,6 +936,7 @@ class FjordShape:
 			var out := Vector3(-village_side, 0.0, 0.0)
 			var base := Vector3(village.x, 0.0, village.y)
 			dock = DockBuilder.new()
+			dock.deck_y = DockBuilder.deck_for(IslandShapes.high_water_m)
 			dock.setup(out, -6.0, 32.0, base)
 			dock.head_depth = DockBuilder.HEAD_DEPTH + d.dredge_m
 			house_center = base + Vector3(village_side * 22.0, 0.0, 14.0)

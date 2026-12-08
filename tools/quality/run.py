@@ -187,6 +187,10 @@ def check_images(sc: dict, rend: dict) -> list:
         for c in image_checks.check_image(p, s.get("camera", ""), z if os.path.exists(z) else None):
             c["image"] = s["name"] + ".png"
             out.append(c)
+        if s.get("checks") == "light_points":  # ticket 66
+            c = image_checks.check_light_points(image_checks.load(p))
+            c["image"] = s["name"] + ".png"
+            out.append(c)
         if s.get("checks") == "chart_atlas":  # ticket 20
             extra = image_checks.check_chart_atlas(image_checks.load(p))
             if "bake_ms" in s:

@@ -43,7 +43,38 @@ id = &"ashby_bay"
 display_name = "Ashby Bay"
 position = Vector2(-1532, -3100)
 
+[sub_resource type="Resource" id="Anch_calder_roads"]
+script = ExtResource("1_iv525")
+id = &"calder_roads"
+display_name = "Calder Roads"
+position = Vector2(-321, 459)
+
 [sub_resource type="Resource" id="Resource_kivvs"]
+script = ExtResource("2_kivvs")
+id = &"port_calder_cargo"
+island_id = &"port_calder"
+position = Vector2(-308.14252, 194.94774)
+heading_deg = 339.99999934060685
+services = PackedStringArray("cargo", "market")
+market_id = &"port_calder"
+
+[sub_resource type="Resource" id="Resource_4jn8q"]
+script = ExtResource("2_kivvs")
+id = &"port_calder_fuel"
+island_id = &"port_calder"
+position = Vector2(-369.60907, 36.30309)
+heading_deg = 159.99999934060688
+services = PackedStringArray("fuel", "repair")
+
+[sub_resource type="Resource" id="Resource_il8py"]
+script = ExtResource("2_kivvs")
+id = &"port_calder_visitor"
+island_id = &"port_calder"
+position = Vector2(-292.66016, 122.482254)
+heading_deg = 249.99999934060685
+services = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_1igfg"]
 script = ExtResource("2_kivvs")
 id = &"palm_cay_dock"
 island_id = &"palm_cay"
@@ -52,7 +83,7 @@ heading_deg = 235.304846468766
 services = PackedStringArray("cargo", "market")
 market_id = &"palm_cay"
 
-[sub_resource type="Resource" id="Resource_4jn8q"]
+[sub_resource type="Resource" id="Resource_flt3u"]
 script = ExtResource("2_kivvs")
 id = &"isla_verde_dock"
 island_id = &"isla_verde"
@@ -61,7 +92,7 @@ heading_deg = 200.0
 services = PackedStringArray("cargo", "market")
 market_id = &"isla_verde"
 
-[sub_resource type="Resource" id="Resource_il8py"]
+[sub_resource type="Resource" id="Resource_bhrwv"]
 script = ExtResource("2_kivvs")
 id = &"coral_bay_dock"
 island_id = &"coral_bay"
@@ -70,7 +101,7 @@ heading_deg = 250.0
 services = PackedStringArray("cargo", "market")
 market_id = &"coral_bay"
 
-[sub_resource type="Resource" id="Resource_1igfg"]
+[sub_resource type="Resource" id="Resource_pvh8q"]
 script = ExtResource("2_kivvs")
 id = &"saltwind_dock"
 island_id = &"saltwind"
@@ -88,6 +119,9 @@ seed = 11
 radius_m = 350.0
 dock_angle_deg = 250.0
 peak_height_m = 24.0
+dock_ids = Array[StringName]([&"port_calder_cargo", &"port_calder_fuel", &"port_calder_visitor"])
+anchorage_ids = Array[StringName]([&"calder_roads"])
+mark_ids = Array[StringName]([&"port_calder_breakwater_light_1", &"port_calder_breakwater_light_2", &"port_calder_red_nun_1", &"port_calder_green_can_1", &"port_calder_safe_water_1"])
 
 [sub_resource type="Resource" id="Resource_ci3v5"]
 script = ExtResource("3_4jn8q")
@@ -99,6 +133,7 @@ radius_m = 120.0
 dock_angle_deg = 235.304846468766
 dock_ids = Array[StringName]([&"palm_cay_dock"])
 anchorage_ids = Array[StringName]([&"palm_cay_lee"])
+mark_ids = Array[StringName]([&"palm_cay_red_nun_1", &"palm_cay_green_can_1"])
 
 [sub_resource type="Resource" id="Resource_d1fwe"]
 script = ExtResource("3_4jn8q")
@@ -111,6 +146,7 @@ dock_angle_deg = 200.0
 peak_height_m = 18.0
 dock_ids = Array[StringName]([&"isla_verde_dock"])
 anchorage_ids = Array[StringName]([&"isla_verde_lee"])
+mark_ids = Array[StringName]([&"isla_verde_red_nun_1", &"isla_verde_green_can_1"])
 
 [sub_resource type="Resource" id="Resource_c0khb"]
 script = ExtResource("3_4jn8q")
@@ -122,6 +158,7 @@ radius_m = 110.0
 dock_angle_deg = 250.0
 dock_ids = Array[StringName]([&"coral_bay_dock"])
 anchorage_ids = Array[StringName]([&"coral_bay_lee"])
+mark_ids = Array[StringName]([&"coral_bay_red_nun_1", &"coral_bay_green_can_1"])
 
 [sub_resource type="Resource" id="Resource_p1uyu"]
 script = ExtResource("3_4jn8q")
@@ -135,6 +172,7 @@ peak_height_m = 10.0
 village = false
 dock_ids = Array[StringName]([&"saltwind_dock"])
 anchorage_ids = Array[StringName]([&"saltwind_lee"])
+mark_ids = Array[StringName]([&"saltwind_red_nun_1", &"saltwind_green_can_1"])
 
 [sub_resource type="Resource" id="Resource_t0kaw"]
 script = ExtResource("3_4jn8q")
@@ -159,7 +197,10 @@ position = Vector2(3300, 200)
 radius_m = 450.0
 dock_angle_deg = 260.0
 peak_height_m = 2.0
+lighthouse = true
+practice_marks = true
 anchorage_ids = Array[StringName]([&"blue_lagoon_inside"])
+mark_ids = Array[StringName]([&"blue_lagoon_red_nun_1", &"blue_lagoon_green_can_1", &"blue_lagoon_red_nun_2", &"blue_lagoon_green_can_2", &"blue_lagoon_safe_water_1", &"blue_lagoon_lighthouse_1", &"blue_lagoon_mooring_1", &"blue_lagoon_mooring_2", &"blue_lagoon_mooring_3", &"blue_lagoon_mooring_4", &"blue_lagoon_mooring_5", &"blue_lagoon_mooring_6", &"blue_lagoon_mooring_7", &"blue_lagoon_mooring_8", &"blue_lagoon_mooring_9", &"blue_lagoon_anchorage_1", &"blue_lagoon_practice_1", &"blue_lagoon_practice_2", &"blue_lagoon_practice_3"])
 
 [sub_resource type="Resource" id="Resource_671jk"]
 script = ExtResource("3_4jn8q")
@@ -171,6 +212,7 @@ position = Vector2(-3300, 300)
 radius_m = 380.0
 dock_angle_deg = 80.0
 peak_height_m = 2.0
+mark_ids = Array[StringName]([&"turtle_reef_red_nun_1", &"turtle_reef_green_can_1", &"turtle_reef_red_nun_2", &"turtle_reef_green_can_2", &"turtle_reef_safe_water_1", &"turtle_reef_isolated_danger_1", &"turtle_reef_mooring_1", &"turtle_reef_mooring_2", &"turtle_reef_mooring_3", &"turtle_reef_mooring_4", &"turtle_reef_mooring_5", &"turtle_reef_mooring_6", &"turtle_reef_mooring_7", &"turtle_reef_mooring_8", &"turtle_reef_mooring_9"])
 
 [sub_resource type="Resource" id="Resource_g4xru"]
 script = ExtResource("3_4jn8q")
@@ -202,6 +244,394 @@ position = Vector2(900, 2900)
 radius_m = 45.0
 peak_height_m = 3.0
 
+[sub_resource type="Resource" id="Resource_kjb6n"]
+script = ExtResource("4_il8py")
+id = &"port_calder_breakwater_light_1"
+kind = 9
+position = Vector2(-418.57452, 173.68544)
+label = "Port Calder"
+light = "Fl R 3s"
+generated = true
+
+[sub_resource type="Resource" id="Resource_pixyk"]
+script = ExtResource("4_il8py")
+id = &"port_calder_breakwater_light_2"
+kind = 9
+position = Vector2(-435.19672, 128.01639)
+label = "Port Calder"
+light = "Fl G 3s"
+generated = true
+
+[sub_resource type="Resource" id="Resource_8b72j"]
+script = ExtResource("4_il8py")
+id = &"port_calder_red_nun_1"
+position = Vector2(-557.57886, 230.34471)
+label = "2"
+light = "Fl R 4s"
+generated = true
+
+[sub_resource type="Resource" id="Resource_h2h6x"]
+script = ExtResource("4_il8py")
+id = &"port_calder_green_can_1"
+kind = 1
+position = Vector2(-578.1001, 173.96315)
+label = "1"
+light = "Fl G 4s"
+generated = true
+
+[sub_resource type="Resource" id="Resource_x11qd"]
+script = ExtResource("4_il8py")
+id = &"port_calder_safe_water_1"
+kind = 2
+position = Vector2(-802.7627, 287.65897)
+light = "Mo(A) W 8s"
+generated = true
+
+[sub_resource type="Resource" id="Resource_5rq04"]
+script = ExtResource("4_il8py")
+id = &"palm_cay_red_nun_1"
+position = Vector2(2409.314, -1643.6613)
+label = "2"
+light = "Fl R 4s"
+generated = true
+
+[sub_resource type="Resource" id="Resource_xi5h1"]
+script = ExtResource("4_il8py")
+id = &"palm_cay_green_can_1"
+kind = 1
+position = Vector2(2386.5454, -1676.549)
+label = "1"
+light = "Fl G 4s"
+generated = true
+
+[sub_resource type="Resource" id="Resource_op523"]
+script = ExtResource("4_il8py")
+id = &"isla_verde_red_nun_1"
+position = Vector2(-2781.3164, -1918.1086)
+label = "2"
+light = "Fl R 4s"
+generated = true
+
+[sub_resource type="Resource" id="Resource_42ngd"]
+script = ExtResource("4_il8py")
+id = &"isla_verde_green_can_1"
+kind = 1
+position = Vector2(-2818.9043, -1931.7896)
+label = "1"
+light = "Fl G 4s"
+generated = true
+
+[sub_resource type="Resource" id="Resource_hkbk4"]
+script = ExtResource("4_il8py")
+id = &"coral_bay_red_nun_1"
+position = Vector2(-2621.3132, 2401.835)
+label = "2"
+light = "Fl R 4s"
+generated = true
+
+[sub_resource type="Resource" id="Resource_kdry7"]
+script = ExtResource("4_il8py")
+id = &"coral_bay_green_can_1"
+kind = 1
+position = Vector2(-2634.994, 2364.247)
+label = "1"
+light = "Fl G 4s"
+generated = true
+
+[sub_resource type="Resource" id="Resource_emem2"]
+script = ExtResource("4_il8py")
+id = &"saltwind_red_nun_1"
+position = Vector2(2478.9805, 2479.9275)
+label = "2"
+light = "Fl R 4s"
+generated = true
+
+[sub_resource type="Resource" id="Resource_g10f2"]
+script = ExtResource("4_il8py")
+id = &"saltwind_green_can_1"
+kind = 1
+position = Vector2(2468.628, 2441.2903)
+label = "1"
+light = "Fl G 4s"
+generated = true
+
+[sub_resource type="Resource" id="Resource_rr4bj"]
+script = ExtResource("4_il8py")
+id = &"blue_lagoon_red_nun_1"
+position = Vector2(2858.4724, 300.1926)
+label = "2"
+light = "Fl R 4s"
+generated = true
+
+[sub_resource type="Resource" id="Resource_k585k"]
+script = ExtResource("4_il8py")
+id = &"blue_lagoon_green_can_1"
+kind = 1
+position = Vector2(2850.832, 256.86105)
+label = "1"
+light = "Fl G 4s"
+generated = true
+
+[sub_resource type="Resource" id="Resource_6w0jf"]
+script = ExtResource("4_il8py")
+id = &"blue_lagoon_red_nun_2"
+position = Vector2(2893.9255, 293.94128)
+label = "4"
+light = "Fl R 4s"
+generated = true
+
+[sub_resource type="Resource" id="Resource_yy8ko"]
+script = ExtResource("4_il8py")
+id = &"blue_lagoon_green_can_2"
+kind = 1
+position = Vector2(2886.2852, 250.60973)
+label = "3"
+light = "Fl G 4s"
+generated = true
+
+[sub_resource type="Resource" id="Resource_ww5lt"]
+script = ExtResource("4_il8py")
+id = &"blue_lagoon_safe_water_1"
+kind = 2
+position = Vector2(2618.2983, 320.2024)
+light = "Mo(A) W 8s"
+generated = true
+
+[sub_resource type="Resource" id="Resource_t1q5i"]
+script = ExtResource("4_il8py")
+id = &"blue_lagoon_lighthouse_1"
+kind = 5
+position = Vector2(3300, -241.03177)
+label = "Blue Lagoon"
+light = "Fl W 10s"
+generated = true
+
+[sub_resource type="Resource" id="Resource_w05pl"]
+script = ExtResource("4_il8py")
+id = &"blue_lagoon_mooring_1"
+kind = 6
+position = Vector2(2998.0137, 238.01694)
+label = "1"
+generated = true
+
+[sub_resource type="Resource" id="Resource_vcac5"]
+script = ExtResource("4_il8py")
+id = &"blue_lagoon_mooring_2"
+kind = 6
+position = Vector2(2991.0679, 198.62462)
+label = "2"
+generated = true
+
+[sub_resource type="Resource" id="Resource_251is"]
+script = ExtResource("4_il8py")
+id = &"blue_lagoon_mooring_3"
+kind = 6
+position = Vector2(2984.1218, 159.23232)
+label = "3"
+generated = true
+
+[sub_resource type="Resource" id="Resource_0pgk2"]
+script = ExtResource("4_il8py")
+id = &"blue_lagoon_mooring_4"
+kind = 6
+position = Vector2(2958.6213, 244.96286)
+label = "4"
+generated = true
+
+[sub_resource type="Resource" id="Resource_ibnsh"]
+script = ExtResource("4_il8py")
+id = &"blue_lagoon_mooring_5"
+kind = 6
+position = Vector2(2951.6755, 205.57056)
+label = "5"
+generated = true
+
+[sub_resource type="Resource" id="Resource_kbejv"]
+script = ExtResource("4_il8py")
+id = &"blue_lagoon_mooring_6"
+kind = 6
+position = Vector2(2944.7295, 166.17824)
+label = "6"
+generated = true
+
+[sub_resource type="Resource" id="Resource_xtdbw"]
+script = ExtResource("4_il8py")
+id = &"blue_lagoon_mooring_7"
+kind = 6
+position = Vector2(2919.229, 251.90878)
+label = "7"
+generated = true
+
+[sub_resource type="Resource" id="Resource_gsgun"]
+script = ExtResource("4_il8py")
+id = &"blue_lagoon_mooring_8"
+kind = 6
+position = Vector2(2912.2832, 212.51648)
+label = "8"
+generated = true
+
+[sub_resource type="Resource" id="Resource_qnh3q"]
+script = ExtResource("4_il8py")
+id = &"blue_lagoon_mooring_9"
+kind = 6
+position = Vector2(2905.3372, 173.12416)
+label = "9"
+generated = true
+
+[sub_resource type="Resource" id="Resource_x2jjx"]
+script = ExtResource("4_il8py")
+id = &"blue_lagoon_anchorage_1"
+kind = 7
+position = Vector2(3182, 221)
+label = "Blue Lagoon"
+generated = true
+
+[sub_resource type="Resource" id="Resource_oxeg8"]
+script = ExtResource("4_il8py")
+id = &"blue_lagoon_practice_1"
+kind = 8
+position = Vector2(3186.9836, 424.72702)
+label = "1"
+generated = true
+
+[sub_resource type="Resource" id="Resource_l5ge5"]
+script = ExtResource("4_il8py")
+id = &"blue_lagoon_practice_2"
+kind = 8
+position = Vector2(3140.8604, 230.11804)
+label = "2"
+generated = true
+
+[sub_resource type="Resource" id="Resource_qbegj"]
+script = ExtResource("4_il8py")
+id = &"blue_lagoon_practice_3"
+kind = 8
+position = Vector2(3332.4583, 287.4787)
+label = "3"
+generated = true
+
+[sub_resource type="Resource" id="Resource_7q6ta"]
+script = ExtResource("4_il8py")
+id = &"turtle_reef_red_nun_1"
+position = Vector2(-2914.0754, 209.6117)
+label = "2"
+light = "Fl R 4s"
+generated = true
+
+[sub_resource type="Resource" id="Resource_pcxl2"]
+script = ExtResource("4_il8py")
+id = &"turtle_reef_green_can_1"
+kind = 1
+position = Vector2(-2906.4348, 252.94324)
+label = "1"
+light = "Fl G 4s"
+generated = true
+
+[sub_resource type="Resource" id="Resource_crp74"]
+script = ExtResource("4_il8py")
+id = &"turtle_reef_red_nun_2"
+position = Vector2(-2949.5286, 215.86304)
+label = "4"
+light = "Fl R 4s"
+generated = true
+
+[sub_resource type="Resource" id="Resource_ytwx2"]
+script = ExtResource("4_il8py")
+id = &"turtle_reef_green_can_2"
+kind = 1
+position = Vector2(-2941.888, 259.19458)
+label = "3"
+light = "Fl G 4s"
+generated = true
+
+[sub_resource type="Resource" id="Resource_rumpc"]
+script = ExtResource("4_il8py")
+id = &"turtle_reef_safe_water_1"
+kind = 2
+position = Vector2(-2673.9014, 189.6019)
+light = "Mo(A) W 8s"
+generated = true
+
+[sub_resource type="Resource" id="Resource_amwh3"]
+script = ExtResource("4_il8py")
+id = &"turtle_reef_isolated_danger_1"
+kind = 3
+position = Vector2(-2930.3105, 104.95111)
+light = "Fl(2) W 5s"
+generated = true
+
+[sub_resource type="Resource" id="Resource_vanib"]
+script = ExtResource("4_il8py")
+id = &"turtle_reef_mooring_1"
+kind = 6
+position = Vector2(-3066.9502, 274.13843)
+label = "1"
+generated = true
+
+[sub_resource type="Resource" id="Resource_tyt8i"]
+script = ExtResource("4_il8py")
+id = &"turtle_reef_mooring_2"
+kind = 6
+position = Vector2(-3060.0044, 313.53076)
+label = "2"
+generated = true
+
+[sub_resource type="Resource" id="Resource_whyek"]
+script = ExtResource("4_il8py")
+id = &"turtle_reef_mooring_3"
+kind = 6
+position = Vector2(-3053.0583, 352.92307)
+label = "3"
+generated = true
+
+[sub_resource type="Resource" id="Resource_bcres"]
+script = ExtResource("4_il8py")
+id = &"turtle_reef_mooring_4"
+kind = 6
+position = Vector2(-3027.5579, 267.1925)
+label = "4"
+generated = true
+
+[sub_resource type="Resource" id="Resource_rysrd"]
+script = ExtResource("4_il8py")
+id = &"turtle_reef_mooring_5"
+kind = 6
+position = Vector2(-3020.612, 306.58484)
+label = "5"
+generated = true
+
+[sub_resource type="Resource" id="Resource_5iccx"]
+script = ExtResource("4_il8py")
+id = &"turtle_reef_mooring_6"
+kind = 6
+position = Vector2(-3013.666, 345.97714)
+label = "6"
+generated = true
+
+[sub_resource type="Resource" id="Resource_njv4x"]
+script = ExtResource("4_il8py")
+id = &"turtle_reef_mooring_7"
+kind = 6
+position = Vector2(-2988.1655, 260.24658)
+label = "7"
+generated = true
+
+[sub_resource type="Resource" id="Resource_nvba6"]
+script = ExtResource("4_il8py")
+id = &"turtle_reef_mooring_8"
+kind = 6
+position = Vector2(-2981.2197, 299.6389)
+label = "8"
+generated = true
+
+[sub_resource type="Resource" id="Resource_es8x5"]
+script = ExtResource("4_il8py")
+id = &"turtle_reef_mooring_9"
+kind = 6
+position = Vector2(-2974.274, 339.03122)
+label = "9"
+generated = true
+
 [sub_resource type="Resource" id="Resource_turtle_wall"]
 script = ExtResource("6_sp")
 id = &"turtle_reef_wall"
@@ -214,6 +644,7 @@ coral_heads = 60
 script = ExtResource("5_1igfg")
 id = &"tropical"
 display_name = "Calder Islands"
+generator_version = 2
 weather_mix = {
 "cloudy": 0.1,
 "partly_cloudy": 0.3,
@@ -233,8 +664,9 @@ tide_harmonics = Array[Dictionary]([{
 "phase_deg": 0.0
 }])
 islands = Array[ExtResource("3_4jn8q")]([SubResource("Resource_ga77m"), SubResource("Resource_ci3v5"), SubResource("Resource_d1fwe"), SubResource("Resource_c0khb"), SubResource("Resource_p1uyu"), SubResource("Resource_t0kaw"), SubResource("Resource_tu3tw"), SubResource("Resource_671jk"), SubResource("Resource_g4xru"), SubResource("Resource_w5y7r"), SubResource("Resource_io838")])
-docks = Array[ExtResource("2_kivvs")]([SubResource("Resource_kivvs"), SubResource("Resource_4jn8q"), SubResource("Resource_il8py"), SubResource("Resource_1igfg")])
-anchorages = Array[ExtResource("1_iv525")]([SubResource("Resource_o3vgp"), SubResource("Resource_vikyd"), SubResource("Resource_7ae8h"), SubResource("Resource_q4ek8"), SubResource("Resource_wa7u3"), SubResource("Resource_nycpq")])
+docks = Array[ExtResource("2_kivvs")]([SubResource("Resource_kivvs"), SubResource("Resource_4jn8q"), SubResource("Resource_il8py"), SubResource("Resource_1igfg"), SubResource("Resource_flt3u"), SubResource("Resource_bhrwv"), SubResource("Resource_pvh8q")])
+anchorages = Array[ExtResource("1_iv525")]([SubResource("Resource_o3vgp"), SubResource("Resource_vikyd"), SubResource("Resource_7ae8h"), SubResource("Resource_q4ek8"), SubResource("Resource_wa7u3"), SubResource("Resource_nycpq"), SubResource("Anch_calder_roads")])
+marks = Array[ExtResource("4_il8py")]([SubResource("Resource_kjb6n"), SubResource("Resource_pixyk"), SubResource("Resource_8b72j"), SubResource("Resource_h2h6x"), SubResource("Resource_x11qd"), SubResource("Resource_5rq04"), SubResource("Resource_xi5h1"), SubResource("Resource_op523"), SubResource("Resource_42ngd"), SubResource("Resource_hkbk4"), SubResource("Resource_kdry7"), SubResource("Resource_emem2"), SubResource("Resource_g10f2"), SubResource("Resource_rr4bj"), SubResource("Resource_k585k"), SubResource("Resource_6w0jf"), SubResource("Resource_yy8ko"), SubResource("Resource_ww5lt"), SubResource("Resource_t1q5i"), SubResource("Resource_w05pl"), SubResource("Resource_vcac5"), SubResource("Resource_251is"), SubResource("Resource_0pgk2"), SubResource("Resource_ibnsh"), SubResource("Resource_kbejv"), SubResource("Resource_xtdbw"), SubResource("Resource_gsgun"), SubResource("Resource_qnh3q"), SubResource("Resource_x2jjx"), SubResource("Resource_oxeg8"), SubResource("Resource_l5ge5"), SubResource("Resource_qbegj"), SubResource("Resource_7q6ta"), SubResource("Resource_pcxl2"), SubResource("Resource_crp74"), SubResource("Resource_ytwx2"), SubResource("Resource_rumpc"), SubResource("Resource_amwh3"), SubResource("Resource_vanib"), SubResource("Resource_tyt8i"), SubResource("Resource_whyek"), SubResource("Resource_bcres"), SubResource("Resource_rysrd"), SubResource("Resource_5iccx"), SubResource("Resource_njv4x"), SubResource("Resource_nvba6"), SubResource("Resource_es8x5")])
 depth_path = "res://data/regions/tropical/depth.png"
 bottom_path = "res://data/regions/tropical/bottom.png"
 shelter_path = "res://data/regions/tropical/shelter.png"

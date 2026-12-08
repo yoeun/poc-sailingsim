@@ -3,7 +3,9 @@ class_name Island
 extends Node3D
 ## A low poly island built from an IslandData (ticket 18): terrain, palms and trees,
 ## buildings, a timber T-dock and moored boats; ported from the proof of concept. The cold-water
-## types (ticket 44) are built by RockyFirBuilder (ROCKY_FIR) and FjordBuilder (FJORD).
+## types (ticket 44) are built by RockyFirBuilder (ROCKY_FIR) and FjordBuilder (FJORD), atolls
+## by AtollBuilder and the harbour town by MarinaBuilder (ticket 66; its pontoons float with the
+## tide).
 ## The shape itself lives in IslandShapes (ticket 54); `height_at` asks it.
 ## Local space: the island centre is the origin, y = 0 is mean sea level, and the node turns by
 ## data.rotation_deg (compass, clockwise). No collision: the seabed (tickets 54, 19) and the
@@ -86,6 +88,9 @@ var _moored: Array[Node3D] = []
 var _prepared: bool = false
 var _cold: bool = false  # ticket 44: the loaded region is cold water (granite, not sand)
 var _build_queued: bool = false
+var _floating_root: Node3D  # ticket 66: the marina's pontoons, lifted by update_floating
+var _gangways: Array[Array] = []  # [MeshInstance3D, quay end (fixed), float end (at tide 0)]
+var _floating_tide: float = INF
 
 
 func _ready() -> void:
@@ -94,11 +99,59 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if Engine.is_editor_hint() or _moored.is_empty():
+	if Engine.is_editor_hint():
 		return
 	for n: Node3D in _moored:
 		var w: Vector3 = n.global_position
 		n.position.y = Waves.height(Vector2(w.x, w.z))
+	if _floating_root != null:
+		update_floating()
+
+
+## Ticket 66: lifts the floating pontoons, fingers, slip boats and the freighter to the tide
+## (Waves.tide_m) and swings the gangways from the quays to them. Fixed quays stay put. Skipped
+## while the tide moved less than 1 cm (their contact shapes re-register when they move).
+func update_floating() -> void:
+	if _floating_root == null or absf(Waves.tide_m - _floating_tide) < 0.01:
+		return
+	_floating_tide = Waves.tide_m
+	_floating_root.position.y = _floating_tide
+	for g: Array in _gangways:
+		var mi: MeshInstance3D = g[0]
+		var top: Vector3 = g[1]
+		var bottom: Vector3 = (g[2] as Vector3) + Vector3.UP * _floating_tide
+		var span: Vector3 = bottom - top
+		var z: Vector3 = span.normalized()
+		var x: Vector3 = Vector3.UP.cross(z).normalized()
+		var b := Basis(x * float(g[3]), z.cross(x) * 0.12, z * span.length())
+		mi.transform = Transform3D(b, (top + bottom) * 0.5)
+
+
+## Ticket 66: the node update_floating lifts (MarinaBuilder).
+func set_floating_root(n: Node3D) -> void:
+	_floating_root = n
+	_floating_tide = INF
+
+
+## Ticket 66: a gangway of `width` from the fixed quay point `top` (local) down to the floating
+## point `bottom` (local, at tide 0); update_floating keeps it between them.
+func add_gangway(top: Vector3, bottom: Vector3, width: float) -> void:
+	var mi := MeshInstance3D.new()
+	mi.mesh = _unit_box()
+	mi.material_override = LowPoly.material()
+	_adopt(mi, "Gangway%d" % _gangways.size(), 0.0, LOD_BUILDINGS_M)
+	_gangways.append([mi, top, bottom, width])
+
+
+## The floating node's height above MSL (the tide it last followed); 0 when none.
+func floating_y() -> float:
+	return _floating_root.position.y if _floating_root != null else 0.0
+
+
+func _unit_box() -> ArrayMesh:
+	var st: SurfaceTool = LowPoly.new_st()
+	LowPoly.box(st, Transform3D.IDENTITY, Vector3.ONE, Color(0.55, 0.57, 0.58))
+	return st.commit()
 
 
 # ---------------------------------------------------------------- public API
@@ -114,6 +167,8 @@ func build() -> void:
 	_props = {}
 	_keepouts.clear()
 	_docks.clear()
+	_floating_root = null
+	_gangways.clear()
 	if data == null:
 		return
 	_prepare()
@@ -123,6 +178,11 @@ func build() -> void:
 	if _type == IslandData.Type.ROCKY_FIR or _type == IslandData.Type.FJORD:
 		_build_cold(rng)
 		set_process(not _moored.is_empty())
+		return
+	if _type == IslandData.Type.ATOLL:
+		AtollBuilder.build(self, _s as IslandShapes.AtollShape, rng)  # ticket 66
+		_build_impostor()
+		set_process(false)
 		return
 	var terrain := MeshInstance3D.new()
 	terrain.mesh = _build_terrain(rng)
@@ -135,10 +195,17 @@ func build() -> void:
 	if _dock != null:
 		_build_buildings(b, rng)
 	_keepouts.append_array(b.keepouts)
-	if _type != IslandData.Type.ATOLL and _type != IslandData.Type.MARINA:
-		_build_vegetation(rng)  # the atoll's and the town's own builders are ticket 66
-	elif _cold and data.palm_count > 0:
-		_build_cold_firs(rng)  # ticket 44: firs on the town island's hills until ticket 66
+	if _type == IslandData.Type.MARINA:
+		var ms: IslandShapes.MarinaShape = _s as IslandShapes.MarinaShape
+		_docks.append_array(MarinaBuilder.build(self, ms, rng, _cold))  # ticket 66
+		if _cold:
+			if data.palm_count > 0:
+				_build_cold_firs(rng)  # ticket 44: firs on the town island's hills
+		else:
+			_build_vegetation(rng)
+		update_floating()
+	else:
+		_build_vegetation(rng)
 	b.build_simple(simple)
 	if _dock != null or not b.blocks.is_empty():
 		var far := MeshInstance3D.new()
@@ -149,7 +216,7 @@ func build() -> void:
 	if _type == IslandData.Type.HARBOR and data.village:
 		_build_moorings(rng)
 	_build_impostor()
-	set_process(not _moored.is_empty())
+	set_process(not _moored.is_empty() or _floating_root != null)
 
 
 ## Terrain height above mean sea level at world (x, z); negative under water, down to the
@@ -173,6 +240,15 @@ func docks() -> Array[DockData]:
 	return _docks
 
 
+## Ticket 66 (atolls): the nearest point of the reef surf band to world point p (y = 0), or
+## Vector3.INF for other islands.
+func surf_point(p: Vector2) -> Vector3:
+	if not _prepared:
+		_prepare()
+	var a: IslandShapes.AtollShape = _s as IslandShapes.AtollShape
+	return AtollBuilder.nearest_surf(a, p) if a != null else Vector3.INF
+
+
 ## Berths and named camera views for the preview, in this node's local space.
 ## views: name -> [camera position, look target, fov].
 func get_preview_info() -> Dictionary:
@@ -193,6 +269,15 @@ func get_preview_info() -> Dictionary:
 		"impostor": [u * 4000.0 + Vector3.UP * 60.0, Vector3.UP * top * 0.4, 12.0],
 	}
 	var berths: Array[Transform3D] = []
+	var ms: IslandShapes.MarinaShape = _s as IslandShapes.MarinaShape
+	if ms != null:  # ticket 66 (PoC marina views)
+		views["aerial"] = [ms.at(290, -200, 140), ms.at(50, 0, 0), 55.0]
+		views["entrance"] = [ms.at(260, 60, 12), ms.at(60, 0, 2), 58.0]
+		views["slips"] = [ms.at(120, 25, 5), ms.at(20, 5, 3), 62.0]
+		views["town"] = [ms.at(45, -15, 9 + ms.quay_y), ms.at(-25, 25, 6 + ms.quay_y), 60.0]
+		for dd: DockData in _docks:
+			for b: Transform3D in dd.berths:
+				berths.append(_world.affine_inverse() * b)
 	if _dock != null:
 		var hc: Vector3 = _dock.head_center
 		var ds: Vector3 = _dock.start
@@ -421,6 +506,12 @@ func _ground_tri(
 	var n: Vector3 = (b - a).cross(c - a).normalized()
 	var sand_top: float = 2.4 if _type == IslandData.Type.CAY else 1.25
 	var col: Color
+	if _type == IslandData.Type.MARINA:  # ticket 66: breakwater, quays and paving
+		var ms: IslandShapes.MarinaShape = _s as IslandShapes.MarinaShape
+		var over: Color = MarinaBuilder.ground_override(ms, (a + b + c) / 3.0, _cold)
+		if over.a > 0.0:
+			LowPoly.tri(st, a, b, c, LowPoly.vary(over, rng, 0.03), Vector3.UP)
+			return
 	if _cold:
 		col = _cold_color(y, ymax, n, rng)
 	elif y < -2.0:
@@ -464,7 +555,10 @@ func _build_cold(rng: RandomNumberGenerator) -> void:
 func _build_cold_firs(rng: RandomNumberGenerator) -> void:
 	var reach: float = _radius * 1.3
 	var rect := Rect2(-reach, -reach, reach * 2.0, reach * 2.0)
+	var ms: IslandShapes.MarinaShape = _s as IslandShapes.MarinaShape
 	var ok: Callable = func(p: Vector3, _r: RandomNumberGenerator) -> bool:
+		if ms != null and MarinaBuilder.in_town(ms, Vector2(p.x, p.z)):
+			return false
 		return p.y > 4.0 and RockyFirBuilder.slope(height_local, Vector2(p.x, p.z)) < 0.9
 	var firs: Array[Transform3D] = RockyFirBuilder.place(
 		rng, rect, data.palm_count, ok, height_local, 7.0
@@ -747,6 +841,9 @@ func _place_bushes_rocks(
 			continue
 		var r: float = _radius_at(th) * rng.randf_range(0.96, 1.06)
 		var c := Vector3(cos(th) * r, 0.0, sin(th) * r)
+		if _type == IslandData.Type.MARINA:
+			if MarinaBuilder.in_town(_s as IslandShapes.MarinaShape, Vector2(c.x, c.z)):
+				continue
 		var big: float = 2.0 if _type == IslandData.Type.HIGH else 1.0
 		for k: int in rng.randi_range(2, 4):
 			var q: Vector3 = c + Vector3(rng.randf_range(-2, 2), 0, rng.randf_range(-2, 2)) * big
@@ -761,6 +858,11 @@ func _place_bushes_rocks(
 			rocks[rng.randi() % ROCK_VARIANTS].append(Transform3D(b, q))
 
 
+func _in_town(p: Vector3) -> bool:
+	var ms: IslandShapes.MarinaShape = _s as IslandShapes.MarinaShape
+	return ms != null and MarinaBuilder.in_town(ms, Vector2(p.x, p.z))
+
+
 func _slope(p: Vector2) -> float:
 	var e: float = 1.5
 	var gx: float = height_local(p + Vector2(e, 0)) - height_local(p - Vector2(e, 0))
@@ -773,7 +875,7 @@ func _spot(th: float, s: float, placed: Array[Vector3], spacing: float) -> Vecto
 	var r: float = _radius_at(th) * s
 	var p := Vector3(cos(th) * r, 0.0, sin(th) * r)
 	p.y = height_local(Vector2(p.x, p.z))
-	if p.y < 0.45:
+	if p.y < 0.45 or _in_town(p):  # ticket 66: no trees in the town or the harbour
 		return Vector3.INF
 	if _dock != null:
 		if _dock.dist_to_pier(Vector2(p.x, p.z)) < 4.5:

@@ -2,9 +2,12 @@
 class_name DockBuilder
 extends RefCounted
 ## Timber T-dock geometry, berths and approach point (ticket 18), in the island's local space.
-## Surface 0 of the dock mesh is the deck planking (top exactly at DECK_Y), surface 1 the rest.
+## Surface 0 of the dock mesh is the deck planking (top exactly at deck_y), surface 1 the rest.
+## The deck stands DECK_FREEBOARD_M above the region's highest tide, at least DECK_Y (ticket 66:
+## a 4.4 m tide range would put a 1.3 m deck under water).
 
-const DECK_Y: float = 1.3  # deck top above mean sea level
+const DECK_Y: float = 1.3  # lowest deck top above mean sea level
+const DECK_FREEBOARD_M: float = 0.8  # deck top above the highest astronomical tide
 const PIER_W: float = 3.0
 const HEAD_LEN: float = 16.0  # along the shore
 const HEAD_D: float = 4.0  # across, shore to sea
@@ -33,6 +36,12 @@ var start := Vector3.ZERO  # shore end of the pier, at deck height
 var end := Vector3.ZERO  # where the pier meets the T-head, at deck height
 var head_center := Vector3.ZERO  # at deck height
 var head_depth: float = HEAD_DEPTH  # m below MSL; big-tide regions dredge deeper (ticket 44)
+var deck_y: float = DECK_Y  # deck top above MSL; set before setup() (deck_for)
+
+
+## Deck height for a region whose highest astronomical tide is high_water_m above MSL.
+static func deck_for(high_water_m: float) -> float:
+	return maxf(DECK_Y, high_water_m + DECK_FREEBOARD_M)
 
 
 ## The pier runs out along out_dir from `base` (local, y ignored; the island centre by default):
@@ -43,8 +52,8 @@ func setup(
 	dir = out_dir.normalized()
 	side = dir.cross(Vector3.UP)
 	var b := Vector3(base.x, 0.0, base.z)
-	start = b + dir * start_dist + Vector3.UP * DECK_Y
-	end = b + dir * head_dist + Vector3.UP * DECK_Y
+	start = b + dir * start_dist + Vector3.UP * deck_y
+	end = b + dir * head_dist + Vector3.UP * deck_y
 	head_center = end + dir * HEAD_D * 0.5
 
 
@@ -101,14 +110,14 @@ func contact_shapes() -> Array[ContactShape]:
 		ContactShape.box(
 			Transform3D(b, Vector3(pier_mid.x, 0.0, pier_mid.z)),
 			Vector2((length + PIER_OVERLAP_M) * 0.5, PIER_W * 0.5),
-			DECK_Y
+			deck_y
 		)
 	)
 	out.append(
 		ContactShape.box(
 			Transform3D(b, Vector3(head_center.x, 0.0, head_center.z)),
 			Vector2(HEAD_D * 0.5, HEAD_LEN * 0.5),
-			DECK_Y
+			deck_y
 		)
 	)
 	for p: Vector4 in piling_spots():
@@ -124,15 +133,15 @@ func piling_spots() -> Array[Vector4]:
 	while t <= length + 0.01:
 		for s: float in [-1.0, 1.0]:
 			var p: Vector3 = start + dir * t + side * s * (PIER_W * 0.5 + 0.1)
-			out.append(Vector4(p.x, 0.0, p.z, DECK_Y - 0.05))
+			out.append(Vector4(p.x, 0.0, p.z, deck_y - 0.05))
 		t += PILING_STEP
 	var k: float = -HEAD_LEN * 0.5
 	while k <= HEAD_LEN * 0.5 + 0.01:
 		var sea: Vector3 = end + dir * (HEAD_D + 0.1) + side * k
-		out.append(Vector4(sea.x, 0.0, sea.z, DECK_Y + 0.85))
+		out.append(Vector4(sea.x, 0.0, sea.z, deck_y + 0.85))
 		if absf(k) > PIER_W * 0.5 + 0.3:
 			var shore: Vector3 = end - dir * 0.1 + side * k
-			out.append(Vector4(shore.x, 0.0, shore.z, DECK_Y + 0.85))
+			out.append(Vector4(shore.x, 0.0, shore.z, deck_y + 0.85))
 		k += PILING_STEP
 	return out
 
@@ -148,9 +157,9 @@ func build_mesh(height_fn: Callable, rng: RandomNumberGenerator, props: Dictiona
 	_fittings(st)
 	_cargo(props, rng)
 	var g: float = height_fn.call(Vector2(start.x, start.z))
-	if g < DECK_Y - 0.15:  # a step down onto the beach
-		var c: Vector3 = start - dir * 0.45 + Vector3.UP * ((g - DECK_Y) * 0.5 - 0.15)
-		LowPoly.box(st, Transform3D(basis(), c), Vector3(0.6, DECK_Y - g, PIER_W), _wood(rng))
+	if g < deck_y - 0.15:  # a step down onto the beach
+		var c: Vector3 = start - dir * 0.45 + Vector3.UP * ((g - deck_y) * 0.5 - 0.15)
+		LowPoly.box(st, Transform3D(basis(), c), Vector3(0.6, deck_y - g, PIER_W), _wood(rng))
 	var mesh: ArrayMesh = deck.commit()
 	st.commit(mesh)
 	return mesh
@@ -213,7 +222,7 @@ func _pilings(st: SurfaceTool, height_fn: Callable) -> void:
 	var t: float = 0.0
 	while t <= length + 0.01:
 		for s: float in [-1.0, 1.0]:
-			_piling(st, start + dir * t + side * s * (PIER_W * 0.5 + 0.1), DECK_Y - 0.05, height_fn)
+			_piling(st, start + dir * t + side * s * (PIER_W * 0.5 + 0.1), deck_y - 0.05, height_fn)
 		if t > 0.01:
 			LowPoly.box(
 				st,
@@ -224,9 +233,9 @@ func _pilings(st: SurfaceTool, height_fn: Callable) -> void:
 		t += PILING_STEP
 	var k: float = -HEAD_LEN * 0.5
 	while k <= HEAD_LEN * 0.5 + 0.01:
-		_piling(st, end + dir * (HEAD_D + 0.1) + side * k, DECK_Y + 0.85, height_fn)
+		_piling(st, end + dir * (HEAD_D + 0.1) + side * k, deck_y + 0.85, height_fn)
 		if absf(k) > PIER_W * 0.5 + 0.3:
-			_piling(st, end - dir * 0.1 + side * k, DECK_Y + 0.85, height_fn)
+			_piling(st, end - dir * 0.1 + side * k, deck_y + 0.85, height_fn)
 		k += PILING_STEP
 
 
@@ -251,7 +260,7 @@ func _piling(st: SurfaceTool, top_p: Vector3, top_y: float, height_fn: Callable)
 		Vector3(PILING_W, h, PILING_W),
 		C_WOOD_DARK
 	)
-	if top_y > DECK_Y:
+	if top_y > deck_y:
 		LowPoly.box(st, Transform3D(b, p + Vector3.UP * top_y), Vector3(0.34, 0.04, 0.34), C_TRIM)
 
 
@@ -274,14 +283,15 @@ func _fittings(st: SurfaceTool) -> void:
 			st, c + Vector3.DOWN * 0.95, c + Vector3.DOWN * 0.3, 0.13, 0.13, 6, C_TRIM, true, true
 		)
 	var lp: Vector3 = head_center + dir * (HEAD_D * 0.5 + 0.16) + side * 6.0  # swim ladder
+	var ladder: float = deck_y + 1.3  # down to 1.3 m below mean sea level
 	for s: float in [-0.25, 0.25]:
 		LowPoly.box(
 			st,
-			Transform3D(b, lp + side * s + Vector3.DOWN * 1.1),
-			Vector3(0.05, 2.6, 0.05),
+			Transform3D(b, lp + side * s + Vector3.DOWN * (ladder * 0.5 - 0.2)),
+			Vector3(0.05, ladder, 0.05),
 			C_METAL
 		)
-	for i: int in 6:
+	for i: int in int(ladder / 0.42):
 		var c: Vector3 = lp + Vector3.DOWN * (0.3 + i * 0.32)
 		LowPoly.box(st, Transform3D(b, c), Vector3(0.05, 0.04, 0.5), C_METAL)
 	var lamp: Vector3 = head_center + dir * (HEAD_D * 0.5 - 0.35) - side * (HEAD_LEN * 0.5 - 0.35)

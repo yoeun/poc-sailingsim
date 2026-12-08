@@ -81,6 +81,7 @@ func bake(id: String) -> int:
 			)
 		)
 	IslandShapes.clear_cache()
+	IslandShapes.set_high_water(_r.datum_m())  # ticket 66: quays and decks above the highest tide
 	_px = _r.px_m
 	_w = roundi(_r.size_m.x / _px)
 	_h = roundi(_r.size_m.y / _px)
@@ -476,22 +477,34 @@ func _bake_shelter() -> PackedByteArray:
 
 
 ## One dock per harbour island (and per HIGH, ROCKY_FIR or FJORD island that lists one): id
-## <island>_dock, cargo and market, at the T-head the island builder makes. A filled dock keeps
-## the services and market the region file gave it.
+## <island>_dock, cargo and market, at the T-head the island builder makes. A marina town gets
+## three (ticket 66): <island>_cargo (cargo, market), <island>_fuel (fuel, repair) and
+## <island>_visitor (its free slips). A filled dock keeps the services and market the region file
+## gave it.
 func _fill_docks() -> void:
 	var kept: Array[DockData] = []
 	var old: Dictionary = {}  # id -> DockData
 	for dd: DockData in _r.docks:
 		old[dd.id] = dd
 		var isl: IslandData = _r.island(dd.island_id)
-		if isl == null or isl.type == IslandData.Type.MARINA or isl.type == IslandData.Type.ATOLL:
-			kept.append(dd)  # the marina town's and the atolls' are ticket 66's
-		elif isl.type == IslandData.Type.CAY:
+		if isl == null or isl.type == IslandData.Type.ATOLL or isl.type == IslandData.Type.CAY:
 			kept.append(dd)
 	for d: IslandData in _r.islands:
 		var hs: IslandShapes.Shape = IslandShapes.shape(d)
+		if d.type == IslandData.Type.MARINA:
+			var ids: Array[StringName] = []
+			for md: DockData in MarinaBuilder.docks(hs as IslandShapes.MarinaShape):
+				var prev_m: DockData = old.get(md.id) as DockData
+				if prev_m != null:
+					md.services = prev_m.services
+					md.market_id = prev_m.market_id
+				md.berths.clear()  # filled at load by the builder
+				kept.append(md)
+				ids.append(md.id)
+			d.dock_ids = ids
+			continue
 		var dock: DockBuilder = hs.dock_builder()
-		if dock == null or d.type == IslandData.Type.MARINA:
+		if dock == null:
 			continue
 		var dd := DockData.new()
 		dd.id = d.dock_ids[0] if not d.dock_ids.is_empty() else StringName(str(d.id) + "_dock")
@@ -511,13 +524,27 @@ func _fill_docks() -> void:
 	_r.docks = kept
 
 
-## Marks come from the island builders (ticket 66): each shape's marks() if it has one.
+## Marks (ticket 66): the hand-listed ones in the region file stay; every generated one is made
+## again by MarkPlacer from the islands, plus the day beacons it finds in the new images.
 func _fill_marks() -> void:
 	var marks: Array[MarkData] = []
+	for m: MarkData in _r.marks:
+		if not m.generated:
+			marks.append(m)
 	for d: IslandData in _r.islands:
-		var s: IslandShapes.Shape = IslandShapes.shape(d)
-		if s.has_method("marks"):
-			for m: MarkData in s.call("marks"):
-				marks.append(m)
-	if not marks.is_empty():
-		_r.marks = marks
+		var mine: Array[MarkData] = MarkPlacer.marks_for(d, _r)
+		marks.append_array(mine)
+		var ids: Array[StringName] = []
+		for m: MarkData in mine:
+			ids.append(m.id)
+		d.mark_ids = ids
+	Seabed.load_region(_r, false)  # the images just written
+	var beacons: Array[MarkData] = MarkPlacer.day_beacons(
+		_r,
+		func(p: Vector2) -> float: return Seabed.depth_below_lat(p),
+		func(p: Vector2) -> int: return Seabed.bottom(p)
+	)
+	Seabed.unload()
+	marks.append_array(beacons)
+	_r.marks = marks
+	print("marks: %d (%d day beacons)" % [marks.size(), beacons.size()])

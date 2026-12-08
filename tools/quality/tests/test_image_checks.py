@@ -59,3 +59,20 @@ def test_chart_atlas_colours():
 def test_bake_time():
     assert I.check_bake_ms(320.0)["passed"]
     assert not I.check_bake_ms(640.0)["passed"]
+
+
+def test_light_points():
+    img = np.full((800, 1280, 3), 0.05, dtype=np.float32)
+    assert not I.check_light_points(img)["passed"]
+    for k, col in enumerate([(1.0, 0.2, 0.15), (0.2, 1.0, 0.35), (1.0, 0.97, 0.85), (1.0, 0.2, 0.15)]):
+        img[300:304, 200 + k * 100:204 + k * 100] = col
+    r = I.check_light_points(img)
+    assert r["passed"] and r["value"] == 4
+    img[0:400, 0:1280] = 1.0  # a big bright bloom does not count
+    assert I.count_light_points(img) == 0
+    day = np.full((800, 1280, 3), 0.6, dtype=np.float32)  # a bright patch by day is no lamp
+    day[300:304, 200:204] = (1.0, 0.2, 0.15)
+    assert I.count_light_points(day) == 0
+    stars = np.full((800, 1280, 3), 0.05, dtype=np.float32)  # single-pixel stars are no lamps
+    stars[100, 100:1200:50] = 1.0
+    assert I.count_light_points(stars) == 0

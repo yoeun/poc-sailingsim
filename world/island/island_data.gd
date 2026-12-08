@@ -20,6 +20,11 @@ enum Type { HARBOR, CAY, HIGH, ATOLL, MARINA, ROCKY_FIR, FJORD }  # ATOLL, MARIN
 ## Ticket 44: extra depth (m) dredged at the T-head and in the marina basin, for a big tide (the
 ## T-head must keep water at the lowest tide); 0 keeps ticket 18's depths.
 @export var dredge_m: float = 0.0
+## Ticket 66 (ATOLL): a lighthouse on the northern motu with its keeper's hut (otherwise an
+## isolated-danger mark off the most exposed point of the reef), and the three yellow practice
+## marks in the lagoon (Learn lessons).
+@export var lighthouse: bool = false
+@export var practice_marks: bool = false
 @export var dock_ids: Array[StringName] = []
 @export var anchorage_ids: Array[StringName] = []
 @export var mark_ids: Array[StringName] = []

@@ -58,9 +58,14 @@ Knobs: FirstPersonRig.HELM_X (eye offset to windward, line of sight past the mas
 ## HUD (20)
 - (-) The round depth chart sits at the bottom of the left column like the reference HUD: round, with a thin dark ring, a red N badge on the rim at north, the boat icon in the middle, and a legible depth number inside the bottom of the circle.
 
-## Islands (44)
+## Islands (44, 66)
+- (66) A tropical atoll reads as an atoll: a ring of reef with white surf on its ocean side, a calm clear lagoon with coral showing through, sandy motus with palms and a deep pass; the marina town is busy and town-like (breakwater, pontoons full of boats, a freighter at the quay, colourful townhouses climbing from the waterfront, a church tower), in the approved PoC low-poly style.
 - (44) Cold-water islands read as a rocky, fir-covered archipelago in the low-poly style (granite shores, pebble beaches, dark firs, golden meadows); the fjord reads as steep forested walls under snowy ridges with a glacier tongue ending in a blue-white ice cliff at the water, small ice floating off it.
-Knobs: RockyFirBuilder colours and FIR_* numbers, RockyFirShape ELONGATION and noise amplitudes, FjordShape ICE_CLIFF_M, SNOWLINE_M, TREELINE_M, FjordBuilder ICE_CHUNKS.
+Knobs: RockyFirBuilder colours and FIR_* numbers, RockyFirShape ELONGATION and noise amplitudes, FjordShape ICE_CLIFF_M, SNOWLINE_M, TREELINE_M, FjordBuilder ICE_CHUNKS. Ticket 66: AtollBuilder PALMS_PER_KM, CORALS_PER_KM, SURF_W, SURF_LIVE, surf_band.gdshader pulse_amp; MarinaBuilder colours, ROWS, MAX_HOUSES.
+
+## Marks (66)
+- (66) Navigation marks are the right shapes and colours (red cone-topped nuns, green flat-topped cans, red-and-white safe-water pillar with a red ball, a white lighthouse with a red band and lantern, white mooring balls, yellow practice marks); red right returning is visible (entering a pass or harbour from sea the red marks are on the right); at night the lights flash as small, crisp, readable points at distance, without blooming into blobs.
+Knobs: data/marks_config.tres (min_px, energy, buoy_glow_m, lighthouse_glow_m, ranges), Mark LAMP_Y.
 
 ## Sky and light (44)
 - (44) A northern region's sky and light read cooler and greyer than the tropics (a paler, greyer blue, grey haze toward the horizon), while a clear day still looks like a clear day.

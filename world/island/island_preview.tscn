@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://world/island/island_preview.gd" id="1_preview"]
 [ext_resource type="Script" path="res://world/island/island.gd" id="2_island"]
@@ -47,6 +47,30 @@ palm_count = 30
 village = false
 dock_ids = Array[StringName]([&"preview_high_dock"])
 
+[sub_resource type="Resource" id="Resource_atoll"]
+script = ExtResource("3_data")
+id = &"preview_atoll"
+display_name = "Atoll"
+type = 3
+seed = 71
+position = Vector2(1500, 300)
+radius_m = 240.0
+dock_angle_deg = 260.0
+peak_height_m = 2.0
+lighthouse = true
+practice_marks = true
+
+[sub_resource type="Resource" id="Resource_marina"]
+script = ExtResource("3_data")
+id = &"preview_marina"
+display_name = "Marina town"
+type = 4
+seed = 11
+position = Vector2(-1400, 900)
+radius_m = 350.0
+dock_angle_deg = 250.0
+peak_height_m = 24.0
+
 [node name="IslandPreview" type="Node3D"]
 script = ExtResource("1_preview")
 
@@ -61,3 +85,11 @@ data = SubResource("Resource_cay")
 [node name="High" type="Node3D" parent="."]
 script = ExtResource("2_island")
 data = SubResource("Resource_high")
+
+[node name="Atoll" type="Node3D" parent="."]
+script = ExtResource("2_island")
+data = SubResource("Resource_atoll")
+
+[node name="Marina" type="Node3D" parent="."]
+script = ExtResource("2_island")
+data = SubResource("Resource_marina")

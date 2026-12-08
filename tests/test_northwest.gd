@@ -95,7 +95,7 @@ func test_every_dock_has_a_light_an_anchorage_and_water_at_lowest_tide() -> void
 		var d: float = Seabed.depth_below_lat(dd.position)
 		assert_gte(d, 3.8, "%s: %.2f m at the T-head at the lowest tide" % [dd.id, d])
 	for m: MarkData in _r.marks:
-		if m.kind != MarkData.Kind.LIGHTHOUSE and m.kind != MarkData.Kind.BREAKWATER_LIGHT:
+		if Mark.is_floating(m.kind):  # ticket 66: day beacons stand on their rocks
 			var d: float = Seabed.depth_below_lat(m.position)
 			assert_gt(d, 2.0, "buoy %s %s in water (%.1f m)" % [m.label, m.position, d])
 	for a: AnchorageData in _r.anchorages:

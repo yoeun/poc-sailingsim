@@ -41,6 +41,7 @@ static func load_data(r: RegionData) -> RegionData:
 				% [r.id, r.generator_version, IslandShapes.VERSION]
 			)
 		)
+	IslandShapes.set_high_water(r.datum_m())  # ticket 66: decks and quays above the highest tide
 	if Seabed.region != r or not Seabed.has_region():
 		Seabed.load_region(r)
 	_region = r
@@ -140,6 +141,7 @@ static func clear() -> void:
 	ChartData.clear_cache()  # ticket 20: the charts rebuild for the next region load
 	ChartBaseBaker.clear_cache()
 	Waves.shelter_fn = Callable()
+	IslandShapes.set_high_water(0.0)
 
 
 ## One Island per IslandData under parent; the region's DockData get the builder's T-head,
@@ -159,6 +161,7 @@ static func build_islands(parent: Node3D, r: RegionData) -> Array[Island]:
 					dd.heading_deg = built.heading_deg
 					dd.berths = built.berths
 					dd.approach_point = built.approach_point
+					dd.entrance_point = built.entrance_point
 		out.append(isl)
 	return out
 

@@ -57,7 +57,7 @@ func build(region: RegionData) -> void:
 					"p": m.position,
 					"label": m.label,
 					"light": m.light,
-					"id": StringName(m.label),
+					"id": m.id if m.id != &"" else StringName(m.label),
 				}
 			)
 		)

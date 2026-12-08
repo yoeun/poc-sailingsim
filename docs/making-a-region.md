@@ -75,6 +75,24 @@ default (the game, tests and bake tools use it when given no id).
 - `dredge_m` (any island): extra depth at the T-head and the marina basin for a big tide.
 - Both are built from a grid terrain (RockyFirBuilder, FjordBuilder) and have no impostor.
 
+## Harbours, atolls and marks (ticket 66)
+
+- `MARINA` (a harbour town): the bake writes three docks, `<island>_cargo` (cargo, market),
+  `<island>_fuel` (fuel, repair) and `<island>_visitor` (its 6 free slips), from
+  `IslandShapes.MarinaShape`'s layout: a 40 m breakwater entrance facing `dock_angle_deg`, a basin
+  dredged flat to 4 m below chart datum (`dredge_m` more), 20 floating slips, a fuel pontoon and
+  a cargo quay. Give it an anchorage within 0.5 nm.
+- `ATOLL`: `lighthouse = true` puts a lighthouse (Fl W 10s) on the northern motu, otherwise an
+  isolated-danger mark goes off the reef's most exposed point; `practice_marks = true` adds the
+  three yellow practice marks. Every atoll gets pass buoys, a safe-water buoy and 9 moorings.
+- Marks: `MarkPlacer` makes the marks of every MARINA, ATOLL and HARBOR island and the day
+  beacons (rocks under 2 m within 1 km of a harbour approach line); the bake replaces every
+  `generated` mark and keeps the hand-listed ones (give them a unique `id`). Lights flash with
+  `LightChar` characteristics ("Fl R 4s", "Fl(2) W 5s", "Mo(A) W 8s", "F G", "Q W").
+- Docks, quays and breakwaters stand above the region's highest tide (Σ tide amplitudes) plus
+  freeboard (`IslandShapes.high_water_m`, set by `RegionLoader` and the bake); marina pontoons
+  float with the tide.
+
 ## Notes
 
 - The game never bakes: a region that changes its islands must be re-baked. A

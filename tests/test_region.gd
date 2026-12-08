@@ -22,7 +22,7 @@ func test_region_loads() -> void:
 	assert_eq(_r.id, RegionIndex.default_id())
 	assert_eq(_r.islands.size(), 11)
 	assert_gte(_r.docks.size(), 4)
-	assert_eq(_r.anchorages.size(), 6)
+	assert_eq(_r.anchorages.size(), 7, "ticket 66 added Calder Roads by Port Calder")
 	assert_eq(_r.generator_version, IslandShapes.VERSION, "re-bake: tools/bake_region.gd")
 	assert_almost_eq(_r.datum_m(), 0.47, 1e-6)
 	assert_true(Waves.shelter_fn.is_valid())
@@ -104,9 +104,13 @@ func test_docks_match_the_island_builder() -> void:
 		var isl := Island.new()
 		isl.data = _r.island(dd.island_id)
 		isl.build()
-		assert_eq(isl.docks().size(), 1, str(dd.id))
-		if not isl.docks().is_empty():
-			assert_lt(isl.docks()[0].position.distance_to(dd.position), 0.01, str(dd.id))
+		var built: DockData = null
+		for b: DockData in isl.docks():
+			if b.id == dd.id:
+				built = b
+		assert_not_null(built, str(dd.id))
+		if built != null:
+			assert_lt(built.position.distance_to(dd.position), 0.01, str(dd.id))
 			assert_almost_eq(isl.height_at(dd.position), _shape_h(dd), 1e-6)
 		isl.free()
 

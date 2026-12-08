@@ -2,10 +2,13 @@ extends Node3D
 ## Look-around preview for islands (ported from the proof of concept): sky, sun, the game's
 ## ocean, and a 32 ft sloop at every berth the islands report through get_preview_info().
 ## Mouse: drag to orbit, wheel to zoom. Gamepad: right stick orbits, left stick pans, triggers zoom.
-## Run with `-- --shots=<dir>` to save 1280 × 800 shots of every named view and quit.
+## Run with `-- --shots=<dir>` to save 1280 × 800 shots of every named view and quit; add
+## `--night` for a night sky with the mark lights flashing (ticket 66: the atoll, the marina
+## town and a row of every navigation mark kind).
 
 const OCEAN_SCENE: PackedScene = preload("res://world/ocean.tscn")
 const SHOT_SIZE := Vector2i(1280, 800)
+const MARK_ROW := Vector3(-60.0, 0.0, 160.0)
 
 @export var fog_density: float = 0.0004
 @export var sky_top := Color(0.20, 0.45, 0.82)
@@ -20,10 +23,22 @@ var dist: float = 140.0
 var target := Vector3(0, 2, 0)
 var capturing: bool = false
 
+var night: bool = false
+var marks: MarksLayer
+
 
 func _ready() -> void:
+	night = OS.get_cmdline_user_args().has("--night")
+	if night:
+		sky_top = Color(0.01, 0.02, 0.05)
+		sky_horizon = Color(0.03, 0.05, 0.09)
+		sun_energy = 0.05
 	_setup_env()
+	_add_mark_row()
 	var views: Dictionary = {}
+	views["marks"] = [
+		MARK_ROW + Vector3(-12.0, 4.0, 30.0), MARK_ROW + Vector3(22.0, 1.5, 0.0), 55.0
+	]
 	for child: Node in get_children():
 		var isl: Island = child as Island
 		if isl == null:
@@ -84,6 +99,25 @@ func _setup_env() -> void:
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 350.0
 	add_child(sun)
+
+
+## One mark of every kind in a row along +x from MARK_ROW (lit at night).
+func _add_mark_row() -> void:
+	var r := RegionData.new()
+	var lights: Array[String] = [
+		"Fl R 4s", "Fl G 4s", "Mo(A) W 8s", "Fl(2) W 5s", "", "Fl W 10s", "", "", "", "Fl G 3s"
+	]
+	for k: int in MarkData.Kind.size():
+		var m := MarkData.new()
+		m.id = StringName("preview_%d" % k)
+		m.kind = k as MarkData.Kind
+		m.position = Vector2(MARK_ROW.x + k * 5.0, MARK_ROW.z)
+		m.light = lights[k]
+		r.marks.append(m)
+	marks = MarksLayer.new()
+	add_child(marks)
+	marks.force_lit = 1 if night else 0
+	marks.setup(r)
 
 
 ## 32 ft sloop for scale.

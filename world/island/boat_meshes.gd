@@ -134,3 +134,22 @@ static func mooring_buoy_mesh() -> ArrayMesh:
 	LowPoly.blob(st, Vector3.UP * 0.1, Vector3(0.45, 0.4, 0.45), WHITE, rng, 0.05, 0.0)
 	LowPoly.prism(st, Vector3.UP * 0.05, Vector3.UP * 0.2, 0.47, 0.47, 8, Color(0.95, 0.45, 0.15))
 	return st.commit()
+
+
+## Small coastal cargo ship (PoC), about 34 m: red hull, white superstructure aft, two green
+## hatch covers and a yellow derrick.
+static func freighter_mesh(hull_col: Color = Color(0.62, 0.16, 0.13)) -> ArrayMesh:
+	var st: SurfaceTool = LowPoly.new_st()
+	var prof: Array[PackedVector3Array] = _hull(
+		st, Vector4(34.0, 8.0, 3.0, 0.8), 2.6, hull_col, Color(0.15, 0.15, 0.17), 0.95
+	)
+	_deck(st, prof, Color(0.40, 0.42, 0.40))
+	_b(st, Vector3(0, 6.0, 12.0), Vector3(7.0, 6.0, 6.0), WHITE)  # superstructure
+	_b(st, Vector3(0, 8.4, 9.02), Vector3(6.6, 0.8, 0.05), GLASS)
+	_b(st, Vector3(0, 9.6, 12.5), Vector3(1.6, 1.8, 1.6), Color(0.15, 0.15, 0.17))  # funnel
+	for z: float in [-9.0, -1.5]:  # hatch covers
+		_b(st, Vector3(0, 3.6, z), Vector3(6.0, 0.8, 6.5), Color(0.25, 0.45, 0.30))
+	var derrick := Color(0.95, 0.75, 0.15)
+	LowPoly.prism(st, Vector3(0, 3.2, 3.0), Vector3(0, 14.0, 3.0), 0.25, 0.18, 6, derrick)
+	LowPoly.prism(st, Vector3(0, 4.0, 3.0), Vector3(0, 11.0, -8.0), 0.15, 0.1, 6, derrick)
+	return st.commit()

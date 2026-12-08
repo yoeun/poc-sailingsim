@@ -6,7 +6,8 @@ extends Node3D
 ## 14: pause menu > Skip time while anchored), the full chart (ticket 21), the sound (ticket
 ## 26: AudioDirector), the marine life (ticket 29: MarineLife, stepped in sim_step) and the hull
 ## leak and towing (ticket 56: HullState and Tow, ticked in sim_step after the physics) and the
-## hull contact with docks, pilings and boats (ticket 65: HullContact, inside the physics).
+## hull contact with docks, pilings and boats (ticket 65: HullContact, inside the physics) and
+## the region's navigation marks and lights (ticket 66: MarksLayer) and reef surf.
 
 const KN: float = 0.514444
 const START_WIND_FROM_DEG: float = 75.0  # open water (no region): trade wind from 075°
@@ -36,6 +37,7 @@ var force_game_start: bool = false
 
 var region: RegionData  # null in open water
 var islands: Array[Island] = []
+var marks_layer: MarksLayer  # ticket 66: buoys, beacons, lighthouses and their lights
 var seabed_mesh: SeabedMesh
 var grounding: Grounding  # the boat's ground contact; runs inside physics.step (ticket 19)
 var hull_contact: HullContact  # docks, pilings and boats (ticket 65); inside physics.step
@@ -197,6 +199,10 @@ func _load_region() -> void:
 	root.name = "Islands"
 	add_child(root)
 	islands = RegionLoader.build_islands(root, region)
+	marks_layer = MarksLayer.new()
+	marks_layer.name = "Marks"
+	add_child(marks_layer)
+	marks_layer.setup(region, ground_height)
 	_ocean.call("set_region_maps", RegionLoader.ocean_params_for(region))
 	seabed_mesh = SeabedMesh.new()
 	seabed_mesh.name = "SeabedMesh"
@@ -351,6 +357,33 @@ func _add_fade() -> void:
 	layer.add_child(_fade)
 
 
+## Highest island ground at world point p (m above MSL; −INF where no island reaches).
+func ground_height(p: Vector2) -> float:
+	var h: float = -INF
+	for isl: Island in islands:
+		if (
+			isl.data != null
+			and isl.data.position.distance_to(p) < IslandShapes.shape(isl.data).reach_m()
+		):
+			h = maxf(h, isl.height_at(p))
+	return h
+
+
+## Ticket 66: the nearest point of any atoll's reef surf band to p (Vector3.INF when none).
+func surf_point(p: Vector2) -> Vector3:
+	var best := Vector3.INF
+	var best_d: float = INF
+	for isl: Island in islands:
+		if isl.data == null or isl.data.type != IslandData.Type.ATOLL:
+			continue
+		var q: Vector3 = isl.surf_point(p)
+		var d: float = Vector2(q.x, q.z).distance_to(p)
+		if d < best_d:
+			best_d = d
+			best = q
+	return best
+
+
 func boat() -> PlayerBoat:
 	return _boat
 
@@ -418,6 +451,7 @@ func _add_audio() -> void:
 	audio.squalls = squalls
 	audio.full_chart = full_chart
 	audio.pause_menu = _pause_menu
+	audio.surf_source = surf_point  # ticket 66: the reef surf of the atolls
 	add_child(audio)
 
 

@@ -102,7 +102,7 @@ static func place_name(kind: StringName, id: StringName, with_dock: bool = false
 		&"mark":
 			if r != null:
 				for m: MarkData in r.marks:
-					if StringName(m.label) == id:
+					if m.id == id or (m.id == &"" and StringName(m.label) == id):
 						return mark_name(m.kind, m.label)
 			return String(id)
 	return TranslationServer.translate("NAV_POINT")

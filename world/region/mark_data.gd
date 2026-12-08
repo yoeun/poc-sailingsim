@@ -16,7 +16,13 @@ enum Kind {
 	BREAKWATER_LIGHT,
 }
 
+## Unique in the region: "<island>_<kind>_<n>" (e.g. "blue_lagoon_red_nun_1"); the full chart
+## snaps to it and auto-sail's &"mark" destinations name it.
+@export var id: StringName
 @export var kind: Kind
 @export var position: Vector2
 @export var label: String = ""  # number or name
-@export var light: String = ""  # characteristic, e.g. "Fl R 4s", "Fl(2) W 5s", "Mo(A) W", "Fl W 10s"
+@export var light: String = ""  # characteristic, e.g. "Fl R 4s", "Fl(2) W 5s", "Mo(A) W 8s" (LightChar)
+## Made by MarkPlacer at bake time (the next bake replaces it); false: listed by hand in the
+## region file and kept by the bake.
+@export var generated: bool = false
