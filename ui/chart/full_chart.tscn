@@ -1,0 +1,45 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/chart/full_chart.gd" id="1_fc"]
+[ext_resource type="Script" path="res://ui/chart/chart_view.gd" id="2_cv"]
+
+[node name="FullChart" type="CanvasLayer"]
+layer = 9
+script = ExtResource("1_fc")
+
+[node name="Root" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1280.0
+offset_bottom = 800.0
+
+[node name="Chart" type="Control" parent="Root"]
+layout_mode = 0
+offset_right = 1280.0
+offset_bottom = 800.0
+mouse_filter = 2
+script = ExtResource("2_cv")
+
+[node name="Overlay" type="Control" parent="Root"]
+layout_mode = 0
+offset_right = 1280.0
+offset_bottom = 800.0
+mouse_filter = 2
+
+[node name="Info" type="Control" parent="Root"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 640.0
+offset_right = 324.0
+offset_bottom = 776.0
+mouse_filter = 2
+
+[node name="ChipsRow" type="HBoxContainer" parent="Root"]
+layout_mode = 0
+offset_left = 640.0
+offset_top = 776.0
+offset_right = 640.0
+offset_bottom = 776.0
+mouse_filter = 2
+alignment = 1

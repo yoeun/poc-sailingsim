@@ -2,12 +2,14 @@ class_name CompassTape
 extends HudBox
 ## The heading tape at the top centre: +-35 degrees shown, ticks every 5, labels every 15 with
 ## cardinal letters (N red), a white caret at the heading and a purple triangle at the
-## destination bearing. Headings are true until ticket 21 adds magnetic variation.
+## destination bearing. Headings are magnetic (ticket 21: true minus the region's variation, no
+## deviation), marked with a small "M" at the right end.
 
 const W: float = 380.0
 const SPAN_DEG: float = 35.0
 const LABEL_PX: float = 11.0
 const FADE: float = 48.0
+const M_PX: float = 10.0  # the magnetic "M"
 const CARDINALS: Dictionary = {
 	0: "N", 45: "NE", 90: "E", 135: "SE", 180: "S", 225: "SW", 270: "W", 315: "NW"
 }
@@ -24,9 +26,9 @@ func refresh() -> void:
 	var p: BoatPhysics = hud.physics()
 	if p == null:
 		return
-	heading_deg = rad_to_deg(hud.heading())
+	heading_deg = NavUtil.to_magnetic_deg(rad_to_deg(hud.heading()))
 	var b: float = hud.dest_bearing()
-	dest_deg = rad_to_deg(b) if not is_nan(b) else NAN
+	dest_deg = NavUtil.to_magnetic_deg(rad_to_deg(b)) if not is_nan(b) else NAN
 	queue_redraw()
 
 
@@ -85,6 +87,14 @@ func _draw() -> void:
 				[Vector2(dx, h - 9.0), Vector2(dx + 6.0, h - 1.0), Vector2(dx - 6.0, h - 1.0)]
 			)
 			draw_colored_polygon(tri, HudStyle.AUTO_TAG)
+	var mw: float = text_w(tr("HUD_MAGNETIC"), &"bold", M_PX)
+	text(
+		tr("HUD_MAGNETIC"),
+		Vector2(size.x - FADE * 0.5 - mw * 0.5, h - 4.0),
+		&"bold",
+		M_PX,
+		Color(HudStyle.MUTED, 0.9)
+	)
 	var cx: float = size.x * 0.5
 	draw_colored_polygon(
 		PackedVector2Array(

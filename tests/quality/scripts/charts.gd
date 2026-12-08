@@ -4,13 +4,21 @@ extends QualityScript
 ## (boat-up and north-up). After the stills the render run saves the baked chart base atlas at
 ## full resolution (base_atlas.png) and a ChartView of the whole region at 20 m/px
 ## (chart_full.png), and reports the bake time.
-## Markers: start, at_still.
+## Ticket 21: the destination is Palm Cay's dock from the start (course line, objective pill);
+## from CHART_REGION_S the full chart is open at region fit with wind lines, from CHART_ZOOM_S
+## zoomed to 1 m/px on Blue Lagoon with the cursor snapped to its anchorage (the region has no
+## marks until ticket 66).
+## Markers: start, at_still, chart_region, chart_zoom.
 
 const HEADING_DEG: float = 250.0
 const LEAD_M: float = 200.0  # sailed before the stills: some track on the chart
 const WEST_OF_M: float = 300.0  # from Port Calder's west shore
 const STILL_S: float = 75.0
 const FULL_M_PER_PX: float = 20.0
+const CHART_REGION_S: float = STILL_S + 6.0
+const CHART_ZOOM_S: float = STILL_S + 12.0
+const END_S: float = STILL_S + 20.0
+const ZOOM_M_PER_PX: float = 1.0
 
 
 func setup(parent: Node) -> void:
@@ -22,6 +30,10 @@ func setup(parent: Node) -> void:
 	teleport(at - dir * LEAD_M, h)
 	boat.physics.u = 2.5
 	helm_on = true
+	var ap: Autopilot = boat.autopilot
+	ap.set_destination(
+		FullChart.dock_target(&"palm_cay_dock", Vector2.ZERO), &"dock", &"palm_cay_dock"
+	)
 	mark("start")
 
 
@@ -37,9 +49,32 @@ func _west_shore_x() -> float:
 func tick(t: float) -> void:
 	if t >= STILL_S and not has_mark("at_still"):
 		mark("at_still")
-	if t >= STILL_S + 20.0:
+	if t >= CHART_REGION_S:
+		_chart_view(t)
+	if t >= END_S:
 		finish()
 	drive()
+
+
+## The full chart: region fit with wind lines, then 1 m/px on Blue Lagoon's anchorage.
+func _chart_view(t: float) -> void:
+	var fc: FullChart = world.get("full_chart") as FullChart
+	if fc == null:
+		return
+	fc.open()
+	if t < CHART_ZOOM_S:
+		mark("chart_region")
+		fc.chart.m_per_px = fc.region_fit_m_per_px()
+		fc.chart.center = Seabed.rect().get_center()
+		fc.hovered = {}
+		fc.set_cursor_px(fc.chart.world_to_view(Vector2(1500.0, 1200.0)))
+		return
+	mark("chart_zoom")
+	var a: AnchorageData = Seabed.region.anchorage(&"blue_lagoon_inside")
+	fc.chart.m_per_px = ZOOM_M_PER_PX
+	fc.chart.center = a.position + Vector2(60.0, 40.0)
+	fc.hovered = {}
+	fc.set_cursor_px(fc.chart.world_to_view(a.position) + Vector2(12.0, 8.0))
 
 
 func render_extras(host: Node, dir: String) -> Array:

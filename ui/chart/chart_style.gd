@@ -52,6 +52,23 @@ const BADGE_PX: float = 18.0
 const DEPTH_TEXT_PX: int = 20
 const DEPTH_TEXT_UP_PX: float = 22.0  # depth number centre above the bottom edge
 
+## Course line and destination badge (ticket 21).
+const COURSE := Color("#7a4fd0")
+const COURSE_PX: float = 2.0
+const COURSE_DASH_PX: float = 8.0
+const DEST_BADGE_R: float = 10.0
+## Wind lines (ticket 21).
+const WIND_LINE := Color(0x2b / 255.0, 0x4a / 255.0, 0x6a / 255.0, 0.45)
+const WIND_LINE_PX: float = 1.5
+const WIND_GRID_PX: float = 70.0
+const WIND_MIN_PX: float = 10.0
+const WIND_MAX_PX: float = 30.0
+const WIND_MAX_KN: float = 25.0
+const WIND_HEAD_PX: float = 5.0
+## Full chart cursor (ticket 21).
+const CURSOR := Color("#1f2d3d")
+const CURSOR_PX: float = 28.0
+
 static var _italic: FontVariation
 
 

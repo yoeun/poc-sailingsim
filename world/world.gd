@@ -3,7 +3,7 @@ extends Node3D
 ## a fixed order), holds the player boat and its grounding contact, the chase camera rig, the
 ## HUD, the birds, the pause menu, the weather (ticket 13) and the sun and moon (ticket 14), loads
 ## the region (ticket 54): islands, sea floor, depth and shelter maps, and runs skip time (ticket
-## 14: pause menu > Skip time while anchored).
+## 14: pause menu > Skip time while anchored) and the full chart (ticket 21).
 
 const KN: float = 0.514444
 const START_WIND_FROM_DEG: float = 75.0  # open water (no region): tropical prevailing wind
@@ -20,6 +20,7 @@ const SKIP_STEP_S: float = 600.0  # skip time runs in 10 game-minute steps
 const SKIP_FADE_S: float = 0.3
 const ORDER_SKIP: int = 50  # pause menu order
 const ALARM_EVERY: int = 15  # sim steps between shallow alarm checks (4 a second)
+const FULL_CHART_SCENE := preload("res://ui/chart/full_chart.tscn")
 
 ## The region to sail in; empty = open water with no islands (headless course tests).
 @export_file("*.tres") var region_path: String = RegionLoader.DEFAULT_PATH
@@ -48,6 +49,7 @@ var sim_step_usec: int = 0  # wall-clock time of the last sim_step in play (F3 o
 var physics_ticks: int = 0  # sim_step calls from _physics_process so far (F3 overlay)
 var track := TrackRecorder.new()  # ticket 20: the boat's track for the charts
 var shallow_alarm := ShallowAlarm.new()  # ticket 20: ticked every ALARM_EVERY sim steps
+var full_chart: FullChart  # ticket 21: View hold / G
 var _alarm_ticks: int = 0
 
 var _skip_start_kind: WeatherKind
@@ -97,6 +99,7 @@ func _ready() -> void:
 	_hud.shallow_alarm = shallow_alarm
 	_hud.track = track
 	_pause_menu.autopilot = _boat.autopilot
+	_add_full_chart()
 	_birds.boat = _boat
 	_birds.stormy_source = func() -> bool: return weather.is_stormy()
 	_birds.sun_elevation_source = func() -> float:
@@ -311,6 +314,15 @@ func hud() -> Hud:
 
 func pause_menu() -> PauseMenu:
 	return _pause_menu
+
+
+func _add_full_chart() -> void:
+	full_chart = FULL_CHART_SCENE.instantiate() as FullChart
+	full_chart.physics = _boat.physics
+	full_chart.autopilot = _boat.autopilot
+	full_chart.track = track
+	full_chart.hud = _hud
+	add_child(full_chart)
 
 
 func _add_fps_counter() -> void:

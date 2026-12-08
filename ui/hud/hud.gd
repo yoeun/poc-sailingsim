@@ -5,6 +5,8 @@ extends CanvasLayer
 ## mode chip, top-right and gust slots, event messages) and the engine pill at the bottom centre.
 ## Ticket 13 adds the weather pill (top right) and the "Seek shelter" banner (objective slot).
 ## Ticket 14 adds the clock pill (top right, left of the weather pill).
+## Ticket 21 adds the objective pill (objective slot) and, while the full chart is open
+## (chart_open), hides everything but the top strip and the top-right pills.
 ## Nothing but the top strip and the engine pill enters the middle third of the screen. Boxes
 ## draw themselves; this script reads settings, refreshes them and lays them out every frame.
 
@@ -17,9 +19,14 @@ const HOLD_TARGETS: Dictionary = {
 	&"chart_open": &"compass",
 	&"systems_overlay": &"mode_chip",
 }
-const TOP_STRIP: Array[StringName] = [&"compass", &"mode_chip", &"events", &"shelter"]
+const TOP_STRIP: Array[StringName] = [&"compass", &"mode_chip", &"events", &"shelter", &"objective"]
+## Boxes that stay over the full chart (ticket 21): the top strip and the top-right pills.
+const CHART_KEEP: Array[StringName] = [
+	&"compass", &"mode_chip", &"events", &"shelter", &"objective", &"clock", &"weather", &"gust"
+]
 const LOOK_INDICATOR := preload("res://ui/hud/look_indicator.tscn")
 const DEPTH_CHART := preload("res://ui/hud/depth_chart.tscn")
+const OBJECTIVE_PILL := preload("res://ui/hud/objective_pill.tscn")
 
 var boat: Node  # PlayerBoat (physics, controls, motor, anchor, autopilot)
 var rig: CameraRig  # for boat-up / north-up; null = boat-up
@@ -29,6 +36,7 @@ var show_rose: bool = true
 var show_compass: bool = true
 var show_events: bool = true
 var trim_bands_on: bool = true
+var chart_open: bool = false  # the full chart is open (ticket 21): only the top strip shows
 
 var speed_box: SpeedBox
 var heel_box: HeelBox
@@ -49,6 +57,7 @@ var weather_pill: WeatherPill
 var shelter_banner: ShelterBanner
 var gust_pill: GustPill
 var depth_chart: DepthChart  # ticket 20, in slot_depth_chart
+var objective_pill: ObjectivePill  # ticket 21, in slot_objective
 ## Ticket 20: World's shallow-water alarms and track (the depth chart shows them).
 var shallow_alarm: ShallowAlarm:
 	set(v):
@@ -92,6 +101,9 @@ func _ready() -> void:
 	anchor_panel = _add(&"anchor", AnchorPanel.new(), slot_left_panel)
 	clock_pill = _add(&"clock", ClockPill.new(), slot_top_right)
 	weather_pill = _add(&"weather", WeatherPill.new(), slot_top_right)
+	objective_pill = _add(
+		&"objective", OBJECTIVE_PILL.instantiate() as ObjectivePill, slot_objective
+	)
 	shelter_banner = _add(&"shelter", ShelterBanner.new(), slot_objective)
 	gust_pill = _add(&"gust", GustPill.new(), slot_gust)
 	look_indicator = LOOK_INDICATOR.instantiate() as LookIndicator
@@ -301,8 +313,13 @@ func _update() -> void:
 	compass.visible = has_boat and show_compass
 	weather_pill.visible = has_boat and Weather.main != null
 	shelter_banner.visible = has_boat and shelter_banner.wanted()
+	objective_pill.visible = has_boat and objective_pill.wanted() and not shelter_banner.visible
 	gust_pill.visible = has_boat and gust_pill.shown
-	depth_chart.visible = has_boat
+	depth_chart.visible = has_boat and not chart_open
+	if chart_open:
+		for n: StringName in _boxes.keys():
+			if not CHART_KEEP.has(n):
+				(_boxes[n] as HudBox).visible = false
 	look_indicator.refresh()
 	_layout()
 

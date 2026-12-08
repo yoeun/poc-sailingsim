@@ -217,3 +217,31 @@ SHALLOW_UNDER_KEEL,Shallow! %.1f m under the keel
 SHALLOW_AHEAD,Shallow water ahead
 CHART_NORTH,N
 CHART_DEPTH_M,%s m
+NAV_DEG_M,%s°M
+NAV_DAY_TIME,"Day %d, %s"
+NAV_M,%d m
+NAV_NM,%s nm
+NAV_DOCK,%s dock
+NAV_POINT,Waypoint
+MARK_RED_NUN,Red nun
+MARK_GREEN_CAN,Green can
+MARK_SAFE_WATER,Safe water mark
+MARK_ISOLATED_DANGER,Isolated danger
+MARK_DAY_BEACON,Day beacon
+MARK_LIGHTHOUSE,Lighthouse
+MARK_MOORING,Mooring
+MARK_ANCHORAGE,Anchorage mark
+MARK_PRACTICE,Practice mark
+MARK_BREAKWATER_LIGHT,Breakwater light
+CHART_DEST_SET,Destination: %s
+CHART_DEST_CLEARED,Destination cleared
+CHART_LAND,That's land
+CHART_BEARING,Bearing %s
+CHART_DISTANCE,Distance %s
+CHART_ETA,ETA %d min · %s
+CHART_ETA_NONE,ETA —
+CHART_SOG_COG,SOG %.1f kn · COG %s
+CHART_CURSOR,Cursor
+OBJ_ETA_MIN,%d min
+OBJ_ETA_NONE,— min
+HUD_MAGNETIC,M

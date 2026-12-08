@@ -103,6 +103,17 @@ Extend the `charts` render scenario from 20 with stills `full_chart_region` (the
 
 ## 10. Done when
 
-- [ ] Tests and the quality gate pass.
-- [ ] In the game: hold View, move to Palm Cay's dock, press A, close the chart; auto-sail heads there, the objective pill shows the distance and ETA, and the compass reads magnetic.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#21 Full chart, destinations, wind lines and objective pill".
+- [x] Tests and the quality gate pass.
+- [x] In the game: hold View, move to Palm Cay's dock, press A, close the chart; auto-sail heads there, the objective pill shows the distance and ETA, and the compass reads magnetic.
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#21 Full chart, destinations, wind lines and objective pill".
+
+## Build notes (2026-12-07)
+
+- Layering: the chart's CanvasLayer is layer 9, just **under** the HUD (10), not above it; while it is open `Hud.chart_open` hides every HUD box except the top strip and the top-right pills (compass, mode chip, events, shelter banner, objective pill, clock, weather, gust), so those stay on top as section 5 asks. The chart draws a dark band over its top 70 px behind them, and the cursor stays below it (and 80 px in from every edge, where the stick pans instead).
+- The compass tape stays visible over the chart (magnetic, with a small "M" at its right end); the HUD's `TOP_STRIP` now includes `objective`.
+- Interfaces added: `FullChart.stick_move(stick, dt)`, `set_cursor_px(q)`, `zoom_at(q, factor)`, `pan_px(px)`, `region_fit_m_per_px()`, `target()`, `select()`, `hover_name()`, `info_lines()`, static `dock_target(id, fallback)` (the dock's `approach_point`, or 30 m off the T-head when the islands were not built); `wind_lines: WindLines` (`enabled`, `arrows(view)`), `course_line: CourseLine` (`autopilot`); `World.full_chart`. `NavUtil` also has `variation_deg()`, `magnetic_text(true_rad)` ("266°M"), `format_distance(m)`, `eta_minutes(eta)`, `place_name(kind, id, with_dock)` and `mark_name(kind, label)`.
+- Region-fit uses the chart's own size (1280 x 800 in play), so the 8 km region is 10 m/px.
+- Objective pill: the name on the first line, "1.8 nm · 14 min" under it (the reference mockup's layout); the ETA part is left out while the VMG toward the destination is under 0.1 m/s. On the round depth chart a destination outside the circle puts its badge on the ring (clear of the depth number).
+- Selecting a dock / anchorage / mark sets kind `dock` / `anchorage` / `mark`; a mark of kind ANCHORAGE whose label is not an anchorage id counts as a mark. Only free points are checked for land (dock approach points and anchorages are water by construction).
+- Quality: the tropical region has no marks until ticket 66, so `full_chart_zoom` snaps the cursor to Blue Lagoon's anchorage (centred on it at 1 m/px) instead of a mark. The `charts` scenario sets Palm Cay's dock as destination from the start, so its HUD stills now show the objective pill and course line. New stills use camera `chart` (no horizon check). Gate passed: judge Chart 3, HUD 4. The scenario still has no baseline: it needs Yoeun's `--accept`.
+- "In the game" was checked through the scenario (destination, pill, course line, magnetic tape, chart stills) and the scene tests, not by hand with a controller.

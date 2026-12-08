@@ -176,3 +176,20 @@ static func dashed_circle(ci: CanvasItem, c: Vector2, r: float, col: Color, widt
 		pts.append(c + Vector2.from_angle(TAU * i / n) * r)
 		pts.append(c + Vector2.from_angle(TAU * (i + 0.5) / n) * r)
 	ci.draw_multiline(pts, col, width, true)
+
+
+## The destination badge (the HUD's destination icon): a purple disc with a white chevron
+## pointing up, radius r.
+static func dest_badge(ci: CanvasItem, c: Vector2, r: float, col: Color = HudStyle.DEST) -> void:
+	ci.draw_circle(c, r + 1.0, Color.WHITE, true, -1.0, true)
+	ci.draw_circle(c, r, col, true, -1.0, true)
+	var k: float = r / 10.0
+	var pts := PackedVector2Array(
+		[
+			c + Vector2(0.0, -5.5) * k,
+			c + Vector2(5.0, 5.0) * k,
+			c + Vector2(0.0, 2.0) * k,
+			c + Vector2(-5.0, 5.0) * k,
+		]
+	)
+	ci.draw_colored_polygon(pts, Color.WHITE)

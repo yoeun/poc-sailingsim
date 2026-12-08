@@ -4,7 +4,8 @@ extends Control
 ## ChartView centred on the boat (400 m radius; 150 m centred on the anchor while anchoring),
 ## turning with the camera's boat-up / north-up mode, a 2 px ring, a red N badge on the rim at
 ## north and the depth under the keel (amber while the ahead alarm is on, red while the
-## under-keel alarm is on).
+## under-keel alarm is on). Ticket 21: the course line to the destination, its badge on the rim
+## when the destination is outside the circle.
 
 ## Inside a Control "Anchor" names Control.Anchor, so the boat's Anchor class goes by this.
 const BoatAnchor := preload("res://boat/anchor.gd")
@@ -22,6 +23,7 @@ var _from_c: Vector2 = Vector2.ZERO
 var _zoom_t: float = 1.0
 var _anchor_mode: bool = false
 var _depth: float = NAN
+var _course := CourseLine.new()
 
 @onready var chart: ChartView = $Chart
 @onready var _overlay: Control = $Overlay
@@ -29,6 +31,7 @@ var _depth: float = NAN
 
 func _ready() -> void:
 	chart.circular = true
+	chart.overlays.append(_course.draw)
 	_overlay.draw.connect(_draw_overlay)
 	update_view(0.0)
 
@@ -48,6 +51,7 @@ func update_view(delta: float) -> void:
 	chart.physics = p
 	chart.anchor = a
 	chart.track = track
+	_course.autopilot = hud.autopilot() if hud != null else null
 	var anchoring: bool = a != null and a.state != BoatAnchor.State.UP
 	var target_c: Vector2 = p.pos if p != null else Vector2.ZERO
 	if anchoring and a.state != BoatAnchor.State.DROPPING:
