@@ -928,6 +928,8 @@ METRICS = {
     "dock_time": _info_metric("dock_time_s"),
     "marina_dock_time": _info_metric("marina_dock_time_s"),
     "hull_contact_events": _info_metric("hull_contact_events"),
+    "contract_delivered": _info_metric("contract_delivered"),
+    "contract_pay_gap": _info_metric("contract_pay_gap"),
     **{k: _sky_metric(k) for k in SKY_STILLS},
 }
 

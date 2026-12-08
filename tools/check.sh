@@ -36,12 +36,12 @@ GUT_SHARD_physics="test_boat_physics test_waves_backends test_waves test_polars 
 	test_hull_mesh test_seabed test_wind test_marine_life test_docking"
 GUT_SHARD_triangle="test_triangle test_region test_island test_sky_controller test_sun
 	test_skip_time test_tow test_lightning test_clock test_time_config test_geo_util test_snapshot test_weather
-	test_northwest test_marks test_marina test_mooring"
+	test_northwest test_marks test_marina test_mooring test_services"
 GUT_SHARD_misc="test_hud_layout test_hud_night test_event_bar test_fps_counter test_glyphs
 	test_input_router test_pause_menu test_camera_rig test_first_person test_export
 	test_resource_editor test_trimmer test_world_start test_chart_data test_shallow_alarm test_track
 	test_nav_util test_full_chart test_audio test_nav_lights test_tide test_light_char
-	test_marina_gate"
+	test_marina_gate test_market test_contracts test_hold"
 GUT_SHARD_solo="test_seabed_real test_birds test_wind_map test_region_format test_hull_contact"
 
 ncpu() { sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4; }

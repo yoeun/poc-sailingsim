@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EconomyConfig" format=3]
+
+[ext_resource type="Script" path="res://sim/economy/economy_config.gd" id="1_ec"]
+[ext_resource type="Script" path="res://sim/economy/good.gd" id="1_good"]
+[ext_resource type="Resource" path="res://data/goods/fruit.tres" id="2_fruit"]
+[ext_resource type="Resource" path="res://data/goods/fish.tres" id="3_fish"]
+[ext_resource type="Resource" path="res://data/goods/ice.tres" id="4_ice"]
+[ext_resource type="Resource" path="res://data/goods/coffee.tres" id="5_coffee"]
+[ext_resource type="Resource" path="res://data/goods/rum.tres" id="6_rum"]
+[ext_resource type="Resource" path="res://data/goods/timber.tres" id="7_timber"]
+[ext_resource type="Resource" path="res://data/goods/tools.tres" id="8_tools"]
+[ext_resource type="Resource" path="res://data/goods/mail.tres" id="9_mail"]
+[ext_resource type="Resource" path="res://data/goods/salmon.tres" id="10_salmon"]
+[ext_resource type="Resource" path="res://data/goods/lumber.tres" id="11_lumber"]
+[ext_resource type="Resource" path="res://data/goods/oysters.tres" id="12_oysters"]
+
+[resource]
+script = ExtResource("1_ec")
+goods = Array[ExtResource("1_good")]([ExtResource("2_fruit"), ExtResource("3_fish"), ExtResource("4_ice"), ExtResource("5_coffee"), ExtResource("6_rum"), ExtResource("7_timber"), ExtResource("8_tools"), ExtResource("9_mail"), ExtResource("10_salmon"), ExtResource("11_lumber"), ExtResource("12_oysters")])

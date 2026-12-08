@@ -72,13 +72,13 @@ func _ready() -> void:
 	visible = false
 
 
-## Cargo quay when a contract ends here (ticket 24: Economy.has_delivery_at; until then always),
-## else the visitor slips.
+## Cargo quay when an active contract ends there (ticket 24: Economy.has_delivery_at; with no
+## economy, always), else the visitor slips.
 func default_choice() -> int:
-	var econ: Node = get_node_or_null(^"/root/Economy")
+	var econ: Economy = Economy.main
 	for i: int in marina_docks.size():
 		if String(marina_docks[i].id).ends_with("_cargo"):
-			if econ == null or bool(econ.call(&"has_delivery_at", marina_docks[i].id)):
+			if econ == null or econ.has_delivery_at(marina_docks[i].id):
 				return i
 	return marina_docks.size() - 1
 

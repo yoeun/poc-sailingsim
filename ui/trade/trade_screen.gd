@@ -2,8 +2,9 @@ class_name TradeScreen
 extends CanvasLayer
 ## The trade screen shell (ticket 23): opens when the boat docks. A centred 760 × 560 modal (it
 ## clears both HUD columns), dark panel #10202cee with a 1 px #e2b33c border; a header with the
-## dock's name and the player's money ("—" until ticket 24), tabs from register_tab switched with
-## L1 / R1 (until ticket 24 one "Dock" tab reading "Trading arrives soon"), and the footer
+## dock's name and the player's money (ticket 24's money_text), tabs from register_tab switched
+## with L1 / R1 (ticket 24: Market, Contracts, Services; a page with applies_to(dock) returning
+## false is left out, and with no page left one "Dock" tab says so), and the footer
 ## "Y Stay docked · B Cast off". Gamepad focus on every control; mouse and keyboard work too.
 ## While open the input context is MENUS but the clocks run (spec I19: the boat lies docked).
 
@@ -74,11 +75,17 @@ func open(d: DockData) -> void:
 	_open = true
 	InputRouter.request_context(InputRouter.Context.MENUS, true)
 	_title.text = _dock_title(d)
-	_money.text = str(money_text.call()) if money_text.is_valid() else tr("TRADE_MONEY_NONE")
+	refresh_header()
 	_fill_tabs()
 	_update_footer()
 	visible = true
 	_stay.call_deferred(&"grab_focus")
+
+
+## The money in the header (ticket 24 calls it when the money changes).
+func refresh_header() -> void:
+	if _money != null:
+		_money.text = str(money_text.call()) if money_text.is_valid() else tr("TRADE_MONEY_NONE")
 
 
 ## Closes without casting off (the caller decides; Y / Stay docked does this).
@@ -165,9 +172,24 @@ func _fill_tabs() -> void:
 		p.queue_free()
 	_tab_buttons.clear()
 	_pages.clear()
-	var defs: Array[Dictionary] = _tabs.duplicate()
+	var defs: Array[Dictionary] = []
+	var made: Array[Control] = []
+	for t: Dictionary in _tabs:
+		var ps := t["scene"] as PackedScene
+		var inst: Control = ps.instantiate() as Control if ps != null else null
+		if (
+			inst != null
+			and inst.has_method(&"applies_to")
+			and not bool(inst.call(&"applies_to", dock))
+		):
+			inst.free()
+			continue
+		defs.append(t)
+		made.append(inst)
 	if defs.is_empty():
-		defs.append({"id": &"dock", "title_key": "TRADE_TAB_DOCK", "order": 0, "scene": null})
+		var key: String = "TRADE_SOON" if _tabs.is_empty() else "TRADE_NOTHING"
+		defs.append({"id": &"dock", "title_key": "TRADE_TAB_DOCK", "order": 0, "text": key})
+		made.append(null)
 	for i: int in defs.size():
 		var t: Dictionary = defs[i]
 		var b := Button.new()
@@ -177,15 +199,13 @@ func _fill_tabs() -> void:
 		b.pressed.connect(select_tab.bind(i))
 		_tab_bar.add_child(b)
 		_tab_buttons.append(b)
-		var page: Control
-		var ps := t["scene"] as PackedScene
-		if ps != null:
-			page = ps.instantiate() as Control
+		var page: Control = made[i]
+		if page != null:
 			if page.has_method(&"set_dock"):
 				page.call(&"set_dock", dock)
 		else:
 			var l := Label.new()
-			l.text = tr("TRADE_SOON")
+			l.text = tr(String(t.get("text", "TRADE_SOON")))
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			l.add_theme_font_size_override(&"font_size", 22)

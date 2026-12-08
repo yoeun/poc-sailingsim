@@ -313,3 +313,57 @@ TRADE_SOON,Trading arrives soon
 TRADE_STAY,Stay docked
 TRADE_CAST_OFF,Cast off
 TRADE_DOCK_NAME,%s · %s
+TRADE_NOTHING,Nothing to trade at this berth
+TRADE_TAB_MARKET,Market
+TRADE_TAB_CONTRACTS,Contracts
+TRADE_TAB_SERVICES,Services
+TRADE_COL_GOOD,Good
+TRADE_COL_BUY,Buy
+TRADE_COL_SELL,Sell
+TRADE_COL_STOCK,Stock
+TRADE_COL_ABOARD,Aboard
+TRADE_HOLD,%s  ·  Hold %.0f / %.0f kg  ·  %.2f / %.2f m³
+TRADE_BUY,Buy %s
+TRADE_SELL,Sell %s
+TRADE_OFFERS,Contracts offered here
+TRADE_NO_OFFERS,No contracts offered here today
+TRADE_ACTIVE,"Your contracts (%d / %d)"
+TRADE_OFFER,%s × %d  →  %s  ·  %s  ·  %s
+TRADE_DUE,"Due %s  ·  %s"
+TRADE_BEFORE_DARK,Before dark
+TRADE_ACTIVE_ROW,"%s × %d → %s  ·  %s  ·  due %s (%s)"
+TRADE_FUEL,Fuel %.0f / %.0f L
+TRADE_FILL_UP,"Fill up (%.0f L, %s)"
+TRADE_ADD_FUEL,+%.0f L
+TRADE_REPAIR,Repair hull (%.0f%%): %s
+TRADE_FORECAST,Forecast (next 24 hours)
+TRADE_WIND,%.0f kn from %03.0f°
+GOOD_FRUIT,Fruit
+GOOD_FISH,Fish
+GOOD_ICE,Ice
+GOOD_COFFEE,Coffee
+GOOD_RUM,Rum
+GOOD_TIMBER,Timber
+GOOD_TOOLS,Tools
+GOOD_MAIL,Mail
+GOOD_SALMON,Salmon
+GOOD_LUMBER,Lumber
+GOOD_OYSTERS,Oysters
+ECON_NO_MONEY,Not enough money
+ECON_NO_SPACE,Not enough hold space
+ECON_OUT_OF_STOCK,Out of stock
+ECON_NONE_ABOARD,None aboard
+ECON_NOT_TRADED,Not traded here
+ECON_MAX_CONTRACTS,You already have %d contracts
+ECON_SPOILED,Your %s spoiled (%d)
+ECON_MELTED,Your ice melted (%d)
+ECON_DELIVERED,Delivered %s to %s: +$%d
+ECON_DELIVERED_LATE,Delivered %s to %s late: +$%d
+ECON_FAILED,Contract failed: %s to %s
+ECON_OVERNIGHT,Overnight dock fee: $%d
+ECON_DUE_SOON,A contract is due within the hour
+ECON_TANK_FULL,The tank is full
+ECON_NO_DAMAGE,Nothing to repair
+ECON_DUE,"Day %d, %02d:%02d"
+ECON_LATE,late
+OBJ_CONTRACT_DUE,due %s

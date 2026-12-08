@@ -9,7 +9,8 @@ extends Node3D
 ## hull contact with docks, pilings and boats (ticket 65: HullContact, inside the physics) and
 ## the region's navigation marks and lights (ticket 66: MarksLayer) and reef surf, and automatic
 ## docking (ticket 23: DockingSequence with its dock zones, marina gates and mooring pickup,
-## ticked after the boat; the trade screen shell).
+## ticked after the boat; the trade screen shell) and the economy (ticket 24: Economy, ticked
+## after every clock change; its Market, Contracts and Services tabs on the trade screen).
 
 const KN: float = 0.514444
 const START_WIND_FROM_DEG: float = 75.0  # open water (no region): trade wind from 075°
@@ -69,6 +70,7 @@ var hull_state: HullState  # ticket 56: leak, bilge water, pumps
 var tow: Tow  # ticket 56: tow offers, the tow, the hurricane rescue
 var docking: DockingSequence  # ticket 23: docking, the docked state, moorings
 var trade_screen: TradeScreen  # ticket 23: opens when docked
+var economy: Economy  # ticket 24: money, hold, markets, contracts; also Economy.main
 var _alarm_ticks: int = 0
 
 var _skip_start_kind: WeatherKind
@@ -146,6 +148,7 @@ func _ready() -> void:
 	_add_fade()
 	_add_docking()
 	_add_tow()
+	_add_economy()
 	_add_audio()
 	if not FpsCounter.clean_render:
 		_add_fps_counter()
@@ -238,6 +241,7 @@ func sim_step(dt: float) -> void:
 	if Clock.paused:
 		return
 	Clock.advance(dt)
+	economy.tick()
 	celestial.update(Clock.game_time)
 	squalls.boat_pos = _boat.physics.pos
 	squalls.boat_heading = _boat.physics.heading
@@ -328,6 +332,7 @@ func skip_to(target: float) -> String:
 		Wind.main.finish_ramp()
 		if skip_hook.is_valid():
 			skip_hook.call(step)
+		economy.tick()
 		for c: Callable in skip_checks:
 			var msg: String = str(c.call())
 			if msg != "":
@@ -448,6 +453,26 @@ func _add_docking() -> void:
 			if cast:
 				docking.cast_off()
 	)
+
+
+## Ticket 24: the economy (after the docking and the hull, which its services use); its tabs
+## on the trade screen and the contract deadline skip check.
+func _add_economy() -> void:
+	economy = Economy.new()
+	economy.name = "Economy"
+	economy.physics = _boat.physics
+	economy.motor = _boat.motor
+	economy.hull = hull_state
+	economy.docking = docking
+	var dl: Array[DockData] = []
+	if region != null:
+		dl.assign(region.docks)
+	add_child(economy)
+	economy.setup(dl, Economy.market_defs_for(region))
+	TradeTabs.register()
+	trade_screen.money_text = func() -> String: return Economy.money_text(economy.money)
+	economy.money_changed.connect(func(_m: float) -> void: trade_screen.refresh_header())
+	skip_checks.append(economy.skip_check)
 
 
 ## Ticket 56: the hull's bilge and the tow (after the fade rect, which the tow uses).

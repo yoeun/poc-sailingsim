@@ -7,6 +7,11 @@ extends QualityScript
 ## After the Palm Cay cast off the script motors MOTOR_OUT_M off the dock before auto-sail takes
 ## over again: auto-sail hoists head to wind at once, and from 60 m off Palm Cay that turn can
 ## reach the island's moored boats (an auto-sail limit, ticket 23 notes; not docking).
+## Ticket 24: docked at Palm Cay the script accepts a mail contract to Port Calder's cargo quay
+## (one of the day's offers, else one made the same way) and checks that docking there pays it:
+## contract_delivered (1 = delivered), contract_pay_gap ($ between the money's rise and the
+## pay due: the full pay, or half of it when late), contract_late_real_s (real seconds late; the
+## route to the marina's gate ends in a beat, so auto-sail can arrive after the deadline).
 
 const PALM: StringName = &"palm_cay_dock"
 const CALDER: StringName = &"port_calder_cargo"
@@ -24,6 +29,11 @@ var _times: Dictionary = {}
 var _completed: int = 0
 var _contacts: int = 0
 var _contact_t: Array[float] = []
+var _contract: Contract
+var _money0: float = 0.0
+var _delivered: bool = false
+var _pay_gap: float = -1.0
+var _late_real_s: float = 0.0
 
 
 func setup(parent: Node) -> void:
@@ -98,6 +108,18 @@ func tick(t: float) -> void:
 
 func _docked(t: float, name: String, from_t: float) -> void:
 	mark("docked_" + name)
+	if name == "palm":
+		_take_contract()
+	elif _contract != null:
+		var econ: Economy = Economy.main
+		_delivered = not econ.active.has(_contract)
+		var late_s: float = Clock.game_time - _contract.deadline
+		var due: float = _contract.pay
+		if late_s > 0.0:
+			due = roundf(_contract.pay * (1.0 - econ.cfg.late_penalty))
+			_late_real_s = late_s / Clock.day_rate
+		_pay_gap = absf(econ.money - _money0 - due)
+		mark("paid" if _delivered else "not_paid")
 	_times[name] = snappedf(t - from_t, 0.1) if from_t >= 0.0 else -1.0
 	_completed += 1
 	var ts: TradeScreen = world.get("trade_screen")
@@ -107,8 +129,34 @@ func _docked(t: float, name: String, from_t: float) -> void:
 	_step += 1
 
 
+## A mail contract from Palm Cay to Port Calder's cargo quay.
+func _take_contract() -> void:
+	var econ: Economy = Economy.main
+	if econ == null:
+		return
+	for c: Contract in econ.offers_at(PALM):
+		if c.good == &"mail" and c.to_dock == CALDER and not c.before_dark:
+			_contract = c
+	if _contract == null:
+		var from: DockData = econ.dock(PALM)
+		_contract = econ.make_contract(
+			from, econ.dock(CALDER), &"mail", 10, econ.market_for_dock(from)
+		)
+		_contract.id = &"dock_smoke_mail"
+	var why: String = econ.accept(_contract)
+	if why != "":
+		push_warning("dock_smoke: contract refused: " + why)
+		_contract = null
+		return
+	_money0 = econ.money
+	mark("contract")
+
+
 func result() -> Dictionary:
 	return {
+		"contract_delivered": 1 if _delivered else 0,
+		"contract_pay_gap": _pay_gap,
+		"contract_late_real_s": snappedf(_late_real_s, 0.1),
 		"docks_completed": _completed,
 		"dock_time_s": _times.get("palm", -1.0),
 		"marina_dock_time_s": _times.get("calder", -1.0),

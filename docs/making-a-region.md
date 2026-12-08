@@ -23,7 +23,7 @@ default (the game, tests and bake tools use it when given no id).
 | `islands`, `docks`, `anchorages`, `marks` | The layout (tickets 18, 54, 66). The bake fills the harbour docks and the marks from the island builders. |
 | `start_position`, `start_heading_deg` | Where a new game puts the boat. |
 | `start_dock_id` | A dock id to start at once docking exists (ticket 23); empty = `start_position`. |
-| `economy` | The region's markets (ticket 24's `EconomyConfig`). |
+| `economy` | The region's markets (ticket 24): an `EconomyConfig` sub-resource of which only `markets` is read, `[{id: &"<market_id>", produces: ["fruit", ...], consumes: [...]}]`; the ids match the docks' `market_id`. Goods (`data/goods/*.tres`, listed in `data/economy.tres`) and every price and contract number are global. Contracts run between docks with the `cargo` service on different islands. |
 | `traffic` | The region's fleet (ticket 36). |
 | `species_ids` | Which species appear (marine life in `data/species/`, birds in `world/wildlife/species/`); empty = all. A bird kind that is not listed is replaced by gulls. |
 | `species_seasons` | Species id -> seasons here, replacing the species row's (`"dry"`, `"wet"`, `"summer"`, `"winter"`; ticket 44: humpbacks in a northern summer). |

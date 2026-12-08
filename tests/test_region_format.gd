@@ -312,7 +312,8 @@ func test_region_passes_come_from_data() -> void:
 
 func test_new_fields_have_their_defaults() -> void:
 	assert_eq(_r.start_dock_id, &"", "no Port Calder dock yet (ticket 66): start_position")
-	assert_null(_r.economy, "ticket 24")
+	assert_true(_r.economy is EconomyConfig, "ticket 24: the region's markets")
+	assert_false((_r.economy as EconomyConfig).markets.is_empty())
 	assert_null(_r.traffic, "ticket 36")
 	assert_almost_eq(_r.origin_lat_deg, 15.0, 1e-6)
 

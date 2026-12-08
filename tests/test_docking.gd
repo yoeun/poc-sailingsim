@@ -310,7 +310,10 @@ func test_trade_screen_shell() -> void:
 	var ts: TradeScreen = _world.get("trade_screen")
 	assert_true(ts.is_open())
 	await wait_process_frames(2)
-	assert_eq(ts.tab_titles(), [tr("TRADE_TAB_DOCK")] as Array[String], "one Dock tab until 24")
+	var want: Array[String] = []
+	for t: Dictionary in TradeScreen.tabs():
+		want.append(tr(String(t["title_key"])))
+	assert_eq(ts.tab_titles(), want, "ticket 24's tabs at a market dock")
 	var r: Rect2 = ts.panel_rect()
 	assert_almost_eq(r.size.x, 760.0, 1.0)
 	assert_almost_eq(r.size.y, 560.0, 1.0)
@@ -319,9 +322,11 @@ func test_trade_screen_shell() -> void:
 	if is_equal_approx(vs.x, HudStyle.REF_SIZE.x):
 		assert_gt(r.position.x, cols, "clears the left column")
 		assert_lt(r.end.x, vs.x - cols, "clears the right column")
-	TradeScreen.register_tab(&"market", "TRADE_TAB_DOCK", 10, null)
-	TradeScreen.unregister_tab(&"market")
-	assert_eq(TradeScreen.tabs().size(), 0)
+	var n: int = TradeScreen.tabs().size()
+	TradeScreen.register_tab(&"extra", "TRADE_TAB_DOCK", 99, null)
+	assert_eq(TradeScreen.tabs().size(), n + 1)
+	TradeScreen.unregister_tab(&"extra")
+	assert_eq(TradeScreen.tabs().size(), n)
 	ts.stay()
 	assert_false(ts.is_open())
 	assert_eq(_seq.state, DockingSequence.State.DOCKED, "Y stays docked")

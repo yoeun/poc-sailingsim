@@ -3,9 +3,10 @@ extends HudBox
 ## The objective pill under the compass tape (ticket 21, in the HUD's objective slot): while a
 ## destination is set, a purple chevron badge, the destination's name and under it the distance
 ## ("1.8 nm", one decimal; "340 m" under 0.2 nm) and the ETA in real minutes ("14 min") at the
-## current VMG toward it (left out while the boat makes no way toward it). Hidden with no
-## destination; context banners (the shelter banner, later docking, anchoring and lesson
-## banners) replace it while they show.
+## current VMG toward it (left out while the boat makes no way toward it). With no destination
+## set, the nearest active contract's destination dock (ticket 24: Economy.objective(), "1.8 nm
+## · due Day 2, 18:00"); hidden with neither. Context banners (the shelter banner, later
+## docking, anchoring and lesson banners) replace it while they show.
 
 const H: float = 48.0
 const TITLE_PX: float = 16.0
@@ -21,7 +22,13 @@ var sub: String = ""
 
 ## Whether the pill shows now (a destination is set).
 func wanted() -> bool:
-	return hud != null and hud.has_destination() and hud.physics() != null
+	if hud == null or hud.physics() == null:
+		return false
+	return hud.has_destination() or not _contract_objective().is_empty()
+
+
+func _contract_objective() -> Dictionary:
+	return Economy.main.objective() if Economy.main != null else {}
 
 
 func box_size() -> Vector2:
@@ -34,7 +41,19 @@ func box_size() -> Vector2:
 func refresh() -> void:
 	var ap: Autopilot = hud.autopilot() if hud != null else null
 	var p: BoatPhysics = hud.physics() if hud != null else null
-	if ap == null or p == null or ap.destination_kind == &"":
+	var obj: Dictionary = {}
+	if p != null and (ap == null or ap.destination_kind == &""):
+		obj = _contract_objective()
+	if not obj.is_empty():
+		title = NavUtil.place_name(&"dock", obj["dock_id"])
+		sub = (
+			"%s · %s"
+			% [
+				distance_text(p.pos.distance_to(obj["position"])),
+				tr("OBJ_CONTRACT_DUE") % Economy.deadline_text(float(obj["deadline"])),
+			]
+		)
+	elif ap == null or p == null or ap.destination_kind == &"":
 		title = ""
 		sub = ""
 	else:

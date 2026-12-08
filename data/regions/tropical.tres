@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://world/region/mark_data.gd" id="4_il8py"]
 [ext_resource type="Script" path="res://world/region/region_data.gd" id="5_1igfg"]
 [ext_resource type="Script" path="res://world/region/seabed_patch.gd" id="6_sp"]
+[ext_resource type="Script" path="res://sim/economy/economy_config.gd" id="9_econ"]
 
 [sub_resource type="Resource" id="Resource_o3vgp"]
 script = ExtResource("1_iv525")
@@ -640,6 +641,30 @@ depth_path = "res://data/regions/tropical/patches/turtle_reef_wall_depth.png"
 bottom_path = "res://data/regions/tropical/patches/turtle_reef_wall_bottom.png"
 coral_heads = 60
 
+[sub_resource type="Resource" id="Econ_tropical"]
+script = ExtResource("9_econ")
+markets = Array[Dictionary]([{
+"consumes": ["fruit", "fish", "coffee", "timber"],
+"id": &"port_calder",
+"produces": ["tools", "rum", "ice"]
+}, {
+"consumes": ["tools", "ice", "rum"],
+"id": &"palm_cay",
+"produces": ["fruit", "coffee"]
+}, {
+"consumes": ["tools", "rum"],
+"id": &"isla_verde",
+"produces": ["coffee", "timber"]
+}, {
+"consumes": ["ice", "fruit", "tools"],
+"id": &"coral_bay",
+"produces": ["fish"]
+}, {
+"consumes": ["fish", "timber"],
+"id": &"saltwind",
+"produces": ["rum", "fruit"]
+}])
+
 [resource]
 script = ExtResource("5_1igfg")
 id = &"tropical"
@@ -674,6 +699,7 @@ wind_map_path = "res://data/regions/tropical/wind.exr"
 current_map_path = "res://data/regions/tropical/currents.exr"
 start_position = Vector2(-846, 308)
 start_heading_deg = 340.0
+economy = SubResource("Econ_tropical")
 species_ids = PackedStringArray("dolphin", "sea_turtle", "manta", "reef_shark", "humpback", "fish_school", "gull", "booby")
 water_palette = {
 "deep": Color(0.043, 0.31, 0.478, 1),

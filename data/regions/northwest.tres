@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://world/region/mark_data.gd" id="4_2ftep"]
 [ext_resource type="Script" path="res://world/region/seabed_patch.gd" id="5_81216"]
 [ext_resource type="Script" path="res://world/region/region_data.gd" id="5_reg"]
+[ext_resource type="Script" path="res://sim/economy/economy_config.gd" id="9_econ"]
 
 [sub_resource type="Resource" id="Anch_harlow_cove"]
 script = ExtResource("1_fgv0m")
@@ -370,6 +371,26 @@ kind = 4
 position = Vector2(-216.64844, -467.6301)
 generated = true
 
+[sub_resource type="Resource" id="Econ_northwest"]
+script = ExtResource("9_econ")
+markets = Array[Dictionary]([{
+"consumes": ["salmon", "oysters", "lumber"],
+"id": &"harlow",
+"produces": ["tools", "ice"]
+}, {
+"consumes": ["tools", "coffee"],
+"id": &"cedar",
+"produces": ["lumber"]
+}, {
+"consumes": ["tools", "rum"],
+"id": &"otter",
+"produces": ["oysters"]
+}, {
+"consumes": ["tools", "coffee", "rum"],
+"id": &"ice_bay",
+"produces": ["salmon"]
+}])
+
 [resource]
 script = ExtResource("5_reg")
 id = &"northwest"
@@ -453,6 +474,7 @@ shelf_run_m = 450.0
 cold_water = true
 start_position = Vector2(150, 630)
 start_heading_deg = 160.0
+economy = SubResource("Econ_northwest")
 species_ids = PackedStringArray("harbor_seal", "orca", "humpback", "gull")
 species_seasons = {
 "humpback": PackedStringArray("summer")

@@ -40,6 +40,7 @@ const _SAVE_FLOATS: Array[String] = [
 	"aws",
 	"awa",
 	"hull_damage",
+	"cargo_mass_kg",
 ]
 
 var cfg: BoatConfig
@@ -90,6 +91,8 @@ var sleeping: bool = false
 ## hull friction and residuary resistance. 0 and 1.0 with a dry bilge.
 var extra_mass_kg: float = 0.0
 var resistance_factor: float = 1.0
+## Cargo in the hold (ticket 24, Economy): kg added to the surge and sway inertia (mass only).
+var cargo_mass_kg: float = 0.0
 # outputs, updated every sub-step
 var sog: float = 0.0
 var cog: float = 0.0
@@ -217,8 +220,8 @@ func _substep(h: float) -> void:
 		cfg.mass_kg * cfg.gravity * cfg.gz_scale * _gz(absf(rad_to_deg(heel))) * signf(heel)
 	)
 
-	var m_u: float = (cfg.mass_kg + extra_mass_kg) * (1.0 + cfg.added_mass_surge)
-	var m_w: float = (cfg.mass_kg + extra_mass_kg) * (1.0 + cfg.added_mass_sway)
+	var m_u: float = (cfg.mass_kg + extra_mass_kg + cargo_mass_kg) * (1.0 + cfg.added_mass_surge)
+	var m_w: float = (cfg.mass_kg + extra_mass_kg + cargo_mass_kg) * (1.0 + cfg.added_mass_sway)
 	var du: float = (_fu + m_w * v * yaw_rate) / m_u
 	var dv: float = (_fw - m_u * u * yaw_rate) / m_w
 	u += h * du

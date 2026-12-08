@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Good" format=3]
+
+[ext_resource type="Script" path="res://sim/economy/good.gd" id="1_good"]
+
+[resource]
+script = ExtResource("1_good")
+id = &"rum"
+name_key = "GOOD_RUM"
+base_price = 22.0
+weight_kg = 18.0
+volume_m3 = 0.02
+spoil_game_h = 0.0
+needs_ice = false
+contract_only = false
