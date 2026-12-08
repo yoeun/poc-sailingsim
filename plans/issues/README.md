@@ -81,6 +81,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 88 | [Boat type: Day sailer 26](88-day-sailer-26.md) | M13 Boats and liveries | 86, 87, 12, 68, 71 | todo |
 | 89 | [Boat type: Cruiser 40](89-cruiser-40.md) | M13 Boats and liveries | 86, 87, 12, 24, 68, 71 | todo |
 | 90 | [Boatyard: buy boats, repaint and rename at a marina](90-boatyard.md) | M13 Boats and liveries | 23, 24, 25, 86, 87, 88, 89 | todo |
+| 91 | [Fix: the boat cannot hold a beat in a storm](91-storm-beat-stall.md) | M1 Core sailing | 04, 05, 08, 12, 41 | todo |
 | 13 | [Weather kinds and weather plan](13-weather.md) | M2 Weather and sky | 02, 03, 68 | done |
 | 14 | [Day/night, sun, moon, skip time](14-day-night.md) | M2 Weather and sky | 01, 13 | done |
 | 15 | [Sky shader and clouds](15-sky.md) | M2 Weather and sky | 14 | done |
@@ -122,7 +123,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 43 | [Region data format for more regions](43-region-format.md) | M9 Other locations | 14, 54 | done |
 | 44 | [Second region: cold-water archipelago](44-second-region.md) | M9 Other locations | 43, 39 | done |
 | 45 | [Ocean upgrade evaluation](45-ocean-upgrade.md) | M10 Ocean upgrade | 02, 32, 54, 68 | blocked |
-| 57 | [Learn framework, progress file, logbook screen](57-learn-framework.md) | M12 Learn mode | 08, 33, 51 | todo |
+| 57 | [Learn framework, progress file, logbook screen](57-learn-framework.md) | M12 Learn mode | 08, 33, 51 | doing |
 | 58 | [Manual docking, slips and moorings](58-manual-docking.md) | M12 Learn mode | 06, 18, 65, 57 | todo |
 | 59 | [Crew command wheel](59-command-wheel.md) | M12 Learn mode | 57 | todo |
 | 60 | [Boat systems](60-boat-systems.md) | M12 Learn mode | 50, 42, 57 | todo |
