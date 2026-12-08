@@ -90,6 +90,7 @@ const CONTEXT_ROUTES: Dictionary = {
 		&"engine": [&"chart_select"],
 		&"reef_in": [&"passage"],
 		&"jib_furl": [&"chart_tools"],
+		&"helm_lock": [&"chart_forecast"],  # ticket 40 (ticket 38 moves it into the tool wheel)
 		&"throttle_up": [&"passage_factor_up"],
 		&"throttle_down": [&"passage_factor_down"],
 		&"reef_out": [&"chart_close"],

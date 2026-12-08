@@ -21,3 +21,9 @@ extends Resource
 @export var no_hurricane_days: int = 3
 @export var visual_blend_per_s: float = 0.03  # real seconds
 @export var forecast_off_chance: float = 0.10  # ticket 40: a block shows one step off
+## Ticket 40, the forecast board: the wind shown as the kind's speed +- this (kn) ...
+@export var forecast_spread_kn: float = 2.0
+## ... gusts as speed x (1 + this x the kind's gustiness) ...
+@export var forecast_gust_factor: float = 0.35
+## ... and "squalls likely" from this rung of the ladder on (3 = rain).
+@export var forecast_squall_index: int = 3

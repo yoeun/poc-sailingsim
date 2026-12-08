@@ -2,15 +2,15 @@ class_name ServicesTab
 extends TradePage
 ## The Services tab (ticket 24): fuel ("Fill up (32 L, $64)", "+10 L") and hull repair ("Repair
 ## hull (18%): $54", greyed at 0%) where the dock lists them, and at every dock the harbour
-## office's forecast: the next 24 game hours from the weather plan as 8 rows (time, weather, wind
-## kn and direction; ticket 40 adds the forecast screen).
+## office's forecast board (ticket 40's ForecastBoard, two rows of 4 blocks: the next 24 game
+## hours from the weather plan).
 
 var fill_button: Button
 var add_button: Button
 var repair_button: Button
+var board: ForecastBoard
 
 var _fuel_l: Label
-var _forecast: GridContainer
 
 
 func applies_to(_d: DockData) -> bool:
@@ -53,12 +53,10 @@ func _build() -> void:
 		repair_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		repair_button.pressed.connect(repair)
 		box.add_child(repair_button)
-	box.add_child(label(tr("TRADE_FORECAST"), SMALL_PX, HudStyle.MUTED))
-	_forecast = GridContainer.new()
-	_forecast.columns = 3
-	_forecast.add_theme_constant_override(&"h_separation", 28)
-	_forecast.add_theme_constant_override(&"v_separation", 2)
-	box.add_child(_forecast)
+	board = ForecastBoard.new()
+	board.layout = ForecastBoard.Layout.GRID
+	board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_child(board)
 	box.add_child(make_status())
 
 
@@ -85,16 +83,5 @@ func refresh() -> void:
 
 
 func _fill_forecast() -> void:
-	for c: Node in _forecast.get_children():
-		c.queue_free()
-	var w: Weather = Weather.main
-	if w == null or w.plan == null:
-		return
-	for s: Dictionary in w.plan.forecast(0).slice(0, 8):
-		var t: float = float(s["at_game_time"])
-		var k: WeatherKind = w.kind(s["kind"])
-		var mins: int = int(fmod(t, Economy.DAY_S) / 60.0)
-		_forecast.add_child(label("%02d:%02d" % [mins / 60, mins % 60], SMALL_PX, HudStyle.MUTED))
-		_forecast.add_child(label(tr(k.label_key) if k != null else String(s["kind"]), SMALL_PX))
-		var kn: float = k.wind_kn if k != null else 0.0
-		_forecast.add_child(label(tr("TRADE_WIND") % [kn, float(s["wind_from_deg"])], SMALL_PX))
+	if board != null:
+		board.show_from(Clock.game_time)

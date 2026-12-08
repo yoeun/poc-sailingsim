@@ -172,3 +172,12 @@ func test_wind_lines() -> void:
 func test_objective_pill_text() -> void:
 	assert_eq(ObjectivePill.distance_text(3334.0), "1.8 nm")
 	assert_eq(ObjectivePill.distance_text(300.0), "300 m")
+
+
+func test_chart_forecast_toggles_the_forecast_board() -> void:
+	assert_false(_chart.forecast.visible)
+	InputRouter.command.emit(&"chart_forecast")
+	assert_true(_chart.forecast.visible, "ticket 40: D-pad right shows the forecast")
+	assert_eq(_chart.forecast.layout, ForecastBoard.Layout.LIST)
+	InputRouter.command.emit(&"chart_forecast")
+	assert_false(_chart.forecast.visible)

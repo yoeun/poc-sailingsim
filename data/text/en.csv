@@ -31,6 +31,7 @@ CMD_CANCEL_SEQUENCE,Cancel
 CMD_CHART_SELECT,Select
 CMD_PASSAGE,Passage
 CMD_CHART_TOOLS,Chart tools
+CMD_CHART_FORECAST,Forecast
 CMD_PASSAGE_FACTOR_UP,Faster passage
 CMD_PASSAGE_FACTOR_DOWN,Slower passage
 CMD_CHART_CLOSE,Close chart
@@ -214,6 +215,20 @@ MSG_HURRICANE,Hurricane! Head for harbour
 MSG_SQUALL,Squall approaching from %03d°
 HUD_GUST_PILL,Gust in %d s · %d kn
 BANNER_SEEK_SHELTER,Seek shelter
+FORECAST_TITLE,Forecast · issued %s
+FORECAST_HURRICANE,Hurricane warning: arrives Day %d about %s. Seek shelter in a harbour.
+FORECAST_HURRICANE_NOW,Hurricane now. Stay in a harbour until it has passed.
+FORECAST_KN,%d–%d kn
+FORECAST_GUSTS,gusts %d
+FORECAST_SQUALLS,squalls likely
+DIR_N,N
+DIR_NE,NE
+DIR_E,E
+DIR_SE,SE
+DIR_S,S
+DIR_SW,SW
+DIR_W,W
+DIR_NW,NW
 HUD_DAY,Day %d
 PAUSE_SKIP_TIME,Skip time
 SKIP_ONLY_ANCHORED,Only when docked or anchored
@@ -336,8 +351,6 @@ TRADE_FUEL,Fuel %.0f / %.0f L
 TRADE_FILL_UP,"Fill up (%.0f L, %s)"
 TRADE_ADD_FUEL,+%.0f L
 TRADE_REPAIR,Repair hull (%.0f%%): %s
-TRADE_FORECAST,Forecast (next 24 hours)
-TRADE_WIND,%.0f kn from %03.0f°
 GOOD_FRUIT,Fruit
 GOOD_FISH,Fish
 GOOD_ICE,Ice

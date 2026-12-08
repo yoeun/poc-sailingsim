@@ -53,5 +53,17 @@ Render still `forecast_board` (in the trade modal and in the chart): rubric "Men
 
 ## 10. Done when
 
-- [ ] Tests and the quality gate pass.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#40 Weather forecasts".
+- [x] Tests and the quality gate pass.
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#40 Weather forecasts".
+
+## Build notes (2026-12-08)
+
+- **Chart entry without 38:** the chart tool wheel (ticket 38) is not built yet, so the chart opens the board with its own command `chart_forecast` on D-pad right / L in the CHART context (InputRouter.CONTEXT_ROUTES, InputMapTable.SHARED_OK, help "Forecast"); the panel sits on the chart's right side under the top strip, above the tide table. **38:** move it into the wheel as "Forecast" (`FullChart.toggle_forecast()`) and free D-pad right.
+- **Current block:** the board's first block is the block now in force (the weather's target kind and `Weather.step_wind_from_deg`, new, saved), forecast with the same seeded one-rung-off roll as when it was ahead (`WeatherPlan.forecast_step`, split out of `forecast()`), so a block never changes as it comes closer. A block the plan does not hold (locked lesson weather) repeats the one before.
+- **Hurricane lead:** a hurricane enters the plan 24 game hours ahead, one block past the board's 8 blocks; the red line shows from the warning, and the hurricane block joins the board 3 hours later. The line also shows whenever a hurricane block is on the board without an active warning (a second hurricane while the first is pending; `Weather.setup` now also announces any hurricane in a freshly rolled plan).
+- **Sea breeze:** a region's afternoon sea breeze (ticket 44, Northern Sound) is added to the block's speed (averaged over the block), so the board does not under-forecast the afternoon there.
+- **Tuning:** `WeatherConfig.forecast_spread_kn` (2), `forecast_gust_factor` (0.35), `forecast_squall_index` (3 = rain).
+- **Banner:** ticket 13's `ShelterBanner` already does the "Seek shelter" banner; reused unchanged.
+- **Learn hooks (57, 63, 64):** `ForecastBoard.blocks(Weather.main, game_time)` returns the 8 blocks as data (start, end, kind, wind_from_deg, speed_kn/lo/hi, gust_kn, squalls) and `ForecastBoard.hurricane_line()` the red line, so C11's questions and quiz items can be written from the same data the board draws; a lesson can show a `ForecastBoard` (`ui/forecast/forecast_board.tscn`, `layout` GRID or LIST) with `show_from(Clock.game_time)`.
+- The services tab's old forecast rows (and the strings TRADE_FORECAST, TRADE_WIND) are gone; the board shows at every dock.
+- Quality: new scenario `forecast_board` (stills forecast_trade, forecast_chart; rubric Menus with a new (40) clause). It has no baseline yet: `tools/quality.sh forecast_board --accept` is Yoeun's call.

@@ -117,6 +117,11 @@ static func detach_wind() -> void:
 	_breeze_field = Callable()
 
 
+## The region load_data last loaded (null in open water).
+static func region() -> RegionData:
+	return _region
+
+
 ## Ticket 44: the afternoon sea breeze's share (0..1) at local game hour h: a sine bump from
 ## BREEZE_HOURS.x to BREEZE_HOURS.y, strongest half way (15:30). The breeze scales the local
 ## wind (island shadows stay shadows) by its share of RegionData.diurnal_boost_kn.

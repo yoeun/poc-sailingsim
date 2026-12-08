@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"forecast_board"
+course = &"script"
+script_path = "res://tests/quality/scripts/forecast_board.gd"
+requires_ticket = 40
+tickets = Array[int]([40])
+wind_kn = 10.0
+wind_from_deg = 75.0
+weather = &"sunny"
+time_of_day_h = 15.0
+duration_s = 50.0
+rubric = Array[String](["Menus"])
+stills = Array[Dictionary]([{"name": "forecast_trade", "camera": &"chase", "at": "trade", "offset": 2.0, "settle_s": 4.0}, {"name": "forecast_chart", "camera": &"chart", "at": "chart", "offset": 2.0, "settle_s": 1.0}])
+judge_notes = "Ticket 40, the harbour forecast board at 1280 x 800, 15:00 game time. 'forecast_trade': docked at Port Calder's fuel dock with the trade screen (a centred 760 x 560 px dark panel, thin gold border) on its Services tab: the fuel row and the hull repair button at the top, then the forecast board: the title 'Forecast · issued 15:00', a red line 'Hurricane warning: arrives Day 2 about 15:00. Seek shelter in a harbour.' (a hurricane warning was forced for 24 hours ahead, just past the board's last block) and two rows of 4 cards, one per 3-hour block from 15-18 to 12-15 the next day; the plan was set so blocks 18-21, 21-00 and 00-03 are cloudy, rain and stormy; each card shows the time range, a small weather icon drawn in code at its top right (sun, sun and cloud, cloud, rain cloud, storm cloud with a bolt, red hurricane symbol), the weather's name, the wind as a compass word in blue with a small arrow pointing where the wind blows to and the speed range ('12-16 kn'), the gusts ('gusts 22') in grey, and 'squalls likely' in amber for rain and worse. The board must fit inside the modal without overlapping the footer buttons. 'forecast_chart': the trade screen is closed, the clock has moved on to 18:00 and the full-screen chart is open with the board as a panel on its right side under the HUD's top strip: the title 'Forecast · issued 18:00', a red line 'Hurricane warning: arrives Day 2 about 15:00. Seek shelter in a harbour.', and 8 rows from 18-21 to 15-18 (the last one the hurricane, with the red hurricane symbol) (time, icon, name with 'squalls likely' under it where it applies, wind word and arrow, speed range, gusts). The tide table may show at the bottom right. Judge readability at a glance, whether the icons read clearly as their weather, and the fit."

@@ -124,16 +124,22 @@ func append_next(step_s: float, fallback_kind: StringName, fallback_at: float) -
 ## right, and never a false one).
 func forecast(from_step: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var r := RandomNumberGenerator.new()
 	for k in range(maxi(0, from_step), steps.size()):
-		var s: Dictionary = steps[k].duplicate()
-		r.seed = hash([seed_value, roundi(float(s["at_game_time"]))])
-		var i: int = index_of(s["kind"])
-		if r.randf() < config.forecast_off_chance and s["kind"] != HURRICANE:
-			var up: bool = i == 0 or (r.randf() < 0.5 and i < ORDER.size() - 2)
-			s["kind"] = ORDER[i + 1 if up else i - 1]
-		out.append(s)
+		out.append(forecast_step(steps[k]))
 	return out
+
+
+## The forecast of one plan step (a copy): one rung off with the seeded forecast_off_chance,
+## the roll keyed on the seed and the step's game time, so a block always shows the same.
+func forecast_step(step: Dictionary) -> Dictionary:
+	var s: Dictionary = step.duplicate()
+	var r := RandomNumberGenerator.new()
+	r.seed = hash([seed_value, roundi(float(s["at_game_time"]))])
+	var i: int = index_of(s["kind"])
+	if r.randf() < config.forecast_off_chance and s["kind"] != HURRICANE:
+		var up: bool = i == 0 or (r.randf() < 0.5 and i < ORDER.size() - 2)
+		s["kind"] = ORDER[i + 1 if up else i - 1]
+	return s
 
 
 func to_dict() -> Dictionary:

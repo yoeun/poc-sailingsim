@@ -6,7 +6,9 @@ extends CanvasLayer
 ## anchorages and marks, pushing against an edge (or right-dragging) pans. A (left click) sets
 ## or clears the destination on the boat's Autopilot, the one owner of the destination. The info
 ## panel (bottom left) gives bearing (magnetic), distance and ETA; Y toggles the wind lines (and
-## ticket 39's tidal current arrows). Ticket 39: the tide table bottom right.
+## ticket 39's tidal current arrows). Ticket 39: the tide table bottom right. Ticket 40: D-pad
+## right (L) shows or hides the forecast board on the right side (ticket 38 moves it into the
+## chart tool wheel as "Forecast").
 ## The layer sits just under the HUD, which hides everything but its top strip while the chart
 ## is open, so the objective pill, the clock and the weather pills stay on top; the chart keeps
 ## the top TOP_PX clear for them. Both clocks keep running and the boat keeps its last controls
@@ -53,6 +55,7 @@ var hud: Hud  # hides all but its top strip while open; null in tests
 var wind_lines := WindLines.new()
 var current_arrows := CurrentArrows.new()  # ticket 39: shown with the wind lines
 var tide_table: TideTable  # ticket 39: bottom right
+var forecast: ForecastBoard  # ticket 40: right side, under the top strip
 var course_line := CourseLine.new()
 
 var _cursor_px: Vector2 = Vector2.ZERO
@@ -76,6 +79,10 @@ func _ready() -> void:
 	tide_table = TideTable.new()
 	tide_table.name = "TideTable"
 	root.add_child(tide_table)
+	forecast = ForecastBoard.new()
+	forecast.layout = ForecastBoard.Layout.LIST
+	forecast.visible = false
+	root.add_child(forecast)
 	chart.overlays.append(course_line.draw)
 	chart.set_process(false)  # refreshed from here while open
 	_overlay.draw.connect(_draw_overlay)
@@ -104,6 +111,9 @@ func _on_command(name: StringName) -> void:
 			if is_open and not locked:
 				wind_lines.enabled = not wind_lines.enabled
 				current_arrows.enabled = wind_lines.enabled
+		&"chart_forecast":
+			if is_open:
+				toggle_forecast()
 
 
 func open() -> void:
@@ -123,6 +133,14 @@ func open() -> void:
 		hud.chart_open = true
 	_refresh(0.0)
 	opened.emit()
+
+
+## Shows or hides the forecast board (ticket 40).
+func toggle_forecast(on: bool = not forecast.visible) -> void:
+	forecast.visible = on
+	if on:
+		forecast.show_from(Clock.game_time)
+		_layout()
 
 
 func close() -> void:
@@ -148,6 +166,7 @@ func _layout() -> void:
 	tide_table.visible = TideTable.wanted()
 	tide_table.size = tide_table.panel_size()
 	tide_table.position = vs - Vector2(MARGIN, MARGIN) - tide_table.size
+	forecast.position = Vector2(vs.x - MARGIN - forecast.size.x, TOP_PX + 8.0)
 	chips_row.size = chips_row.get_combined_minimum_size()
 	chips_row.position = Vector2(
 		roundf((vs.x - chips_row.size.x) * 0.5), vs.y - MARGIN - chips_row.size.y
@@ -181,6 +200,8 @@ func _refresh(delta: float) -> void:
 	_overlay.queue_redraw()
 	info.queue_redraw()
 	tide_table.queue_redraw()
+	if forecast.visible:
+		forecast.show_from(Clock.game_time)
 
 
 # --- view ---

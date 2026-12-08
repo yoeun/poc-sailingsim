@@ -21,3 +21,6 @@ plan_steps = 8
 no_hurricane_days = 3
 visual_blend_per_s = 0.03
 forecast_off_chance = 0.1
+forecast_spread_kn = 2.0
+forecast_gust_factor = 0.35
+forecast_squall_index = 3

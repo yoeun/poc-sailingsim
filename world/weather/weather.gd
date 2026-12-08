@@ -56,6 +56,9 @@ var blend: float = 1.0  # 0..1 visual blend from previous to target
 var plan: WeatherPlan
 var locked: bool = false  # Learn lessons and scenarios fix the weather
 var warning_at: float = -1.0  # game time the announced hurricane arrives; -1 = none
+## Ticket 40: the wind direction (deg, from) of the plan step now in force (NAN = the plan's
+## prevailing direction); the forecast board's current block shows it.
+var step_wind_from_deg: float = NAN
 # blended outputs (read by sky 15, rain 16, squalls 17, environment)
 var cloud_cover: float
 var overcast: float
@@ -119,6 +122,11 @@ func setup(seed_value: int, region: RegionData = null) -> void:
 		plan.configure(config)
 	var s: float = step_s()
 	plan.fill(target.id, (floorf(Clock.game_time / s) + 1.0) * s, s)
+	warning_at = -1.0
+	for st: Dictionary in plan.steps:  # ticket 40: a planned hurricane always has its warning
+		if st["kind"] == HURRICANE:
+			_announce(float(st["at_game_time"]))
+			break
 
 
 ## Game seconds per plan step.
@@ -162,6 +170,8 @@ func set_kind_now(id: StringName, wind_from_deg: float = NAN) -> void:
 	current = k
 	target = k
 	blend = 1.0
+	if is_finite(wind_from_deg):
+		step_wind_from_deg = wind_from_deg
 	_from = values_of(k)
 	if Wind.main != null:
 		var from: float = (
@@ -229,6 +239,7 @@ func to_dict() -> Dictionary:
 		"plan": plan.to_dict() if plan != null else {},
 		"locked": locked,
 		"warning_at": warning_at,
+		"step_wind_from_deg": step_wind_from_deg if is_finite(step_wind_from_deg) else -1.0,
 	}
 
 
@@ -240,6 +251,8 @@ func from_dict(d: Dictionary) -> void:
 	_from = PackedFloat32Array(f) if f.size() == VISUALS.size() else values_of(current)
 	locked = bool(d.get("locked", false))
 	warning_at = float(d.get("warning_at", -1.0))
+	var swd: float = float(d.get("step_wind_from_deg", -1.0))
+	step_wind_from_deg = swd if swd >= 0.0 else NAN
 	var p: Dictionary = d.get("plan", {})
 	if not p.is_empty():
 		if plan == null:
@@ -276,6 +289,8 @@ func _change_to(id: StringName, wind_from_deg: float) -> void:
 	var k: WeatherKind = kind(id)
 	if k == null:
 		return
+	if is_finite(wind_from_deg):
+		step_wind_from_deg = wind_from_deg
 	if Wind.main != null:
 		var from: float = (
 			deg_to_rad(wind_from_deg) if is_finite(wind_from_deg) else Wind.main.base_from
