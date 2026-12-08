@@ -220,3 +220,14 @@ def test_squall_front_passes_and_fails():
     r = squall_run()
     r.info["markers"] = {}
     assert M.squall_front_failures(r) == ["the front never reached the boat"]
+
+
+def test_lee_ratio_means_over_the_marked_legs():
+    marks = {"open_in": 10.0, "open_out": 20.0, "lee_in": 30.0, "lee_out": 40.0}
+    r = run(500, "lee_sail", {"markers": marks},
+            tws_kn=lambda t: np.where((t >= 30.0) & (t < 40.0), 9.0, 15.0),
+            stw_kn=lambda t: np.where((t >= 30.0) & (t < 40.0), 4.0, 6.0))
+    assert abs(M.m_lee_tws({"lee_sail": r}, "lee_sail") - 0.6) < 1e-9
+    assert abs(M.m_lee_stw({"lee_sail": r}, "lee_sail") - 4.0 / 6.0) < 1e-9
+    r.info["markers"] = {"open_in": 10.0, "open_out": 20.0}
+    assert M.m_lee_tws({"lee_sail": r}, "lee_sail") is None

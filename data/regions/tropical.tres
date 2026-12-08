@@ -229,5 +229,6 @@ anchorages = Array[ExtResource("1_iv525")]([SubResource("Resource_o3vgp"), SubRe
 depth_path = "res://data/regions/tropical/depth.png"
 bottom_path = "res://data/regions/tropical/bottom.png"
 shelter_path = "res://data/regions/tropical/shelter.png"
+wind_map_path = "res://data/regions/tropical/wind.exr"
 start_position = Vector2(-846, 308)
 start_heading_deg = 340.0

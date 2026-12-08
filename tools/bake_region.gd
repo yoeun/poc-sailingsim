@@ -1,7 +1,8 @@
 extends SceneTree
 ## Bakes a region's depth, bottom and shelter images from its island list (ticket 54):
 ##   godot --headless -s tools/bake_region.gd -- --region=tropical
-## Reads res://data/regions/<id>.tres, writes res://data/regions/<id>/{depth,bottom,shelter}.png,
+## Reads res://data/regions/<id>.tres, writes res://data/regions/<id>/{depth,bottom,shelter}.png
+## (and wind.exr through tools/bake_wind.gd),
 ## fills the harbour docks and the generator version and saves the region file again. Never run
 ## at game start: the game only reads the baked images.
 
@@ -27,6 +28,7 @@ const SHELTER_FAR_W: float = 0.3  # ... falling to this at SHELTER_REACH_M
 const SHELTER_K: float = 0.9
 const SHELTER_MIN: float = 0.1
 const NONE: int = 255
+const WIND_BAKE: GDScript = preload("res://tools/bake_wind.gd")
 
 var _r: RegionData
 var _w: int = 0
@@ -92,7 +94,10 @@ func bake(id: String) -> int:
 	_fill_docks()
 	_fill_marks()
 	_r.generator_version = IslandShapes.VERSION
-	return ResourceSaver.save(_r, path)
+	var err: int = ResourceSaver.save(_r, path)
+	if err != OK:
+		return err
+	return WIND_BAKE.bake_region(_r, path)  # ticket 22: the wind map from the new images
 
 
 func _centre(x: int, y: int) -> Vector2:

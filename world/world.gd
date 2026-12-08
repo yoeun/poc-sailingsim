@@ -90,6 +90,8 @@ func _ready() -> void:
 	Wind.main = Wind.new(
 		Game.rng_seed(Game.RNG_WIND), deg_to_rad(from_deg), START_WIND_KN * KN, START_GUSTINESS
 	)
+	if region != null:
+		RegionLoader.attach_wind(Wind.main)  # ticket 22: island shadows, before squalls
 	_add_weather()
 	_rig.target = _boat
 	_ocean.set("follow_target", _rig.look_target)

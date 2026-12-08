@@ -52,6 +52,7 @@ Knobs: FirstPersonRig.HELM_X (eye offset to windward, line of sight past the mas
 
 ## Chart (20)
 - (-) Reads like a real nautical chart: clean, continuous contour lines, readable soundings, land, reefs and depth bands clearly told apart, no clutter, island names legible.
+- (22) Where wind lines are drawn over an island, the arrows visibly shorten and swirl in its lee (downwind of it) and stay long and parallel in open water.
 
 ## HUD (20)
 - (-) The round depth chart sits at the bottom of the left column like the reference HUD: round, with a thin dark ring, a red N badge on the rim at north, the boat icon in the middle, and a legible depth number inside the bottom of the circle.

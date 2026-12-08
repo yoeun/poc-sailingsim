@@ -40,15 +40,17 @@ func field(p: Vector2, t: float, v: Vector2) -> Vector2 # the extra_fields Calla
 **Bake** (for each cell centre c and each direction k with wind from `θ_k = k × 22.5°`; `u` = unit vector pointing upwind = `(sin θ, −cos θ)`, `n` = perpendicular):
 - Precompute a land mask at 32 m from `Seabed.is_land` to keep the bake fast.
 - **Shadow.** March from c upwind along `u` in 32 m steps up to 3,000 m. At the first land cell at distance `d`: obstacle height `H` = the maximum of `IslandShapes.height` for the island whose shore that is (the nearest island), over the next 300 m upwind (minimum 3 m, so a low sandy cay still gives a little shadow). `speed factor = 1 − 0.6 × exp(−d / (8 × H))`; lee weight `= (1 − speed factor) / 0.6`. No land within 3 km: factor 1, lee 0. Reefs do not count as land.
+  *As built (fixed while building, see Decisions):* `H` is the maximum over the next **1,200 m** upwind (a ray across a high island's middle meets its peak; 300 m stopped at the shoulder, H ≈ 67 m for Mount Ashby, and the lee test failed), plus a **15 m canopy** for islands with palms (`palm_count > 0`; a 3 m cay with its palms; without it the cay's shadow is gone in 25 m and the low-cay test fails), minimum 3 m. Each direction slot marches **5 rays spread across its 22.5° width** and keeps the deepest shadow, so a small cay still shades a point that lies between two slots.
 - **Headlands and gaps** (only when no land is hit within 1,000 m upwind): march along `+n` and `−n` up to 300 m in 16 m steps; `w± = clamp(1 − dist_to_land± / 300, 0, 1)` (0 if no land). Headland (one side sees land) or gap (both sides): `factor = 1 + 0.2 × max(w+, w−)`, so a cell right beside the shore or in a narrow gap gets the full ×1.2. Direction offset: wind bends away from the nearer land, `offset = 0.1 × (w− − w+)` radians (sign so the flow turns parallel to the shore). Clamp the factor to 0.4–1.2.
 - Land cells themselves: factor 1, offset 0, lee 0 (nothing sails there).
-- Write `wind.exr` and set `region.wind_map_path`. Print the time; up to 2 minutes offline is acceptable. The game never bakes.
+- Write `wind.exr` and set `region.wind_map_path`. Print the time; up to 2 minutes offline is acceptable. The game never bakes. *As built:* `wind.exr` is imported as an `Image` resource (`wind.exr.import`, importer `image`), because the EXR loader exists only in editor builds; `WindMap.load` reads that resource. After a re-bake, run the Godot import so the game sees the new map. The tropical bake takes about 35 s.
 
 **Runtime field** (`WindMap.field(p, t, v)`):
 - `from = atan2(−v.x, v.y)` wrapped to 0..2π is where the incoming wind comes FROM (v is where the air goes; check sign with the test below). Find the two nearest directions `k0`, `k1` and the blend `a` between them; sample each bilinearly in space at p (clamp at the edges; outside the region return v unchanged); blend R, G and B linearly by `a` (G as plain numbers; offsets are small).
 - Eddies: `eddy = deg_to_rad(EDDY_DEG) × lee × n(p / EDDY_SCALE_M, t × 0.02)`, where `n` is a 2-D curl-like noise (FastNoiseLite simplex, frequency 1, seed `Game.rng_seed(Game.RNG_WIND) + 10`, sampled at `(p.x/200 + t×0.02, p.y/200)`), so eddies drift slowly and only exist in the lee.
 - Return `v.rotated(offset + eddy) × factor`.
-- Cost: under 2 µs per call on the Mac (pre-convert the image to a PackedFloat32Array).
+- Cost: under 2 µs per call on the Mac (pre-convert the image to a PackedFloat32Array). *As built:* about 2.5 µs per call in GDScript (test_field_cost prints it; the test bound is a generous 20 µs).
+- *As built:* `RegionLoader.load_region` loads the map (`RegionLoader.wind_map`) and seeds its eddy noise; `World` calls `RegionLoader.attach_wind(Wind.main)` right after creating the wind (the region loads before `Wind.main` exists), which inserts the field at index 0, before squalls. `RegionLoader.clear()` detaches it. Open-water worlds (the triangle races) get no field.
 
 **Everything reads it.** Because `Wind.velocity_at` applies `extra_fields`, the boat's sails, auto-sail, the HUD wind rose, the chart's wind lines (21), the gust pill (17) and `Waves.update_sea_state` (at the boat) all see the shadows. Squalls (17) are added after this field.
 
@@ -71,6 +73,8 @@ func field(p: Vector2, t: float, v: Vector2) -> Vector2 # the extra_fields Calla
 
 ## 8. Quality gates
 
+*As built:* the open-water leg is a reach (TWA ≈ 127°) south from the start, and the lee leg passes 200–250 m off the lee shore (bearings 235–275° from the centre), also a reach (TWA ≈ 112°), so boat speeds compare like with like (on a run the boat is near hull speed in 15 kn and the STW ratio stays above 0.8). The lee leg is the time the boat is within 600 m of the shore on the lee side (bearing within 40° of 255°). Result: TWS ratio 0.60, STW ratio 0.79, no grounding; judge Chart 3.
+
 Behaviour scenario `lee_sail` (new): tropical region, 15 kn from 075°, auto-sail route from 1.5 km east of Mount Ashby around its south side to 600 m west of it and on to 2 km west. Telemetry targets: TWS at the boat in the 600 m lee leg ≤ 0.65 × the open-water leg; boat speed drops accordingly (STW ≤ 0.8 × open-water STW); no grounding. Render still `chart_wind_lee` (full chart zoomed over Mount Ashby with wind lines): rubric "Chart" line also checks that the wind lines visibly shorten and swirl in the lee.
 
 ## 9. Out of scope
@@ -79,6 +83,13 @@ Behaviour scenario `lee_sail` (new): tropical region, 15 kn from 075°, auto-sai
 
 ## 10. Done when
 
-- [ ] Tests and the quality gate pass.
-- [ ] In the game, sailing past Mount Ashby's west side the wind rose and boat speed drop clearly and the wind direction wanders.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#22 Wind shadows, acceleration and eddies around islands".
+- [x] Tests and the quality gate pass.
+- [x] In the game, sailing past Mount Ashby's west side the wind rose and boat speed drop clearly and the wind direction wanders. (Checked in the lee_sail telemetry: TWS 15.5 → 9.3 kn, STW 6.6 → 5.2 kn; the eddies move the direction about 6° over 2 minutes in the lee.)
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#22 Wind shadows, acceleration and eddies around islands".
+
+## Decisions
+
+- Obstacle height scan 1,200 m (not 300 m), a 15 m palm canopy, and 5 rays per direction slot: without them the spec's own acceptance tests (40% drop 300 m behind Mount Ashby, 5–40% behind Little Cay) fail. Constants are at the top of `tools/bake_wind.gd`.
+- The EXR is imported as an Image resource (exported builds have no EXR loader).
+- The scenarios that sail in the region (harbor_visit, charts, region_tour, birds) now feel island wind; their baselines may move and may need re-accepting. The triangle races sail in open water and are unchanged.
+- The rubric's Wind line has an older bullet tagged (22), "Gusts are visible as darker cat's-paws before they hit", which this ticket does not build; now that 22 is done the judge will see it on Wind-scored scenarios. The planning thread should retag it.

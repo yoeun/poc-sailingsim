@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bsy8i1guswbtu"
+path="res://.godot/imported/wind.exr-21bf30d2160ec2200e4dd36be999b2eb.image"
+
+[deps]
+
+source_file="res://data/regions/tropical/wind.exr"
+dest_files=["res://.godot/imported/wind.exr-21bf30d2160ec2200e4dd36be999b2eb.image"]
+
+[params]
+

@@ -827,6 +827,34 @@ def m_squall_front(runs: dict, sc: str) -> float | None:
     return float(len(squall_front_failures(r)))
 
 
+# --- lee_sail (ticket 22): wind shadow of Mount Ashby ---
+
+
+def lee_ratio(r: Run, col: str) -> float | None:
+    """Mean of col in the lee leg (lee_in..lee_out) / its mean in the open leg (open_in..open_out)."""
+    o0, o1 = r.marker("open_in"), r.marker("open_out")
+    l0, l1 = r.marker("lee_in"), r.marker("lee_out")
+    if None in (o0, o1, l0) or not r.has(col):
+        return None
+    if l1 is None:
+        l1 = float(r.t[-1]) + 1.0
+    open_ = r[col][r.window(o0, o1)]
+    lee = r[col][r.window(l0, l1)]
+    if len(open_) == 0 or len(lee) == 0 or np.nanmean(open_) <= 0.0:
+        return None
+    return float(np.nanmean(lee) / np.nanmean(open_))
+
+
+def m_lee_tws(runs: dict, sc: str) -> float | None:
+    r = runs.get(sc)
+    return None if r is None else lee_ratio(r, "tws_kn")
+
+
+def m_lee_stw(runs: dict, sc: str) -> float | None:
+    r = runs.get(sc)
+    return None if r is None else lee_ratio(r, "stw_kn")
+
+
 def m_not_yet(runs: dict, sc: str) -> float | None:
     """Metrics whose scenario needs a later ticket: that ticket implements them."""
     return None
@@ -864,6 +892,8 @@ METRICS = {
     "sun_times": m_sun_times,
     "light_curve": m_light_curve,
     "squall_front": m_squall_front,
+    "lee_tws": m_lee_tws,
+    "lee_stw": m_lee_stw,
     **{k: _sky_metric(k) for k in SKY_STILLS},
 }
 

@@ -1,13 +1,18 @@
 class_name RegionLoader
 extends RefCounted
-## Loads a region into the running game (ticket 54): Seabed maps, the GeoUtil origin, the
-## Waves shelter mask, the ocean shader's depth and shelter textures, one Island per
-## IslandData and the visible sea floor. The loading screen (ticket 53) shows progress; for now
-## World prints the time.
+## Loads a region into the running game (ticket 54): Seabed maps, the island wind map (ticket
+## 22), the GeoUtil origin, the Waves shelter mask, the ocean shader's depth and shelter
+## textures, one Island per IslandData and the visible sea floor. The loading screen (ticket
+## 53) shows progress; for now World prints the time.
 
 const DEFAULT_PATH: String = "res://data/regions/tropical.tres"
 ## Island terrain below this is left to the SeabedMesh (no overlapping floors).
 const ISLAND_TRIM_M: float = -0.1
+
+## The loaded region's island wind map (ticket 22); null when none is loaded.
+static var wind_map: WindMap
+static var _wind_field: Callable = Callable()
+static var _wind: Wind  # the wind the map's field is attached to
 
 
 ## Loads r's maps into Seabed (skipped when r is already loaded) and points the sim at them.
@@ -29,11 +34,42 @@ static func load_region(path: String) -> RegionData:
 	GeoUtil.origin_lat_deg = r.origin_lat_deg
 	GeoUtil.origin_lon_deg = r.origin_lon_deg
 	Waves.shelter_fn = Seabed.shelter
+	_load_wind_map(r)
 	return r
+
+
+## Ticket 22: reads the region's baked wind map (a missing map warns; the wind stays plain).
+static func _load_wind_map(r: RegionData) -> void:
+	detach_wind()
+	wind_map = WindMap.new()
+	wind_map.set_seed(Game.rng_seed(Game.RNG_WIND))
+	if r.wind_map_path == "" or not wind_map.load(r.wind_map_path, r):
+		push_warning("Region %s has no wind map: run tools/bake_wind.gd" % r.id)
+		wind_map = null
+
+
+## Puts the wind map's field first in w.extra_fields (before squalls). World calls it once
+## Wind.main exists.
+static func attach_wind(w: Wind) -> void:
+	detach_wind()
+	if wind_map == null or w == null:
+		return
+	_wind_field = wind_map.field
+	_wind = w
+	w.extra_fields.insert(0, _wind_field)
+
+
+static func detach_wind() -> void:
+	if _wind != null and _wind_field.is_valid():
+		_wind.extra_fields.erase(_wind_field)
+	_wind = null
+	_wind_field = Callable()
 
 
 ## Open water: no region maps, no shelter.
 static func clear() -> void:
+	detach_wind()
+	wind_map = null
 	Seabed.unload()
 	ChartData.clear_cache()  # ticket 20: the charts rebuild for the next region load
 	ChartBaseBaker.clear_cache()
