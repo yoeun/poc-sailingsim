@@ -122,6 +122,7 @@ var _active_pad: int = -1
 var _lost: CanvasLayer
 var _lost_shown: bool = false
 var _lost_paused: bool = false
+var _lost_back: bool = false  # ticket 53: the pad is back; A (or a key) resumes
 var _help: CanvasLayer
 var _help_open: bool = false
 var _help_paused: bool = false
@@ -281,6 +282,16 @@ func _input(event: InputEvent) -> void:
 		_hide_lost()
 		get_viewport().set_input_as_handled()
 		return
+	if _lost_shown:  # ticket 53: nothing else gets through; A resumes once the pad is back
+		if (
+			_lost_back
+			and event is InputEventJoypadButton
+			and event.is_pressed()
+			and event.is_action_pressed(&"ui_accept")
+		):
+			_hide_lost()
+		get_viewport().set_input_as_handled()
+		return
 	for action: StringName in BUTTONS:
 		if event.is_action_pressed(action):
 			_press(action)
@@ -418,7 +429,7 @@ func _pad(device: int) -> StringName:
 func _on_joy_connection_changed(device: int, connected: bool) -> void:
 	if connected:
 		if _lost_shown and device == _active_pad:
-			_hide_lost()
+			reconnected()
 		return
 	if device != _active_pad or _last_device == Glyphs.DEVICE_KEYBOARD:
 		return
@@ -429,10 +440,22 @@ func controller_lost_shown() -> bool:
 	return _lost_shown
 
 
+## Ticket 53: the lost pad is connected again: the screen asks for A before play resumes.
+func reconnected() -> void:
+	if not _lost_shown:
+		return
+	_lost_back = true
+	var prompt: RichTextLabel = _lost.get_node_or_null("Center/Box/Prompt") as RichTextLabel
+	if prompt != null:
+		MainMenu.fill_hint(prompt, "MSG_RECONNECTED")
+		prompt.visible = true
+
+
 func _show_lost() -> void:
 	if _lost_shown:
 		return
 	_lost_shown = true
+	_lost_back = false
 	_lost_paused = not Clock.paused
 	Clock.paused = true
 	if _lost == null:
@@ -445,8 +468,12 @@ func _hide_lost() -> void:
 	if not _lost_shown:
 		return
 	_lost_shown = false
+	_lost_back = false
 	if _lost != null:
 		_lost.visible = false
+		var prompt: Control = _lost.get_node_or_null("Center/Box/Prompt") as Control
+		if prompt != null:
+			prompt.visible = false
 	if _lost_paused:
 		Clock.paused = false
 	_lost_paused = false

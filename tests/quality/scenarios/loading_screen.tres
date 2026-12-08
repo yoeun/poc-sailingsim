@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"loading_screen"
+weather = &"partly_cloudy"
+time_of_day_h = 17.5
+course = &"script"
+script_path = "res://tests/quality/scripts/loading_screen.gd"
+requires_ticket = 53
+tickets = Array[int]([53])
+rubric = Array[String](["Menus"])
+duration_s = 14.0
+stills = Array[Dictionary]([{"name": "loading_screen", "camera": &"scene", "t": 13.0, "settle_s": 9.0, "hud": false}])
+judge_notes = "Ticket 53: the loading screen at 1280 x 800, shown full screen while a game is built. Background: a still of the main menu's sunset scene (the sloop under sail near a small tropical cay, warm low light) filling the screen, darkened toward the bottom by a gradient. Bottom left, over the dark part: the region name 'Calder Islands' in a large 36 px title, a sailing tip in a smaller line ('Ease the sheet until the sail flutters, then trim in a little.'), a thin progress bar across the width (gold fill at 45% on a faint track) and under it a small grey step label 'Building the islands'. No menu, no HUD. Judge readability of the text over the image, a calm and polished composition, and that the bar reads as progress. Score the Menus line."

@@ -4,7 +4,7 @@ extends GutTest
 const MENU_SCENE := preload("res://ui/menus/main_menu.tscn")
 const WORLD_SCENE := preload("res://world/world.tscn")
 const FIXTURE := "res://tests/fixtures/saves/v1_sailing.json"
-const SAVE_PATH := "user://test_saves/menu_quick.json"
+const SLOT_DIR := "user://test_saves/menu_slots/"
 const CALDER_LAT: float = 15.0
 const CALDER_LON: float = -61.0
 
@@ -14,18 +14,22 @@ var _start_set: bool
 var _scenes: Array[String] = []
 var _quits: int = 0
 var _menu: MainMenu
+var _old_dir: String
 
 
 func before_all() -> void:
 	InputSetup.apply_defaults()
 	_cfg_text = Settings.cfg.encode_to_text()
+	_old_dir = SaveSlots.dir
+	SaveSlots.dir = SLOT_DIR
 
 
 func after_all() -> void:
 	Settings.cfg.clear()
 	Settings.cfg.parse(_cfg_text)
 	Settings.cfg.save(Settings.PATH)
-	DirAccess.remove_absolute(SAVE_PATH)
+	_clear_slots()
+	SaveSlots.dir = _old_dir
 
 
 func before_each() -> void:
@@ -35,7 +39,7 @@ func before_each() -> void:
 	_quits = 0
 	_menu = null
 	Settings.cfg.set_value("progress", "first_launch_done", true)
-	DirAccess.remove_absolute(SAVE_PATH)
+	_clear_slots()
 	Game.new_game_options = {}
 	Game.pending_load = {}
 
@@ -54,7 +58,7 @@ func after_each() -> void:
 func _make_menu(background: bool = false) -> MainMenu:
 	var m := MENU_SCENE.instantiate() as MainMenu
 	m.background_enabled = background
-	m.save_path = SAVE_PATH
+	m.capture_loading_bg = false
 	m.change_scene = func(p: String) -> void: _scenes.append(p)
 	m.quit_game = func() -> void: _quits += 1
 	add_child_autofree(m)
@@ -62,9 +66,15 @@ func _make_menu(background: bool = false) -> MainMenu:
 	return m
 
 
-func _write_save() -> void:
-	DirAccess.make_dir_recursive_absolute(SAVE_PATH.get_base_dir())
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+func _clear_slots() -> void:
+	for s: StringName in SaveSlots.SLOTS:
+		for ext: String in [".json", ".json.bak", ".json.tmp", ".png"]:
+			DirAccess.remove_absolute(SLOT_DIR + String(s) + ext)
+
+
+func _write_save(slot: StringName = &"slot1") -> void:
+	DirAccess.make_dir_recursive_absolute(SLOT_DIR)
+	var f := FileAccess.open(SaveSlots.path(slot), FileAccess.WRITE)
 	f.store_string(FileAccess.get_file_as_string(FIXTURE))
 	f.close()
 
@@ -122,7 +132,7 @@ func test_every_item_reachable_with_dpad_and_a_activates() -> void:
 	_joy(JOY_BUTTON_B)
 	_menu.list.focus_item(&"continue")
 	_joy(JOY_BUTTON_A)
-	assert_eq(_scenes, ["res://world/world.tscn"] as Array[String], "A on Continue loads the save")
+	assert_eq(_scenes, [LoadingScreen.SCENE_PATH] as Array[String], "A on Continue loads the save")
 	assert_false(Game.pending_load.is_empty())
 	assert_false(Game.pending_load.has("error"))
 	var learn: Button = _menu_button(&"learn")
@@ -170,14 +180,41 @@ func test_continue_hidden_without_a_save_and_shown_with_one() -> void:
 
 
 func test_unreadable_save_greys_continue_with_the_reason() -> void:
-	DirAccess.make_dir_recursive_absolute(SAVE_PATH.get_base_dir())
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	DirAccess.make_dir_recursive_absolute(SLOT_DIR)
+	var f := FileAccess.open(SaveSlots.path(&"slot1"), FileAccess.WRITE)
 	f.store_string("not json")
 	f.close()
 	_make_menu()
 	assert_true(_menu_button(&"continue").disabled)
 	var reason: Label = _menu.list.get_node("continueRow/Reason") as Label
-	assert_eq(reason.text, SaveGame.error_text("corrupt"))
+	assert_eq(reason.text, SaveGame.error_text("damaged"))
+	assert_false(_menu_button(&"load").disabled, "Load opens the slots (the damaged one greyed)")
+
+
+## Ticket 53: Continue loads the newest slot through the loading screen; Load opens the slots.
+func test_continue_loads_the_newest_slot() -> void:
+	_write_save(&"slot1")
+	_write_save(&"slot3")
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveSlots.path(&"slot3")))
+	d["saved_at_unix"] = int(d.get("saved_at_unix", 0)) + 100
+	d["seed_text"] = "newest"
+	SaveGame.write(SaveSlots.path(&"slot3"), d)
+	assert_eq(SaveSlots.newest(), &"slot3")
+	_make_menu()
+	_menu.continue_game()
+	assert_eq(_scenes, [LoadingScreen.SCENE_PATH] as Array[String])
+	assert_eq(str(Game.pending_load.get("seed_text")), "newest")
+	Game.pending_load = {}
+	_menu.list.focus_item(&"load")
+	_joy(JOY_BUTTON_A)
+	assert_true(_menu.screen is SaveLoadScreen, "Load opens the slot screen")
+	var scr := _menu.screen as SaveLoadScreen
+	assert_eq(scr.mode, SaveLoadScreen.Mode.LOAD)
+	assert_true(scr.choosable(&"slot1"))
+	assert_false(scr.choosable(&"slot2"), "empty")
+	scr.choose(&"slot1")
+	assert_eq(_scenes.size(), 2, "no confirm from the main menu")
+	assert_false(Game.pending_load.is_empty())
 
 
 func test_sunset_label_is_the_computed_sunset_at_15_n() -> void:
@@ -218,7 +255,7 @@ func test_typed_seed_is_hashed() -> void:
 	assert_eq(got.size(), 1)
 	assert_eq(got[0]["seed_text"], "trade winds")
 	assert_eq(Game.seed, hash("trade winds"))
-	assert_eq(_scenes, ["res://world/world.tscn"] as Array[String])
+	assert_eq(_scenes, [LoadingScreen.SCENE_PATH] as Array[String])
 	assert_eq(Game.new_game_options["seed_text"], "trade winds")
 
 
@@ -280,7 +317,7 @@ func test_teach_me_starts_a_cruise_game_with_hints_until_learn_exists() -> void:
 	Settings.cfg.set_value(Hints.SETTINGS_SECTION, Hints.SETTINGS_KEY, false)
 	_make_menu()
 	(_menu.screen as FirstLaunchCard).choose(true)
-	assert_eq(_scenes, ["res://world/world.tscn"] as Array[String])
+	assert_eq(_scenes, [LoadingScreen.SCENE_PATH] as Array[String])
 	assert_eq(Game.new_game_options.get("message"), "MSG_LESSONS_SOON")
 	assert_true(Hints.enabled(), "hints on")
 	assert_true(FirstLaunchCard.done())
@@ -312,7 +349,8 @@ func test_attract_background() -> void:
 	assert_false((w.call("hud") as CanvasLayer).visible, "HUD hidden")
 	assert_true((w.call("pause_menu") as PauseMenu).disabled)
 	assert_true((w.get("audio") as AudioDirector).ambience_only)
-	assert_null(w.get("quick_save"), "no saving")
+	assert_null(w.get("save_items"), "no saving")
+	assert_null(w.get("autosave"), "no autosave in attract mode")
 	assert_null(w.get("hints"))
 	assert_null(w.get("fps_counter"))
 	var boat: PlayerBoat = w.call("boat")

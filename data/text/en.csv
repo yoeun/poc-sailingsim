@@ -379,7 +379,7 @@ SAVE_OLDER,Made with an older build
 SAVE_NEWER,Made with a newer build
 SAVE_CORRUPT,Save file damaged
 SAVE_MISSING,No saved game
-MSG_GAME_SAVED,Game saved
+MSG_GAME_SAVED,Saved
 MSG_SAVE_FAILED,Could not save the game
 MENU_TITLE,Sloop 32
 MENU_TAGLINE,Island cruising under sail
@@ -562,3 +562,33 @@ CTRL_CHART_UP,Pan the chart up
 CTRL_CHART_DOWN,Pan the chart down
 CTRL_UI_TAB_PREV,Previous tab
 CTRL_UI_TAB_NEXT,Next tab
+SAVE_DAMAGED,This save is damaged
+SAVE_SCREEN_SAVE,Save game
+SAVE_SCREEN_LOAD,Load game
+SAVE_SLOT_1,Slot 1
+SAVE_SLOT_2,Slot 2
+SAVE_SLOT_3,Slot 3
+SAVE_SLOT_AUTO,Autosave
+SAVE_EMPTY,Empty
+SAVE_AUTO_ONLY,Saved automatically
+SAVE_DAY_TIME,"Day {day}, {time}"
+SAVE_SAVED_AT,Saved {date}
+SAVE_OVERWRITE,Overwrite?
+SAVE_LOAD_CONFIRM,Unsaved progress will be lost.
+SAVE_SAVING,Saving…
+LOC_DOCKED,Docked at {place}
+LOC_DOCKED_SEA,Docked
+LOC_MOORED,Moored off {place}
+LOC_MOORED_SEA,On a mooring
+LOC_ANCHORED,Anchored off {place}
+LOC_ANCHORED_SEA,Anchored
+LOC_SAILING,Sailing near {place}
+LOC_SEA,At sea
+LOADING_REGION,Reading the charts
+LOADING_ISLANDS,Building the islands
+LOADING_SEABED,Shaping the sea floor
+LOADING_CHART,Drawing the chart
+LOADING_MARKS,Laying the marks and docks
+LOADING_SAVE,Restoring your voyage
+LOADING_WARMUP,Making ready
+MSG_RECONNECTED,Press {accept} to continue

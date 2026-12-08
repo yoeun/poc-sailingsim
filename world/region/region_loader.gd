@@ -149,21 +149,26 @@ static func clear() -> void:
 static func build_islands(parent: Node3D, r: RegionData) -> Array[Island]:
 	var out: Array[Island] = []
 	for d: IslandData in r.islands:
-		var isl := Island.new()
-		isl.name = str(d.id)
-		isl.trim_below_m = ISLAND_TRIM_M
-		isl.data = d
-		parent.add_child(isl)  # builds in _ready
-		for built: DockData in isl.docks():
-			for dd: DockData in r.docks:
-				if dd.id == built.id:
-					dd.position = built.position
-					dd.heading_deg = built.heading_deg
-					dd.berths = built.berths
-					dd.approach_point = built.approach_point
-					dd.entrance_point = built.entrance_point
-		out.append(isl)
+		out.append_array(build_island(parent, r, d))
 	return out
+
+
+## One island of r (ticket 53: the loading screen builds them one per frame); [the Island].
+static func build_island(parent: Node3D, r: RegionData, d: IslandData) -> Array[Island]:
+	var isl := Island.new()
+	isl.name = str(d.id)
+	isl.trim_below_m = ISLAND_TRIM_M
+	isl.data = d
+	parent.add_child(isl)  # builds in _ready
+	for built: DockData in isl.docks():
+		for dd: DockData in r.docks:
+			if dd.id == built.id:
+				dd.position = built.position
+				dd.heading_deg = built.heading_deg
+				dd.berths = built.berths
+				dd.approach_point = built.approach_point
+				dd.entrance_point = built.entrance_point
+	return [isl]
 
 
 ## Shader parameters for the ocean (both backends' shaders take the same names).

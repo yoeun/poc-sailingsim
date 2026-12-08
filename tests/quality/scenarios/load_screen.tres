@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"load_screen"
+weather = &"partly_cloudy"
+time_of_day_h = 17.5
+course = &"script"
+script_path = "res://tests/quality/scripts/load_screen.gd"
+requires_ticket = 53
+tickets = Array[int]([53])
+rubric = Array[String](["Menus"])
+duration_s = 26.0
+stills = Array[Dictionary]([{"name": "load_screen", "camera": &"scene", "t": 25.0, "settle_s": 12.0, "hud": false}])
+judge_notes = "Ticket 53: the game's Load screen at 1280 x 800, opened from the main menu over its live sunset scene (the player's sloop sailing round a small cay, slowly orbited; a dark dim over it; the menu's item column hidden). One dark rounded panel: the title 'Load game'; four slot rows, one under the other, each with a 16:10 thumbnail on the left and text on the right: 'Slot 1' (a thumbnail of the sunset scene, 'Day 1, 10:11 · $1,240', 'Docked at Palm Cay', 'Saved 2026-12-07 ...'), 'Slot 2' ('Empty', a plain dark thumbnail box), 'Slot 3' (greyed: dimmed, 'Made with an older build'), 'Autosave' (another thumbnail of the scene from a different angle, 'Sailing near Isla Verde', saved three hours later); the first loadable slot (Slot 1) focused with the gold focus bar; a hint line with button glyphs ('Enter Select · Esc Back', keyboard glyphs since no pad is connected). Judge readability, a clear focus, greyed rows reading as unavailable, thumbnails that read as small pictures of the game, and nothing clipped or overlapping. Score the Menus line."

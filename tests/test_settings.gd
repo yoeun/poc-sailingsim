@@ -339,7 +339,6 @@ func test_show_hints_again() -> void:
 func test_main_menu_opens_settings() -> void:
 	var m := MENU_SCENE.instantiate() as MainMenu
 	m.background_enabled = false
-	m.save_path = DIR + "none.json"
 	add_child_autofree(m)
 	await wait_process_frames(1)
 	var b := m.list.item(&"settings") as Button

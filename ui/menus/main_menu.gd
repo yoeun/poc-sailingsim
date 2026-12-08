@@ -7,12 +7,17 @@ extends Control
 ## sailing?" once. New game, the first-launch card and the credits open over the scene.
 ## Debug: `-- --world` or `-- --region=<id>` skips the menu and starts the World directly (the
 ## old main scene; `godot --path . res://world/world.tscn` does the same).
+## Ticket 53: Continue loads the newest slot (SaveSlots.newest), Load opens the slot screen; both
+## and a new game go through the loading screen. The attract scene is rendered once into
+## LoadingScreen.BG_PATH for the loading screen's background.
 
 const WORLD_SCENE := "res://world/world.tscn"
 const NEW_GAME_SCENE := preload("res://ui/menus/new_game.tscn")
 const FIRST_LAUNCH_SCENE := preload("res://ui/menus/first_launch.tscn")
 const CREDITS_SCENE := preload("res://ui/menus/credits.tscn")
 const SETTINGS_SCENE := preload("res://ui/menus/settings_screen.tscn")
+const SAVE_LOAD_SCENE := preload("res://ui/menus/save_load_screen.tscn")  # ticket 53
+const BG_CAPTURE_S: float = 6.0  # the attract scene has settled (ticket 53)
 const VERSION_PATH := "res://data/version.txt"
 const HINT_GLYPH_PX: int = 28
 const ITEM_IDS: Array[StringName] = [
@@ -21,8 +26,8 @@ const ITEM_IDS: Array[StringName] = [
 
 ## Build the attract World behind the menu (tests turn it off for speed).
 var background_enabled: bool = true
-## The newest save Continue and Load read (until ticket 53: the pause menu's quick save).
-var save_path: String = SaveGame.QUICK_PATH
+## Ticket 53: render the attract scene into LoadingScreen.BG_PATH once, when it is missing.
+var capture_loading_bg: bool = true
 ## Changes the scene (tests record the call instead).
 var change_scene: Callable = Callable()
 ## Quits the game (tests record the call instead).
@@ -64,6 +69,9 @@ func _ready() -> void:
 		add_child(background)
 		move_child(background, 0)
 	build()
+	if background_enabled and capture_loading_bg and SaveSlots.can_render():
+		if not FileAccess.file_exists(LoadingScreen.BG_PATH):
+			get_tree().create_timer(BG_CAPTURE_S).timeout.connect(_capture_loading_bg)
 	if not FirstLaunchCard.done():
 		FirstLaunchCard.pick_deck_preset(FirstLaunchCard.is_deck())
 		open_first_launch()
@@ -87,13 +95,13 @@ func build() -> void:
 	list.item_min_h = 42.0
 	list.custom_minimum_size = Vector2(320.0, 0.0)
 	var err: String = save_error()
-	var has_save: bool = FileAccess.file_exists(save_path)
+	var has_save: bool = SaveSlots.any_exists()
 	if has_save:
 		list.add_button(&"continue", tr("MENU_CONTINUE"), continue_game, err == "", _err_text(err))
 	list.add_button(&"cruise", tr("MENU_CRUISE"), open_new_game)
 	list.add_button(&"learn", tr("MENU_LEARN"), Callable(), false, tr("MENU_COMING_SOON"))
-	var load_reason: String = _err_text(err) if has_save else tr("MENU_NO_SAVE")
-	list.add_button(&"load", tr("MENU_LOAD"), continue_game, has_save and err == "", load_reason)
+	var load_reason: String = "" if has_save else tr("MENU_NO_SAVE")
+	list.add_button(&"load", tr("MENU_LOAD"), open_load, has_save, load_reason)
 	list.add_button(&"settings", tr("MENU_SETTINGS"), open_settings)
 	list.add_button(&"credits", tr("MENU_CREDITS"), open_credits)
 	list.add_button(&"quit", tr("MENU_QUIT"), quit)
@@ -101,12 +109,19 @@ func build() -> void:
 	list.wire_focus()
 
 
-## "" when the save at save_path can be loaded, else SaveGame.read's error ("" also when there is
-## no file: Continue is hidden then).
+## "" when Continue can load a slot, else the newest file's error ("" also when there is no
+## file: Continue is hidden then).
 func save_error() -> String:
-	if not FileAccess.file_exists(save_path):
+	if not SaveSlots.any_exists() or SaveSlots.newest() != &"":
 		return ""
-	return str(SaveGame.read(save_path).get("error", ""))
+	var best: int = -1
+	var err: String = "damaged"
+	for s: StringName in SaveSlots.SLOTS:
+		var i: Dictionary = SaveSlots.info(s)
+		if bool(i["exists"]) and int(i["saved_at_unix"]) > best:
+			best = int(i["saved_at_unix"])
+			err = str(i["error"])
+	return err
 
 
 func _err_text(err: String) -> String:
@@ -130,14 +145,32 @@ func item_ids() -> Array[StringName]:
 # --- actions ---
 
 
-## Continue (and Load, until ticket 53): loads the newest save into a new World.
+## Continue: loads the newest slot (SaveSlots.newest) through the loading screen.
 func continue_game() -> void:
-	var d: Dictionary = SaveGame.read(save_path)
+	var slot: StringName = SaveSlots.newest()
+	if slot == &"":
+		_message.text = SaveGame.error_text(save_error())
+		return
+	load_slot(slot)
+
+
+## Load: the slot screen (all four slots).
+func open_load() -> void:
+	var s := SAVE_LOAD_SCENE.instantiate() as SaveLoadScreen
+	s.mode = SaveLoadScreen.Mode.LOAD
+	s.back_requested.connect(close_screen)
+	s.slot_chosen.connect(load_slot)
+	_open_screen(s, &"load")
+
+
+## Starts the loading screen with the slot's save.
+func load_slot(slot: StringName) -> void:
+	var d: Dictionary = SaveSlots.load_dict(slot)
 	if d.has("error"):
 		_message.text = SaveGame.error_text(str(d["error"]))
 		return
 	Game.pending_load = d
-	_change(WORLD_SCENE)
+	_change(LoadingScreen.SCENE_PATH)
 
 
 func open_new_game() -> void:
@@ -172,7 +205,7 @@ func start_game(options: Dictionary) -> void:
 	Game.mode = &"cruise"
 	Game.set_seed(str(options.get("seed_text", Game.seed_text)))
 	Clock.set_start(1, float(options.get("start_hour", Clock.config.start_time_game_h)))
-	_change(WORLD_SCENE)
+	_change(LoadingScreen.SCENE_PATH)
 
 
 func quit() -> void:
@@ -227,7 +260,7 @@ func _set_menu_shown(on: bool) -> void:
 	_items.visible = on or card
 	_tagline.visible = on or card
 	_message.visible = on
-	_title.visible = on or not screen is SettingsScreen  # it would show through the panel
+	_title.visible = on or not (screen is SettingsScreen or screen is SaveLoadScreen)  # under the panel
 	if list != null:
 		for c: Control in list.items():
 			c.focus_mode = Control.FOCUS_ALL if on else Control.FOCUS_NONE
@@ -239,6 +272,16 @@ func _change(path: String) -> void:
 		change_scene.call(path)
 	else:
 		get_tree().change_scene_to_file(path)
+
+
+## The attract scene without the menu, saved once as the loading screen's background.
+func _capture_loading_bg() -> void:
+	if not is_inside_tree() or FileAccess.file_exists(LoadingScreen.BG_PATH):
+		return
+	var img: Image = await SaveSlots.grab_view(get_viewport())
+	if img != null and not img.is_empty():
+		img.convert(Image.FORMAT_RGB8)
+		img.save_png(LoadingScreen.BG_PATH)
 
 
 func _go_world() -> void:

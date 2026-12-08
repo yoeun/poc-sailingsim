@@ -14,7 +14,9 @@ extends Node3D
 ## saving and loading (ticket 25: every system registers with SaveGame; Game.pending_load is
 ## restored before the first sim_step; the pause menu's quick Save and Load) and the new game
 ## setup and first-time hints (ticket 51: Game.new_game_options, Hints; the main menu's
-## background runs a World in attract mode).
+## background runs a World in attract mode) and the save slots, autosave and staged loading
+## (ticket 53: SaveItems in the pause menu, Autosave, build_steps for WorldLoader's loading
+## screen).
 
 const KN: float = 0.514444
 const START_WIND_FROM_DEG: float = 75.0  # open water (no region): trade wind from 075°
@@ -81,12 +83,22 @@ var trade_screen: TradeScreen  # ticket 23: opens when docked
 var economy: Economy  # ticket 24: money, hold, markets, contracts; also Economy.main
 ## Ticket 55 sets its Passage here (SaveRules reads `active`); null = no passage mode.
 var passage: Object = null
-var quick_save: QuickSave  # ticket 25: pause menu Save / Load (ticket 53 replaces it)
+var save_items: SaveItems  # ticket 53: pause menu Save / Load (the slot screen)
+var autosave: Autosave  # ticket 53: null in the attract scene and in Learn
+## Ticket 53: WorldLoader sets this before adding the World: _ready only reads the game to load
+## and the loader runs build_steps() one per frame (else _ready runs them all at once).
+var staged: bool = false
 var graphics: GraphicsApplier  # ticket 52: graphics and display settings, applied live
 var hints: Hints  # ticket 51: first-time hints (a game start in Cruise only); null otherwise
 var _alarm_ticks: int = 0
 
 var _skip_start_kind: WeatherKind
+var _load_d: Dictionary = {}  # the save to apply (Game.pending_load at _ready)
+var _new_game: Dictionary = {}  # the New game options (Game.new_game_options at _ready)
+var _islands_root: Node3D
+var _stage: int = 0  # build_next
+var _island_i: int = 0
+var _region_t0: int = 0
 var _fade: ColorRect
 
 @onready var _ocean: Node3D = $Ocean
@@ -126,29 +138,104 @@ func is_new_game() -> bool:
 	return not attract and not Game.new_game_options.is_empty() and _launched_as_game()
 
 
+## Ticket 53: the player's game (the scene tree's World, or a test's force_game_start), not a
+## test, tool or quality World: only this one autosaves.
+func is_game_world() -> bool:
+	return not attract and _launched_as_game()
+
+
 func _launched_as_game() -> bool:
 	return force_game_start or (is_inside_tree() and get_parent() == get_tree().root)
 
 
 func _ready() -> void:
-	var load_d: Dictionary = Game.pending_load
+	_load_d = Game.pending_load
 	Game.pending_load = {}
-	var new_game: Dictionary = {}
-	if load_d.is_empty() and is_new_game():
-		new_game = Game.new_game_options
+	_new_game = {}
+	if _load_d.is_empty() and is_new_game():
+		_new_game = Game.new_game_options
 	Game.new_game_options = {}
-	if not load_d.is_empty():  # ticket 25: the save's region, seed and mode, then a new game
-		region_path = SaveGame.region_path(load_d)
-		Game.set_seed(str(load_d.get("seed_text", Game.seed_text)))
-		Game.mode = StringName(str(load_d.get("game_mode", "cruise")))
-	elif not new_game.is_empty():  # ticket 51: the New game screen's region and seed
-		var rid := StringName(str(new_game.get("region", RegionIndex.default_id())))
+	if not _load_d.is_empty():  # ticket 25: the save's region, seed and mode, then a new game
+		region_path = SaveGame.region_path(_load_d)
+		Game.set_seed(str(_load_d.get("seed_text", Game.seed_text)))
+		Game.mode = StringName(str(_load_d.get("game_mode", "cruise")))
+	elif not _new_game.is_empty():  # ticket 51: the New game screen's region and seed
+		var rid := StringName(str(_new_game.get("region", RegionIndex.default_id())))
 		region_path = RegionIndex.path_for(rid)
-		Game.set_seed(str(new_game.get("seed_text", Game.seed_text)))
+		Game.set_seed(str(_new_game.get("seed_text", Game.seed_text)))
 		Game.mode = &"cruise"
-	var from_deg: float = START_WIND_FROM_DEG
 	Waves.reset_phase()
-	_load_region()
+	if staged:  # nothing but the sea floor worker runs until the last step
+		process_mode = Node.PROCESS_MODE_DISABLED
+		_pause_menu.disabled = true
+		return
+	while not bool(build_next()["done"]):
+		pass
+
+
+## Ticket 53: runs the next build step and returns { "fraction": float (progress once it is
+## done), "label": String (tr key), "wait": Callable (-> bool: the step's background work is
+## finished; WorldLoader waits frames until then; invalid = nothing to wait for), "done": bool
+## (the World is complete) }. Steps: region data and Seabed, the islands one by one, marks and
+## the sea floor mesh, the chart bake (staged only), every system with the docks, the save or
+## new game, then live (physics on). _ready runs them all at once unless staged.
+func build_next() -> Dictionary:
+	var out: Dictionary = {"fraction": 1.0, "label": "", "wait": Callable(), "done": true}
+	match _stage:
+		0:
+			_load_region_data()
+			_stage = 1
+			out = _st(0.10, "LOADING_REGION")
+		1:
+			var n: int = region.islands.size() if region != null else 0
+			if _island_i < n:
+				_build_island(region.islands[_island_i])
+				_island_i += 1
+				out = _st(0.10 + 0.50 * float(_island_i) / float(n), "LOADING_ISLANDS")
+			else:
+				_stage = 2
+				out = build_next()
+		2:
+			_finish_region()
+			_stage = 3
+			out = _st(0.75, "LOADING_SEABED", _seabed_ready)
+		3:
+			if staged and region != null:
+				ChartBaseBaker.atlas_for(region, self)  # warm the chart's cache behind the screen
+			_stage = 4
+			out = _st(0.85, "LOADING_CHART")
+		4:
+			_build_systems()
+			_stage = 5
+			out = _st(0.90, "LOADING_MARKS")
+		5:
+			_apply_start()
+			_stage = 6
+			out = _st(0.95, "LOADING_SAVE")
+		6:
+			if staged:
+				_pause_menu.disabled = attract
+				process_mode = Node.PROCESS_MODE_INHERIT
+				if seabed_mesh != null:
+					seabed_mesh.process_mode = Node.PROCESS_MODE_INHERIT
+			_stage = 7
+			out = _st(1.0, "LOADING_WARMUP")
+			out["done"] = true
+	return out
+
+
+static func _st(f: float, label: String, wait: Callable = Callable()) -> Dictionary:
+	return {"fraction": f, "label": label, "wait": wait, "done": false}
+
+
+func _seabed_ready() -> bool:
+	return seabed_mesh == null or not seabed_mesh.is_busy()
+
+
+## Everything after the region: wind, weather, HUD wiring, chart, birds, wildlife, skip time,
+## docking, tow, economy, audio, debug, the save registry, autosave.
+func _build_systems() -> void:
+	var from_deg: float = START_WIND_FROM_DEG
 	grounding = Grounding.new(_boat.physics, load(Grounding.CONFIG_PATH) as GroundingConfig)
 	hull_contact = HullContact.new(_boat.physics)
 	Events.towed.connect(_on_towed)
@@ -199,12 +286,17 @@ func _ready() -> void:
 	if Game.debug_build and not attract:
 		_add_debug_root()
 	_register_saves()
-	if not load_d.is_empty():
-		SaveGame.apply(self, load_d)
-	if not new_game.is_empty():
-		_start_new_game(new_game)
+
+
+## The save (ticket 25) or the new game (ticket 51), then the hints.
+func _apply_start() -> void:
+	if not _load_d.is_empty():
+		SaveGame.apply(self, _load_d)
+	if not _new_game.is_empty():
+		_start_new_game(_new_game)
 	if not attract and Game.mode == &"cruise" and _launched_as_game():
 		_add_hints()
+	_load_d = {}
 
 
 func _exit_tree() -> void:
@@ -253,19 +345,29 @@ func _add_weather() -> void:
 	squalls.setup(Wind.main)
 
 
-## Region maps, islands, the sea floor and the boat's start (open water when region_path is "").
-func _load_region() -> void:
+## Region maps and Seabed (open water when region_path is "").
+func _load_region_data() -> void:
 	if region_path == "":
 		RegionLoader.clear()
 		return
-	var t0: int = Time.get_ticks_msec()  # load time print only
+	_region_t0 = Time.get_ticks_msec()  # load time print only
 	region = RegionLoader.load_region(region_path)
 	if region == null:
 		return
-	var root := Node3D.new()
-	root.name = "Islands"
-	add_child(root)
-	islands = RegionLoader.build_islands(root, region)
+	_islands_root = Node3D.new()
+	_islands_root.name = "Islands"
+	add_child(_islands_root)
+
+
+func _build_island(d: IslandData) -> void:
+	var one: Array[Island] = RegionLoader.build_island(_islands_root, region, d)
+	islands.append_array(one)
+
+
+## Marks, the ocean's region maps, the sea floor mesh (built on a worker) and the boat's start.
+func _finish_region() -> void:
+	if region == null:
+		return
 	marks_layer = MarksLayer.new()
 	marks_layer.name = "Marks"
 	add_child(marks_layer)
@@ -273,6 +375,8 @@ func _load_region() -> void:
 	_ocean.call("set_region_maps", RegionLoader.ocean_params_for(region))
 	seabed_mesh = SeabedMesh.new()
 	seabed_mesh.name = "SeabedMesh"
+	if staged:
+		seabed_mesh.process_mode = Node.PROCESS_MODE_ALWAYS  # polls its worker while World waits
 	add_child(seabed_mesh)
 	seabed_mesh.build_async()
 	_boat.physics.pos = region.start_position
@@ -281,7 +385,7 @@ func _load_region() -> void:
 	print(
 		(
 			"Region %s (%s) loaded in %d ms"
-			% [region.display_name, region.id, Time.get_ticks_msec() - t0]
+			% [region.display_name, region.id, Time.get_ticks_msec() - _region_t0]
 		)
 	)
 
@@ -314,6 +418,8 @@ func sim_step(dt: float) -> void:
 	Waves.update_sea_state(dt, sf.x, sf.y)
 	_boat.sim_step(dt)
 	docking.tick(dt)
+	if autosave != null:
+		autosave.tick(dt)
 	if hints != null:
 		hints.tick(dt)
 	hull_state.tick(dt, docking.state == DockingSequence.State.DOCKED)
@@ -535,7 +641,8 @@ func _add_economy() -> void:
 	skip_checks.append(economy.skip_check)
 
 
-## Ticket 25: every saved system in the save order (SaveGame), and the pause menu's quick slot.
+## Ticket 25: every saved system in the save order (SaveGame); ticket 53: the pause menu's Save
+## and Load (SaveItems) and the autosave.
 ## exact = true: simulation systems whose every plain variable is saved too (bit-exact load).
 func _register_saves() -> void:
 	SaveGame.clear_registry()
@@ -559,10 +666,16 @@ func _register_saves() -> void:
 	SaveGame.register(&"contact", hull_contact, true)
 	if attract:
 		return  # the menu's background is never saved
-	quick_save = QuickSave.new()
-	quick_save.name = "QuickSave"
-	quick_save.world = self
-	add_child(quick_save)
+	save_items = SaveItems.new()
+	save_items.name = "SaveItems"
+	save_items.world = self
+	add_child(save_items)
+	if Autosave.applies(self):
+		autosave = Autosave.new()
+		autosave.name = "Autosave"
+		autosave.world = self
+		add_child(autosave)
+		_pause_menu.before_quit = autosave.before_quit
 
 
 ## SaveGame.apply calls this last: visuals and the sky on the loaded state, no animations.

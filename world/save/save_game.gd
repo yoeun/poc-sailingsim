@@ -5,7 +5,9 @@ extends RefCounted
 ## calls from_dict() in the same order. A system registered with exact = true also keeps every
 ## plain script variable (SaveVars), so a loaded game continues bit for bit like the one saved.
 ## Enums are saved as their names (SaveVars.enums_to_names turns an older to_dict()'s ints into
-## names). Slots, autosave, .tmp/.bak and the loading screen are ticket 53.
+## names). Ticket 53: write() is safe (.tmp, then the old file kept as .bak); the slots, their
+## metadata ("location", read by SaveSlots.info), autosave and the loading screen live in
+## SaveSlots, Autosave and WorldLoader.
 ##
 ## Versions (spec section 20): SAVE_VERSION is bumped whenever the saved fields change. Until the
 ## first public release there are no upgraders: read() refuses an older file ("older") and a
@@ -14,7 +16,6 @@ extends RefCounted
 ## file's version up to SAVE_VERSION before the version check. No migrations exist yet.
 
 const SAVE_VERSION := 1
-const QUICK_PATH := "user://saves/quick.json"  # the pause menu's one slot until ticket 53
 
 ## Owner World of the registry (World clears it on exit only when it is still its own).
 static var owner: Node = null
@@ -71,6 +72,7 @@ static func capture(world: Node) -> Dictionary:
 		"game_mode": String(Game.mode),
 		"region": String(region.id) if region != null else "",
 		"seed_text": Game.seed_text,
+		"location": SaveSlots.location_of(world),  # slot metadata only (ticket 53); never applied
 		"player": {},  # reserved: the playable character of the next version
 		"systems": systems,
 	}
@@ -106,19 +108,40 @@ static func region_path(d: Dictionary) -> String:
 	return RegionIndex.path_for(StringName(id)) if id != "" else ""
 
 
-## Plain write (53 adds .tmp/.bak). Full-precision floats, so a read gives the same values back.
+## Safe write (ticket 53, spec I25): the JSON goes to <path>.tmp (flushed), then the existing
+## <path> becomes <path>.bak (replacing the old .bak), then the .tmp becomes <path>. A crash at
+## any point leaves the previous save loadable (SaveSlots.load_dict falls back to the .bak).
+## Full-precision floats, so a read gives the same values back.
 static func write(path: String, d: Dictionary) -> Error:
 	var dir: String = path.get_base_dir()
 	if dir != "" and not DirAccess.dir_exists_absolute(dir):
 		var e: Error = DirAccess.make_dir_recursive_absolute(dir)
 		if e != OK:
 			return e
-	var f := FileAccess.open(path, FileAccess.WRITE)
+	var tmp: String = path + ".tmp"
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		return FileAccess.get_open_error()
 	f.store_string(JSON.stringify(d, "\t", false, true))
+	f.flush()
+	var werr: Error = f.get_error()
 	f.close()
-	return OK
+	if werr != OK:
+		return werr
+	if FileAccess.file_exists(path):
+		var berr: Error = replace_file(path, path + ".bak")
+		if berr != OK:
+			return berr
+	return replace_file(tmp, path)
+
+
+## Renames from to to, replacing an existing to.
+static func replace_file(from: String, to: String) -> Error:
+	var e: Error = DirAccess.rename_absolute(from, to)
+	if e != OK and FileAccess.file_exists(to):
+		DirAccess.remove_absolute(to)
+		e = DirAccess.rename_absolute(from, to)
+	return e
 
 
 ## The save, or {"error": "missing" | "corrupt" | "older" | "newer"}.
@@ -157,4 +180,6 @@ static func error_text(error: String) -> String:
 			return TranslationServer.translate("SAVE_NEWER")
 		"missing":
 			return TranslationServer.translate("SAVE_MISSING")
+		"damaged":
+			return TranslationServer.translate("SAVE_DAMAGED")
 	return TranslationServer.translate("SAVE_CORRUPT")

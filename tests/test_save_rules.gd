@@ -121,14 +121,21 @@ func test_pause_menu_items() -> void:
 	assert_eq((item["disabled_reason"] as Callable).call(), "Not while handling sails")
 
 
-## Save writes the quick slot, Load reads it back into a new World scene.
-func test_quick_save_writes_the_file() -> void:
-	var qs: QuickSave = _world.get("quick_save")
-	qs.path = "user://test_saves/quick.json"
-	if FileAccess.file_exists(qs.path):
-		DirAccess.remove_absolute(qs.path)
-	assert_eq(qs.load_error(), "missing")
-	assert_eq(qs.save_now(), OK)
-	assert_eq(qs.load_error(), "")
+## Ticket 53: Save writes a slot (SaveItems, the slot screen's choice), Load reads it back and
+## starts the loading screen with it.
+func test_save_items_write_and_load_a_slot() -> void:
+	var old_dir: String = SaveSlots.dir
+	SaveSlots.dir = "user://test_saves/rules_slots/"
+	for f: String in ["slot2.json", "slot2.json.bak"]:
+		DirAccess.remove_absolute(SaveSlots.dir + f)
+	var items: SaveItems = _world.get("save_items")
+	var scenes: Array[String] = []
+	items.change_scene = func(p: String) -> void: scenes.append(p)
+	assert_eq(items.save_now(&"slot2"), OK)
 	var region: RegionData = _world.get("region")
-	assert_eq(str(SaveGame.read(qs.path)["region"]), String(region.id))
+	assert_eq(str(SaveSlots.load_dict(&"slot2")["region"]), String(region.id))
+	items.load_slot(&"slot2")
+	assert_eq(scenes, [LoadingScreen.SCENE_PATH] as Array[String])
+	assert_eq(str(Game.pending_load.get("region", "")), String(region.id))
+	Game.pending_load = {}
+	SaveSlots.dir = old_dir

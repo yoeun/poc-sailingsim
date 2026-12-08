@@ -16,7 +16,8 @@ Saving feels safe and effortless: three manual slots plus an autosave with thumb
 ## 3. Files
 
 - `world/save/save_slots.gd` (class `SaveSlots`, static): slot paths, safe write, .bak fallback, list with metadata, thumbnails
-- `world/save/autosave.gd` (class `Autosave`, Node in World)
+- `world/save/save_items.gd` (class `SaveItems`, Node in World): the pause menu's Save and Load items (replaces 25's `quick_save.gd`, deleted)
+- `world/save/autosave.gd` (class `Autosave`, Node in World); `ui/hud/autosave_spinner.gd`
 - `ui/menus/save_load_screen.tscn`, `save_load_screen.gd` (one screen, mode Save or Load)
 - `ui/menus/loading_screen.tscn`, `loading_screen.gd`, `data/tips.csv` (tips through `tr()`)
 - `world/world_loader.gd` (class `WorldLoader`: builds a World in steps and reports progress)
@@ -90,6 +91,20 @@ Render stills `load_screen` (four slots, two filled with thumbnails) and `loadin
 
 ## 10. Done when
 
-- [ ] Tests and the quality gate pass.
-- [ ] In the game: save to a slot, see the thumbnail; dock and see the autosave; kill the game mid-session and Continue from the autosave.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#53 Save slots, autosave, loading screen and robustness".
+- [x] Tests and the quality gate pass.
+- [x] In the game: save to a slot, see the thumbnail; dock and see the autosave; kill the game mid-session and Continue from the autosave. (Checked through the tests and the load_screen / dock_smoke_save scenarios; no one played it by hand.)
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#53 Save slots, autosave, loading screen and robustness".
+
+## Notes from building (53)
+
+- **Safe write is in `SaveGame.write`** (every caller gets .tmp, flush, old file → .bak, .tmp → file). `SaveSlots.save` adds the PNG the same way. `SaveGame.capture` now also writes a top-level `"location": {"kind", "place"}` (slot metadata only, never applied); no `SAVE_VERSION` bump, the fixtures stay valid (a save without it just shows no place).
+- **Errors:** `load_dict` returns `"damaged"` when the file and its .bak both fail (new `SaveGame.error_text("damaged")`: "This save is damaged"); a missing main file with a good .bak (crash between the renames) loads the .bak. Older and newer files still show their day and money, greyed.
+- **`SaveSlots.dir`** (static) is where the slots live; tests and quality scenarios point it at scratch folders. Never write to `user://saves/` from a test.
+- **Autosave only in the player's game:** `World.is_game_world()` (the tree root's World, or `force_game_start`), never a test, quality, tool or attract World, never Learn. A trigger marks a save due; it is written from `_process` between sim steps (not inside `Events.docked`, which fires mid-step). Focus loss saves synchronously (no thumbnail wait; the thumbnail follows if a frame comes); quit to the menu (`PauseMenu.before_quit`) and to the desktop (`set_auto_accept_quit(false)` while a game runs) wait one frame for the thumbnail. Quitting never waits for SaveRules: if saving is refused at that moment there is no autosave.
+- **Staged World build:** `World.staged = true` makes `_ready` only read the game to load; `WorldLoader` then calls `World.build_next()` once per frame (the World's process mode is DISABLED until the last step, the sea floor worker excepted). Without `staged` `_ready` runs every step at once, exactly as before, so tests, tools and quality scenarios are unchanged. `RegionLoader.build_island` builds one island. The chart atlas is baked behind the loading screen (cache warm); "warm-up" is two frames with the World live behind the screen, not a per-material pass.
+- **Loading screen:** `LoadingScreen` (`ui/menus/loading_screen.tscn`) is the scene the main menu (new game, Continue, Load) and the pause menu Load change to; it adds the World to the root and makes it the current scene. The region name comes from the region index ("Calder Islands"), not a hard-coded "Tropical islands". The background is rendered by the main menu 6 s after it opens when `user://loading_bg.png` is missing. Tips: `data/tips.csv` is a second translation file (`project.godot` locale/translations), imported uncompressed so `LoadingScreen.tip_keys()` can list its keys.
+- **Controller loss:** reconnecting no longer resumes at once: the screen shows "Press (A) to continue" and waits for A (a key still dismisses it). It is the InputRouter autoload, so it works over menus and the loading screen.
+- **For later tickets:** passage mode (55) sets `World.passage.active`; `SaveRules` already refuses and Autosave retries every second until the passage ends. Learn (57) never autosaves (`Game.mode == &"learn"`); its progress file is separate. Boat types (86): slot metadata reads only clock, economy and location; add the boat's name to `SaveSlots.info`/`SaveLoadScreen.row_lines` if the slot list should show it.
+- **Quality gate (2026-12-08):** `tools/quality.sh load_screen loading_screen dock_smoke dock_smoke_save` passed: dock_smoke 7/7 targets, dock_smoke_save (now through `SaveSlots`) save_load_gap 1/1, load_screen and loading_screen Menus 3. These scenarios have no baselines, so no `--accept` is needed.
+- **Seabed race fixed:** the full check once failed with an out-of-bounds read in `Seabed._base_depth_below_lat` from a SeabedMesh worker while a second World (test_fps_counter builds two at once) reloaded the Seabed; the function now reads local copies of the map size and array, so a reload mid-read gives the outside depth instead of an error.
+- **Known flake (test_save_game, one float digit after a region World ran physics frames earlier in the run):** not reproduced here (test_robustness's loader test, which runs a region World's physics frames, then test_save_game: passed); cause not found.

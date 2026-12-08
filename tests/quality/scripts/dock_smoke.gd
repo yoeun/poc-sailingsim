@@ -15,6 +15,7 @@ extends QualityScript
 ## Ticket 25: with save_load on (dock_smoke_save), the run saves to a file right after the Palm
 ## Cay cast off, frees the World and loads the file into a new World (Game.pending_load), then
 ## carries on; the quality target save_load_gap compares its later markers with dock_smoke's.
+## Ticket 53: the file is a save slot (SaveSlots, on disk, .tmp then rename) in a scratch folder.
 
 const PALM: StringName = &"palm_cay_dock"
 const CALDER: StringName = &"port_calder_cargo"
@@ -22,7 +23,8 @@ const START_M: float = 1852.0
 const DOCKED_WAIT_S: float = 5.0
 const MOTOR_OUT_M: float = 220.0
 const HALF_AHEAD: int = 4  # MotorConfig.steps index (0.66)
-const SAVE_PATH: String = "user://quality/dock_smoke_save.json"
+const SLOT_DIR: String = "user://quality/dock_smoke_slots/"
+const SLOT: StringName = &"slot1"
 
 var save_load: bool = false  # dock_smoke_save.gd sets it
 
@@ -116,8 +118,9 @@ func tick(t: float) -> void:
 
 ## Ticket 25: save to a file, then continue in a new World loaded from it.
 func _save_and_load() -> void:
-	var err: Error = SaveGame.write(SAVE_PATH, SaveGame.capture(world))
-	var d: Dictionary = SaveGame.read(SAVE_PATH)
+	SaveSlots.dir = SLOT_DIR
+	var err: Error = SaveSlots.save(SLOT, SaveGame.capture(world), null)
+	var d: Dictionary = SaveSlots.load_dict(SLOT)
 	if err != OK or d.has("error"):
 		push_error("dock_smoke_save: save or load failed: %s" % [d.get("error", err)])
 		finish()

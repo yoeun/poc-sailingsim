@@ -224,20 +224,25 @@ static func depth_below_lat(p: Vector2) -> float:
 
 ## depth_below_lat from the region's image alone (patches ignored).
 static func _base_depth_below_lat(p: Vector2) -> float:
-	var fx: float = (p.x - _origin.x) / _px - 0.5
-	var fy: float = (p.y - _origin.y) / _px - 0.5
-	if fx < -0.5 or fy < -0.5 or fx > _w - 0.5 or fy > _h - 0.5:
+	# Local copies: another World may load or clear the Seabed while a mesh thread reads here.
+	var w: int = _w
+	var h: int = _h
+	var depth: PackedFloat32Array = _depth
+	var px: float = _px
+	var fx: float = (p.x - _origin.x) / px - 0.5
+	var fy: float = (p.y - _origin.y) / px - 0.5
+	if fx < -0.5 or fy < -0.5 or fx > w - 0.5 or fy > h - 0.5:
 		return OUTSIDE_DEPTH_M - _datum
-	if _depth.size() < _w * _h or _w <= 0 or _h <= 0:  # cleared while a mesh thread still reads
+	if depth.size() < w * h or w <= 0 or h <= 0:  # cleared while a mesh thread still reads
 		return OUTSIDE_DEPTH_M - _datum
-	var x0: int = clampi(floori(fx), 0, _w - 1)
-	var y0: int = clampi(floori(fy), 0, _h - 1)
-	var x1: int = mini(x0 + 1, _w - 1)
-	var y1: int = mini(y0 + 1, _h - 1)
+	var x0: int = clampi(floori(fx), 0, w - 1)
+	var y0: int = clampi(floori(fy), 0, h - 1)
+	var x1: int = mini(x0 + 1, w - 1)
+	var y1: int = mini(y0 + 1, h - 1)
 	var tx: float = clampf(fx - x0, 0.0, 1.0)
 	var ty: float = clampf(fy - y0, 0.0, 1.0)
-	var a: float = lerpf(_depth[y0 * _w + x0], _depth[y0 * _w + x1], tx)
-	var b: float = lerpf(_depth[y1 * _w + x0], _depth[y1 * _w + x1], tx)
+	var a: float = lerpf(depth[y0 * w + x0], depth[y0 * w + x1], tx)
+	var b: float = lerpf(depth[y1 * w + x0], depth[y1 * w + x1], tx)
 	return lerpf(a, b, ty)
 
 

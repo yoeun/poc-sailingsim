@@ -50,6 +50,11 @@ func build_now() -> void:
 	_finish()
 
 
+## True while the worker is still computing (ticket 53: the loading screen waits for it).
+func is_busy() -> bool:
+	return _task != -1
+
+
 func is_built() -> bool:
 	return _task == -1 and chunk_count > 0
 

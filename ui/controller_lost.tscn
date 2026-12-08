@@ -36,3 +36,13 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "MSG_CONTINUE_KEYBOARD"
 horizontal_alignment = 1
+
+[node name="Prompt" type="RichTextLabel" parent="Center/Box"]
+visible = false
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+horizontal_alignment = 1
+theme_override_font_sizes/normal_font_size = 22

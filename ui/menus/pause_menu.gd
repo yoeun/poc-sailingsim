@@ -33,6 +33,10 @@ var pause_on_focus_out: bool = true
 var disabled: bool = false
 ## Ticket 52: the settings screen open over the menu (the panel hides under it), or null.
 var settings_screen: SettingsScreen
+## Ticket 53: another full screen over the menu (the save / load slots), or null.
+var overlay: Control
+## Ticket 53: awaited before Quit to the main menu changes the scene (the autosave).
+var before_quit: Callable = Callable()
 
 var _open: bool = false
 var _was_paused: bool = false
@@ -120,6 +124,7 @@ func close() -> void:
 	if InputRouter.help_open():
 		InputRouter.hide_help()
 	_close_settings(false)
+	close_overlay(false)
 	_open = false
 	_help_focus = null
 	var f: Control = get_viewport().gui_get_focus_owner() if is_inside_tree() else null
@@ -326,6 +331,40 @@ func _close_settings(refocus: bool) -> void:
 			top.focus_first()
 
 
+## Ticket 53: shows c (a full-screen Control with its own B handling) over the menu; the panel
+## hides under it until close_overlay.
+func open_overlay(c: Control) -> void:
+	if overlay != null:
+		close_overlay(false)
+	var f: Control = get_viewport().gui_get_focus_owner()
+	var top: MenuList = current_page()
+	if top != null:
+		for id: StringName in top.ids():
+			if top.item(id) == f:
+				top.set_meta(&"return_focus", id)
+	if f != null:
+		f.release_focus()
+	overlay = c
+	_panel.visible = false
+	$Root.add_child(c)
+
+
+func close_overlay(refocus: bool = true) -> void:
+	if overlay == null:
+		return
+	var c: Control = overlay
+	overlay = null
+	if c.get_parent() != null:
+		c.get_parent().remove_child(c)
+	c.queue_free()
+	_panel.visible = true
+	if refocus and current_page() != null:
+		var top: MenuList = current_page()
+		top.focus_item(StringName(top.get_meta(&"return_focus", &"")))
+		if get_viewport().gui_get_focus_owner() == null:
+			top.focus_first()
+
+
 ## Is the pause panel shown (false while the help overlay covers the menu)?
 func panel_visible() -> bool:
 	return _panel.visible
@@ -338,6 +377,8 @@ func _on_quit() -> void:
 
 func _quit_now() -> void:
 	close()
+	if before_quit.is_valid():
+		await before_quit.call()
 	if ResourceLoader.exists(MAIN_MENU_SCENE):
 		get_tree().change_scene_to_file(MAIN_MENU_SCENE)
 	else:
@@ -362,7 +403,7 @@ func _process(_delta: float) -> void:
 	if not _open:
 		return
 	Clock.paused = true  # the help overlay or the controller-lost screen may release it
-	if settings_screen == null:
+	if settings_screen == null and overlay == null:
 		_sync_help()
 
 
@@ -390,8 +431,8 @@ func _sync_help() -> void:
 func _input(event: InputEvent) -> void:
 	if not _open or InputRouter.help_open() or InputRouter.controller_lost_shown():
 		return
-	if settings_screen != null:
-		return  # the settings screen handles its own B
+	if settings_screen != null or overlay != null:
+		return  # the settings screen and the slot screen handle their own B
 	if event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause"):
 		get_viewport().set_input_as_handled()
 		back()

@@ -26,7 +26,8 @@ func setup(parent: Node) -> void:
 	InputSetup.apply_all()
 	InputRouter.reset()
 	menu = (load(MENU_SCENE) as PackedScene).instantiate() as MainMenu
-	menu.save_path = "user://quality/no_save.json"
+	SaveSlots.dir = "user://quality/no_saves/"
+	menu.capture_loading_bg = false
 	menu.change_scene = func(_p: String) -> void: pass
 	menu.quit_game = func() -> void: pass
 	parent.add_child(menu)
