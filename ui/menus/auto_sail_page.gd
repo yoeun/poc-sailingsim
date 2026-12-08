@@ -5,6 +5,7 @@ extends MenuList
 
 ## Hand task -> label key, in display order.
 const TASK_KEYS: Array = [
+	[&"helm", "AUTO_TASK_HELM"],  # ticket 34: the helm lock hands it over
 	[&"main", "AUTO_TASK_MAIN"],
 	[&"jib", "AUTO_TASK_JIB"],
 	[&"reef", "AUTO_TASK_REEF"],

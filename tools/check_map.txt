@@ -49,3 +49,4 @@ tests/test_lesson_runner.gd     ^(learn/|data/lessons/|data/courses/|ui/learn/|t
 tests/test_input_recording.gd   ^(learn/|data/lessons/|tests/recordings/|autoload/input_router\.gd$)
 tests/test_learn_screens.gd     ^(learn/|ui/learn/|data/lessons/|data/courses/|ui/menus/(main_menu|pause_menu)\.gd$)
 tests/test_learn_progress.gd    ^(learn/|data/courses/|autoload/learn_progress\.gd$)
+tests/test_heave_to.gd          ^(boat/(boat_controls|helm_lock|auto_heave_to|autopilot|heavy_weather)\.gd$|learn/checkers/hove_to_checker\.gd$|data/boat_config\.tres$|ui/hud/(sail_dial_box|mode_chip)\.gd$)

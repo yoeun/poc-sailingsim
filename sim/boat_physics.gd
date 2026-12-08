@@ -358,6 +358,8 @@ func _sails(h: float, beta: float, va: float) -> void:
 	main_force = _sail_force(q * main_area, cl_m, cd_m, beta, fh, cfg.main_ce_x_m - heel_aft, z_m)
 
 	var cj: Vector2 = SailCoeffs.cl_cd(jib_aoa, cfg.jib_cl_max, jib_camber_deg)
+	if jib_angle * side < 0.0 and not jib_poled:  # held aback: pushed to leeward (ticket 34)
+		cj = SailCoeffs.held_backed_cl_cd(b + absf(jib_angle), cfg.jib_cl_max)
 	var cl_j: float = cj.x * cfg.sail_lift_scale
 	var cd_j: float = cj.y + cl_j * cl_j * k_ind
 	jib_force = _sail_force(

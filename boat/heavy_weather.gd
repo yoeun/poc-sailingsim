@@ -1,10 +1,11 @@
 class_name HeavyWeather
 extends Node
 ## Heavy weather (ticket 41): the storm jib (the genoa rolled to 25% or less), the overpowered
-## and knockdown warnings while hand sailing, the squall-reef logbook checker (Cruise), and
-## auto-sail's run for shelter in a hurricane. Child of World; World._inner_step calls tick
-## after the boat and the tow. The hurricane's warning, banner and free tow are tickets 13, 40
-## and 56 (ShelterBanner, Tow); auto-sail's storm jib is boat/auto_heavy.gd.
+## and knockdown warnings while hand sailing, the squall-reef and heave-to (ticket 34) logbook
+## checkers (Cruise), and auto-sail's run for shelter in a hurricane. Child of World;
+## World._inner_step calls tick after the boat and the tow. The hurricane's warning, banner
+## and free tow are tickets 13, 40 and 56 (ShelterBanner, Tow); auto-sail's storm jib is
+## boat/auto_heavy.gd.
 
 signal overpowered(active: bool)
 
@@ -22,6 +23,7 @@ var autopilot: Autopilot  # null = always hand sailing
 var tow: Tow  # nearest dock, its name, docked and towing state
 var weather: Weather
 var squall_reef := SquallReefChecker.new()  # Cruise only (ticket 42's Logbook takes it over)
+var heave_to: HoveToChecker  # ticket 34, Cruise only, made on first use (as squall_reef)
 
 var _over_t: float = 0.0  # s the heel has stayed over overpowered_heel_deg
 var _since_warn: float = INF  # s since the last "Overpowered" warning
@@ -65,7 +67,19 @@ func tick(dt: float) -> void:
 	_tick_heel(dt)
 	if Game.mode == &"cruise":
 		squall_reef.tick(Squalls.main, physics.pos, controls, hand_reefing())
+		_tick_heave_to(dt)
 	_tick_shelter()
+
+
+## Hove to by hand for 2 min ticks the logbook's "heave_to" (HoveToChecker, mode logbook).
+func _tick_heave_to(dt: float) -> void:
+	if heave_to == null:
+		heave_to = HoveToChecker.new()
+		heave_to.controls = controls
+		heave_to.physics = physics
+		heave_to.autopilot = autopilot
+		heave_to.setup(null, {}, &"logbook")
+	heave_to.tick(null, dt)
 
 
 ## "Overpowered: ease the main or reef" after overpowered_s over overpowered_heel_deg (at most

@@ -154,6 +154,7 @@ func setup(p: BoatPhysics, c: BoatControls, m: Motor, a: Anchor) -> void:
 		controls.player_used.connect(_on_player_used)
 	if not anchor.player_used.is_connected(_on_player_used):
 		anchor.player_used.connect(_on_player_used)
+	AutoHeaveTo.hook(self, c)  # ticket 34: locking the helm hands it over
 	if not Events.cast_off.is_connected(_on_cast_off):
 		Events.cast_off.connect(_on_cast_off)
 

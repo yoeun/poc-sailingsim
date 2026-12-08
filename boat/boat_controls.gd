@@ -20,6 +20,7 @@ var reef_queue: int = 0  # -1, 0 or +1: one queued press
 var main_hoist: float = 1.0
 var input_enabled: bool = true  # false while an automated sequence or the chart owns the boat
 var auto_helm: bool = false  # auto-sail steers: the stick only nudges its course (ticket 08)
+var helm_lock: HelmLock = HelmLock.new()  # ticket 34: D-pad right / L holds the rudder
 
 # helm
 var _steer_in: float = 0.0
@@ -76,6 +77,8 @@ func _set_physics(p: BoatPhysics) -> void:
 	physics = p
 	if physics == null:
 		return
+	if not helm_lock.changed.is_connected(_on_helm_lock):
+		helm_lock.changed.connect(_on_helm_lock)
 	physics.boom_crossed.connect(_on_boom_crossed)
 	_furl_target = physics.jib_furl
 	_push_main()
@@ -156,6 +159,11 @@ func cmd_lower_main(speed_mps: float = 0.0) -> void:
 	_set_state(MainState.LOWERING)
 
 
+## Ticket 34: D-pad right / L. Locks the rudder where it is, or unlocks it.
+func cmd_helm_lock() -> void:
+	helm_lock.toggle(physics.rudder)
+
+
 func cmd_jib_hold_backed(active: bool) -> void:
 	_hold_backed = active
 
@@ -184,6 +192,12 @@ func tick(dt: float) -> void:
 
 func _tick_helm(dt: float) -> void:
 	var lim: float = deg_to_rad(physics.cfg.rudder_max_deg)
+	if helm_lock.locked:
+		if not input_enabled or auto_helm:
+			helm_lock.release()  # an automated sequence or auto-sail takes the helm
+		elif not helm_lock.feel(_steer_in, dt):
+			physics.rudder_target = helm_lock.angle
+			return
 	if _steer_kb:
 		var want: float = signf(_steer_in) * lim if absf(_steer_in) > 0.0 else 0.0
 		var step: float = deg_to_rad(physics.cfg.helm_kb_rate_deg_s) * dt
@@ -372,7 +386,8 @@ func _read_player(dt: float) -> void:
 			# Hold the last values: the rudder target stays, sheets and furl stop.
 			if _player_helm:
 				_steer_kb = false
-				_steer_in = physics.rudder_target / deg_to_rad(physics.cfg.rudder_max_deg)
+				var held: float = physics.rudder_target / deg_to_rad(physics.cfg.rudder_max_deg)
+				_steer_in = 0.0 if helm_lock.locked else held  # a held lock is no grab
 			if _player_main:
 				_main_rate = 0.0
 			if _player_jib:
@@ -451,6 +466,8 @@ func _on_command(name: StringName) -> void:
 			_furl_hold(true)
 		&"furl_hold_end":
 			_furl_hold(false)
+		&"helm_lock":
+			cmd_helm_lock()
 
 
 # --- jib side: backing and wing-on-wing ---
@@ -549,6 +566,18 @@ func _timer(t: float, on: bool, dt: float, limit: float, key: String) -> float:
 	return nt
 
 
+func _on_helm_lock(locked: bool, angle_rad: float) -> void:
+	if not locked:
+		_msg("MSG_HELM_UNLOCKED", &"info")
+		return
+	var deg: int = roundi(absf(rad_to_deg(angle_rad)))
+	if deg == 0:
+		_msg("MSG_HELM_LOCKED_MID", &"info")
+	else:
+		var key: String = "MSG_HELM_LOCKED_STBD" if angle_rad > 0.0 else "MSG_HELM_LOCKED_PORT"
+		Events.message.emit(tr(key) % deg, &"info")
+
+
 func _msg(key: String, kind: StringName) -> void:
 	Events.message.emit(tr(key), kind)
 
@@ -574,6 +603,8 @@ func to_dict() -> Dictionary:
 		"jib_poled": physics.jib_poled,
 		"jib_side_mode": physics.jib_side_mode,
 		"backed": _backed,
+		"helm_locked": helm_lock.locked,
+		"helm_lock_deg": rad_to_deg(helm_lock.angle),
 	}
 
 
@@ -595,6 +626,8 @@ func from_dict(d: Dictionary) -> void:
 	physics.jib_poled = bool(d.get("jib_poled", physics.jib_poled))
 	physics.jib_side_mode = int(d.get("jib_side_mode", physics.jib_side_mode))
 	_backed = bool(d.get("backed", false))
+	helm_lock.locked = bool(d.get("helm_locked", false))
+	helm_lock.angle = deg_to_rad(float(d.get("helm_lock_deg", 0.0)))
 	physics.reef = reef
 	_main_rate = 0.0
 	_jib_rate = 0.0

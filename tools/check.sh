@@ -34,7 +34,7 @@ GUT_SHARD_autopilot="test_autopilot test_save_game test_main_menu test_settings 
 	test_input_recording"
 GUT_SHARD_physics="test_boat_physics test_waves_backends test_waves test_polars test_sail_coeffs
 	test_motor test_anchor test_grounding test_hull_state test_boat_controls test_squalls test_wake_spray
-	test_hull_mesh test_seabed test_wind test_marine_life test_docking"
+	test_hull_mesh test_seabed test_wind test_marine_life test_docking test_heave_to"
 GUT_SHARD_triangle="test_triangle test_region test_island test_sky_controller test_sun
 	test_skip_time test_tow test_lightning test_clock test_time_config test_geo_util test_snapshot test_weather
 	test_northwest test_marks test_marina test_mooring test_services test_passage test_lesson_runner"

@@ -111,7 +111,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 31 | [Export presets: Steam Deck and Mac](31-export.md) | M6 Steam Deck | 01 | blocked |
 | 32 | [Performance pass on Steam Deck](32-performance.md) | M6 Steam Deck | 31 | todo |
 | 33 | [First person helm view](33-first-person.md) | M7 First person | 09 | done |
-| 34 | [Heaving to and helm lock](34-heaving-to.md) | M8 ASA 103 skills | 08, 57 | doing |
+| 34 | [Heaving to and helm lock](34-heaving-to.md) | M8 ASA 103 skills | 08, 57 | done |
 | 35 | [Crew overboard practice](35-crew-overboard.md) | M8 ASA 103 skills | 08, 57 | todo |
 | 36 | [AI traffic and rules of the road](36-ai-traffic.md) | M8 ASA 103 skills | 04, 65, 57 | todo |
 | 37 | [Aids to navigation logbook](37-aids-to-navigation.md) | M8 ASA 103 skills | 21, 66, 57 | todo |

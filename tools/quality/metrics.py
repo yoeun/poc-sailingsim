@@ -958,6 +958,10 @@ METRICS = {
     "storm_set": _info_metric("storm_set_s"),
     "storm_heel_under_30": _info_metric("heel_under_30"),
     "storm_knockdowns": _info_metric("knockdowns"),
+    "heave_to_stw": _info_metric("heave_to_stw_kn"),
+    "heave_to_twa": _info_metric("heave_to_twa_deg"),
+    "heave_to_heading": _info_metric("heave_to_heading_dev_deg"),
+    "heave_to_share": _info_metric("heave_to_share"),
     **{k: _sky_metric(k) for k in SKY_STILLS},
 }
 

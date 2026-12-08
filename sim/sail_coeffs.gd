@@ -65,3 +65,20 @@ static func camber_for_slack(camber_deg: float, slack_deg: float, fade_deg: floa
 	if fade_deg <= 0.0:
 		return camber_deg if slack_deg <= 0.0 else 0.0
 	return camber_deg * (1.0 - clampf(slack_deg / fade_deg, 0.0, 1.0))
+
+
+## Ticket 34: a sail held on the windward side (the jib held aback). The wind meets its windward
+## face at window_rad, the apparent wind angle plus the sail's angle off the centreline, and
+## pushes it to leeward. An inside-out sail has no suction side, so it acts as a flat plate: the
+## force (the size of a leeward sail's at that angle, the attached range keeping only
+## BACKED_CL_SHARE of the lift) stands normal to the sail. Lift and drag in the leeward sail's
+## sense (positive lift = forward and to leeward); held a little to windward of the centreline,
+## the sail pushes the bow off and holds the boat back. The plain negative-alpha branch of cl_cd
+## is a sail on its own side caught aback (wind on its lee face).
+static func held_backed_cl_cd(window_rad: float, cl_max: float) -> Vector2:
+	var a: float = clampf(window_rad, 0.0, PI)
+	var c: Vector2 = cl_cd(a, cl_max)
+	if rad_to_deg(a) <= STALL_DEG:
+		c.x *= BACKED_CL_SHARE
+	var cn: float = c.length()
+	return Vector2(cn * cos(a), cn * sin(a))
