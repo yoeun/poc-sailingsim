@@ -58,6 +58,9 @@ uniform vec3 haze_color : source_color = vec3(0.624, 0.718, 0.776);
 uniform float haze_start_m = 300.0;
 uniform float haze_end_m = 6000.0;
 uniform float haze_max = 0.85; // haze share at haze_end_m (on top of the fog)
+uniform float fog_height_m = 25.0; // the sea's fog thins with height (scale height, WaterConfig)
+uniform float tone_noise_m = 90.0; // large-scale tone variation size (WaterConfig)
+uniform float tone_noise_amp = 0.1; // ... and strength
 
 const float G = 9.81;
 const float TWO_PI = 6.2831853;
@@ -150,6 +153,29 @@ vec3 gerstner_normal(vec2 p, vec2 dpx, vec2 dpy) {
 	return normalize(cross(tz, tx));
 }
 
+float hash21(vec2 p) {
+	p = fract(p * vec2(123.34, 456.21));
+	p += dot(p, p + 45.32);
+	return fract(p.x * p.y);
+}
+
+float value_noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	vec2 u = f * f * (3.0 - 2.0 * f);
+	return mix(
+		mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
+		mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x),
+		u.y
+	);
+}
+
+// 0..1, two octaves, world-anchored and drifting slowly with the swell (no visible repeat).
+float tone_noise(vec2 p) {
+	vec2 q = (p - wave_dirs[0] * time * 0.6) / tone_noise_m;
+	return 0.65 * value_noise(q) + 0.35 * value_noise(q * 2.7 + vec2(17.3, 5.1));
+}
+
 vec3 depth_color(float d) {
 	if (d >= 40.0) {
 		return deep_color;
@@ -218,13 +244,16 @@ void fragment() {
 	vec3 col = depth_color(depth);
 	float fresnel = pow(1.0 - clamp(dot(n, VIEW), 0.0, 1.0), 5.0);
 	col = mix(col, sky_color, 0.3 * fresnel);
+	// Large-scale tone variation breaks the four waves' repeat (ticket 72, re-judge).
+	float tn = tone_noise(v_world.xz);
+	col *= 1.0 + tone_noise_amp * (tn * 2.0 - 1.0);
 	float amp_sum = wave_amp[0] + wave_amp[1] + wave_amp[2] + wave_amp[3];
 	// Crests lighten softly (ticket 68: a hard 25% white cut at 0.7 x the amplitude sum drew
 	// flat pale shapes that read as pasted-on decals, not foam).
 	if (!far && amp_sum > 0.0) {
 		// Only in a real sea: in a calm the crests of the tiny waves lit up as stray pale blobs.
 		float rough = smoothstep(crest_min_m, crest_full_m, amp_sum);
-		col = mix(col, vec3(1.0), 0.14 * rough * detail * smoothstep(0.55, 0.9, v_height / amp_sum));
+		col = mix(col, vec3(1.0), 0.14 * rough * detail * smoothstep(0.55, 0.9, v_height / amp_sum) * smoothstep(0.35, 0.7, tn));
 	}
 	ALBEDO = col;
 	// Clear shallow water shows the sea floor (SeabedMesh); deep water stays opaque.
@@ -241,8 +270,14 @@ void fragment() {
 	// The Environment's exponential fog density plus a horizon haze, both in haze_color (the
 	// background, a little darker), so the far sea melts into a clean horizon instead of ending
 	// in a busy, pale band.
-	float fog_amt = fog_enabled ? 1.0 - exp(-fog_density * dist) : 0.0;
-	float haze = haze_max * smoothstep(haze_start_m, haze_end_m, dist);
+	// Both thin with height (exponential, scale height fog_height_m), integrated along the ray:
+	// low views keep the full fog toward the horizon, a camera looking down from high up sees the
+	// sea through a thin layer (a flat 15% of the bright horizon colour veiled the dark evening
+	// sea grey from 80 m up).
+	float dh = max(CAMERA_POSITION_WORLD.y - v_world.y, 0.0) / max(fog_height_m, 0.1);
+	float path = dh > 1e-3 ? (1.0 - exp(-dh)) / dh : 1.0;
+	float fog_amt = fog_enabled ? 1.0 - exp(-fog_density * dist * path) : 0.0;
+	float haze = haze_max * smoothstep(haze_start_m, haze_end_m, dist * path);
 	FOG = vec4(haze_color, 1.0 - (1.0 - fog_amt) * (1.0 - haze));
 }
 

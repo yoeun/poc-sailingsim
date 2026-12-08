@@ -27,12 +27,12 @@ extends Resource
 @export_group("Distance look (ticket 72)")
 ## Near grid: flat facets at least facet_full_px wide on screen stay flat (low-poly look);
 ## facets facet_smooth_px or smaller blend to the smooth wave normal (no per-pixel facet flicker).
-@export var facet_full_px: float = 5.0
-@export var facet_smooth_px: float = 2.0
+@export var facet_full_px: float = 9.0
+@export var facet_smooth_px: float = 4.0
 ## Calm water (lagoons, shallows, light airs) keeps a readable low-poly facet pattern: the
 ## facets' tilt is multiplied by calm_facet_gain for shading only (never the heights), fading to
 ## x1 as the local summed wave amplitude goes from calm_amp_lo_m to calm_amp_hi_m.
-@export var calm_facet_gain: float = 2.5
+@export var calm_facet_gain: float = 1.8
 @export var calm_amp_lo_m: float = 0.05
 @export var calm_amp_hi_m: float = 0.35
 ## A wave's normal fades out between these phase changes per pixel (rad): waves too short for
@@ -56,8 +56,17 @@ extends Resource
 ## haze_end_m. The sea's fog and haze colour is the background colour x haze_dim.
 @export var haze_start_m: float = 200.0
 @export var haze_end_m: float = 4000.0
-@export var haze_max: float = 0.85
-@export var haze_dim: float = 0.72
+@export var haze_max: float = 0.6
+@export var haze_dim: float = 0.9
+## The sea's fog and haze thin with height above it (exponential, this scale height), integrated
+## along the view ray: low views keep them, a high camera looking down sees through.
+@export var fog_height_m: float = 8.0
+## Large-scale tone variation (ticket 72, re-judge): two octaves of world-anchored value noise,
+## tone_noise_m across, drifting with the swell, brighten and darken the sea by up to
+## tone_noise_amp and gate the crest lightening, so the four Gerstner waves no longer read as a
+## repeating grid of blotches from above or a checker in a calm.
+@export var tone_noise_m: float = 90.0
+@export var tone_noise_amp: float = 0.15
 ## Horizon haze band above the sea (HorizonHaze): the fog colour at this alpha at the horizon,
 ## fading out horizon_haze_deg above it; a cylinder of this radius around the camera (inside
 ## the camera's 4000 m far plane).

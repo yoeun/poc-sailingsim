@@ -85,3 +85,32 @@ Re-judge Water once 73 (wake) and 15 (sky) are done, since the judge's remaining
 ## Note from ticket 15 (sky, merged)
 
 The background is now the sky shader (`SkyController`); `env.background_color` and the fog colour are the sky's horizon colour (`SkyController.colors_for`, keyframes by sun elevation, greyed by overcast, dimmed by darkness and at night), and `fog_sky_affect` is 0. Re-judge the Water line against the new stills: the sea at golden hour and sunset (17:30, 18:15 in `day_24h`) reads darker than the sky because ambient light is still Weather's. Water reflections (`sky_color`) and the haze band follow the horizon colour automatically. The triangle_12 horizon image check still passes with the sky.
+
+## Blocked again (2026-12-07, after 73 and 15)
+
+Re-judged on current main as decided, then five fix rounds of `tools/quality.sh triangle_12 flat_calm region_tour harbor_visit`. Water line (triangle_12 / flat_calm / region_tour / harbor_visit):
+
+| Round | Change | Scores | Avg |
+|---|---|---|---|
+| 0 (main, re-judge) | none | 3 / 3 / 3 / 3 | 3.0 |
+| 1 | haze nearer the sky colour, large-scale tone noise, calm facet gain 2.5 -> 1.8 | 3 / 3 / 2 / 3 | 2.75 |
+| 2 | the sea's fog thins with height (`fog_height_m` 25), haze_max 0.6 | 3 / 3 / 2 / 3 | 2.75 |
+| 3 | sea floor: world patches, soft caustics, softer floor shadows (`shaders/seabed.gdshader`) | 3 / 3 / 3 / 3 | 3.0 |
+| 4 | `fog_height_m` 8, facets blend smooth sooner (`facet_full_px` 9, `facet_smooth_px` 4) | 3 / 3 / 3 / 3 | 3.0 |
+| 5 | sheen fades with lost detail, per-triangle floor patches | 3 / 3 / 2 / 3 | 2.75 (reverted) |
+
+Every image check passes (triangle_12 1207/1207). No rubric line is below round 0 in the kept round-4 state; against the stored baseline the gate still reports harbor_visit Water 4 -> 3 and Overall 4 -> 3, region_tour Overall 4 -> 3 (those baseline 4s are from before 14/15 changed the light; round 0 on untouched main already scored them 3). `heel_upwind_10` is "n/a (no data)" as before (needs triangle_06 / tack_jibe). The baseline was **not** re-accepted.
+
+What the judge still names (consistent across rounds):
+- **flat_calm:** "a regular dotted lattice in the left middle distance" and "straight-edged bands" in the foreground: the four periodic Gerstner components and the regular 3 m grid show through in a near-flat sea. Neither tone noise, a lower calm facet gain, earlier facet smoothing nor fading the sheen removed it. Likely needs a non-periodic detail layer (normal-map noise or more, non-commensurate components; 45's FFT backend).
+- **triangle_12:** the top-down `leg3` still is at 17:13, sun low: once the fog veil was fixed (below) it reads as "an almost featureless flat navy". Also "soft pale blobs" (crest tint) and "faint regular streaking toward the horizon".
+- **region_tour / harbor_visit:** the lagoon "reads as flat mint / turquoise with no distinct sand or reef", "large angular facets", "keel stub and detached shadow". This is the sea floor's content (one sand bottom type over the whole lagoon, 10 m flat-shaded triangles; 54's bottom map), not the water surface. Per-triangle patches made the 10 m grid obvious (round 5, reverted).
+
+Kept (round-4 state):
+- **Sea fog thins with height:** the sea shader's fog and haze are integrated along the ray through an exponential layer (`WaterConfig.fog_height_m` 8 m). From the 80 m top-down camera 15% of the bright horizon colour, blended in linear light, veiled the dark evening sea grey-mauve ("a flat grey-mauve veil", Overall 2 in round 1); now ~2%. Low views keep the fog toward the horizon.
+- **Horizon:** `haze_dim` 0.72 -> 0.9 and `haze_max` 0.85 -> 0.6, so the far sea is no longer a flat grey band under the sky ("hard grey band" in round 0) and keeps some blue.
+- **Tone noise:** `tone_noise_m` 90, `tone_noise_amp` 0.15, world-anchored two-octave value noise drifting with the swell; it also gates the crest tint.
+- **Facets:** `calm_facet_gain` 1.8, `facet_full_px` 9, `facet_smooth_px` 4.
+- **Sea floor** (`shaders/seabed.gdshader`, ticket 54's file): world-anchored light/dark patches leaning to a grass tint, domain-warped animated caustics in 1.5-9 m of water (faded by pixel footprint), and floor shadows at 45% (the water above scatters light into them). Uses shader `TIME` for the caustic drift (visual only).
+
+To unblock: Yoeun to decide whether the Water line's remaining complaints go to (a) a sea floor content pass (bottom map variety in the lagoons: sand, seagrass, coral heads, finer floor mesh near the boat; 54), (b) a non-periodic water detail layer or 45's FFT backend for the calm lattice, and (c) moving triangle_12's `leg3` top-down still to daylight (it reads navy at 17:13 whatever the water does).

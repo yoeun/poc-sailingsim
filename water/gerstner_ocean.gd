@@ -93,6 +93,9 @@ func _set_look() -> void:
 		m.set_shader_parameter("haze_start_m", c.haze_start_m)
 		m.set_shader_parameter("haze_end_m", c.haze_end_m)
 		m.set_shader_parameter("haze_max", c.haze_max)
+		m.set_shader_parameter("fog_height_m", c.fog_height_m)
+		m.set_shader_parameter("tone_noise_m", c.tone_noise_m)
+		m.set_shader_parameter("tone_noise_amp", c.tone_noise_amp)
 
 
 ## The shader draws its own fog (the Environment's exponential density plus the horizon haze),
