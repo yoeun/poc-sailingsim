@@ -39,6 +39,24 @@ var _cover: float = 0.0
 
 func _ready() -> void:
 	_build()
+	_apply_setting()
+	if not Settings.changed.is_connected(_on_settings_changed):
+		Settings.changed.connect(_on_settings_changed)
+
+
+func _exit_tree() -> void:
+	if Settings.changed.is_connected(_on_settings_changed):
+		Settings.changed.disconnect(_on_settings_changed)
+
+
+func _on_settings_changed(section: String, _key: String, _value: Variant) -> void:
+	if section == "graphics":
+		_apply_setting()
+
+
+## Settings graphics/clouds (ticket 52): the most clusters shown.
+func _apply_setting() -> void:
+	max_clusters = clampi(int(Settings.get_value("graphics", "clouds", CLUSTERS)), 0, CLUSTERS)
 
 
 ## Cluster count that is fully visible at this cloud cover.

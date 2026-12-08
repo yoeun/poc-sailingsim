@@ -58,6 +58,8 @@ func _ready() -> void:
 	autopilot.name = "Autopilot"
 	add_child(autopilot)
 	autopilot.setup(physics, controls, motor, anchor)
+	if not Settings.changed.is_connected(_on_settings_changed):
+		Settings.changed.connect(_on_settings_changed)
 	if not InputRouter.command.is_connected(_on_command):
 		InputRouter.command.connect(_on_command)
 	var anchor_vis := AnchorVisual.new()
@@ -135,10 +137,22 @@ func snap_visual() -> void:
 	_place(1.0)
 
 
+## Settings > Gameplay "Auto mode allowed" (ticket 52): off hides the auto-sail toggle and
+## starts Cruise with auto-sail off (docking stays automatic).
+static func auto_allowed() -> bool:
+	return bool(Settings.get_or_default("gameplay", "auto_mode_allowed"))
+
+
+func _on_settings_changed(section: String, _key: String, _value: Variant) -> void:
+	if section == "gameplay" and not auto_allowed() and autopilot.enabled:
+		autopilot.toggle()
+
+
 func _on_command(name: StringName) -> void:
 	match name:
 		&"auto_toggle":
-			autopilot.toggle()
+			if auto_allowed():
+				autopilot.toggle()
 		&"cancel_sequence":
 			autopilot.cancel_sequence()
 

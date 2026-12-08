@@ -100,7 +100,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 24 | [Economy, markets, contracts and dock services](24-economy.md) | M4 Cargo loop | 23, 56 | done |
 | 25 | [Save and load (game state format)](25-save-load.md) | M4 Cargo loop | 24 | done |
 | 51 | [Main menu, new game and first-time hints](51-main-menu.md) | M4 Cargo loop | 25 | done |
-| 52 | [Settings screen](52-settings.md) | M4 Cargo loop | 50, 51 | doing |
+| 52 | [Settings screen](52-settings.md) | M4 Cargo loop | 50, 51 | done |
 | 53 | [Save slots, autosave, loading screen and robustness](53-save-slots.md) | M4 Cargo loop | 25, 51 | todo |
 | 26 | [Audio](26-audio.md) | M5 Feel and wildlife | 04, 06, 07, 13 | done |
 | 27 | [Wake and spray](27-wake-spray.md) | M5 Feel and wildlife | 04 | done |

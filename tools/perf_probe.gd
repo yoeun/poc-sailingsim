@@ -37,8 +37,10 @@ func _ready() -> void:
 	elif _args.has("res"):
 		var wh: PackedStringArray = String(_args["res"]).split("x")
 		DisplayServer.window_set_size(Vector2i(int(wh[0]), int(wh[1])))
-	if _args.has("preset"):
-		Settings.set_value("graphics", "preset", String(_args["preset"]))
+	if _args.has("preset"):  # in a scratch file, so the player's settings stay as they were
+		Settings.path = "user://perf_probe_settings.cfg"
+		Settings.apply_preset(StringName(String(_args["preset"])))
+		GraphicsApplier.apply_viewport(get_tree().root, Settings)
 	_world = (load("res://world/world.tscn") as PackedScene).instantiate()
 	add_child(_world)
 	await get_tree().process_frame

@@ -76,9 +76,10 @@ Knobs: data/marks_config.tres (min_px, energy, buoy_glow_m, lighthouse_glow_m, r
 - (44) A northern region's sky and light read cooler and greyer than the tropics (a paler, greyer blue, grey haze toward the horizon), while a clear day still looks like a clear day.
 Knobs: RegionData.sky_palette "grey" (0.2-0.45), water_palette colours.
 
-## Menus (51)
+## Menus (51, 52)
 - (-) Readable at 1280 x 800: the title, every item and every line of text are legible over the moving scene; the focused item is clearly marked (a gold bar on its left); greyed items read as unavailable; the composition is calm (the menu on the left, the scene open on the right, nothing crowded or overlapping); the background looks like the game at its best (warm low light, the boat under sail near an island).
-Knobs: ui/menus/menu_theme.tres (MainMenuItem, MainTitle, MenuPanel), main_menu.tscn Shade gradient and positions, MenuBackground ORBIT_* and START_H.
+- (52) Settings screen stills (only those): the tabs, row names, values, glyphs and the hint line are legible; the open tab and the focused row (gold bar, description under it) are clearly marked; at 150% text nothing is clipped, cut off or overlapping (the panel scrolls for rows below it). The left-column composition clause above is for the main menu, not this panel.
+Knobs: ui/menus/menu_theme.tres (MainMenuItem, MainTitle, MenuPanel), main_menu.tscn Shade gradient and positions, MenuBackground ORBIT_* and START_H. Settings screen (52): SettingsTab, SettingsRowName, SettingsRowValue in menu_theme.tres; SettingsScreen PANEL_MAX and SettingsRows VALUE_MIN_W.
 
 ## Overall
 - (-) The still could pass as a screenshot from a polished low-poly game; nothing looks broken, placeholder or out of style.

@@ -228,6 +228,8 @@ static func _base_depth_below_lat(p: Vector2) -> float:
 	var fy: float = (p.y - _origin.y) / _px - 0.5
 	if fx < -0.5 or fy < -0.5 or fx > _w - 0.5 or fy > _h - 0.5:
 		return OUTSIDE_DEPTH_M - _datum
+	if _depth.size() < _w * _h or _w <= 0 or _h <= 0:  # cleared while a mesh thread still reads
+		return OUTSIDE_DEPTH_M - _datum
 	var x0: int = clampi(floori(fx), 0, _w - 1)
 	var y0: int = clampi(floori(fy), 0, _h - 1)
 	var x1: int = mini(x0 + 1, _w - 1)

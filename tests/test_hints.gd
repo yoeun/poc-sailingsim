@@ -203,5 +203,5 @@ func test_card_draws_in_the_hud_slot() -> void:
 	_trade = true
 	_run(DT)
 	assert_true(card.visible)
-	assert_eq(card.text, tr("HINT_TRADE"))
+	assert_eq(card.text, Hints.fill_text(tr("HINT_TRADE")))
 	assert_eq(card.size.x, HintCard.W)

@@ -12,6 +12,7 @@ const WORLD_SCENE := "res://world/world.tscn"
 const NEW_GAME_SCENE := preload("res://ui/menus/new_game.tscn")
 const FIRST_LAUNCH_SCENE := preload("res://ui/menus/first_launch.tscn")
 const CREDITS_SCENE := preload("res://ui/menus/credits.tscn")
+const SETTINGS_SCENE := preload("res://ui/menus/settings_screen.tscn")
 const VERSION_PATH := "res://data/version.txt"
 const HINT_GLYPH_PX: int = 28
 const ITEM_IDS: Array[StringName] = [
@@ -29,7 +30,8 @@ var quit_game: Callable = Callable()
 
 var background: MenuBackground
 var list: MenuList
-var screen: Control  # the open sub-screen (New game, first launch, credits), or null
+var screen: Control  # the open sub-screen (New game, first launch, credits, settings), or null
+var graphics: GraphicsApplier  # ticket 52: graphics and display settings, applied live
 
 var _return_focus: StringName = &"cruise"
 
@@ -53,6 +55,9 @@ func _ready() -> void:
 	_tagline.text = tr("MENU_TAGLINE")
 	_version.text = version_text()
 	_message.text = ""
+	graphics = GraphicsApplier.new()
+	graphics.name = "GraphicsApplier"
+	add_child(graphics)
 	if background_enabled:
 		background = MenuBackground.new()
 		background.name = "Background"
@@ -89,7 +94,7 @@ func build() -> void:
 	list.add_button(&"learn", tr("MENU_LEARN"), Callable(), false, tr("MENU_COMING_SOON"))
 	var load_reason: String = _err_text(err) if has_save else tr("MENU_NO_SAVE")
 	list.add_button(&"load", tr("MENU_LOAD"), continue_game, has_save and err == "", load_reason)
-	list.add_button(&"settings", tr("MENU_SETTINGS"), Callable(), false, tr("MENU_COMING_SOON"))
+	list.add_button(&"settings", tr("MENU_SETTINGS"), open_settings)
 	list.add_button(&"credits", tr("MENU_CREDITS"), open_credits)
 	list.add_button(&"quit", tr("MENU_QUIT"), quit)
 	_items.add_child(list)
@@ -146,6 +151,13 @@ func open_credits() -> void:
 	var c := CREDITS_SCENE.instantiate() as CreditsScreen
 	c.back_requested.connect(close_screen)
 	_open_screen(c, &"credits")
+
+
+## Ticket 52: the settings screen over the menu scene.
+func open_settings() -> void:
+	var s := SETTINGS_SCENE.instantiate() as SettingsScreen
+	s.back_requested.connect(close_screen)
+	_open_screen(s, &"settings")
 
 
 func open_first_launch() -> void:
@@ -215,6 +227,7 @@ func _set_menu_shown(on: bool) -> void:
 	_items.visible = on or card
 	_tagline.visible = on or card
 	_message.visible = on
+	_title.visible = on or not screen is SettingsScreen  # it would show through the panel
 	if list != null:
 		for c: Control in list.items():
 			c.focus_mode = Control.FOCUS_ALL if on else Control.FOCUS_NONE

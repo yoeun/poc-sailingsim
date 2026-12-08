@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=16 format=3]
+[gd_resource type="Theme" load_steps=19 format=3]
 
 [ext_resource type="FontFile" path="res://ui/fonts/Barlow-Regular.ttf" id="1_font"]
 [ext_resource type="FontFile" path="res://ui/fonts/Barlow-SemiBold.ttf" id="2_semibold"]
@@ -111,6 +111,29 @@ content_margin_bottom = 6.0
 content_margin_left = 20.0
 content_margin_bottom = 4.0
 
+[sub_resource type="StyleBoxFlat" id="SettingsTab_normal"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="SettingsTab_hover"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(1, 1, 1, 0.06)
+
+[sub_resource type="StyleBoxFlat" id="SettingsTab_pressed"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 3.0
+bg_color = Color(0, 0, 0, 0)
+border_width_bottom = 3
+border_color = Color(0.94902, 0.756863, 0.305882, 1)
+
 [resource]
 default_font = ExtResource("1_font")
 default_font_size = 14
@@ -203,3 +226,31 @@ MenuRowValue/base_type = &"Label"
 MenuRowValue/colors/font_color = Color(1, 1, 1, 1)
 MenuRowValue/font_sizes/font_size = 22
 MenuRowValue/fonts/font = ExtResource("3_medium")
+SettingsTab/base_type = &"Button"
+SettingsTab/colors/font_color = Color(0.721569, 0.780392, 0.819608, 1)
+SettingsTab/colors/font_hover_color = Color(1, 1, 1, 1)
+SettingsTab/colors/font_pressed_color = Color(1, 1, 1, 1)
+SettingsTab/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
+SettingsTab/colors/font_focus_color = Color(1, 1, 1, 1)
+SettingsTab/font_sizes/font_size = 17
+SettingsTab/fonts/font = ExtResource("3_medium")
+SettingsTab/styles/focus = SubResource("SettingsTab_normal")
+SettingsTab/styles/hover = SubResource("SettingsTab_hover")
+SettingsTab/styles/hover_pressed = SubResource("SettingsTab_pressed")
+SettingsTab/styles/normal = SubResource("SettingsTab_normal")
+SettingsTab/styles/pressed = SubResource("SettingsTab_pressed")
+SettingsRowName/base_type = &"Label"
+SettingsRowName/colors/font_color = Color(0.94902, 0.960784, 0.968627, 1)
+SettingsRowName/font_sizes/font_size = 17
+SettingsRowValue/base_type = &"Label"
+SettingsRowValue/colors/font_color = Color(1, 1, 1, 1)
+SettingsRowValue/font_sizes/font_size = 17
+SettingsRowValue/fonts/font = ExtResource("3_medium")
+SettingsGroup/base_type = &"Label"
+SettingsGroup/colors/font_color = Color(0.94902, 0.756863, 0.305882, 1)
+SettingsGroup/font_sizes/font_size = 15
+SettingsGroup/fonts/font = ExtResource("2_semibold")
+SettingsClash/base_type = &"Label"
+SettingsClash/colors/font_color = Color(1, 0.690196, 0.25098, 1)
+SettingsClash/font_sizes/font_size = 15
+SettingsClash/fonts/font = ExtResource("3_medium")

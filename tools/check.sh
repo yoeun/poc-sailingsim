@@ -30,7 +30,7 @@ TRIANGLE_CONDITIONS="06 12 18 23"
 # The solo shard holds tests that assert on wall-clock time; it runs alone after every other job.
 GUT_SHARDS="autopilot physics triangle misc solo"
 GUT_DEFAULT_SHARD=misc
-GUT_SHARD_autopilot="test_autopilot test_save_game test_main_menu"
+GUT_SHARD_autopilot="test_autopilot test_save_game test_main_menu test_settings"
 GUT_SHARD_physics="test_boat_physics test_waves_backends test_waves test_polars test_sail_coeffs
 	test_motor test_anchor test_grounding test_hull_state test_boat_controls test_squalls test_wake_spray
 	test_hull_mesh test_seabed test_wind test_marine_life test_docking"
@@ -41,7 +41,7 @@ GUT_SHARD_misc="test_hud_layout test_hud_night test_event_bar test_fps_counter t
 	test_input_router test_pause_menu test_camera_rig test_first_person test_export
 	test_resource_editor test_trimmer test_world_start test_chart_data test_shallow_alarm test_track
 	test_nav_util test_full_chart test_audio test_nav_lights test_tide test_light_char
-	test_marina_gate test_market test_contracts test_hold test_save_rules test_hints"
+	test_marina_gate test_market test_contracts test_hold test_save_rules test_hints test_remap"
 GUT_SHARD_solo="test_seabed_real test_birds test_wind_map test_region_format test_hull_contact"
 
 ncpu() { sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4; }

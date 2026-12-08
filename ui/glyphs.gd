@@ -12,6 +12,11 @@ const PS_WORDS: Array[String] = [
 	"dualsense", "ps5", "ps4", "dualshock", "playstation", "wireless controller"
 ]
 
+## Mouse buttons without a glyph picture (ticket 52 lets them be bound).
+const MOUSE_TEXT: Dictionary = {
+	"mouse_left": "LMB", "mouse_middle": "MMB", "mouse_4": "M4", "mouse_5": "M5"
+}
+
 static var _cache: Dictionary = {}
 
 
@@ -60,6 +65,14 @@ static func glyph_name(ev: InputEvent, device: StringName) -> StringName:
 		var mb := ev as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_RIGHT:
 			return &"mouse_right"
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			return &"mouse_left"
+		if mb.button_index == MOUSE_BUTTON_MIDDLE:
+			return &"mouse_middle"
+		if mb.button_index == MOUSE_BUTTON_XBUTTON1:
+			return &"mouse_4"
+		if mb.button_index == MOUSE_BUTTON_XBUTTON2:
+			return &"mouse_5"
 		if mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			return &"mouse_wheel"
 	return &""
@@ -68,6 +81,8 @@ static func glyph_name(ev: InputEvent, device: StringName) -> StringName:
 ## Text shown on a chip when there is no texture (e.g. a remapped key with no SVG).
 static func fallback_text(glyph: StringName) -> String:
 	var s: String = String(glyph)
+	if MOUSE_TEXT.has(s):
+		return MOUSE_TEXT[s]
 	for p: String in ["key_", "xbox_", "deck_", "ps_"]:
 		if s.begins_with(p):
 			return s.substr(p.length()).to_upper()

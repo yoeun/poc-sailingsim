@@ -70,12 +70,24 @@ func test_help_from_pause_hides_the_panel_and_restores_focus() -> void:
 	var controls: Button = menu.current_page().item(&"controls") as Button
 	controls.grab_focus()
 	controls.pressed.emit()
+	# Ticket 52: Controls opens Settings > Controls; its Button map key (X) shows the help.
+	var scr: SettingsScreen = menu.settings_screen
+	assert_not_null(scr)
+	assert_false(menu.panel_visible(), "pause panel hidden under the settings screen")
+	await wait_process_frames(2)
+	var ev := InputEventJoypadButton.new()
+	ev.button_index = JOY_BUTTON_X
+	ev.pressed = true
+	scr._input(ev)
 	assert_true(InputRouter.help_open())
-	assert_false(menu.panel_visible(), "pause panel hidden under help")
 	await wait_process_frames(3)
+	assert_false(scr.get_node("Panel").visible, "settings hidden while help is open")
 	assert_false(menu.panel_visible(), "pause panel stays hidden while help is open")
 	InputRouter.hide_help()
 	await wait_process_frames(3)
+	assert_true(scr.get_node("Panel").visible, "settings shown again")
+	scr.back_requested.emit()
+	await wait_process_frames(1)
 	assert_true(menu.panel_visible(), "pause panel shown again")
 	assert_eq(get_viewport().gui_get_focus_owner(), controls, "focus restored to Controls")
 	menu.close()

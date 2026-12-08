@@ -11,6 +11,7 @@ var cfg: MarksConfig
 var marks: Array[Mark] = []
 ## Overrides the lit decision (tests, preview): -1 = automatic, 0 = off, 1 = on.
 var force_lit: int = -1
+var _colour_blind: bool = false  # ticket 52: letters on the lateral marks
 
 
 ## One Mark per mark of region r. height_fn(p: Vector2) -> float gives the ground height under a
@@ -30,6 +31,7 @@ func setup(r: RegionData, height_fn: Callable = Callable()) -> void:
 		var m: Mark = Mark.new().setup(d, cfg, base)
 		add_child(m)
 		marks.append(m)
+		m.set_colour_blind(_colour_blind)
 	update(0.0)
 
 
@@ -45,6 +47,11 @@ func update(dt: float) -> void:
 	if vp != null and vp.get_camera_3d() != null:
 		cam = vp.get_camera_3d().global_position
 	var reduced: bool = bool(Settings.get_value("accessibility", "reduced_flashes", false))
+	var cb: bool = bool(Settings.get_value("accessibility", "colour_blind_marks", false))
+	if cb != _colour_blind:
+		_colour_blind = cb
+		for m: Mark in marks:
+			m.set_colour_blind(cb)
 	var t: float = Clock.sim_time
 	for m: Mark in marks:
 		m.tick(dt, t, lit, cam, reduced)

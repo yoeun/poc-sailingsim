@@ -16,7 +16,7 @@ One settings screen, reachable from the main menu and the pause menu, that works
 ## 3. Files
 
 - `autoload/settings.gd`: add `signal changed(section: String, key: String, value: Variant)`, `const DEFAULTS: Dictionary`, `func apply_preset(name: StringName)`, `func reset_section(section)`
-- `ui/menus/settings_screen.tscn`, `settings_screen.gd`, `ui/menus/settings_rows.gd` (row widgets: option, slider, toggle, remap)
+- `ui/menus/settings_screen.tscn`, `settings_screen.gd`, `ui/menus/settings_rows.gd` (row widgets: option, slider, toggle, remap), `ui/menus/remap.gd` (class `Remap`: binding storage, clash check)
 - `world/graphics_applier.gd` (class `GraphicsApplier`, Node in World and in the main menu: applies graphics and display settings live)
 - `default_bus_layout.tres` (buses Master, Music, Ambience, Boat, UI, Alarms; created here if ticket 26 hasn't)
 - `tests/test_settings.gd`, `tests/test_remap.gd`
@@ -36,7 +36,7 @@ func reset_section(section: String) -> void
 
 ## 5. Behaviour
 
-**Screen.** Opens from the main menu (Settings) and the pause menu (order 30). Tabs switched with L1/R1 (and clickable): Graphics, Display, Audio, Camera, HUD, Controls, Accessibility, Gameplay. Each row: label left, control right, a one-line description under the focused row. A confirm/changes, D-pad left/right changes options and sliders (sliders step 5%), B goes back (saving is immediate, so there is no Apply button). Mouse and keyboard work too (spec M15). The screen uses `menu_theme.tres`; minimum text 14 px (spec I27). While open from the pause menu both clocks stay paused.
+**Screen.** Opens from the main menu (Settings) and the pause menu (order 40, ticket 50's table; 30 is Load). Tabs switched with L1/R1 (and clickable): Graphics, Display, Audio, Camera, HUD, Controls, Accessibility, Gameplay. Each row: label left, control right, a one-line description under the focused row. A confirm/changes, D-pad left/right changes options and sliders (sliders step 5%), B goes back (saving is immediate, so there is no Apply button). Mouse and keyboard work too (spec M15). The screen uses `menu_theme.tres`; minimum text 14 px (spec I27). While open from the pause menu both clocks stay paused.
 
 **Every change is applied at once and saved** (`Settings.set_value` saves immediately and emits `changed`).
 
@@ -94,7 +94,7 @@ Row "Preset" (Low / Medium / High / Steam Deck / Custom): picking one writes all
 ## 7. Tests
 
 - `test_settings.gd`: change every setting to a non-default value, free and recreate `Settings` (simulated restart from the file): all kept (spec I29); a corrupt `settings.cfg` → defaults; `apply_preset(&"deck")` writes the Deck column; changing MSAA sets the preset to Custom; changing the preset updates the viewport's scale and MSAA in the same frame (spec acceptance: no restart); `changed` fires once per change.
-- `test_remap.gd`: rebinding `reef_in` on the gamepad to Y with Y used by `furl_tap` asks to swap and swaps; choosing "keep both" marks both rows ⚠ and the header counts 1 clash; binding `reef_in` to a button used only in the CHART context (no overlap) gives no warning; default `SHARED_OK` pairs never warn; Menu can't be unbound; per-row and per-list "Reset to default" restore the ticket 10 table; a rebound key and a rebound trigger both drive the action in play; rebinding persists across a restart; the help overlay, a HUD chip and a hint show the new glyph; a hold action rebound to another button keeps its hold time; actions added after this ticket (a fake row appended to the table in the test) appear in the list.
+- `test_remap.gd`: rebinding `reef_in` on the gamepad to Y with Y used by `furl_tap` asks to swap and swaps; choosing "keep both" marks both rows ⚠ and the header counts 1 clash; binding `helm_lock` to a key used only in the Menus context (Enter) gives no warning, and a Chart-only button given to a Menus-only action gives none (as written, `reef_in` to a Chart-only button would overlap, since `reef_in` is Passage in the chart); default `SHARED_OK` pairs never warn; Menu can't be unbound; per-row and per-list "Reset to default" restore the ticket 10 table; a rebound key and a rebound trigger both drive the action in play; rebinding persists across a restart; the help overlay, a HUD chip and a hint show the new glyph; a hold action rebound to another button keeps its hold time; actions added after this ticket (a fake row appended to the table in the test) appear in the list.
 - Gamepad only: every row on every tab can be reached and changed with D-pad and A, and B leaves the screen (spec acceptance).
 
 ## 8. Quality gates
@@ -107,6 +107,17 @@ Render stills `settings_graphics` and `settings_controls` at 100% and 150% text:
 
 ## 10. Done when
 
-- [ ] Tests and the quality gate pass.
-- [ ] In the game: switch from High to Low and see the change immediately; rebind a button and use it; restart and find everything kept.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#52 Settings screen".
+- [x] Tests and the quality gate pass.
+- [x] In the game: switch from High to Low and see the change immediately; rebind a button and use it; restart and find everything kept.
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#52 Settings screen".
+
+## Notes from the build (2026-12-08)
+
+- **Quality:** one scenario `settings_screen` renders `settings_graphics`, `settings_controls` and both at 150% text (`*_150`); judge Menus 4, passed. No baseline yet (first run); nothing needs `--accept`. The main_menu judge notes now say Settings is enabled (its baseline still shows the greyed item).
+- **Performance note** (`tests/bench_stormy.tscn` does not exist; measured with `tools/perf_probe.tscn -- --kind=stormy --preset=P` on the Mac at 1280 x 800, no frame cap): High 7.5 ms avg / 16.4 ms p95, Medium 6.9 / 10.3, Low 7.5 / 16.8, Steam Deck 7.5 / 16.9. The Mac is not GPU bound at this size, so the presets barely differ here; the Deck numbers are ticket 32's. `perf_probe --preset` now applies the whole preset in a scratch settings file.
+- **Deviations:** the Controls tab's two lists are switched by L1 / R1 as two pages of the tab cycle (Graphics … HUD, Controls: Gamepad, Controls: Keyboard & mouse, Accessibility …), so L1 / R1 also leave the tab. Reset a row: Y or Backspace / Delete; Button map: X or H. `hud/shallow_alarm_m` stays in the `hud` section (ticket 20 reads it) though its row is on the Gameplay tab. `camera/first_person_roll` is stored as 0..1 (the row shows percent). Rebinding is stored as `controls/pad/<action>` and `controls/keys/<action>`; ticket 10's old `input` section is no longer read.
+- **Defaults:** the first launch now stores the High preset on the Mac (Steam Deck preset and a 40 fps cap on a Deck), so every reader sees an explicit preset. Readers that only knew the preset name (nav lights, spray, fish) still read `graphics/preset`; with no stored preset they keep their old fallbacks.
+- **For 53 (save slots):** settings are separate from saves (`user://settings.cfg`); `Settings.path` can point elsewhere and `Settings.load_file()` re-reads it. A corrupt file is replaced by defaults (tested in `test_settings.gd`).
+- **For 32 (Deck performance):** the knobs are `Settings.PRESET_VALUES[&"deck"]` (render scale, MSAA, shadow size, ocean grid, clouds, rain drops, SSAO); `GraphicsApplier` applies them live; the High preset turns SSAO on and sets the shadow atlas to 2048 (the project default was 4096, no SSAO).
+- **For 57 (Learn) and later tickets:** the pause menu's Settings (order 40) and Controls items open the screen; new actions in `InputMapTable.rows()` appear in the Controls lists by themselves; a row may carry `"group"` (`&"sailing"`, `&"chart"`, `&"docking"`, `&"learn"`, `&"menus"`) and `"contexts"` (for actions InputRouter does not route). Hint texts use `{action}` tokens (`Hints.fill_text`) so they follow rebinding. `PlayerBoat.auto_allowed()` reads Gameplay > Auto mode allowed.
+- **Also fixed:** `Seabed._base_depth_below_lat` now returns open-sea depth when the region's depth map was cleared while a seabed mesh thread still reads it (a flaky "index -1" script error in `test_fps_counter` seen during this build's check). The pause menu's Controls item now opens Settings > Controls (ticket 50's note); `test_glyphs` and `test_pause_menu` follow that.

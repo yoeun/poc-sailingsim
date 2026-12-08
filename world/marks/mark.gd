@@ -40,6 +40,7 @@ var _heave: float = 0.0
 var _tilt := Vector2.ZERO
 var _settled: bool = false
 var _level: float = -1.0
+var _letter: Label3D  # ticket 52: colour-blind marks ("R" / "G"), made when first shown
 
 
 ## Builds the mark for `d` with tuning `cfg`; base_y is the ground under a fixed mark.
@@ -63,6 +64,45 @@ func setup(d: MarkData, cfg: MarksConfig, base_y: float) -> Mark:
 		_add_lamp(lighthouse)
 	set_lamp(0.0)
 	return self
+
+
+## Colour-blind marks (ticket 52): "R" on red lateral marks, "G" on green, "" otherwise (their
+## tops are already a cone / triangle and a flat can / square).
+static func colour_letter(kind: MarkData.Kind) -> String:
+	match kind:
+		MarkData.Kind.RED_NUN:
+			return "R"
+		MarkData.Kind.GREEN_CAN:
+			return "G"
+	return ""
+
+
+## Shows or hides the colour letter (Settings accessibility/colour_blind_marks).
+func set_colour_blind(on: bool) -> void:
+	var letter: String = colour_letter(data.kind) if data != null else ""
+	if letter == "":
+		return
+	if _letter == null:
+		if not on:
+			return
+		_letter = Label3D.new()
+		_letter.name = "ColourLetter"
+		_letter.text = letter
+		_letter.font_size = 96
+		_letter.outline_size = 18
+		_letter.pixel_size = 0.009
+		_letter.modulate = Color.WHITE
+		_letter.outline_modulate = Color(0.0, 0.0, 0.0, 0.85)
+		_letter.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+		_letter.position = Vector3.UP * 1.35
+		_letter.visibility_range_end = _body.visibility_range_end if _body != null else 400.0
+		_letter.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(_letter)
+	_letter.visible = on
+
+
+func colour_letter_shown() -> bool:
+	return _letter != null and _letter.visible
 
 
 static func is_floating(kind: MarkData.Kind) -> bool:

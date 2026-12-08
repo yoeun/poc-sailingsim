@@ -46,6 +46,7 @@ var rig: CameraRig  # for boat-up / north-up; null = boat-up
 var screen_override: Vector2 = Vector2.ZERO  # tests: lay out for this size
 var text_scale: float = 1.0
 var show_rose: bool = true
+var show_depth_chart: bool = true  # ticket 52: HUD > Depth chart
 var show_compass: bool = true
 var show_events: bool = true
 var trim_bands_on: bool = true
@@ -165,6 +166,7 @@ func _on_settings_changed(_section: String = "", _key: String = "", _value: Vari
 ## Reads the `hud` settings section (the screen is ticket 52).
 func apply_settings() -> void:
 	show_rose = bool(Settings.get_value(SECTION, "wind_rose", true))
+	show_depth_chart = bool(Settings.get_value(SECTION, "depth_chart", true))
 	show_compass = bool(Settings.get_value(SECTION, "compass_tape", true))
 	show_events = bool(Settings.get_value(SECTION, "event_messages", true))
 	trim_bands_on = bool(Settings.get_value(SECTION, "trim_bands", true))
@@ -350,7 +352,7 @@ func _update() -> void:
 		and not docking_banner.visible
 	)
 	gust_pill.visible = has_boat and gust_pill.shown
-	depth_chart.visible = has_boat and not chart_open
+	depth_chart.visible = has_boat and not chart_open and show_depth_chart
 	tide_widget.visible = depth_chart.visible and TideWidget.wanted()
 	if tide_widget.visible:
 		tide_widget.refresh()

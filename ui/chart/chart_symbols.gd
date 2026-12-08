@@ -9,11 +9,12 @@ const S := 14.0  # nominal symbol size, px
 ## Draws a ChartData symbol entry. rot: the view's rotation (docks turn with the chart).
 static func draw_symbol(ci: CanvasItem, e: Dictionary, c: Vector2, rot: float) -> void:
 	var label: String = String(e.get("label", ""))
+	var cb: bool = bool(Settings.get_value("accessibility", "colour_blind_marks", false))
 	match StringName(e["kind"]):
 		&"red_nun":
-			nun(ci, c, label)
+			nun(ci, c, ("R" + label) if cb else label)
 		&"green_can":
-			can(ci, c, label)
+			can(ci, c, ("G" + label) if cb else label)
 		&"safe_water":
 			safe_water(ci, c)
 		&"isolated_danger":

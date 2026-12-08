@@ -11,6 +11,7 @@ signal closed
 const ORDER_RESUME: int = 10
 const ORDER_RETRY: int = 13
 const ORDER_BRIEF: int = 15
+const ORDER_SETTINGS: int = 40  # ticket 52
 const ORDER_AUTOSAIL: int = 60
 const ORDER_CONTROLS: int = 70
 const ORDER_QUIT: int = 99
@@ -21,6 +22,7 @@ const LEARN_IDS: Array[StringName] = [
 ]
 const MAIN_MENU_SCENE := "res://ui/menus/main_menu.tscn"  # ticket 51
 const HINT_GLYPH_PX: int = 22
+const SETTINGS_SCENE := preload("res://ui/menus/settings_screen.tscn")  # ticket 52
 
 ## id -> { id, label_key, order, action, enabled, visible, disabled_reason }
 static var _registry: Dictionary = {}
@@ -29,6 +31,8 @@ var autopilot: Autopilot  # set by World; null hides nothing but disables the Au
 var pause_on_focus_out: bool = true
 ## Ticket 51: the main menu's background World (attract mode) never opens its pause menu.
 var disabled: bool = false
+## Ticket 52: the settings screen open over the menu (the panel hides under it), or null.
+var settings_screen: SettingsScreen
 
 var _open: bool = false
 var _was_paused: bool = false
@@ -115,6 +119,7 @@ func close() -> void:
 		return
 	if InputRouter.help_open():
 		InputRouter.hide_help()
+	_close_settings(false)
 	_open = false
 	_help_focus = null
 	var f: Control = get_viewport().gui_get_focus_owner() if is_inside_tree() else null
@@ -257,8 +262,9 @@ func _register_builtins() -> void:
 		ORDER_AUTOSAIL,
 		open_auto_sail,
 		func() -> bool: return autopilot != null,
-		_is_cruise
+		func() -> bool: return _is_cruise() and PlayerBoat.auto_allowed()
 	)
+	register_item(&"settings", "PAUSE_SETTINGS", ORDER_SETTINGS, open_settings)
 	register_item(&"controls", "PAUSE_CONTROLS", ORDER_CONTROLS, _on_controls)
 	var to_main: bool = ResourceLoader.exists(MAIN_MENU_SCENE)
 	var quit_key: String = "PAUSE_QUIT_MAIN" if to_main else "PAUSE_QUIT_GAME"
@@ -278,9 +284,46 @@ func _register_placeholder(id: StringName, label_key: String, order: int, action
 	_registry[id]["placeholder"] = true
 
 
+## Ticket 52: Controls opens Settings > Controls (the active device's list) with the Button
+## map key (X) showing the help overlay.
 func _on_controls() -> void:
-	InputRouter.show_help()
-	_sync_help()
+	var keys: bool = InputRouter.last_device() == Glyphs.DEVICE_KEYBOARD
+	open_settings(&"controls_keys" if keys else &"controls_pad", true)
+
+
+## Opens the settings screen over the menu (ticket 52); B on it comes back here.
+func open_settings(page: StringName = &"graphics", button_map: bool = false) -> void:
+	if settings_screen != null:
+		return
+	var f: Control = get_viewport().gui_get_focus_owner()
+	var top: MenuList = current_page()
+	if top != null:
+		for id: StringName in top.ids():
+			if top.item(id) == f:
+				top.set_meta(&"return_focus", id)
+	if f != null:
+		f.release_focus()
+	settings_screen = SETTINGS_SCENE.instantiate() as SettingsScreen
+	settings_screen.page = page
+	settings_screen.button_map = button_map
+	settings_screen.back_requested.connect(_close_settings.bind(true))
+	_panel.visible = false
+	$Root.add_child(settings_screen)
+
+
+func _close_settings(refocus: bool) -> void:
+	if settings_screen == null:
+		return
+	var s: SettingsScreen = settings_screen
+	settings_screen = null
+	s.get_parent().remove_child(s)
+	s.queue_free()
+	_panel.visible = true
+	if refocus and current_page() != null:
+		var top: MenuList = current_page()
+		top.focus_item(StringName(top.get_meta(&"return_focus", &"")))
+		if get_viewport().gui_get_focus_owner() == null:
+			top.focus_first()
 
 
 ## Is the pause panel shown (false while the help overlay covers the menu)?
@@ -319,7 +362,8 @@ func _process(_delta: float) -> void:
 	if not _open:
 		return
 	Clock.paused = true  # the help overlay or the controller-lost screen may release it
-	_sync_help()
+	if settings_screen == null:
+		_sync_help()
 
 
 ## While the help overlay is open the pause panel is hidden (the two never draw on top of each
@@ -346,6 +390,8 @@ func _sync_help() -> void:
 func _input(event: InputEvent) -> void:
 	if not _open or InputRouter.help_open() or InputRouter.controller_lost_shown():
 		return
+	if settings_screen != null:
+		return  # the settings screen handles its own B
 	if event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause"):
 		get_viewport().set_input_as_handled()
 		back()

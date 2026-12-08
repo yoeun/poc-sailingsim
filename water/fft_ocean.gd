@@ -72,6 +72,18 @@ func _ready() -> void:
 	add_child(_near)
 
 
+## Rebuilds the near grid with n cells per side (graphics setting, ticket 52).
+func set_grid_cells(n: int) -> void:
+	grid_cells = maxi(n, 2)
+	if _near == null:
+		return
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(size_m, size_m)
+	plane.subdivide_width = grid_cells - 1
+	plane.subdivide_depth = grid_cells - 1
+	_near.mesh = plane
+
+
 ## Region maps for the shaders (RegionLoader.ocean_params()).
 func set_region_maps(params: Dictionary) -> void:
 	for m: ShaderMaterial in [_mat, _far_mat]:

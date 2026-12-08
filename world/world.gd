@@ -82,6 +82,7 @@ var economy: Economy  # ticket 24: money, hold, markets, contracts; also Economy
 ## Ticket 55 sets its Passage here (SaveRules reads `active`); null = no passage mode.
 var passage: Object = null
 var quick_save: QuickSave  # ticket 25: pause menu Save / Load (ticket 53 replaces it)
+var graphics: GraphicsApplier  # ticket 52: graphics and display settings, applied live
 var hints: Hints  # ticket 51: first-time hints (a game start in Cruise only); null otherwise
 var _alarm_ticks: int = 0
 
@@ -234,6 +235,11 @@ func _add_weather() -> void:
 	weather.sky = sky
 	sky.attach(we.environment)
 	weather.attach(we.environment)
+	graphics = GraphicsApplier.new()
+	graphics.name = "GraphicsApplier"
+	graphics.environment = we.environment
+	graphics.celestial = celestial
+	add_child(graphics)
 	rain = preload("res://world/weather/rain.tscn").instantiate() as Rain
 	rain.boat = _boat
 	rain.physics = _boat.physics
@@ -582,7 +588,7 @@ func _start_new_game(opts: Dictionary) -> void:
 			docking.dock_now(d, free[0], false)
 	var ap: Autopilot = _boat.autopilot
 	ap.auto_anchor = true
-	if not ap.enabled:
+	if not ap.enabled and PlayerBoat.auto_allowed():
 		ap.toggle()
 	Game.first_cruise = false
 	var msg: String = str(opts.get("message", ""))

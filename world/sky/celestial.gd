@@ -27,6 +27,8 @@ var sun: DirectionalLight3D
 var moon: DirectionalLight3D
 var light_level: float = 1.0  # SunCalc.light_level now (telemetry)
 var sun_elevation_deg: float = 0.0
+## Ticket 52: false when the graphics setting turns shadows off (shadow size 0).
+var shadows_allowed: bool = true
 
 
 func _init() -> void:
@@ -67,7 +69,7 @@ func update(game_time: float) -> void:
 	var se: float = SunCalc.sun_energy_clear(game_time) * sun_f
 	sun.light_energy = se
 	sun.light_color = sun_color(sun_elevation_deg)
-	sun.shadow_enabled = se > SHADOW_MIN_ENERGY
+	sun.shadow_enabled = shadows_allowed and se > SHADOW_MIN_ENERGY
 	sun.visible = se > 0.0
 	var md: Vector3 = SunCalc.moon_dir(game_time)
 	_aim(moon, md)

@@ -53,10 +53,10 @@ var _fall: Vector3 = Vector3(0.0, -FALL_MPS, 0.0)
 func _ready() -> void:
 	top_level = true
 	_rng.seed = Game.rng_seed(Game.RNG_WEATHER) + 29
-	max_drops = drops_for_preset(
-		StringName(str(Settings.get_value("graphics", "preset", String(DEFAULT_PRESET))))
-	)
+	max_drops = setting_drops()
 	amount = max_drops
+	if not Settings.changed.is_connected(_on_settings_changed):
+		Settings.changed.connect(_on_settings_changed)
 	lifetime = (TOP_M + BELOW_M) / FALL_MPS
 	local_coords = false
 	amount_ratio = 0.0
@@ -83,6 +83,26 @@ func _ready() -> void:
 	quad.material = _mat
 	draw_pass_1 = quad
 	_build_rings()
+
+
+func _exit_tree() -> void:
+	if Settings.changed.is_connected(_on_settings_changed):
+		Settings.changed.disconnect(_on_settings_changed)
+
+
+## Drops at rain = 1: Settings graphics/rain_drops (ticket 52), else by the stored preset name.
+static func setting_drops() -> int:
+	var preset := StringName(str(Settings.get_value("graphics", "preset", String(DEFAULT_PRESET))))
+	return maxi(int(Settings.get_value("graphics", "rain_drops", drops_for_preset(preset))), 1)
+
+
+func _on_settings_changed(section: String, _key: String, _value: Variant) -> void:
+	if section != "graphics":
+		return
+	var n: int = setting_drops()
+	if n != max_drops:
+		max_drops = n
+		amount = n
 
 
 static func drops_for_preset(preset: StringName) -> int:

@@ -1,9 +1,8 @@
 class_name FirstLaunchCard
 extends Control
 ## The first-launch card (ticket 51, spec I26): "New to sailing?" with "Yes, teach me" and "No,
-## let me cruise". Shown once: either choice sets Settings progress/first_launch_done. On a Steam
-## Deck the Deck graphics preset is picked here (ticket 52 owns presets; until then the name is
-## only stored).
+## let me cruise". Shown once: either choice sets Settings progress/first_launch_done. The
+## graphics preset is picked here: Steam Deck on a Deck, High on the Mac (ticket 52).
 
 signal chosen(teach: bool)
 
@@ -34,15 +33,14 @@ static func is_deck() -> bool:
 	return false
 
 
-## On first launch on a Deck: the Deck graphics preset (Settings.apply_preset once ticket 52
-## adds it; until then only Settings graphics/preset).
+## On first launch: the Deck graphics preset and a 40 fps cap on a Deck (ticket 52), else the
+## High preset unless the player already has one.
 static func pick_deck_preset(deck: bool) -> void:
-	if not deck:
-		return
-	if Settings.has_method(&"apply_preset"):
-		Settings.call(&"apply_preset", &"deck")
-	else:
-		Settings.set_value("graphics", "preset", "deck")
+	if deck:
+		Settings.apply_preset(&"deck")
+		Settings.set_value("display", "frame_cap", 40)
+	elif not Settings.cfg.has_section_key("graphics", "preset"):
+		Settings.apply_preset(&"high")
 
 
 func _ready() -> void:

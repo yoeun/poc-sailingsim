@@ -84,6 +84,19 @@ static func seen(id: StringName) -> bool:
 	return bool(Settings.get_value(SECTION, String(id), false))
 
 
+## Puts the bound input of each {action} in a hint for the device ("{engine}" -> "A"), so a
+## rebinding (ticket 52) shows in the hints at once.
+static func fill_text(t: String, device: StringName = &"") -> String:
+	if device == &"":
+		device = InputRouter.last_device()
+	var out: String = t
+	var re := RegEx.create_from_string("\\{([a-z_]+)\\}")
+	for m: RegExMatch in re.search_all(t):
+		var chip: String = HudStyle.chip_text(StringName(m.get_string(1)), device)
+		out = out.replace(m.get_string(0), chip if chip != "" else m.get_string(1))
+	return out
+
+
 ## Settings > Gameplay "Show hints again" (ticket 52): every hint can show once more.
 static func reset_all() -> void:
 	for id: StringName in IDS:
@@ -167,7 +180,7 @@ func _next() -> void:
 		return
 	Settings.set_value(SECTION, String(current), true)
 	if card != null:
-		card.show_text(tr(String(TEXT_KEYS[current])))
+		card.show_text(fill_text(tr(String(TEXT_KEYS[current]))))
 
 
 func _dismiss() -> void:

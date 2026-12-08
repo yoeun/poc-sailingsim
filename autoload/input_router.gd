@@ -104,9 +104,13 @@ const CONTEXT_ROUTES: Dictionary = {
 	Context.MENUS: {},
 }
 const EXCLUSIVE: Array[Context] = [Context.AUTOMATED, Context.MENUS]
+## Ticket 52, accessibility "Hold to toggle": a second tap within this time does the hold.
+const DOUBLE_TAP_S := 0.4
 const HELP_SCENE := preload("res://ui/help_overlay.tscn")
 const LOST_SCENE := preload("res://ui/controller_lost.tscn")
 
+## Ticket 52: every hold is done by a double tap instead (Settings accessibility/hold_to_toggle).
+var hold_to_toggle: bool = false
 var _active: Dictionary = {}  # Context -> true
 var _context: Context = Context.SAILING
 var _pressed: Dictionary = {}  # action -> { t: float, r: Dictionary (route), fired: bool }
@@ -122,6 +126,8 @@ var _help: CanvasLayer
 var _help_open: bool = false
 var _help_paused: bool = false
 var _help_set_menus: bool = false
+var _tap_wait: Dictionary = {}  # action -> { t: float, r: Dictionary }: a first tap, waiting
+var _toggled: Dictionary = {}  # action -> route: a hold started by a double tap, ended by a tap
 
 
 func _ready() -> void:
@@ -133,6 +139,14 @@ func _ready() -> void:
 			_table_actions.append(a)
 	if not Input.joy_connection_changed.is_connected(_on_joy_connection_changed):
 		Input.joy_connection_changed.connect(_on_joy_connection_changed)
+	hold_to_toggle = bool(Settings.get_or_default("accessibility", "hold_to_toggle"))
+	if not Settings.changed.is_connected(_on_settings_changed):
+		Settings.changed.connect(_on_settings_changed)
+
+
+func _on_settings_changed(section: String, _key: String, _value: Variant) -> void:
+	if section == "accessibility":
+		hold_to_toggle = bool(Settings.get_or_default("accessibility", "hold_to_toggle"))
 
 
 ## Clears all contexts and button state (tests, new game).
@@ -140,6 +154,8 @@ func reset() -> void:
 	_active.clear()
 	_pressed.clear()
 	_held.clear()
+	_tap_wait.clear()
+	_toggled.clear()
 	_context = Context.SAILING
 
 
@@ -278,6 +294,12 @@ func _process(delta: float) -> void:
 			_held[a] = float(_held.get(a, 0.0)) + delta
 		else:
 			_held.erase(a)
+	for action: StringName in _tap_wait.keys():
+		var w: Dictionary = _tap_wait[action]
+		w["t"] = float(w["t"]) + delta
+		if float(w["t"]) >= DOUBLE_TAP_S:
+			_tap_wait.erase(action)
+			_emit((w["r"] as Dictionary)["tap"])
 	for action: StringName in _pressed.keys():
 		var p: Dictionary = _pressed[action]
 		if p["fired"]:
@@ -302,9 +324,29 @@ func _press(action: StringName) -> void:
 	if r.is_empty():
 		return
 	var has_hold: bool = r["hold"] != &""
+	if has_hold and hold_to_toggle:
+		_press_toggle(action, r)
+		return
 	_pressed[action] = {"t": 0.0, "r": r, "fired": not has_hold}
 	if not has_hold:
 		_emit(r["tap"])
+
+
+## Hold to toggle: a tap waits DOUBLE_TAP_S for a second one; the second does the hold (and a
+## hold with an end command stays on until the next tap ends it).
+func _press_toggle(action: StringName, r: Dictionary) -> void:
+	_pressed[action] = {"t": 0.0, "r": r, "fired": true, "toggle": true}
+	if _toggled.has(action):
+		var on: Dictionary = _toggled[action]
+		_toggled.erase(action)
+		_emit(on["end"])
+	elif _tap_wait.has(action):
+		_tap_wait.erase(action)
+		_emit(r["hold"])
+		if r["end"] != &"":
+			_toggled[action] = r
+	else:
+		_tap_wait[action] = {"t": 0.0, "r": r}
 
 
 func _release(action: StringName) -> void:
@@ -315,7 +357,7 @@ func _release(action: StringName) -> void:
 	var p: Dictionary = _pressed[action]
 	_pressed.erase(action)
 	var r: Dictionary = p["r"]
-	if r["hold"] == &"":
+	if r["hold"] == &"" or p.get("toggle", false):
 		return
 	if p["fired"]:
 		if r["end"] != &"":
@@ -329,10 +371,14 @@ func _release(action: StringName) -> void:
 
 ## A context change drops every pending press (a hold already running is ended cleanly).
 func _cancel_pressed() -> void:
+	_tap_wait.clear()
+	for action: StringName in _toggled.keys():
+		_emit((_toggled[action] as Dictionary)["end"])
+	_toggled.clear()
 	for action: StringName in _pressed.keys():
 		var p: Dictionary = _pressed[action]
 		var r: Dictionary = p["r"]
-		if r["hold"] == &"":
+		if r["hold"] == &"" or p.get("toggle", false):
 			continue
 		if p["fired"]:
 			if r["end"] != &"":

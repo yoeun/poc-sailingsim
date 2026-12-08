@@ -413,9 +413,152 @@ UI_BACK,Back
 MSG_LESSONS_SOON,Lessons arrive soon
 PAUSE_QUIT_MAIN_CONFIRM,Quit to the main menu? Unsaved progress since your last save will be lost.
 HINT_LABEL,Hint
-HINT_CHART,Hold View (or G) to open the chart. Pick a destination with A and the crew sails there.
-HINT_STEER,Left stick steers. Click the left stick to give the boat back to the crew.
-HINT_TRIM,"R2 / R1 ease and trim the main, L2 / L1 the jib. Ease until the sail starts to flutter, then trim in a little."
+HINT_CHART,Hold {view} to open the chart. Pick a destination with {engine} and the crew sails there.
+HINT_STEER,Left stick steers. Press {auto_mode} to give the boat back to the crew.
+HINT_TRIM,"{main_trim} / {main_ease} ease and trim the main, {jib_trim} / {jib_ease} the jib. Ease until the sail starts to flutter, then trim in a little."
 HINT_TACK,"To go upwind, zigzag: steer the bow through the wind. The jib switches sides as you turn."
 HINT_DOCK,Slow below 3 kn inside the gold ring and the crew docks for you.
-HINT_TRADE,L1 / R1 switch tabs. Contracts pay best; deliver before the deadline.
+HINT_TRADE,{ui_tab_prev} / {ui_tab_next} switch tabs. Contracts pay best; deliver before the deadline.
+PAUSE_SETTINGS,Settings
+SET_TITLE,Settings
+SET_TAB_GRAPHICS,Graphics
+SET_TAB_DISPLAY,Display
+SET_TAB_AUDIO,Audio
+SET_TAB_CAMERA,Camera
+SET_TAB_HUD,HUD
+SET_TAB_CONTROLS,Controls
+SET_TAB_ACCESSIBILITY,Accessibility
+SET_TAB_GAMEPLAY,Gameplay
+SET_LIST_PAD,Gamepad
+SET_LIST_KEYS,Keyboard & mouse
+SET_ON,On
+SET_OFF,Off
+SET_CLASH,Clash
+SET_HINT,{accept} Change   ·   {cancel} Back
+SET_HINT_CONTROLS,{accept} Rebind   ·   {reset} Reset row   ·   {cancel} Back
+SET_HINT_CONTROLS_MAP,{accept} Rebind   ·   {reset} Reset row   ·   {map} Button map   ·   {cancel} Back
+SET_PRESET,Preset
+SET_PRESET_DESC,"Low, Medium, High and Steam Deck set every row below. Changing a row makes it Custom."
+SET_PRESET_LOW,Low
+SET_PRESET_MEDIUM,Medium
+SET_PRESET_HIGH,High
+SET_PRESET_DECK,Steam Deck
+SET_PRESET_CUSTOM,Custom
+SET_RENDER_SCALE,Render scale
+SET_RENDER_SCALE_DESC,"Below 100% the 3D view is drawn smaller and sharpened with FSR 1.0. Faster, a little softer."
+SET_MSAA,Anti-aliasing (MSAA)
+SET_MSAA_DESC,"Smooths jagged edges on the sea, hull and islands. 4x costs the most."
+SET_SHADOWS,Shadows
+SET_SHADOWS_DESC,Size of the sun's shadow map. Off is fastest.
+SET_OCEAN,Ocean detail
+SET_OCEAN_DESC,Grid cells of the sea near the boat.
+SET_CLOUDS,Clouds
+SET_CLOUDS_DESC,The most 3D cloud clusters in the sky.
+SET_RAIN,Rain drops
+SET_RAIN_DESC,Drops in the heaviest rain.
+SET_SSAO,Ambient occlusion
+SET_SSAO_DESC,Soft shadows where surfaces meet (SSAO).
+SET_FRAME_CAP,Frame rate cap
+SET_FRAME_CAP_DESC,The most frames per second. A lower cap saves battery.
+SET_UNLIMITED,Unlimited
+SET_VSYNC_NOTE,V-sync is always on.
+SET_WINDOW,Window mode
+SET_WINDOW_DESC,"Windowed, fullscreen, or a borderless window."
+SET_WINDOWED,Windowed
+SET_FULLSCREEN,Fullscreen
+SET_BORDERLESS,Borderless
+SET_RESOLUTION,Window size
+SET_RESOLUTION_DESC,The window's size when windowed.
+SET_MASTER,Master volume
+SET_MASTER_DESC,"Everything you hear, alarms included."
+SET_MUSIC,Music
+SET_MUSIC_DESC,Music in the menus and at sea.
+SET_EFFECTS,Effects
+SET_EFFECTS_DESC,"The boat, the sails, the engine and the menu sounds."
+SET_AMBIENCE,Ambience
+SET_AMBIENCE_DESC,"Wind, waves, rain and birds."
+SET_SENSITIVITY,Camera speed
+SET_SENSITIVITY_DESC,How fast the camera turns and tilts.
+SET_INVERT_X,Invert camera left / right
+SET_INVERT_X_DESC,Swaps the camera's left and right.
+SET_INVERT_Y,Invert camera up / down
+SET_INVERT_Y_DESC,Swaps the camera's up and down.
+SET_FP_ROLL,First-person roll
+SET_FP_ROLL_DESC,How much the first-person view rolls with the boat's heel.
+SET_HUD_DEPTH,Depth chart
+SET_HUD_DEPTH_DESC,"The round depth chart, bottom left."
+SET_HUD_ROSE,Wind rose
+SET_HUD_ROSE_DESC,"The wind rose, right."
+SET_HUD_COMPASS,Compass tape
+SET_HUD_COMPASS_DESC,The compass along the top.
+SET_HUD_EVENTS,Event messages
+SET_HUD_EVENTS_DESC,Messages at the top of the screen.
+SET_HUD_GUST,Gust warning
+SET_HUD_GUST_DESC,The Gust in 10 s pill before a gust arrives.
+SET_HUD_TRIM,Trim bands
+SET_HUD_TRIM_DESC,The coloured trim bands on the sail dials (Cruise only).
+SET_HUD_FPS,Frame rate counter
+SET_HUD_FPS_DESC,"Frames per second, top right."
+SET_TEXT_SIZE,Text size
+SET_TEXT_SIZE_DESC,HUD and menu text. Above 100% the Reef box joins the Main box.
+SET_COLOUR_BLIND,Colour-blind marks
+SET_COLOUR_BLIND_DESC,"Red marks show an R and green marks a G, on the water and on the charts."
+SET_REDUCED_SHAKE,Reduced camera shake
+SET_REDUCED_SHAKE_DESC,The camera shakes far less when the boat runs aground.
+SET_HOLD_TOGGLE,Hold to toggle
+SET_HOLD_TOGGLE_DESC,Every hold is done with a quick double tap instead.
+SET_CAPTIONS,Captions
+SET_CAPTIONS_DESC,"Text for alarms, the horn, thunder and flogging sails."
+SET_REDUCED_FLASHES,Reduced flashes
+SET_REDUCED_FLASHES_DESC,Lightning and lights fade in and out instead of flashing.
+SET_COLOUR_NOTE,Trim band and heel colours always also show a number or a pattern.
+SET_SHALLOW,Shallow alarm depth
+SET_SHALLOW_DESC,The alarm sounds when the water under the keel is shallower than this.
+SET_AUTO_ALLOWED,Auto mode allowed
+SET_AUTO_ALLOWED_DESC,Off: Cruise starts with auto-sail off and its toggle hidden. Docking stays automatic.
+SET_HINTS,Tutorial hints
+SET_HINTS_DESC,Short tips the first time you do something in Cruise.
+SET_HINTS_AGAIN,Show hints again
+SET_HINTS_AGAIN_DESC,Every tip shows once more.
+SET_HINTS_AGAIN_DONE,Hints will show again.
+SET_BREAKDOWNS,Random breakdowns
+SET_BREAKDOWNS_DESC,Rare: now and then something on board fails and needs fixing.
+SET_BREAKDOWNS_OFF,Off
+SET_BREAKDOWNS_RARE,Rare
+SET_RESET_LIST,Reset to default
+SET_RESET_LIST_DESC,Puts every binding in this list back to the default.
+SET_BIND_DESC,"Select, then press the new button or key."
+SET_FIXED_DESC,This one can't be changed.
+SET_HOLD_NOTE,hold {s} s
+SET_PRESS_BUTTON,Press a button for {action}…
+SET_PRESS_KEY,Press a key or mouse button for {action}…
+SET_CAPTURE_LEFT,{s} s · B or Esc cancels
+SET_PRESS_B_AGAIN,Press B again to bind B.
+SET_RESERVED,That one opens the menu and can't be used. Press another.
+SET_CLASH_ASK,Also used by {action} ({context}). Swap?
+SET_SWAP,Swap
+SET_KEEP_BOTH,Keep both
+SET_CANCEL,Cancel
+SET_CLASHES_ONE,1 clash
+SET_CLASHES,{n} clashes
+CTRL_GROUP_SAILING,Sailing
+CTRL_GROUP_CHART,Chart
+CTRL_GROUP_DOCKING,Docking and marina
+CTRL_GROUP_LEARN,Learn
+CTRL_GROUP_MENUS,Menus
+CTRL_STEER_LEFT,Steer left
+CTRL_STEER_RIGHT,Steer right
+CTRL_MAIN_TRIM,Trim the main
+CTRL_MAIN_EASE,Ease the main
+CTRL_JIB_TRIM,Trim the jib
+CTRL_JIB_EASE,Ease the jib
+CTRL_THROTTLE_UP,Throttle up
+CTRL_THROTTLE_DOWN,Throttle down
+CTRL_CAM_LEFT,Camera left
+CTRL_CAM_RIGHT,Camera right
+CTRL_CAM_UP,Camera up
+CTRL_CAM_DOWN,Camera down
+CTRL_CHART_UP,Pan the chart up
+CTRL_CHART_DOWN,Pan the chart down
+CTRL_UI_TAB_PREV,Previous tab
+CTRL_UI_TAB_NEXT,Next tab

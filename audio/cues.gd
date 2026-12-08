@@ -25,6 +25,14 @@ func _ready() -> void:
 	if table == null:
 		table = CueTable.new()
 	captions_enabled = bool(Settings.get_value("accessibility", "captions", true))
+	if not Settings.changed.is_connected(_on_settings_changed):
+		Settings.changed.connect(_on_settings_changed)
+
+
+## Ticket 52: the Accessibility > Captions toggle applies at once.
+func _on_settings_changed(section: String, key: String, _value: Variant) -> void:
+	if section == "accessibility" and (key == "captions" or key == ""):
+		set_caption_enabled(bool(Settings.get_or_default("accessibility", "captions")))
 
 
 ## Plays cue `name` once: at the world point `at` when the cue is positional (Vector3.INF = 2D),

@@ -34,6 +34,13 @@ func after_each() -> void:
 	Clock.paused = false
 
 
+static func _pad_x() -> InputEventJoypadButton:
+	var ev := InputEventJoypadButton.new()
+	ev.button_index = JOY_BUTTON_X
+	ev.pressed = true
+	return ev
+
+
 func _count() -> void:
 	_calls += 1
 
@@ -223,8 +230,12 @@ func test_auto_sail_hidden_in_learn_and_learn_items_exact() -> void:
 func test_controls_opens_help_and_close_releases_it() -> void:
 	_menu.open()
 	_top_button(&"controls").pressed.emit()
-	assert_true(InputRouter.help_open())
+	assert_not_null(_menu.settings_screen, "ticket 52: Settings > Controls")
+	assert_true(_menu.settings_screen.button_map)
+	_menu.settings_screen._input(_pad_x())
+	assert_true(InputRouter.help_open(), "X: the button map (help overlay)")
 	_menu.close()
+	assert_null(_menu.settings_screen)
 	assert_false(InputRouter.help_open())
 	assert_false(Clock.paused)
 	assert_eq(InputRouter.context(), InputRouter.Context.SAILING)

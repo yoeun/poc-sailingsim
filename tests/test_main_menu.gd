@@ -125,10 +125,14 @@ func test_every_item_reachable_with_dpad_and_a_activates() -> void:
 	assert_eq(_scenes, ["res://world/world.tscn"] as Array[String], "A on Continue loads the save")
 	assert_false(Game.pending_load.is_empty())
 	assert_false(Game.pending_load.has("error"))
-	for id: StringName in [&"learn", &"settings"]:
-		var b: Button = _menu_button(id)
-		assert_true(b.disabled, "%s is greyed until its ticket" % id)
-		assert_ne(b.focus_mode, Control.FOCUS_NONE, "%s still takes focus" % id)
+	var learn: Button = _menu_button(&"learn")
+	assert_true(learn.disabled, "learn is greyed until its ticket")
+	assert_ne(learn.focus_mode, Control.FOCUS_NONE, "learn still takes focus")
+	_menu.list.focus_item(&"settings")
+	_joy(JOY_BUTTON_A)
+	assert_true(_menu.screen is SettingsScreen, "A on Settings opens the settings (ticket 52)")
+	_joy(JOY_BUTTON_B)
+	assert_null(_menu.screen, "B closes the settings")
 
 
 func test_b_on_new_game_returns_to_the_menu() -> void:

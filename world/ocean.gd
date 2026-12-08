@@ -20,6 +20,9 @@ var _tide_sent: float = 0.0  # the tide_m the shaders have (ticket 39)
 
 
 func _ready() -> void:
+	grid_cells = int(Settings.get_value("graphics", "ocean_grid", grid_cells))
+	if not Settings.changed.is_connected(_on_settings_changed):
+		Settings.changed.connect(_on_settings_changed)
 	_view = Waves.render_node()
 	_view.name = "View"
 	for prop: String in ["grid_cells", "size_m", "far_radius_m"]:
@@ -32,6 +35,23 @@ func _ready() -> void:
 	add_child(haze)
 	if not _region_params.is_empty():
 		set_region_maps(_region_params)
+
+
+func _exit_tree() -> void:
+	if Settings.changed.is_connected(_on_settings_changed):
+		Settings.changed.disconnect(_on_settings_changed)
+
+
+## Settings graphics/ocean_grid (ticket 52): the near grid's cells per side, rebuilt live.
+func _on_settings_changed(section: String, _key: String, _value: Variant) -> void:
+	if section != "graphics":
+		return
+	var n: int = clampi(int(Settings.get_value("graphics", "ocean_grid", grid_cells)), 16, 400)
+	if n == grid_cells:
+		return
+	grid_cells = n
+	if _view != null and _view.has_method(&"set_grid_cells"):
+		_view.call(&"set_grid_cells", n)
 
 
 ## Depth and shelter maps of the loaded region (RegionLoader.ocean_params(), ticket 54).
