@@ -93,7 +93,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 20 | [Chart renderer, round depth chart and shallow alarms](20-depth-chart.md) | M3 Islands and navigation | 07, 09, 11, 54 | done |
 | 21 | [Full chart, destinations, wind lines and objective pill](21-full-chart.md) | M3 Islands and navigation | 08, 10, 20 | done |
 | 22 | [Wind shadows, acceleration and eddies around islands](22-wind-shadows.md) | M3 Islands and navigation | 03, 54 | done |
-| 55 | [Passage mode](55-passage-mode.md) | M3 Islands and navigation | 08, 13, 14, 17, 21, 54 | todo |
+| 55 | [Passage mode](55-passage-mode.md) | M3 Islands and navigation | 08, 13, 14, 17, 21, 54 | doing |
 | 56 | [Hull damage, leaks, bilge pumps and towing](56-damage-tow.md) | M3 Islands and navigation | 13, 19, 50 | done |
 | 66 | [Atolls, the marina town, navigation marks and lights](66-island-types-marks.md) | M3 Islands and navigation | 14, 18, 54 | done |
 | 23 | [Dock zone, automatic docking, cast off, moorings and the trade screen shell](23-docking-trade.md) | M4 Cargo loop | 08, 10, 18, 65, 66 | done |
