@@ -3,8 +3,8 @@ extends Node3D
 ## a fixed order), holds the player boat and its grounding contact, the chase camera rig, the
 ## HUD, the birds, the pause menu, the weather (ticket 13) and the sun and moon (ticket 14), loads
 ## the region (ticket 54): islands, sea floor, depth and shelter maps, and runs skip time (ticket
-## 14: pause menu > Skip time while anchored), the full chart (ticket 21) and the sound (ticket
-## 26: AudioDirector).
+## 14: pause menu > Skip time while anchored), the full chart (ticket 21), the sound (ticket
+## 26: AudioDirector) and the marine life (ticket 29: MarineLife, stepped in sim_step).
 
 const KN: float = 0.514444
 const START_WIND_FROM_DEG: float = 75.0  # open water (no region): tropical prevailing wind
@@ -52,6 +52,7 @@ var track := TrackRecorder.new()  # ticket 20: the boat's track for the charts
 var shallow_alarm := ShallowAlarm.new()  # ticket 20: ticked every ALARM_EVERY sim steps
 var full_chart: FullChart  # ticket 21: View hold / G
 var audio: AudioDirector  # ticket 26: continuous layers, mix rules, one-shots on events
+var marine_life: MarineLife  # ticket 29: fish schools, dolphins, turtles, mantas, sharks, whales
 var _alarm_ticks: int = 0
 
 var _skip_start_kind: WeatherKind
@@ -109,6 +110,7 @@ func _ready() -> void:
 	_birds.sun_elevation_source = func() -> float:
 		return deg_to_rad(SunCalc.elevation_deg(Clock.game_time))
 	_birds.setup(islands)
+	_add_marine_life()
 	skip_checks.append(_check_stormy)
 	skip_checks.append(squalls.skip_check)
 	PauseMenu.register_item(
@@ -212,6 +214,7 @@ func sim_step(dt: float) -> void:
 	Waves.phase_anchor = _boat.physics.pos
 	Waves.update_sea_state(dt, sf.x, sf.y)
 	_boat.sim_step(dt)
+	marine_life.step(dt)
 	track.update(_boat.physics.pos)
 	_alarm_ticks += 1
 	if _alarm_ticks >= ALARM_EVERY:
@@ -319,6 +322,18 @@ func hud() -> Hud:
 
 func pause_menu() -> PauseMenu:
 	return _pause_menu
+
+
+## Ticket 29: after the region and the weather (it reads the Seabed and the weather kind).
+func _add_marine_life() -> void:
+	marine_life = MarineLife.new()
+	marine_life.boat = _boat.physics
+	marine_life.sun_elevation_source = func() -> float:
+		return deg_to_rad(SunCalc.elevation_deg(Clock.game_time))
+	marine_life.weather_index_source = func() -> int:
+		return weather.target.index if weather.target != null else 0
+	add_child(marine_life)
+	marine_life.setup()
 
 
 func _add_full_chart() -> void:

@@ -78,6 +78,9 @@ func rebuild() -> void:
 	list.add_button(&"seabed_on", "Set seabed: 6 m sand everywhere", _run.bind(_seabed.bind(true)))
 	list.add_button(&"seabed_off", "Clear seabed override", _run.bind(_seabed.bind(false)))
 	list.add_button(&"chart_png", "Save chart base PNG (user://)", _run.bind(_save_chart))
+	for id: StringName in MarineLife.MOBILE:
+		var label: String = "Spawn marine life: %s" % id
+		list.add_button(StringName("spawn_" + String(id)), label, _run.bind(_spawn.bind(id)))
 	var i: int = 0
 	for it: Dictionary in _registry:
 		var action: Callable = it["action"]
@@ -112,6 +115,13 @@ func _save_chart() -> void:
 	var path: String = ChartBaseBaker.save_png("user://chart_base.png", self)
 	if path != "":
 		print("Chart base saved: " + ProjectSettings.globalize_path(path))
+
+
+## Ticket 29: a group of this species near the boat (MarineLife.force_spawn).
+func _spawn(id: StringName) -> void:
+	var ml: MarineLife = world.get("marine_life") as MarineLife if world != null else null
+	if ml != null:
+		ml.force_spawn(id)
 
 
 func _seabed(on: bool) -> void:

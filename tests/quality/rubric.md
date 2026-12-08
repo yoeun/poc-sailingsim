@@ -37,8 +37,8 @@ Knobs: WaterConfig amp_scale (0.4-1.2), wavelength_scale (0.6-1.2), wind_exponen
 ## Wildlife (28, 29)
 - (28) Birds look like gulls and boobies in the low-poly style, flap and glide naturally, bank in turns, and never pop in or out within 300 m.
 - (74) Birds read clearly from the chase camera (drawn larger than life for that, a clear silhouette against sky and water); within 2 km of land, 3 gulls follow over the stern in the chase view.
-- (29) Fish and dolphins look and move as ticket 29 section 8 describes.
-Knobs: SpeciesData.display_scale in world/wildlife/species/*.tres (BirdMesh.params scale; not the species spans).
+- (29) Each marine species in view is recognisable in the low-poly style (reef fish schools, manta rays, dolphins, a humpback's back and blow); swimming, leaping and blowing look natural; animals under water show through clear shallow water.
+Knobs: SpeciesData.display_scale in world/wildlife/species/*.tres (BirdMesh.params scale; not the species spans). Marine life (29): display_scale in data/species/*.tres (fish drawn 7x), MarineMesh.params colours, BowRide BREATHE_*, WhaleCycle SURFACE_Y_M, MarineFx BLOW_* and SPLASH_*.
 
 ## First person (33)
 - (33) The three jib states (under-trimmed, right, over-trimmed) can be told apart by the telltales alone; the cockpit and rig read clearly; the horizon tilt is comfortable.

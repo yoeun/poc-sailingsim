@@ -450,7 +450,8 @@ func _set_camera(kind: StringName) -> void:
 			var north: bool = bool(_shot.get("north_up", false))  # ticket 20's HUD still
 			rig.set_view_mode(CameraRig.ViewMode.NORTH_UP if north else CameraRig.ViewMode.BOAT_UP)
 			rig.yaw_offset = deg_to_rad(float(_shot.get("yaw_deg", 0.0)))
-			rig.zoom_scale = 1.0
+			rig.zoom_scale = float(_shot.get("zoom", 1.0))
+			rig.chase_fov = float(_shot.get("fov_deg", CameraRig.CHASE_FOV))
 			rig.pitch = CHASE_LOW_PITCH if kind == &"chase_low" else CameraRig.DEFAULT_PITCH
 			rig.camera.current = true
 		&"first_person", &"first_person_telltales":
@@ -461,11 +462,15 @@ func _set_camera(kind: StringName) -> void:
 			else:
 				rig.first_person.reset_look()
 		_:
+			_cam.fov = float(_shot.get("fov_deg", CameraRig.CHASE_FOV))
 			_cam.current = true
 
 
 func _release_camera() -> void:
 	var rig: CameraRig = _rig()
+	rig.chase_fov = CameraRig.CHASE_FOV
+	rig.zoom_scale = 1.0
+	_cam.fov = CameraRig.CHASE_FOV
 	if rig.view_mode == CameraRig.ViewMode.FIRST_PERSON:
 		rig.first_person.release_telltales()
 
@@ -492,7 +497,8 @@ func _place_camera() -> void:
 			var br: float = deg_to_rad(float(_shot.get("bearing_deg", 0.0)))
 			var pt: float = deg_to_rad(float(_shot.get("pitch_deg", 8.0)))
 			var dir := Vector3(sin(br), 0.0, -cos(br))
-			pos = Vector3(bp.x, LOOK_CAM_UP_M, bp.z) - dir * LOOK_CAM_BACK_M
+			var back: float = float(_shot.get("back_m", LOOK_CAM_BACK_M))  # < 0: ahead of the boat
+			pos = Vector3(bp.x, LOOK_CAM_UP_M, bp.z) - dir * back
 			look = pos + (dir * cos(pt) + Vector3.UP * sin(pt)) * 100.0
 		&"side":
 			# 90 degrees off the bow on the windward side: the deck and the sails' faces show.

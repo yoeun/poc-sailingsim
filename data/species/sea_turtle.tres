@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SpeciesData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://world/wildlife/species_data.gd" id="1_species"]
+
+[resource]
+script = ExtResource("1_species")
+id = &"sea_turtle"
+name_key = "SPECIES_SEA_TURTLE"
+depth_range_m = Vector2(2, 12)
+bottoms = Array[int]([2])
+bottom_within_m = 500.0
+land_distance_m = Vector2(0, 100000)
+group_size = Vector2i(1, 2)
+chance_per_game_h = 0.2
+behaviours = PackedStringArray("surface_breathe")
+length_m = 1.0
+swim_speed_mps = 0.6
+min_boat_distance_m = 4.0
+depth_pref_m = Vector2(1, 4)

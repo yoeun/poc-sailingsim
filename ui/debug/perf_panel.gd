@@ -85,6 +85,9 @@ func text() -> String:
 		"ticks/frame %d  sub-steps/tick %d" % [s["ticks_per_frame"], s["substeps_per_tick"]]
 	)
 	lines.append("draw calls %d   mem %.1f MB" % [s["draw_calls"], s["memory_mb"]])
+	var ml: MarineLife = world.get("marine_life") as MarineLife if world != null else null
+	if ml != null:
+		lines.append(PerfPanel.wildlife_line(ml))
 	var boat: PlayerBoat = world.call("boat") as PlayerBoat if world != null else null
 	if boat != null:
 		lines.append("")
@@ -92,6 +95,21 @@ func text() -> String:
 	lines.append("")
 	lines.append_array(PerfPanel.clock_lines())
 	return "\n".join(lines)
+
+
+## Ticket 29: marine life cost (sim step and fish schools, ms), animals and drawn schools.
+static func wildlife_line(ml: MarineLife) -> String:
+	return (
+		"wildlife %.2f ms (max %.2f)  fish %.2f ms  animals %d  schools %d/%d"
+		% [
+			ml.step_usec / 1000.0,
+			ml.step_usec_max / 1000.0,
+			ml.fish.update_usec / 1000.0,
+			ml.active().size(),
+			ml.fish.drawn_count(),
+			ml.fish.count(),
+		]
+	)
 
 
 static func boat_lines(boat: PlayerBoat) -> PackedStringArray:

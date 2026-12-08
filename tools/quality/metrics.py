@@ -855,6 +855,15 @@ def m_lee_stw(runs: dict, sc: str) -> float | None:
     return None if r is None else lee_ratio(r, "stw_kn")
 
 
+def m_wildlife_ms(runs: dict, sc: str) -> float | None:
+    """Ticket 29: the largest marine life cost of one frame (sim step + fish schools, ms) the
+    scenario script measured (wall clock, headless)."""
+    r = runs.get(sc)
+    if r is None or "wildlife_ms_max" not in r.info:
+        return None
+    return float(r.info["wildlife_ms_max"])
+
+
 def m_not_yet(runs: dict, sc: str) -> float | None:
     """Metrics whose scenario needs a later ticket: that ticket implements them."""
     return None
@@ -894,6 +903,7 @@ METRICS = {
     "squall_front": m_squall_front,
     "lee_tws": m_lee_tws,
     "lee_stw": m_lee_stw,
+    "wildlife_ms": m_wildlife_ms,
     **{k: _sky_metric(k) for k in SKY_STILLS},
 }
 

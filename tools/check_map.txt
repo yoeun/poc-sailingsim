@@ -34,3 +34,5 @@ tests/test_triangle.gd       ^tests/quality/scenarios/triangle_12\.tres$
 tests/test_polars.gd         ^data/boat_config\.tres$
 tests/test_autopilot.gd      ^data/(boat|auto)_config\.tres$
 tests/test_boat_physics.gd   ^data/boat_config\.tres$
+tests/test_marine_life.gd    ^(world/wildlife/|data/species/|shaders/swim\.gdshader$|data/regions/)
+tests/test_audio.gd          ^(audio/|tools/audio/)

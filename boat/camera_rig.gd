@@ -45,6 +45,8 @@ var view_mode: ViewMode = ViewMode.BOAT_UP
 var yaw_offset: float = 0.0
 var pitch: float = DEFAULT_PITCH
 var zoom_scale: float = 1.0  # mouse wheel / extra zoom, 0.4-3.0
+## Field of view of the chase views (degrees). Quality stills narrow it (a telephoto view).
+var chase_fov: float = CHASE_FOV
 var camera: Camera3D
 var look_target: Node3D  # Ocean.follow_target: a child at the look point
 var first_person: FirstPersonRig
@@ -204,7 +206,7 @@ func _process(delta: float) -> void:
 	if view_mode == ViewMode.FIRST_PERSON:
 		_place_first_person(delta)
 	else:
-		camera.fov = CHASE_FOV
+		camera.fov = chase_fov
 		camera.near = CHASE_NEAR
 
 

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SpeciesData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://world/wildlife/species_data.gd" id="1_species"]
+
+[resource]
+script = ExtResource("1_species")
+id = &"reef_shark"
+name_key = "SPECIES_REEF_SHARK"
+depth_range_m = Vector2(2, 15)
+bottoms = Array[int]([2, 3])
+land_distance_m = Vector2(0, 100000)
+group_size = Vector2i(1, 3)
+chance_per_game_h = 0.1
+behaviours = PackedStringArray("circle_patrol")
+length_m = 1.6
+swim_speed_mps = 1.5
+min_boat_distance_m = 10.0
+depth_pref_m = Vector2(0.3, 2)

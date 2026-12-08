@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SpeciesData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://world/wildlife/species_data.gd" id="1_species"]
+
+[resource]
+script = ExtResource("1_species")
+id = &"fish_school"
+name_key = "SPECIES_FISH_SCHOOL"
+depth_range_m = Vector2(1, 12)
+bottoms = Array[int]([2, 3])
+bottom_within_m = 0.0
+land_distance_m = Vector2(0, 100000)
+group_size = Vector2i(20, 40)
+behaviours = PackedStringArray("mill_scatter")
+length_m = 0.12
+swim_speed_mps = 0.6
+display_scale = 7.0
+min_boat_distance_m = 10.0
+depth_pref_m = Vector2(0.5, 3)

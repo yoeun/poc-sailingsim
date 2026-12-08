@@ -19,7 +19,10 @@ extends Resource
 ## with pitch_deg up)), game_time_h: float (optional), settle_s: float
 ## (optional, default 3), hud: bool (optional, default true; false hides the HUD), yaw_deg: float
 ## (optional, chase cameras: orbit the camera this many degrees from behind the boat), north_up:
-## bool (optional, chase cameras: the rig in north-up view) }.
+## bool (optional, chase cameras: the rig in north-up view), zoom: float (optional, chase
+## cameras: CameraRig.zoom_scale, < 1 closer), fov_deg: float (optional, any camera: a narrower
+## field of view, a telephoto still; ticket 29), back_m: float (optional, look camera: metres
+## behind the boat along the bearing, default 16; < 0 puts it ahead, the boat out of view) }.
 @export var stills: Array[Dictionary] = []
 ## Non-empty: a known shortfall (ticket 12 notes). Its failures are printed but do not fail
 ## the --ci run; clear it once the tuning makes the scenario pass.

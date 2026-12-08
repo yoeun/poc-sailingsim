@@ -2,6 +2,8 @@
 """Generates every v1 sound effect and the two placeholder music pads procedurally (ticket 26).
 
     tools/audio/.venv/bin/python tools/audio/synth.py         # writes audio/sfx/*.ogg, audio/music/*.ogg
+    tools/audio/.venv/bin/python tools/audio/synth.py --only whale_blow,marine_splash
+                                                    # just these (keeps the other files as they are)
 
 Set up the venv once:  python3 -m venv tools/audio/.venv && tools/audio/.venv/bin/pip install -r tools/audio/requirements.txt
 
@@ -452,6 +454,39 @@ def gull(calls: int) -> np.ndarray:
     return np.concatenate(parts)
 
 
+def whale_blow() -> np.ndarray:
+    """Ticket 29: a humpback's blow heard from a distance: a breathy roar of air and spray with a
+    hollow low resonance, quick to start, fading over about two seconds. Own random stream, so
+    adding it changes no other sound."""
+    r = np.random.default_rng(2901)
+    n = int(2.6 * SR)
+    t = t_axis(n)
+    env = np.clip(t / 0.08, 0, 1) * np.exp(-np.clip(t - 0.25, 0, None) / 0.7)
+    air = filt(r.standard_normal(n), mul(pink, bandpass(150, 2500, 1.5))) * env
+    air /= np.max(np.abs(air))
+    body = filt(r.standard_normal(n), bandpass(70, 220, 2.0)) * env
+    body /= np.max(np.abs(body))
+    hiss = filt(r.standard_normal(n), bandpass(2500, 7000, 1.5)) * np.exp(-t / 0.35)
+    hiss /= np.max(np.abs(hiss))
+    return air + 0.6 * body + 0.15 * hiss
+
+
+def marine_splash() -> np.ndarray:
+    """Ticket 29: a leaping dolphin, manta or whale falling back in: a slap, a plunge of noise
+    and a few bubbles. Own random stream."""
+    r = np.random.default_rng(2902)
+    n = int(1.3 * SR)
+    t = t_axis(n)
+    slap = filt(r.standard_normal(n), bandpass(300, 5000, 1.5)) * decay(n, 0.05, 0.001)
+    plunge = filt(r.standard_normal(n), bandpass(120, 2500, 1.5)) * decay(n, 0.25, 0.01)
+    bubbles = sum(
+        np.sin(2 * np.pi * r.uniform(500, 1400) * (1 + 0.5 * np.clip(t - s, 0, None)) * t)
+        * decay(n, 0.03, 0.0)[np.clip(((t - s) * SR).astype(int), 0, n - 1)] * (t >= s)
+        for s in r.uniform(0.08, 0.8, 10)
+    )
+    return slap + 0.8 * plunge + 0.12 * bubbles
+
+
 # --- music ---------------------------------------------------------------------------------
 
 NOTE = {"C": 0, "C#": 1, "Db": 1, "D": 2, "Eb": 3, "E": 4, "F": 5, "F#": 6, "G": 7, "G#": 8,
@@ -567,6 +602,8 @@ ONE_SHOTS = {
     "gull_1": lambda: gull(2),
     "gull_2": lambda: gull(3),
     "gull_3": lambda: gull(1),
+    "whale_blow": whale_blow,
+    "marine_splash": marine_splash,
 }
 
 MUSIC_TRACKS = {"music_calm": music_calm, "music_tense": music_tense}
@@ -632,13 +669,23 @@ def write(folder: str, name: str, x: np.ndarray, loop: bool, levels: dict) -> No
 
 
 def main() -> int:
+    only = None
+    if len(sys.argv) > 2 and sys.argv[1] == "--only":
+        only = set(sys.argv[2].split(","))
     levels: dict = {}
+    if only is not None:
+        with open(LEVELS) as f:
+            levels = json.load(f)
+    want = lambda name: only is None or name in only
     for name, (fn, seconds) in LOOPS.items():
-        write(SFX, name, fn(int(seconds * SR)), True, levels)
+        if want(name):
+            write(SFX, name, fn(int(seconds * SR)), True, levels)
     for name, fn in ONE_SHOTS.items():
-        write(SFX, name, fade_edges(fn(), 0.0005, 0.02), False, levels)
+        if want(name):
+            write(SFX, name, fade_edges(fn(), 0.0005, 0.02), False, levels)
     for name, fn in MUSIC_TRACKS.items():
-        write(MUSIC, name, fn(), True, levels)
+        if want(name):
+            write(MUSIC, name, fn(), True, levels)
     with open(LEVELS, "w") as f:
         json.dump(dict(sorted(levels.items())), f, indent=1)
         f.write("\n")
