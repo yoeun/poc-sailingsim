@@ -11,6 +11,8 @@ extends CanvasLayer
 ## is open, so the objective pill, the clock and the weather pills stay on top; the chart keeps
 ## the top TOP_PX clear for them. Both clocks keep running and the boat keeps its last controls
 ## or auto-sail: CHART turns boat input off (InputRouter).
+## Ticket 55: during a passage the chart is the passage screen (`locked`: A and Y do nothing;
+## zoom, pan, B / View still work); Passage fills chips_row and keeps the boat in view.
 
 signal opened
 signal closed
@@ -41,6 +43,7 @@ const BAND := Color(0.063, 0.125, 0.173, 0.85)  # the top strip behind the HUD p
 const KN: float = 0.514444
 
 var is_open: bool = false
+var locked: bool = false  # ticket 55: a passage runs; A (select) and Y (tools) are ignored
 var cursor_world: Vector2 = Vector2.ZERO
 var hovered: Dictionary = {}  # the snapped ChartData symbol, {} for a free point
 var physics: BoatPhysics
@@ -95,10 +98,10 @@ func _on_command(name: StringName) -> void:
 		&"chart_close":
 			close()
 		&"chart_select":
-			if is_open:
+			if is_open and not locked:
 				select()
 		&"chart_tools":
-			if is_open:
+			if is_open and not locked:
 				wind_lines.enabled = not wind_lines.enabled
 				current_arrows.enabled = wind_lines.enabled
 
@@ -197,6 +200,13 @@ func zoom_at(q: Vector2, factor: float) -> void:
 	var w: Vector2 = chart.view_to_world(q)
 	chart.m_per_px = clampf(chart.m_per_px * factor, MIN_M_PER_PX, region_fit_m_per_px())
 	chart.center = w - (q - chart.size * 0.5) * chart.m_per_px
+	_clamp_center()
+	cursor_world = chart.view_to_world(_cursor_px)
+
+
+## Centres the view on world point p (kept inside the region).
+func center_on(p: Vector2) -> void:
+	chart.center = p
 	_clamp_center()
 	cursor_world = chart.view_to_world(_cursor_px)
 
@@ -379,7 +389,8 @@ func _on_gui_input(event: InputEvent) -> void:
 	match mb.button_index:
 		MOUSE_BUTTON_LEFT:
 			set_cursor_px(mb.position)
-			select()
+			if not locked:
+				select()
 		MOUSE_BUTTON_WHEEL_UP:
 			zoom_at(mb.position, 1.0 / WHEEL_STEP)
 		MOUSE_BUTTON_WHEEL_DOWN:

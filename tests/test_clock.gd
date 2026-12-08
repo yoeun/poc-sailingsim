@@ -52,11 +52,13 @@ func test_paused_stops_both_clocks() -> void:
 	assert_eq(Clock.game_time, 0.0)
 
 
-func test_passage_factor() -> void:
+## Ticket 55: advance no longer multiplies by passage_factor; World.sim_step repeats its inner
+## step instead (tests/test_passage.gd checks ×16 through the World).
+func test_passage_factor_not_in_advance() -> void:
 	Clock.passage_factor = 16
 	_run_seconds(1)
-	assert_almost_eq(Clock.sim_time, 16.0, 1e-6)
-	assert_almost_eq(Clock.game_time, 192.0, 1e-4)
+	assert_almost_eq(Clock.sim_time, 1.0, 1e-6)
+	assert_almost_eq(Clock.game_time, 12.0, 1e-4)
 
 
 func test_day_and_time_of_day() -> void:

@@ -75,11 +75,12 @@ static func format_distance(m: float) -> String:
 	return TranslationServer.translate("NAV_NM") % ("%.1f" % (m / NM_M))
 
 
-## Whole real minutes for an ETA (ceil), -1 for none.
+## Whole real minutes for an ETA (ceil), -1 for none. eta_real is sim seconds; during a passage
+## (ticket 55) a real minute holds Clock.passage_factor of them.
 static func eta_minutes(eta_real: float) -> int:
 	if is_inf(eta_real) or is_nan(eta_real):
 		return -1
-	return ceili(eta_real / 60.0)
+	return ceili(eta_real / 60.0 / float(maxi(1, Clock.passage_factor)))
 
 
 ## The name a destination is shown with: docks by their island ("Palm Cay"; with_dock adds

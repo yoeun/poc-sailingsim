@@ -9,6 +9,8 @@ var config: TimeConfig
 var sim_time: float = 0.0
 var game_time: float = 0.0
 var day_rate: float = 12.0
+## Passage mode (ticket 55): World.sim_step runs its inner step this many times a frame; advance
+## itself never multiplies by it.
 var passage_factor: int = 1
 var paused: bool = false
 ## True once a caller chose the time (set_start: scenarios, the main menu (51), lessons (57);
@@ -36,13 +38,13 @@ func set_mode(mode: StringName) -> void:
 		day_rate = config.cruise_day_rate
 
 
-func advance(real_dt: float) -> void:
+## One simulation step of dt sim seconds (World's inner step; passage mode repeats the step).
+func advance(dt: float) -> void:
 	if paused:
 		return
 	var day_before: int = day()
-	var scaled: float = real_dt * float(passage_factor)
-	sim_time += scaled
-	game_time += scaled * day_rate
+	sim_time += dt
+	game_time += dt * day_rate
 	var day_after: int = day()
 	if day_after > day_before:
 		day_changed.emit(day_after)

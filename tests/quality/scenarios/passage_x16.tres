@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"passage_x16"
+course = &"script"
+script_path = "res://tests/quality/scripts/passage_x16.gd"
+requires_ticket = 55
+tickets = Array[int]([55])
+weather = &"sunny"
+wind_kn = 12.0
+wind_from_deg = 75.0
+time_of_day_h = 10.0
+rubric = Array[String](["Chart", "HUD"])
+stills = Array[Dictionary]([{"name": "passage_chart", "camera": &"chart", "at": "mid", "settle_s": 4.0}])
+judge_notes = "Ticket 55, passage mode: the tropical region, 12 kn from 075 deg, Sunny, 10:00. The boat has Palm Cay's dock (north-east) as its destination and auto-sail on; the player opened the full chart and pressed X, so the leg is fast-forwarded at x8 with the 3D view hidden. 'passage_chart' is the passage screen mid-leg: the full chart at 4 m/px around the boat (boat icon, its track behind it, the dashed purple course line toward Palm Cay, faint wind arrows), a purple factor chip reading 'x8' (15 px bold, white on purple) at the top centre just right of the objective pill (the event bar's messages show under the pill), the HUD's top strip over a dark band (compass tape, the objective pill with Palm Cay, distance and ETA in real minutes, the clock and weather pills top right), the cursor ring, the info panel bottom left and the passage chips row bottom centre (the start key's glyph and 'Passage': R on the keyboard, X on a controller; then x2 x4 x8 x16 with x8 filled purple). Score Chart on whether the boat icon and track are clear, HUD on whether the factor chip, the clock and the ETA are readable."

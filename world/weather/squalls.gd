@@ -99,7 +99,7 @@ func tick(dt: float) -> void:
 		c.center += drift * dt
 		c.age += dt
 	_cull(drift)
-	_schedule(dt * Clock.day_rate * float(Clock.passage_factor))
+	_schedule(dt * Clock.day_rate)
 	_warn()
 	_last_game_time = Clock.game_time
 
@@ -260,7 +260,7 @@ func _warn() -> void:
 func skip_check() -> String:
 	var game_s: float = clampf(Clock.game_time - _last_game_time, 0.0, MAX_SKIP_DT_S)
 	if game_s > 0.0:
-		tick(game_s / (Clock.day_rate * float(Clock.passage_factor)))
+		tick(game_s / Clock.day_rate)
 	for c in cells:
 		if edge_distance(boat_pos, c) <= config.skip_stop_m:
 			return tr("SKIP_STOP_SQUALL")

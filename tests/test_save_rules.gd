@@ -6,11 +6,6 @@ extends GutTest
 const WORLD_SCENE: String = "res://world/world.tscn"
 const PALM: StringName = &"palm_cay_dock"
 
-
-class FakePassage:
-	var active: bool = true
-
-
 var _world: Node
 var _boat: PlayerBoat
 var _mode: StringName
@@ -56,8 +51,10 @@ func test_refused_in_a_lesson() -> void:
 
 
 func test_refused_during_a_passage() -> void:
-	_world.set("passage", FakePassage.new())
+	var p: Passage = _world.get("passage")  # ticket 55: the World's own Passage
+	p.active = true
 	assert_eq(SaveRules.can_save(_world), "Not during a passage")
+	p.active = false
 
 
 func test_refused_while_docking_allowed_docked() -> void:

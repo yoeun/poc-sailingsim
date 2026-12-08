@@ -143,7 +143,7 @@ func clear() -> void:
 func step(dt: float) -> void:
 	var t0: int = Time.get_ticks_usec()  # timing for the F3 overlay and the quality loop only
 	time += dt
-	_minute_acc += dt * Clock.day_rate * float(Clock.passage_factor)
+	_minute_acc += dt * Clock.day_rate
 	if _minute_acc >= GAME_MINUTE_S:
 		_minute_acc = fmod(_minute_acc, GAME_MINUTE_S)  # at most one roll per step (skip time)
 		_roll_spawns()

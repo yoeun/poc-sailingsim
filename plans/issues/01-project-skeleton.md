@@ -67,7 +67,7 @@ func to_dict() -> Dictionary                     # {"sim_time": float, "game_tim
 func from_dict(d: Dictionary) -> void
 ```
 
-`advance(real_dt)`: `sim_time += real_dt * passage_factor`; `game_time += real_dt * passage_factor * day_rate`; emits `day_changed` when `day()` increases.
+`advance(dt)`: `sim_time += dt`; `game_time += dt * day_rate`; emits `day_changed` when `day()` increases. (Ticket 55 changed this: `advance` no longer multiplies by `passage_factor`; `World.sim_step` repeats its inner step `passage_factor` times instead.)
 
 ```gdscript
 # sim/seabed.gd
@@ -188,7 +188,7 @@ Run tools/check.sh before every merge. Never edit poc/ (old proof of concept, re
 - With `config.cruise_day_rate = 24`, `set_mode(&"cruise")`, 60 s → `game_time` = 1440. Restore 12 after.
 - `set_mode(&"learn")`, 60 s → `game_time` = 60.
 - `paused = true`, 60 s → both unchanged.
-- `passage_factor = 16`, 1 s → `sim_time` 16, `game_time` 192.
+- `passage_factor = 16`, 1 s of `advance` → still `sim_time` 1, `game_time` 12 (ticket 55; the ×16 clock test is in `tests/test_passage.gd`, through `World.sim_step`).
 - `game_time = 86400 * 2 + 3600 * 18.5` → `day()` = 3, `time_of_day()` = 18.5.
 - `day_changed` is emitted exactly once when `game_time` crosses 86400.
 - `to_dict()` then `from_dict()` restores both clocks exactly.

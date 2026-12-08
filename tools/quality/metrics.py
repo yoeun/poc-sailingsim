@@ -952,6 +952,9 @@ METRICS = {
     "contract_delivered": _info_metric("contract_delivered"),
     "contract_pay_gap": _info_metric("contract_pay_gap"),
     "save_load_gap": m_save_load_gap,
+    "passage_completed": _info_metric("passage_completed"),
+    "passage_wall_s": _info_metric("passage_wall_s"),
+    "passage_end_diff": _info_metric("end_state_diff"),
     **{k: _sky_metric(k) for k in SKY_STILLS},
 }
 

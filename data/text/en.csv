@@ -592,3 +592,22 @@ LOADING_MARKS,Laying the marks and docks
 LOADING_SAVE,Restoring your voyage
 LOADING_WARMUP,Making ready
 MSG_RECONNECTED,Press {accept} to continue
+PASSAGE_NOT_HERE,Passage mode is not available here
+PASSAGE_NO_DEST,Set a destination first (A)
+PASSAGE_NO_AUTO,Turn on auto-sail first (L3)
+PASSAGE_CAST_OFF,Cast off first
+PASSAGE_RAISE_ANCHOR,Raise the anchor first
+PASSAGE_AGROUND,You're aground
+PASSAGE_TOO_ROUGH,Too rough for a passage
+PASSAGE_SHALLOW_NEAR,Too close to shallow water
+PASSAGE_CLOSE_DEST,Already close to the destination
+PASSAGE_BUSY,Wait for the crew to finish
+PASSAGE_ARRIVED,Arrived near %s
+PASSAGE_SHOAL,Shallow water ahead
+PASSAGE_SQUALL,Squall ahead
+PASSAGE_WEATHER,Weather turning rough
+PASSAGE_ALARM,Passage stopped: %s
+PASSAGE_ALARM_AGROUND,Aground
+PASSAGE_ALARM_ANCHOR,Anchor down
+PASSAGE_STOPPED,Passage stopped
+PASSAGE_FACTOR,×%d

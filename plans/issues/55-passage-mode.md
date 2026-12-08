@@ -24,7 +24,7 @@ A long leg can be fast-forwarded without ever showing sped-up water. In Cruise, 
 - `world/world.gd` (sim_step repeats its inner step `Clock.passage_factor` times; 3D hide/show)
 - `autoload/clock.gd` (remove the `× passage_factor` from `advance`; see Behaviour)
 - `ui/chart/passage_chips.gd` (the ×2–×16 chips in the chart's `chips_row`, and the factor chip top centre)
-- `tests/test_passage.gd`, `tests/sim/scenarios/passage_x16.tres`
+- `tests/test_passage.gd`, `tests/quality/scenarios/passage_x16.tres` with `tests/quality/scripts/passage_x16.gd` (quality scenarios live there; the ticket first said `tests/sim/scenarios/`)
 
 ## 4. Interfaces
 
@@ -92,7 +92,7 @@ Start: `Clock.passage_factor = factor`; hide 3D; the chart stays open and become
 - **Squall:** `Squalls.spawn_now(1200)` straight ahead → stops with `squall`.
 - **Weather:** `Weather.set_kind_now(&"stormy")` during a passage → stops with `weather`.
 - **B:** stops with `cancel`; 3D shown, chart closed.
-- **Headless ×16 passage** (spec M25): `tests/sim/scenarios/passage_x16.tres`: a 10-minute (sim) passage at ×16 through the real `Passage` path, run by `SimRunner` with rendering off: must finish in under 60 s of wall time on the Mac; print the time.
+- **Headless ×16 passage** (spec M25): `tests/quality/scenarios/passage_x16.tres`: a 10-minute (sim) passage at ×16 through the real `Passage` path, run by `SimRunner` with rendering off: must finish in under 60 s of wall time on the Mac; print the time.
 
 ## 8. Quality gates
 
@@ -104,6 +104,19 @@ Behaviour (gate 2): `tools/quality.sh passage_x16` reports wall time < 60 s and 
 
 ## 10. Done when
 
-- [ ] Tests and the quality gate pass; all earlier tests still pass with the `sim_step` loop.
-- [ ] In the game: set Palm Cay as destination, X at ×16: the 3D view hides, the boat crosses the chart in under two real minutes, and it stops near Palm Cay in normal time with "Arrived near Palm Cay".
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#55 Passage mode".
+- [x] Tests and the quality gate pass; all earlier tests still pass with the `sim_step` loop.
+- [x] In the game: set Palm Cay as destination, X at ×16: the 3D view hides, the boat crosses the chart in under two real minutes, and it stops near Palm Cay in normal time with "Arrived near Palm Cay".
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#55 Passage mode".
+
+## Notes (built)
+
+- **Loop.** `World.sim_step(dt)` runs `_inner_step(dt)` `Clock.passage_factor` times and calls `Passage.check_step()` after each while a passage runs; a stop ends that frame's loop. `Clock.advance(dt)` no longer multiplies by the factor (tickets 01 and 17 updated). Squalls' spawn timer and MarineLife's spawn minute also multiplied by `passage_factor`; both dropped it (the loop already repeats them).
+- **Exactness.** ×16 and ×1 end bit-identical (test and quality gate: difference 0). Two Worlds in one process only match when the test resets the static sea state (`Waves.sea_scale`, `sea_dir`, `phase_anchor`) first, as `QualityScript.set_wind` does: a later test comparing two Worlds must do the same.
+- **Shoal rule clarification.** The 300 m corridor ahead stops at the arrival circle (it samples at most `distance to destination − 370 m` ahead): every harbour is shallow inside 370 m, and the passage ends there anyway, so "Arrived near Palm Cay" can happen. The corridor is sampled again once the boat moved 1 m or the course turned (cheap per inner step).
+- **Alarms** that stop the passage: GROUNDED ("Passage stopped: Aground"), the anchor not UP ("Anchor down") or dragging ("Dragging!"), the shallow alarms of 20 (their own text). Ticket 36 adds its collision warning in `Passage._alarm_text()`.
+- **Start refusals** also count HOIST and anchor DROPPING/RAISING as "Wait for the crew to finish".
+- **Passage screen.** `FullChart.locked` ignores A (select) and Y (tools) while active; zoom, pan, B/View and the D-pad factor keys work. `PassageChips` (ui/chart/passage_chips.gd): the row bottom centre (the X glyph, "Passage", ×2 ×4 ×8 ×16) and the factor chip top centre, just right of the HUD's objective pill (under it sits the event bar, whose messages hid the chip in the first still). The objective pill's and the chart's ETA in real minutes divide by `passage_factor` (`NavUtil.eta_minutes`).
+- **3D off:** `get_viewport().disable_3d`, `BoatPhysics.visuals = false`, `Birds.set_forced_hidden(true)`; `World.audio.set_passage`. Debug builds print the average `sim_step` ms per frame when a passage stops (ticket 32 can read it).
+- **Quality:** `passage_x16` picks a start 3 km from Palm Cay's dock where a passage may start (first bearing in its list that passes), runs 10 sim minutes at ×16 (about 14 s wall headless on the Mac), then rebuilds and sails the same start at ×1 for the same steps; targets `passage_completed`, `passage_wall_s` (< 60 s), `passage_end_diff` (≤ 1e-6). The render run uses ×8 for the `passage_chart` still.
+- **For later tickets:** 85 (auto-sail after cast off): a passage cannot start within 300 m of water under 10 m, so it never starts in a harbour. 32: `--bench-passage` can call `Passage.start()` and read the debug print or `World.sim_step_usec`. 36: rails for AI boats beyond 2 km check `World.passage.active`.
+- **Quality result:** `tools/quality.sh passage_x16` passed (targets 3/3, images 2/2, judge Chart 4, HUD 4; about 14 s wall at ×16, end state difference 0). There is no stored baseline for `passage_x16` yet: Yoeun may run `tools/quality.sh passage_x16 --accept` to keep this one. `test_save_rules` now flags the World's real Passage (World.passage is typed `Passage`).

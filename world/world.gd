@@ -16,7 +16,7 @@ extends Node3D
 ## setup and first-time hints (ticket 51: Game.new_game_options, Hints; the main menu's
 ## background runs a World in attract mode) and the save slots, autosave and staged loading
 ## (ticket 53: SaveItems in the pause menu, Autosave, build_steps for WorldLoader's loading
-## screen).
+## screen) and passage mode (ticket 55: Passage; sim_step repeats its inner step).
 
 const KN: float = 0.514444
 const START_WIND_FROM_DEG: float = 75.0  # open water (no region): trade wind from 075°
@@ -81,8 +81,8 @@ var tow: Tow  # ticket 56: tow offers, the tow, the hurricane rescue
 var docking: DockingSequence  # ticket 23: docking, the docked state, moorings
 var trade_screen: TradeScreen  # ticket 23: opens when docked
 var economy: Economy  # ticket 24: money, hold, markets, contracts; also Economy.main
-## Ticket 55 sets its Passage here (SaveRules reads `active`); null = no passage mode.
-var passage: Object = null
+## Ticket 55: passage mode (SaveRules reads `active`); null in the attract scene.
+var passage: Passage = null
 var save_items: SaveItems  # ticket 53: pause menu Save / Load (the slot screen)
 var autosave: Autosave  # ticket 53: null in the attract scene and in Learn
 ## Ticket 53: WorldLoader sets this before adding the World: _ready only reads the game to load
@@ -281,6 +281,8 @@ func _build_systems() -> void:
 	_add_tow()
 	_add_economy()
 	_add_audio()
+	if not attract:
+		_add_passage()
 	if not FpsCounter.clean_render and not attract:
 		_add_fps_counter()
 	if Game.debug_build and not attract:
@@ -391,17 +393,31 @@ func _finish_region() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var t0: int = Time.get_ticks_usec()  # timing for the F3 overlay only
+	var t0: int = Time.get_ticks_usec()  # timing for the F3 overlay and the passage print only
 	sim_step(minf(delta, MAX_DELTA))
 	sim_step_usec = Time.get_ticks_usec() - t0
 	physics_ticks += 1
+	if passage != null:
+		passage.frame_done(sim_step_usec)
 
 
 ## One simulation tick (1/60 s in play). The only place the simulation advances, so a headless
-## run (tests/helpers/sim_runner.gd) is the same simulation as play.
+## run (tests/helpers/sim_runner.gd) is the same simulation as play. Passage mode (ticket 55)
+## runs the inner step Clock.passage_factor times: the same simulation, more of it per frame;
+## its stop rules are checked after each inner step, and a stop ends the frame's loop.
 func sim_step(dt: float) -> void:
-	if Clock.paused:
-		return
+	for i: int in maxi(1, Clock.passage_factor):
+		if Clock.paused:
+			return
+		_inner_step(dt)
+		if passage != null and passage.active:
+			passage.check_step()
+			if not passage.active:
+				return
+
+
+## The ×1 step: clock, weather, wind, waves, the boat and every system after it.
+func _inner_step(dt: float) -> void:
 	Clock.advance(dt)
 	economy.tick()
 	celestial.update(Clock.game_time)
@@ -779,6 +795,25 @@ func _add_audio() -> void:
 	audio.pause_menu = _pause_menu
 	audio.surf_source = surf_point  # ticket 66: the reef surf of the atolls
 	add_child(audio)
+
+
+## Ticket 55: passage mode, driven from the full chart (X).
+func _add_passage() -> void:
+	passage = Passage.new()
+	passage.name = "Passage"
+	passage.physics = _boat.physics
+	passage.autopilot = _boat.autopilot
+	passage.anchor = _boat.anchor
+	passage.docking = docking
+	passage.grounding = grounding
+	passage.weather = weather
+	passage.squalls = squalls
+	passage.shallow_alarm = shallow_alarm
+	passage.full_chart = full_chart
+	passage.audio = audio
+	passage.birds = _birds
+	passage.hud = _hud
+	add_child(passage)
 
 
 func _add_fps_counter() -> void:
