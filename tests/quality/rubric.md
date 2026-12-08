@@ -17,7 +17,7 @@ Knobs: WaterConfig amp_scale (0.4-1.2), wavelength_scale (0.6-1.2), wind_exponen
 
 ## Wind (3, 22)
 - (3) The sea's ripples and whitecaps and the flag agree with the wind direction and strength.
-- (22) Gusts are visible as darker cat's-paws before they hit.
+- (83) Gusts are visible as darker cat's-paws before they hit.
 
 ## Boat motion (4)
 - (4) Heel, pitch and roll look weighty, not twitchy or floaty; the boat slows visibly in a tack; no jitter on the mast tip at rest.

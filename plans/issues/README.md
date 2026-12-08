@@ -96,7 +96,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 51 | [Main menu, new game and first-time hints](51-main-menu.md) | M4 Cargo loop | 25 | todo |
 | 52 | [Settings screen](52-settings.md) | M4 Cargo loop | 50, 51 | todo |
 | 53 | [Save slots, autosave, loading screen and robustness](53-save-slots.md) | M4 Cargo loop | 25, 51 | todo |
-| 26 | [Audio](26-audio.md) | M5 Feel and wildlife | 04, 06, 07, 13 | todo |
+| 26 | [Audio](26-audio.md) | M5 Feel and wildlife | 04, 06, 07, 13 | doing |
 | 27 | [Wake and spray](27-wake-spray.md) | M5 Feel and wildlife | 04 | done |
 | 28 | [Birds](28-birds.md) | M5 Feel and wildlife | 18 | done |
 | 29 | [Fish and dolphins](29-fish-dolphins.md) | M5 Feel and wildlife | 02, 54 | todo |
