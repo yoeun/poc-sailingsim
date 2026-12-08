@@ -353,6 +353,24 @@ Open water, 10 kn, close-hauled on starboard tack (`wind_twa_deg` 45), main and 
 
 ## 10. Done when
 
-- [ ] Every test above passes; both quality stills pass.
-- [ ] T1 can be played from the main menu (debug menu on) with the gamepad alone, passed and failed.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#57 Learn framework".
+- [x] Every test above passes; both quality stills pass.
+- [x] T1 can be played from the main menu (debug menu on) with the gamepad alone, passed and failed (test_learn_screens drives it with pad events; not played by hand).
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#57 Learn framework".
+
+## Notes from the build (ticket 57)
+
+Corrections and choices made while building, for 34–42 and 58–64:
+
+- `WindowTimer` is its own file, `learn/window_timer.gd` (GDScript allows one `class_name` per file). The window slides: only the last `window_s` seconds count, and it stays done until `reset()`.
+- There is no `Events.boom_crossed`: the runner listens to `BoatPhysics.boom_crossed` and adds `main_sheet`.
+- `SkillChecker.fail_now(reason_key, args = [])` takes optional format args (`fail_args`); `step_text(i)` formats a step. `LessonRunner.reason_text()` gives the fail text; `CommonRules.args` carries the hard-touch speed.
+- `LessonData.region` defaults to `&""` (not `&"tropical"`: no code may name a region id, test_region_format), so every lesson file sets its region; `&""` means open water with no islands (T1 uses it). `LessonData.playable()` is false for a `start_berth` lesson until ticket 58 makes `LessonData.berths_supported()` return true (the course screen shows it "Coming later").
+- World setup lives in `learn/learn_setup.gd` (`LearnSetup.pending()`, `before_build`, `apply`), so `world.gd` only calls it. `World.lesson_ui = false` builds a lesson World without brief/card/results (LessonHarness).
+- Ticket 63: `LessonRunner` calls `QuizHost.ask(runner, bank, count, pass_mark, filter)` when `/root/QuizHost` exists; the host answers with `runner.on_quiz_done(correct, total)`. The menu-only stage `learn/lesson_menu_stage.tscn` is a bare 3D stage (boat model, camera) with a runner; 63 fills it.
+- Ticket 42: `LearnProgress.open_lesson(id)` does not ask "Leave this game?"; the logbook's "Practise in Learn" asks first. `learn/checkers/squall_reef_checker.gd` now calls `LearnProgress.tick_skill` directly. Tests that can tick a skill or record a pass must point `LearnProgress.path` at a test file (LessonHarness does it by itself when the path is the default).
+- Results card buttons X / Y have no input actions (adding some would clash in the remap and Steam Input tables): the card reads pad X / Y directly, keyboard R (Retry) and F (Brief; the keys with glyph SVGs); every button also takes focus and A / Enter.
+- "Yes, teach me" on the first launch now opens the Learn course screen (Keelboat) and still turns Cruise's hints on for later.
+- T1 has 2 steps, so the `learn_lesson_card` still shows 2 steps, the first ticked (the Quality gates line says "2 of 3"). Its "Tack" step completes when, within 20 s of the `tacked` event, the boat is at |TWA| ≥ 30° on the new tack with STW ≥ 2 kn.
+- Recordings `tests/recordings/T1_pass.json` and `T1_fail_speed.json` were made by `T1Pilot.record()` (tests/helpers/t1_pilot.gd), a scripted keyboard helmsman pressing the steer actions through `Input`.
+- The results card and the certificate hide the HUD (a retry reloads it); the replay camera is 70 m up but 38 m west of the boat, so the boat plays right of the centred card instead of under it (the first judge round scored 2 for a hidden boat and the Replay label over the mode chip). Learn buttons use the main menu's `MainMenuItem` style (gold focus bar).
+- Quality: `learn_lesson_card` HUD 4, `learn_results` Menus 4 (no baselines exist for them; nothing to accept). The rubric's (57) clauses only count once the README says done, so the status was set to done in the worktree before the quality run.

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"learn_results"
+course = &"script"
+script_path = "res://tests/quality/scripts/learn_results.gd"
+requires_ticket = 57
+tickets = Array[int]([57])
+wind_kn = 10.0
+weather = &"sunny"
+duration_s = 70.0
+rubric = Array[String](["Menus"])
+stills = Array[Dictionary]([{"name": "learn_results", "camera": &"scene", "at": "failed", "offset": 6.0, "settle_s": 5.0, "hud": false}])
+judge_notes = "Ticket 57, a failed Learn lesson at 1280 x 800. The player stalled head to wind in the tack of test lesson T1. Centred: the results card (menu style dark panel, 560 px): a small gold line 'T1  Test: speed and a tack', the title 'Not yet' in amber, the reason 'Lost all speed in the tack' in large type, the step list ('Sail at 3 kn or more for 20 s' with a green tick, 'Tack' with an empty box), and the buttons Retry (focused: a gold bar on its left), Brief and Lessons, each with the keyboard key it answers to (Enter, F, Esc; the render's active device is the keyboard). Behind it, not dimmed: the replay of the last 10 s seen from straight above (a camera 70 m up, north up, set west of the boat so the white sloop, about 9 m long, plays in the open sea right of the card) as she turns into the wind and stops; top left a 'Replay' label over a thin progress bar. The game HUD is hidden while the results card is up. Judge readability, the hierarchy (result, reason, steps, buttons) and that the replay reads as a top-down view behind the card."

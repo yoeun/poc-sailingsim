@@ -136,8 +136,12 @@ func test_every_item_reachable_with_dpad_and_a_activates() -> void:
 	assert_false(Game.pending_load.is_empty())
 	assert_false(Game.pending_load.has("error"))
 	var learn: Button = _menu_button(&"learn")
-	assert_true(learn.disabled, "learn is greyed until its ticket")
-	assert_ne(learn.focus_mode, Control.FOCUS_NONE, "learn still takes focus")
+	assert_false(learn.disabled, "Learn is open (ticket 57)")
+	_menu.list.focus_item(&"learn")
+	_joy(JOY_BUTTON_A)
+	assert_true(_menu.screen is CourseScreen, "A on Learn opens the course screen")
+	_joy(JOY_BUTTON_B)
+	assert_null(_menu.screen, "B closes it")
 	_menu.list.focus_item(&"settings")
 	_joy(JOY_BUTTON_A)
 	assert_true(_menu.screen is SettingsScreen, "A on Settings opens the settings (ticket 52)")
@@ -312,13 +316,14 @@ func test_first_launch_appears_once() -> void:
 	assert_null(_menu.screen, "never again")
 
 
-func test_teach_me_starts_a_cruise_game_with_hints_until_learn_exists() -> void:
+func test_teach_me_opens_learn() -> void:
 	Settings.cfg.set_value("progress", "first_launch_done", false)
 	Settings.cfg.set_value(Hints.SETTINGS_SECTION, Hints.SETTINGS_KEY, false)
 	_make_menu()
 	(_menu.screen as FirstLaunchCard).choose(true)
-	assert_eq(_scenes, [LoadingScreen.SCENE_PATH] as Array[String])
-	assert_eq(Game.new_game_options.get("message"), "MSG_LESSONS_SOON")
+	assert_true(_menu.screen is CourseScreen, "the Learn course screen")
+	assert_eq((_menu.screen as CourseScreen).course, &"keelboat")
+	assert_eq(_scenes, [] as Array[String])
 	assert_true(Hints.enabled(), "hints on")
 	assert_true(FirstLaunchCard.done())
 

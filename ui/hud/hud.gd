@@ -51,6 +51,8 @@ var show_compass: bool = true
 var show_events: bool = true
 var trim_bands_on: bool = true
 var chart_open: bool = false  # the full chart is open (ticket 21): only the top strip shows
+## Ticket 57: "K3 Getting out of irons" in a Learn lesson (the mode chip shows it); "" otherwise.
+var lesson_text: String = ""
 
 var speed_box: SpeedBox
 var heel_box: HeelBox

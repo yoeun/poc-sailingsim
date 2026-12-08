@@ -20,3 +20,10 @@ signal payment(amount: float)  # money received (ticket 24 emits it); the coin s
 ## Money taken (ticket 56: tows); the economy (ticket 24) takes it and handles debt.
 signal charge(amount: float, reason: StringName)
 signal towed(dock_id: StringName, cost: float, free: bool)  # ticket 56
+## Ticket 57 (Learn): crew calls (ticket 59 emits), sound signals (62), contact with an AI boat
+## (36), and a lesson's start and end.
+signal crew_command(id: StringName)
+signal sound_signal(kind: StringName)  # prolonged, short, five_short, one_prolonged_two_short
+signal boat_contact(other_id: StringName, speed_mps: float)
+signal lesson_started(id: StringName)
+signal lesson_finished(id: StringName, passed: bool, reason_key: String)

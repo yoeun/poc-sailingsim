@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CourseData" format=3]
+
+[ext_resource type="Script" path="res://learn/course_data.gd" id="1_course"]
+
+[resource]
+script = ExtResource("1_course")
+id = &"test"
+title_key = "COURSE_TEST"
+lesson_ids = Array[StringName]([&"T1"])
+hidden = true

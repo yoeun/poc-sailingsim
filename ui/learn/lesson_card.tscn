@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/learn/lesson_card.gd" id="1_card"]
+
+[node name="LessonCard" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 300.0
+offset_bottom = 120.0
+mouse_filter = 2
+script = ExtResource("1_card")

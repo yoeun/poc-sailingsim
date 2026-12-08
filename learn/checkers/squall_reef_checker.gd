@@ -5,10 +5,9 @@ extends RefCounted
 ## by hand, when the cell's leading edge reached the boat. Each warned cell is judged once, when
 ## the boat first gets inside it; a reef made after that does not count.
 ##
-## Ticket 57 (SkillChecker, LearnProgress) is not built yet, so this is a plain checker: tick()
-## it with the boat's state; a pass emits `ticked` and calls LearnProgress.tick_skill when that
-## autoload exists. 57/42 should make it a SkillChecker subclass (mode logbook) run by Logbook,
-## and Learn C11 runs it with its scripted 25 kn gust front.
+## A plain checker for now: tick() it with the boat's state; a pass emits `ticked` and calls
+## LearnProgress.tick_skill (ticket 57). Ticket 42 makes it a SkillChecker subclass (mode logbook)
+## run by Logbook, and Learn C11 runs it with its scripted 25 kn gust front.
 
 signal ticked(id: StringName)
 
@@ -46,8 +45,5 @@ func tick(squalls: Squalls, boat_pos: Vector2, controls: BoatControls, reef_by_h
 
 func _pass() -> void:
 	passed = true
-	var tree: SceneTree = Engine.get_main_loop() as SceneTree
-	var lp: Node = tree.root.get_node_or_null(^"LearnProgress") if tree != null else null
-	if lp != null and lp.has_method(&"tick_skill"):
-		lp.call(&"tick_skill", SKILL_ID)
+	LearnProgress.tick_skill(SKILL_ID)
 	ticked.emit(SKILL_ID)

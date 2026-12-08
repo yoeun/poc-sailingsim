@@ -137,6 +137,23 @@ func snap_visual() -> void:
 	_place(1.0)
 
 
+## Ticket 57 (a lesson's replay): puts the visual on a recorded pose; the physics is untouched
+## (the World is paused, so the pose stays until the next one).
+func show_pose(pos: Vector2, hdg: float, heel: float, boom: float, jib: float) -> void:
+	var s: PackedFloat32Array = _snapshot()
+	s[0] = pos.x
+	s[1] = pos.y
+	s[2] = hdg
+	s[3] = 0.0
+	s[4] = 0.0
+	s[5] = heel
+	s[6] = boom
+	s[8] = jib
+	_cur = s
+	_prev = s
+	_place(1.0)
+
+
 ## Settings > Gameplay "Auto mode allowed" (ticket 52): off hides the auto-sail toggle and
 ## starts Cruise with auto-sail off (docking stays automatic).
 static func auto_allowed() -> bool:

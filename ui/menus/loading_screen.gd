@@ -31,6 +31,9 @@ func _ready() -> void:
 	var opts: Dictionary = Game.new_game_options
 	var save: Dictionary = Game.pending_load
 	_region.text = region_name(save, opts)
+	var lesson: LessonData = LearnSetup.pending()  # ticket 57: a lesson shows its id and title
+	if lesson != null:
+		_region.text = "%s  %s" % [lesson.id, tr(lesson.title_key)]
 	show_progress(0.0, "")
 	if auto_start:
 		start.call_deferred(opts, save)

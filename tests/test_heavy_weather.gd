@@ -193,6 +193,11 @@ func _squall_run(reef_at_s: float) -> bool:
 	var cell: SquallCell = sq.spawn_now(2000.0)
 	var b := _stub_boat()
 	var checker := SquallReefChecker.new()
+	var old_path: String = LearnProgress.path
+	LearnProgress.path = "user://test_learn/heavy_weather_learn.json"  # never the player's file
+	DirAccess.make_dir_recursive_absolute("user://test_learn")
+	DirAccess.remove_absolute(LearnProgress.path)
+	LearnProgress.load_file()
 	var ticks: Array[StringName] = []
 	checker.ticked.connect(func(id: StringName) -> void: ticks.append(id))
 	var dt: float = 0.1
@@ -214,6 +219,9 @@ func _squall_run(reef_at_s: float) -> bool:
 	assert_true(cell.warned, "the warning was given for the cell ahead")
 	assert_gt(entered_at, 0.0, "the gust front reached the boat")
 	gut.p("front at %.0f s, reef %d at the end" % [entered_at, b.controls.reef])
+	assert_eq(LearnProgress.is_ticked(SquallReefChecker.SKILL_ID), not ticks.is_empty(), "logbook")
+	LearnProgress.path = old_path
+	LearnProgress.load_file()
 	return ticks == [SquallReefChecker.SKILL_ID]
 
 

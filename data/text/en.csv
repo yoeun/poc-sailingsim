@@ -407,7 +407,6 @@ MENU_LOAD,Load
 MENU_SETTINGS,Settings
 MENU_CREDITS,Credits
 MENU_QUIT,Quit
-MENU_COMING_SOON,Coming soon
 MENU_NO_SAVE,No saved game yet
 NEWGAME_TITLE,New cruise
 NEWGAME_REGION,Region
@@ -427,7 +426,6 @@ FIRST_LAUNCH_TEACH,"Yes, teach me"
 FIRST_LAUNCH_CRUISE,"No, let me cruise"
 CREDITS_TITLE,Credits
 UI_BACK,Back
-MSG_LESSONS_SOON,Lessons arrive soon
 PAUSE_QUIT_MAIN_CONFIRM,Quit to the main menu? Unsaved progress since your last save will be lost.
 HINT_LABEL,Hint
 HINT_CHART,Hold {view} to open the chart. Pick a destination with {engine} and the crew sails there.
@@ -628,3 +626,53 @@ PASSAGE_ALARM_AGROUND,Aground
 PASSAGE_ALARM_ANCHOR,Anchor down
 PASSAGE_STOPPED,Passage stopped
 PASSAGE_FACTOR,×%d
+LEARN_TITLE,Learn
+COURSE_KEELBOAT,Keelboat
+COURSE_COASTAL,Coastal Cruising
+COURSE_TEST,Test
+LEARN_PASSED_OF,%d of %d lessons passed
+LEARN_CERT_EARNED,Certificate earned %s
+LEARN_COMING_LATER,Coming later
+LEARN_BEST,Best %s
+LEARN_FOOTER,The courses follow the published ASA 101 and ASA 103 standards. Not affiliated with or endorsed by the American Sailing Association.
+LEARN_BRIEF_TODO,What you need to do
+LEARN_BRIEF_BUTTONS,Buttons you'll use
+LEARN_TIME_LIMIT,Time limit %s
+LEARN_NO_TIME_LIMIT,No time limit
+LEARN_START,Start
+LEARN_BACK,Back
+LEARN_CLOSE,Close
+LEARN_PASSED,Passed
+LEARN_NOT_YET,Not yet
+LEARN_TIME_BEST,Time %s · Best %s
+LEARN_NEXT,Next lesson
+LEARN_RETRY,Retry
+LEARN_BRIEF,Brief
+LEARN_LESSONS,Lessons
+LEARN_REPLAY,Replay
+LEARN_CONTINUE,Continue
+LEARN_COURSE_COMPLETE,Course complete
+LEARN_MONTHS,"Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec"
+LEARN_RETRY_CONFIRM,Restart this lesson?
+LEARN_QUIT_CONFIRM,Leave this lesson?
+LEARN_PROGRESS_RESET,Learn progress could not be read; starting fresh
+LEARN_FAIL_HARD_TOUCH,Hard touch at %.1f m/s: come in slower
+LEARN_FAIL_GROUNDED,You ran aground
+LEARN_FAIL_COLLISION,You hit another boat
+LEARN_FAIL_CRASH_JIBE,Crash jibe: sheet the main in before the boom crosses
+LEARN_FAIL_KNOCKDOWN,Knocked down: ease the sheets or reef earlier
+LEARN_FAIL_TIME,Out of time
+LEARN_FAIL_IRONS,Stuck in irons for 15 s
+LEARN_FAIL_NO_QUIZ,This lesson needs the quiz system
+LEARN_HINT_IRONS,In irons: back the jib to get out
+LEARN_RECORD_ON,Recording input (F7 to stop)
+LEARN_RECORD_OFF,Recording stopped
+LEARN_RECORD_SAVED,Recording saved: %s
+LESSON_T1_TITLE,Test: speed and a tack
+LESSON_T1_BRIEF_1,"A short test of the lesson system. You are close-hauled on starboard tack in 10 knots of wind, main and jib up."
+LESSON_T1_BRIEF_2,"Keep the boat moving, then tack onto port and get her sailing again."
+LESSON_T1_CONTROLS_1,{steer_left} {steer_right} Steer
+LESSON_T1_CONTROLS_2,{main_trim} Trim the main   {jib_trim} Trim the jib
+LESSON_T1_STEP_SPEED,Sail at %.0f kn or more for %.0f s
+LESSON_T1_STEP_TACK,Tack
+LESSON_T1_FAIL_SPEED,Lost all speed in the tack

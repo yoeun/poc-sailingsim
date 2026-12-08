@@ -10,6 +10,8 @@ extends Control
 ## Ticket 53: Continue loads the newest slot (SaveSlots.newest), Load opens the slot screen; both
 ## and a new game go through the loading screen. The attract scene is rendered once into
 ## LoadingScreen.BG_PATH for the loading screen's background.
+## Ticket 57: Learn opens the course screen (also after a lesson's Lessons / Quit lesson, through
+## LearnProgress.return_course, and from the first launch's "Yes, teach me").
 
 const WORLD_SCENE := "res://world/world.tscn"
 const NEW_GAME_SCENE := preload("res://ui/menus/new_game.tscn")
@@ -17,6 +19,7 @@ const FIRST_LAUNCH_SCENE := preload("res://ui/menus/first_launch.tscn")
 const CREDITS_SCENE := preload("res://ui/menus/credits.tscn")
 const SETTINGS_SCENE := preload("res://ui/menus/settings_screen.tscn")
 const SAVE_LOAD_SCENE := preload("res://ui/menus/save_load_screen.tscn")  # ticket 53
+const COURSE_SCENE := preload("res://ui/learn/course_screen.tscn")  # ticket 57
 const BG_CAPTURE_S: float = 6.0  # the attract scene has settled (ticket 53)
 const VERSION_PATH := "res://data/version.txt"
 const HINT_GLYPH_PX: int = 28
@@ -72,9 +75,16 @@ func _ready() -> void:
 	if background_enabled and capture_loading_bg and SaveSlots.can_render():
 		if not FileAccess.file_exists(LoadingScreen.BG_PATH):
 			get_tree().create_timer(BG_CAPTURE_S).timeout.connect(_capture_loading_bg)
+	var warn: String = LearnProgress.take_warning()
+	if warn != "":
+		_message.text = tr(warn)
 	if not FirstLaunchCard.done():
 		FirstLaunchCard.pick_deck_preset(FirstLaunchCard.is_deck())
 		open_first_launch()
+	elif LearnProgress.return_course != &"":
+		var c: StringName = LearnProgress.return_course
+		LearnProgress.return_course = &""
+		open_learn(c)
 	else:
 		focus_default.call_deferred()
 
@@ -99,7 +109,7 @@ func build() -> void:
 	if has_save:
 		list.add_button(&"continue", tr("MENU_CONTINUE"), continue_game, err == "", _err_text(err))
 	list.add_button(&"cruise", tr("MENU_CRUISE"), open_new_game)
-	list.add_button(&"learn", tr("MENU_LEARN"), Callable(), false, tr("MENU_COMING_SOON"))
+	list.add_button(&"learn", tr("MENU_LEARN"), open_learn)
 	var load_reason: String = "" if has_save else tr("MENU_NO_SAVE")
 	list.add_button(&"load", tr("MENU_LOAD"), open_load, has_save, load_reason)
 	list.add_button(&"settings", tr("MENU_SETTINGS"), open_settings)
@@ -186,6 +196,14 @@ func open_credits() -> void:
 	_open_screen(c, &"credits")
 
 
+## Ticket 57: the Learn course screen (course: the tab to show, default Keelboat).
+func open_learn(course: StringName = &"keelboat") -> void:
+	var c := COURSE_SCENE.instantiate() as CourseScreen
+	c.course = course
+	c.back_requested.connect(close_screen)
+	_open_screen(c, &"learn")
+
+
 ## Ticket 52: the settings screen over the menu scene.
 func open_settings() -> void:
 	var s := SETTINGS_SCENE.instantiate() as SettingsScreen
@@ -224,21 +242,15 @@ func close_screen() -> void:
 	list.focus_item(_return_focus)
 
 
-## "Yes, teach me": until ticket 57 a Cruise game with hints on and "Lessons arrive soon";
-## "No, let me cruise": the New game screen.
+## "Yes, teach me": the Learn course screen (Keelboat), with Cruise's first-time hints on for
+## later; "No, let me cruise": the New game screen.
 func _on_first_launch(teach: bool) -> void:
 	close_screen()
 	if not teach:
 		open_new_game()
 		return
 	Settings.set_value(Hints.SETTINGS_SECTION, Hints.SETTINGS_KEY, true)
-	var opts: Dictionary = {
-		"start_hour": Clock.config.start_time_game_h,
-		"seed_text": str(int(Time.get_unix_time_from_system())),
-		"region": RegionIndex.default_id(),
-		"message": "MSG_LESSONS_SOON",
-	}
-	start_game(opts)
+	open_learn(&"keelboat")
 
 
 func _open_screen(c: Control, return_to: StringName) -> void:
@@ -260,7 +272,9 @@ func _set_menu_shown(on: bool) -> void:
 	_items.visible = on or card
 	_tagline.visible = on or card
 	_message.visible = on
-	_title.visible = on or not (screen is SettingsScreen or screen is SaveLoadScreen)  # under the panel
+	_title.visible = (
+		on or not (screen is SettingsScreen or screen is SaveLoadScreen or screen is CourseScreen)
+	)
 	if list != null:
 		for c: Control in list.items():
 			c.focus_mode = Control.FOCUS_ALL if on else Control.FOCUS_NONE

@@ -56,7 +56,8 @@ Knobs: FirstPersonRig.HELM_X (eye offset to windward, line of sight past the mas
 - (-) Reads like a real nautical chart: clean, continuous contour lines, readable soundings, land, reefs and depth bands clearly told apart, no clutter, island names legible.
 - (22) Where wind lines are drawn over an island, the arrows visibly shorten and swirl in its lee (downwind of it) and stay long and parallel in open water.
 
-## HUD (20, 23)
+## HUD (20, 23, 57)
+- (57) Learn lesson card stills (only those): the card top left under the mode chip is readable at a glance (lesson id and title, the timer, the checklist with a green tick for a done step and an empty box for the active one, later steps greyed), sits in the HUD's style, and does not cover the boat's bow or the jib and its telltales in the first-person view.
 - (23) When the docking banner or the trade modal is in view: the banner sits top centre under the compass where the objective pill goes, with readable button chips; the trade modal (760 px) is centred and clears both HUD columns.
 - (-) The round depth chart sits at the bottom of the left column like the reference HUD: round, with a thin dark ring, a red N badge on the rim at north, the boat icon in the middle, and a legible depth number inside the bottom of the circle.
 
@@ -77,7 +78,8 @@ Knobs: data/marks_config.tres (min_px, energy, buoy_glow_m, lighthouse_glow_m, r
 - (44) A northern region's sky and light read cooler and greyer than the tropics (a paler, greyer blue, grey haze toward the horizon), while a clear day still looks like a clear day.
 Knobs: RegionData.sky_palette "grey" (0.2-0.45), water_palette colours.
 
-## Menus (51, 52, 53)
+## Menus (51, 52, 53, 57)
+- (57) Learn results stills (only those): the result ('Passed' green or 'Not yet' amber), the reason, the step ticks and the buttons with their glyphs are legible with a clear hierarchy; the card is centred and nothing is clipped; behind it the replay reads as a top-down view of the boat. The left-column composition clause below is for the main menu, not this card.
 - (-) Readable at 1280 x 800: the title, every item and every line of text are legible over the moving scene; the focused item is clearly marked (a gold bar on its left); greyed items read as unavailable; the composition is calm (the menu on the left, the scene open on the right, nothing crowded or overlapping); the background looks like the game at its best (warm low light, the boat under sail near an island).
 - (52) Settings screen stills (only those): the tabs, row names, values, glyphs and the hint line are legible; the open tab and the focused row (gold bar, description under it) are clearly marked; at 150% text nothing is clipped, cut off or overlapping (the panel scrolls for rows below it). The left-column composition clause above is for the main menu, not this panel.
 - (53) Save slot and loading screen stills (only those): slot rows legible with their thumbnail, day and time, money, place and date; empty and greyed slots read as such; the loading screen's region name, tip, bar and step label legible over the darkened scene.

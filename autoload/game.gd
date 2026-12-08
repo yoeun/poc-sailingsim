@@ -23,6 +23,9 @@ var pending_load: Dictionary = {}
 ## (a RegionIndex id),
 ## "message": String (optional tr key shown once the game starts) }.
 var new_game_options: Dictionary = {}
+## Ticket 57: the Learn lesson the next World sets up (Game.mode &"learn"; LearnProgress.open_lesson
+## sets it, a Retry keeps it). World reads it in Learn mode only.
+var pending_lesson: StringName = &""
 ## True until the first Cruise game has been started once (Settings progress/first_cruise_done).
 var first_cruise: bool:
 	get:

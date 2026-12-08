@@ -17,7 +17,10 @@ extends Node3D
 ## setup and first-time hints (ticket 51: Game.new_game_options, Hints; the main menu's
 ## background runs a World in attract mode) and the save slots, autosave and staged loading
 ## (ticket 53: SaveItems in the pause menu, Autosave, build_steps for WorldLoader's loading
-## screen) and passage mode (ticket 55: Passage; sim_step repeats its inner step).
+## screen) and passage mode (ticket 55: Passage; sim_step repeats its inner step) and Learn
+## (ticket 57: in Learn mode with Game.pending_lesson, LearnSetup sets the lesson's start state
+## and adds a LessonRunner, ticked at the end of every step; InputRouter.sim_tick first, for
+## input recordings and their playback).
 
 const KN: float = 0.514444
 const START_WIND_FROM_DEG: float = 75.0  # open water (no region): trade wind from 075°
@@ -92,6 +95,10 @@ var autosave: Autosave  # ticket 53: null in the attract scene and in Learn
 var staged: bool = false
 var graphics: GraphicsApplier  # ticket 52: graphics and display settings, applied live
 var hints: Hints  # ticket 51: first-time hints (a game start in Cruise only); null otherwise
+var lesson: LessonData  # ticket 57: the Learn lesson this World runs, or null
+var lesson_runner: LessonRunner  # ticket 57: null outside a lesson
+## Ticket 57: LessonHarness builds a lesson World without its brief, cards and results.
+var lesson_ui: bool = true
 var _alarm_ticks: int = 0
 
 var _skip_start_kind: WeatherKind
@@ -154,10 +161,13 @@ func _ready() -> void:
 	_load_d = Game.pending_load
 	Game.pending_load = {}
 	_new_game = {}
-	if _load_d.is_empty() and is_new_game():
+	lesson = LearnSetup.pending() if _load_d.is_empty() and not attract else null
+	if _load_d.is_empty() and is_new_game() and lesson == null:
 		_new_game = Game.new_game_options
 	Game.new_game_options = {}
-	if not _load_d.is_empty():  # ticket 25: the save's region, seed and mode, then a new game
+	if lesson != null:  # ticket 57: the lesson's clock, seed and region
+		region_path = LearnSetup.before_build(lesson)
+	elif not _load_d.is_empty():  # ticket 25: the save's region, seed and mode, then a new game
 		region_path = SaveGame.region_path(_load_d)
 		Game.set_seed(str(_load_d.get("seed_text", Game.seed_text)))
 		Game.mode = StringName(str(_load_d.get("game_mode", "cruise")))
@@ -301,6 +311,8 @@ func _apply_start() -> void:
 	if not attract and Game.mode == &"cruise" and _launched_as_game():
 		_add_hints()
 	_load_d = {}
+	if lesson != null:
+		lesson_runner = LearnSetup.apply(self, lesson, lesson_ui)
 
 
 func _exit_tree() -> void:
@@ -420,6 +432,7 @@ func sim_step(dt: float) -> void:
 
 ## The ×1 step: clock, weather, wind, waves, the boat and every system after it.
 func _inner_step(dt: float) -> void:
+	InputRouter.sim_tick()  # ticket 57: input playback and recording
 	Clock.advance(dt)
 	economy.tick()
 	celestial.update(Clock.game_time)
@@ -454,6 +467,8 @@ func _inner_step(dt: float) -> void:
 			and (docking.state != DockingSequence.State.MOORED)
 		)
 		shallow_alarm.tick(_boat.physics)
+	if lesson_runner != null:
+		lesson_runner.tick(dt)
 
 
 ## A tow placed the boat at a berth: the contact episode it was in is over.

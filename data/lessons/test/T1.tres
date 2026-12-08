@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="LessonData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://learn/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://learn/checkers/test_t1_checker.gd" id="2_checker"]
+
+[resource]
+script = ExtResource("1_lesson")
+id = &"T1"
+course = &"test"
+order = 1
+title_key = "LESSON_T1_TITLE"
+brief_keys = Array[String](["LESSON_T1_BRIEF_1", "LESSON_T1_BRIEF_2"])
+controls_keys = Array[String](["LESSON_T1_CONTROLS_1", "LESSON_T1_CONTROLS_2"])
+checker = ExtResource("2_checker")
+checker_params = {"after_kn": 2.0, "hold_s": 20.0, "speed_kn": 3.0, "within_s": 20.0}
+limit_s = 180.0
+seed = "lesson-T1"
+region = &""
+start_pos = Vector2(0, 0)
+start_heading_deg = 0.0
+start_stw_kn = 4.0
+wind_kn = 10.0
+wind_twa_deg = 45.0
+gustiness = 0.3
+main_sheet = 0.15
+jib_sheet = 0.2

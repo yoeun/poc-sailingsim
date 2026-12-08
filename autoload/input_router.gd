@@ -112,6 +112,16 @@ const LOST_SCENE := preload("res://ui/controller_lost.tscn")
 
 ## Ticket 52: every hold is done by a double tap instead (Settings accessibility/hold_to_toggle).
 var hold_to_toggle: bool = false
+## Ticket 57 (lesson tests): when set, every getter returns the recording's value for the current
+## sim tick, its commands are emitted on their tick (playback_tick) and live devices are ignored.
+var playback: InputRecording = null:
+	set(v):
+		playback = v
+		if v != null:
+			v.start_playback()
+## Ticket 57 (F7 in Learn): when set, record_tick(self) runs every sim tick (sim_tick).
+var recorder: InputRecording = null:
+	set = _set_recorder
 var _active: Dictionary = {}  # Context -> true
 var _context: Context = Context.SAILING
 var _pressed: Dictionary = {}  # action -> { t: float, r: Dictionary (route), fired: bool }
@@ -149,6 +159,36 @@ func _ready() -> void:
 func _on_settings_changed(section: String, _key: String, _value: Variant) -> void:
 	if section == "accessibility":
 		hold_to_toggle = bool(Settings.get_or_default("accessibility", "hold_to_toggle"))
+
+
+func _set_recorder(r: InputRecording) -> void:
+	if recorder != null:
+		if command.is_connected(recorder.on_command):
+			command.disconnect(recorder.on_command)
+		if hold_progress.is_connected(recorder.on_hold_progress):
+			hold_progress.disconnect(recorder.on_hold_progress)
+	recorder = r
+	if r != null:
+		command.connect(r.on_command)
+		hold_progress.connect(r.on_hold_progress)
+
+
+## World.sim_step, first thing each tick: the playback's frame, then the recorder's.
+func sim_tick() -> void:
+	playback_tick()
+	if recorder != null:
+		recorder.record_tick(self)
+
+
+## Emits this tick's recorded hold progress and commands (playback only).
+func playback_tick() -> void:
+	if playback == null:
+		return
+	var out: Dictionary = playback.playback_step()
+	for p: Array in out["p"]:
+		hold_progress.emit(StringName(str(p[0])), float(p[1]))
+	for c: Variant in out["c"]:
+		command.emit(StringName(str(c)))
 
 
 ## Clears all contexts and button state (tests, new game).
@@ -197,34 +237,50 @@ static func boat_input_active_in(ctx: Context) -> bool:
 
 
 func steer() -> float:
+	if playback != null:
+		return float(playback.value(&"steer"))
 	return Input.get_axis(&"steer_left", &"steer_right")
 
 
 func steer_is_keyboard() -> bool:
+	if playback != null:
+		return bool(playback.value(&"steer_is_keyboard"))
 	return _last_device == Glyphs.DEVICE_KEYBOARD
 
 
 func main_trim() -> float:
+	if playback != null:
+		return float(playback.value(&"main_trim"))
 	return Input.get_action_strength(&"main_trim")
 
 
 func main_ease() -> float:
+	if playback != null:
+		return float(playback.value(&"main_ease"))
 	return 1.0 if Input.is_action_pressed(&"main_ease") else 0.0
 
 
 func jib_trim() -> float:
+	if playback != null:
+		return float(playback.value(&"jib_trim"))
 	return Input.get_action_strength(&"jib_trim")
 
 
 func jib_ease() -> float:
+	if playback != null:
+		return float(playback.value(&"jib_ease"))
 	return 1.0 if Input.is_action_pressed(&"jib_ease") else 0.0
 
 
 func held_time(action: StringName) -> float:
+	if playback != null:
+		return playback.held(action)
 	return float(_held.get(action, 0.0))
 
 
 func look_stick() -> Vector2:
+	if playback != null:
+		return playback.value(&"look_stick") as Vector2
 	if _context == Context.MENUS:
 		return Vector2.ZERO
 	return Input.get_vector(
@@ -293,6 +349,8 @@ func _input(event: InputEvent) -> void:
 			_hide_lost()
 		get_viewport().set_input_as_handled()
 		return
+	if playback != null:
+		return  # a playback ignores live devices
 	for action: StringName in BUTTONS:
 		if event.is_action_pressed(action):
 			_press(action)

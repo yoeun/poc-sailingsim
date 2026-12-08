@@ -1,0 +1,63 @@
+class_name LessonData
+extends Resource
+## One Learn lesson (ticket 57): its brief, its checker and the start state of the World. Lesson
+## files are data/lessons/<course>/<id>.tres; ticket 64 writes the real ones, T1 (course test)
+## is the framework's own test lesson.
+
+@export var id: StringName  # &"K1".. &"K9", &"C1".. &"C15", &"T1"
+@export var course: StringName  # &"keelboat", &"coastal", &"test"
+@export var order: int  # position in its course list
+@export var title_key: String  # tr key, e.g. "LESSON_K3_TITLE"
+@export var brief_keys: Array[String] = []  # 2-4 paragraphs, tr keys
+@export var controls_keys: Array[String] = []  # "Buttons you'll use" lines, tr keys ({action})
+@export var checker: Script  # extends SkillChecker
+@export var checker_params: Dictionary = {}
+@export var limit_s: float = 0.0  # real seconds from Start; 0 = no limit
+@export var irons_fails: bool = false  # K3, C6
+## K1 (3D boat orbit), K9 and C15 (quiz only): no sailing World needed (lesson_menu_stage.tscn).
+@export var menu_only: bool = false
+@export var seed: String = "lesson"  # fixed, so every attempt is the same
+# start state (ignored when menu_only)
+## A RegionIndex id (set in each lesson file: code never names a region id, ticket 44);
+## &"" = open water with no islands (the test course).
+@export var region: StringName = &""
+@export var start_pos: Vector2  # world x, z; ignored when start_berth is set
+@export var start_heading_deg: float = 0.0
+@export var start_stw_kn: float = 0.0
+## DockData berth or mooring id: the boat starts secured there (ticket 58; until then "Coming
+## later").
+@export var start_berth: StringName = &""
+@export var time_of_day_h: float = 10.0
+@export var weather_kind: StringName = &"sunny"
+@export var fog: bool = false  # ticket 62
+@export var wind_kn: float = 12.0
+## If set (not NAN), the wind comes from the start heading + this; else wind_from_deg.
+@export var wind_twa_deg: float = NAN
+@export var wind_from_deg: float = 90.0
+@export var gustiness: float = 0.3
+@export var main_state: int = 2  # BoatControls.MainState (DOWN 0, UP 2)
+@export var reef: int = 0
+@export var main_sheet: float = 0.4
+@export var jib_furl: float = 1.0
+@export var jib_sheet: float = 0.4
+@export var engine_running: bool = false
+@export var throttle_step: int = 2  # MotorConfig.steps index, 2 = neutral
+@export var ai_traffic: bool = false  # region AI boats (ticket 36); encounters come from checkers
+@export var view: StringName = &"first_person"  # or &"boat_up" (K1's orbit uses its own camera)
+
+
+## The wind's true direction (degrees, from) at the start.
+func start_wind_from_deg() -> float:
+	if is_nan(wind_twa_deg):
+		return wind_from_deg
+	return fposmod(start_heading_deg + wind_twa_deg, 360.0)
+
+
+## Whether this lesson can be played yet (a berth start needs ticket 58's Secure).
+func playable() -> bool:
+	return start_berth == &"" or LessonData.berths_supported()
+
+
+## Ticket 58 sets this true once a boat can start secured at a berth.
+static func berths_supported() -> bool:
+	return false

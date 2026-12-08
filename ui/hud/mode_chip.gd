@@ -1,7 +1,8 @@
 class_name ModeChip
 extends HudBox
 ## Top-left chip: "CRUISE · Hand sailing · Boat-up", or "CRUISE · AUTO · Beating, starboard
-## tack" with AUTO in a purple tag. The only place "AUTO" appears.
+## tack" with AUTO in a purple tag. The only place "AUTO" appears. In a Learn lesson (ticket 57):
+## "LEARN · K3 Getting out of irons · Helm view".
 
 const TEXT_PX: float = 14.0
 const PAD_X: float = 14.0
@@ -12,18 +13,19 @@ var parts: Array = []
 
 
 static func parts_for(
-	learn: bool, auto: bool, status: String, boat_up: bool, helm: bool = false
+	learn: bool, auto: bool, status: String, boat_up: bool, helm: bool = false, lesson: String = ""
 ) -> Array:
 	var tr_s := func(k: String) -> String: return TranslationServer.translate(k)
 	var out: Array = []
 	var mode: String = tr_s.call("HUD_MODE_LEARN" if learn else "HUD_MODE_CRUISE")
 	out.append([mode + " · ", &"regular", HudStyle.MUTED, false])
-	if auto:
+	if auto and not (learn and lesson != ""):
 		out.append([tr_s.call("HUD_AUTO"), &"bold", HudStyle.AUTO_TAG_TEXT, true])
 		var st: String = status if status != "" else tr_s.call("AUTO_HOLDING")
 		out.append([" · " + st, &"semibold", HudStyle.TEXT, false])
 	else:
-		out.append([tr_s.call("HUD_HAND_SAILING"), &"bold", HudStyle.TEXT, false])
+		var main: String = lesson if learn and lesson != "" else tr_s.call("HUD_HAND_SAILING")
+		out.append([main, &"bold", HudStyle.TEXT, false])
 		var key: String = (
 			"HUD_HELM_VIEW" if helm else ("HUD_BOAT_UP" if boat_up else "HUD_NORTH_UP")
 		)
@@ -51,7 +53,12 @@ func refresh() -> void:
 	var ap: Autopilot = hud.autopilot()
 	var auto: bool = ap != null and ap.enabled
 	parts = parts_for(
-		hud.learn(), auto, ap.status_text if auto else "", hud.boat_up(), hud.first_person()
+		hud.learn(),
+		auto,
+		ap.status_text if auto else "",
+		hud.boat_up(),
+		hud.first_person(),
+		hud.lesson_text
 	)
 	queue_redraw()
 

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CourseData" format=3]
+
+[ext_resource type="Script" path="res://learn/course_data.gd" id="1_course"]
+
+[resource]
+script = ExtResource("1_course")
+id = &"keelboat"
+title_key = "COURSE_KEELBOAT"
+lesson_ids = Array[StringName]([&"K1", &"K2", &"K3", &"K4", &"K5", &"K6", &"K7", &"K8", &"K9"])
+hidden = false
