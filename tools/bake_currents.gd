@@ -1,6 +1,7 @@
 extends SceneTree
 ## Bakes a region's tidal current map (ticket 39):
-##   godot --headless -s tools/bake_currents.gd -- --region=tropical
+##   godot --headless -s tools/bake_currents.gd -- --region=<id>
+## (no --region: the first region in data/regions/index.tres).
 ## Reads res://data/regions/<id>.tres and its baked bottom image, writes
 ## res://data/regions/<id>/currents.exr (CurrentField's layout: the current at peak flood, m/s)
 ## and sets the region's current_map_path. tools/bake_region.gd calls bake_region() at its end.
@@ -10,7 +11,7 @@ const REGIONS_DIR: String = "res://data/regions/"
 
 
 func _init() -> void:
-	var id: String = "tropical"
+	var id: String = String(RegionIndex.default_id())
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--region="):
 			id = a.trim_prefix("--region=")
@@ -27,7 +28,7 @@ func _init() -> void:
 ## Bakes r's current map from its bottom image and islands and saves r (at path) with the path.
 static func bake_region(r: RegionData, path: String) -> int:
 	var t0: int = Time.get_ticks_msec()  # bake time print only
-	Seabed.load_region(r)
+	Seabed.load_region(r, false)  # region-scale map: the region's images, not its patches
 	if not Seabed.has_region():
 		return ERR_FILE_NOT_FOUND
 	IslandShapes.clear_cache()
@@ -61,7 +62,7 @@ static func bake_data(r: RegionData, cx: int, cy: int) -> PackedFloat32Array:
 	var dist: PackedFloat32Array = _land_distance(origin, cx, cy, cell)
 	var ta: float = deg_to_rad(r.current_flood_toward_deg)
 	var flood := Vector2(sin(ta), -cos(ta))
-	var passes: Array[Dictionary] = CurrentField.atoll_passes(r)
+	var passes: Array[Dictionary] = CurrentField.atoll_passes(r) + CurrentField.region_passes(r)
 	var reach: float = 4.0 * maxf(r.current_pass_along_m, r.current_pass_sigma_m)
 	var s2: float = 2.0 * r.current_pass_sigma_m * r.current_pass_sigma_m
 	var a2: float = 2.0 * r.current_pass_along_m * r.current_pass_along_m

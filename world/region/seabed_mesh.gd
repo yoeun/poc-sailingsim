@@ -4,7 +4,8 @@ extends Node3D
 ## matches Seabed exactly: 500 m chunks, each a grid at 10 m with LOD grids at 20 m and 40 m
 ## (switched at 400 m and 1,200 m from the camera). Chunks deeper than 30 m everywhere are
 ## skipped (never seen through the water). Flat shaded, coloured by bottom type, no shadows.
-## Later diving and fishing build on this mesh and on Seabed.
+## Later diving and fishing build on this mesh and on Seabed. Ticket 43: each seabed patch is
+## its own grid at PATCH_SPACING_M (with a skirt); the region grids leave out the cells inside it.
 
 signal built
 
@@ -15,6 +16,7 @@ const LOD_SWITCH_M: Array[float] = [400.0, 1200.0]
 const SKIP_DEPTH_M: float = 30.0
 const LAND_Y: float = -0.2  # land and the shallowest water sit this far below the island mesh
 const SKIRT_M: float = 4.0
+const PATCH_SPACING_M: float = 1.0
 const CORAL_NOISE: float = 0.1  # ± brightness per triangle
 const C_SAND := Color("#e3d3a0")
 const C_MUD := Color("#8a7a5a")
@@ -22,11 +24,15 @@ const C_CORAL := Color("#c98a7a")
 const C_ROCK := Color("#6f6a64")
 const C_WEED := Color("#5e7d4a")
 
+static var _index_cache: Dictionary = {}  # n -> PackedInt32Array (_indices)
+
 var build_ms: float = 0.0  # wall time of the last build (worker + main thread)
 var chunk_count: int = 0  # chunks drawn (not skipped)
+var patch_count: int = 0  # seabed patches drawn (ticket 43)
 
 var _task: int = -1
 var _arrays: Array = []  # per chunk: [centre: Vector3, lod arrays: Array[Array]]
+var _patches: Array[Rect2] = []
 var _t0: int = 0
 
 
@@ -89,6 +95,7 @@ func _compute() -> void:
 	if not Seabed.has_region():
 		return
 	var r: Rect2 = Seabed.rect()
+	_patches = Seabed.patch_rects()
 	var nx: int = ceili(r.size.x / CHUNK_M)
 	var ny: int = ceili(r.size.y / CHUNK_M)
 	var n0: int = roundi(CHUNK_M / SPACING_M[0]) + 1
@@ -111,10 +118,47 @@ func _compute() -> void:
 			for k: int in SPACING_M.size():
 				lods.append(_grid_arrays(o, centre, ys, n0, k, cy * nx + cx))
 			_arrays.append([centre, lods])
+	for k: int in _patches.size():
+		_arrays.append(_patch_entry(_patches[k], 100000 + k))
 
 
-## One LOD grid (k = 0: the 10 m grid's own heights; coarser LODs sample Seabed at their own
-## spacing, which divides the chunk evenly), coloured by the bottom under each cell. The
+## One patch at PATCH_SPACING_M (a single LOD, drawn at every distance).
+func _patch_entry(pr: Rect2, seed: int) -> Array:
+	var nx: int = roundi(pr.size.x / PATCH_SPACING_M) + 1
+	var ny: int = roundi(pr.size.y / PATCH_SPACING_M) + 1
+	var sx: float = pr.size.x / (nx - 1)
+	var sy: float = pr.size.y / (ny - 1)
+	var centre := Vector3(pr.get_center().x, 0.0, pr.get_center().y)
+	var ys := PackedFloat32Array()
+	ys.resize(nx * ny)
+	var cols := PackedColorArray()
+	cols.resize(nx * ny)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed
+	for j: int in ny:
+		for i: int in nx:
+			var x: float = pr.position.x + i * sx
+			var z: float = pr.position.y + j * sy
+			ys[j * nx + i] = vertex_y(Vector2(x, z))
+			cols[j * nx + i] = _cell_color(Vector2(x + sx * 0.5, z + sy * 0.5), rng)
+	var arrays: Array = _grid_mesh_arrays(
+		pr.position, Vector2(sx, sy), centre, ys, cols, nx, ny, []
+	)
+	return [centre, [arrays], true]
+
+
+## Bottom colour of the cell whose centre is c (coral with seeded brightness noise).
+static func _cell_color(c: Vector2, rng: RandomNumberGenerator) -> Color:
+	var code: int = Seabed.bottom_code(c)
+	var col: Color = bottom_color(code)
+	if code == Seabed.CODE_CORAL:
+		var f: float = 1.0 + rng.randf_range(-CORAL_NOISE, CORAL_NOISE)
+		col = Color(col.r * f, col.g * f, col.b * f)
+	return col
+
+
+## One LOD grid (k = 0: the 10 m grid's heights; coarser LODs take every 2nd or 4th of them:
+## their spacing divides the chunk evenly), coloured by the bottom under each cell. The
 ## triangles share vertices; the shader shades them flat (face normal, provoking-vertex colour).
 func _grid_arrays(
 	o: Vector2, centre: Vector3, ys: PackedFloat32Array, n0: int, k: int, seed: int
@@ -123,44 +167,99 @@ func _grid_arrays(
 	rng.seed = seed * 7 + k
 	var n: int = n0 if k == 0 else roundi(CHUNK_M / SPACING_M[k]) + 1
 	var sp: float = CHUNK_M / (n - 1)
-	var verts := PackedVector3Array()
-	verts.resize(n * n)
+	var gys: PackedFloat32Array = ys
+	if k > 0:  # the coarser grid's points are points of the 10 m grid
+		var every: int = (n0 - 1) / (n - 1)
+		gys = PackedFloat32Array()
+		gys.resize(n * n)
+		for j: int in n:
+			for i: int in n:
+				gys[j * n + i] = ys[j * every * n0 + i * every]
 	var cols := PackedColorArray()
 	cols.resize(n * n)
 	for j: int in n:
 		for i: int in n:
-			var x: float = o.x + i * sp
-			var z: float = o.y + j * sp
-			var y: float = ys[j * n0 + i] if k == 0 else vertex_y(Vector2(x, z))
-			verts[j * n + i] = Vector3(x - centre.x, y, z - centre.z)
-			var code: int = Seabed.bottom_code(Vector2(x + sp * 0.5, z + sp * 0.5))
-			var col: Color = bottom_color(code)
-			if code == Seabed.CODE_CORAL:
-				var f: float = 1.0 + rng.randf_range(-CORAL_NOISE, CORAL_NOISE)
-				col = Color(col.r * f, col.g * f, col.b * f)
-			cols[j * n + i] = col
-	for e: int in _perimeter(n):  # skirt: hides cracks where neighbouring LODs differ
+			cols[j * n + i] = _cell_color(Vector2(o.x + (i + 0.5) * sp, o.y + (j + 0.5) * sp), rng)
+	var holes: Array[Rect2] = []
+	var chunk := Rect2(o, Vector2(CHUNK_M, CHUNK_M))
+	for pr: Rect2 in _patches:
+		if pr.intersects(chunk):
+			holes.append(pr)
+	return _grid_mesh_arrays(o, Vector2(sp, sp), centre, gys, cols, n, n, holes)
+
+
+## Mesh arrays of an nx x ny vertex grid from o at spacing sp (heights ys, colours cols, both
+## row-major) with a skirt around its edge. Cells lying wholly inside a hole rectangle are left out.
+static func _grid_mesh_arrays(
+	o: Vector2,
+	sp: Vector2,
+	centre: Vector3,
+	ys: PackedFloat32Array,
+	cols: PackedColorArray,
+	nx: int,
+	ny: int,
+	holes: Array[Rect2]
+) -> Array:
+	var verts := PackedVector3Array()
+	verts.resize(nx * ny)
+	for j: int in ny:
+		for i: int in nx:
+			verts[j * nx + i] = Vector3(
+				o.x + i * sp.x - centre.x, ys[j * nx + i], o.y + j * sp.y - centre.z
+			)
+	var all_cols: PackedColorArray = cols.duplicate()
+	for e: int in _perimeter(nx, ny):  # skirt: hides cracks where neighbouring grids differ
 		verts.append(verts[e] + Vector3.DOWN * SKIRT_M)
-		cols.append(cols[e])
+		all_cols.append(cols[e])
 	var arr: Array = []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = verts
-	arr[Mesh.ARRAY_COLOR] = cols
-	arr[Mesh.ARRAY_INDEX] = _indices(n)
+	arr[Mesh.ARRAY_COLOR] = all_cols
+	if holes.is_empty() and nx == ny:
+		arr[Mesh.ARRAY_INDEX] = _indices(nx)
+	else:
+		arr[Mesh.ARRAY_INDEX] = _indices_xy(nx, ny, _hole_cells(o, sp, nx, ny, holes))
 	return arr
 
 
+## 1 for each cell (row-major, (nx - 1) x (ny - 1)) wholly inside one of holes.
+static func _hole_cells(
+	o: Vector2, sp: Vector2, nx: int, ny: int, holes: Array[Rect2]
+) -> PackedByteArray:
+	var skip := PackedByteArray()
+	skip.resize((nx - 1) * (ny - 1))
+	skip.fill(0)
+	var eps: float = 0.01
+	for hr: Rect2 in holes:
+		var inner: Rect2 = hr.grow(eps)
+		for j: int in ny - 1:
+			for i: int in nx - 1:
+				var cell := Rect2(o + Vector2(i * sp.x, j * sp.y), sp)
+				if inner.encloses(cell):
+					skip[j * (nx - 1) + i] = 1
+	return skip
+
+
 ## Two triangles per cell, the diagonal alternating, the cell's own corner first (it is the
-## provoking vertex that colours the triangle).
+## provoking vertex that colours the triangle). Cached per grid size (every chunk shares it).
 static func _indices(n: int) -> PackedInt32Array:
+	if not _index_cache.has(n):
+		_index_cache[n] = _indices_xy(n, n, PackedByteArray())
+	return _index_cache[n]
+
+
+## _indices for an nx x ny grid, leaving out the cells marked 1 in skip (empty: none).
+static func _indices_xy(nx: int, ny: int, skip: PackedByteArray) -> PackedInt32Array:
 	var idx := PackedInt32Array()
-	idx.resize((n - 1) * (n - 1) * 6)
+	idx.resize((nx - 1) * (ny - 1) * 6)
 	var k: int = 0
-	for j: int in n - 1:
-		for i: int in n - 1:
-			var a: int = j * n + i
+	for j: int in ny - 1:
+		for i: int in nx - 1:
+			if not skip.is_empty() and skip[j * (nx - 1) + i] == 1:
+				continue
+			var a: int = j * nx + i
 			var b: int = a + 1
-			var c: int = a + n
+			var c: int = a + nx
 			var d: int = c + 1
 			var tri: PackedInt32Array = [a, c, b, d, b, c]
 			if (i + j) % 2 == 1:
@@ -168,29 +267,32 @@ static func _indices(n: int) -> PackedInt32Array:
 			for t: int in 6:
 				idx[k + t] = tri[t]
 			k += 6
-	var per: PackedInt32Array = _perimeter(n)
+	idx.resize(k)
+	var per: PackedInt32Array = _perimeter(nx, ny)
 	var m: int = per.size()
 	for e: int in m:
 		var a: int = per[e]
 		var b: int = per[(e + 1) % m]
-		var a2: int = n * n + e
-		var b2: int = n * n + (e + 1) % m
+		var a2: int = nx * ny + e
+		var b2: int = nx * ny + (e + 1) % m
 		idx.append_array(PackedInt32Array([a, b, b2, a, b2, a2]))
 	return idx
 
 
 ## Grid indices around the edge: top row west to east, east column north to south, bottom row
 ## east to west, west column south to north.
-static func _perimeter(n: int) -> PackedInt32Array:
+static func _perimeter(nx: int, ny: int = -1) -> PackedInt32Array:
+	if ny < 0:
+		ny = nx
 	var out := PackedInt32Array()
-	for i: int in n - 1:
+	for i: int in nx - 1:
 		out.append(i)
-	for j: int in n - 1:
-		out.append(j * n + n - 1)
-	for i: int in range(n - 1, 0, -1):
-		out.append((n - 1) * n + i)
-	for j: int in range(n - 1, 0, -1):
-		out.append(j * n)
+	for j: int in ny - 1:
+		out.append(j * nx + nx - 1)
+	for i: int in range(nx - 1, 0, -1):
+		out.append((ny - 1) * nx + i)
+	for j: int in range(ny - 1, 0, -1):
+		out.append(j * nx)
 	return out
 
 
@@ -201,22 +303,28 @@ func _finish() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER
 	chunk_count = 0
+	patch_count = 0
 	for entry: Array in _arrays:
 		var centre: Vector3 = entry[0]
 		var lods: Array = entry[1]
+		var patch: bool = entry.size() > 2
 		for k: int in lods.size():
 			var mesh := ArrayMesh.new()
 			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, lods[k])
 			var mi := MeshInstance3D.new()
-			mi.name = "Chunk%d_LOD%d" % [chunk_count, k]
+			mi.name = ("Patch%d" % patch_count) if patch else ("Chunk%d_LOD%d" % [chunk_count, k])
 			mi.mesh = mesh
 			mi.material_override = mat
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			mi.position = centre
-			mi.visibility_range_begin = 0.0 if k == 0 else LOD_SWITCH_M[k - 1]
-			mi.visibility_range_end = LOD_SWITCH_M[k] if k < LOD_SWITCH_M.size() else 0.0
+			if not patch:
+				mi.visibility_range_begin = 0.0 if k == 0 else LOD_SWITCH_M[k - 1]
+				mi.visibility_range_end = LOD_SWITCH_M[k] if k < LOD_SWITCH_M.size() else 0.0
 			add_child(mi)
-		chunk_count += 1
+		if patch:
+			patch_count += 1
+		else:
+			chunk_count += 1
 	_arrays = []
 	build_ms = Time.get_ticks_msec() - _t0
 	built.emit()

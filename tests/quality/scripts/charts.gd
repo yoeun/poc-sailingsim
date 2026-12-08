@@ -1,5 +1,5 @@
 extends QualityScript
-## charts (ticket 20): the tropical region, the boat sailing west-south-west (250 deg) on a
+## charts (ticket 20): the Calder Islands region, the boat sailing west-south-west (250 deg) on a
 ## beam reach and passing 300 m west of Port Calder at STILL_S, for the HUD depth chart stills
 ## (boat-up and north-up). After the stills the render run saves the baked chart base atlas at
 ## full resolution (base_atlas.png) and a ChartView of the whole region at 20 m/px

@@ -1,5 +1,5 @@
 extends QualityScript
-## region_tour (tickets 54, 68): auto-sail in the tropical region from the start off Port Calder
+## region_tour (tickets 54, 68): auto-sail in the Calder Islands region from the start off Port Calder
 ## to Palm Cay, to off Blue Lagoon's pass, to Saltwind, through deep-water waypoints. Markers:
 ## stop_<n> when auto-sail arrives at each named stop, over_lagoon when the boat is closest to
 ## the atoll's pass. The run ends at Saltwind.

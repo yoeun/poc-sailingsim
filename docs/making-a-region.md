@@ -1,0 +1,67 @@
+# Making a region
+
+A region is a sailing area described entirely by data (ticket 43). No code names a region:
+`data/regions/index.tres` lists them, `RegionIndex` resolves an id to `data/regions/<id>.tres`,
+and everything else reads the `RegionData` in that file. The first region in the index is the
+default (the game, tests and bake tools use it when given no id).
+
+## What a region file holds
+
+| Field | What it is |
+|---|---|
+| `id`, `display_name` | The id is also the file name and the folder of baked images. |
+| `origin_lat_deg`, `origin_lon_deg` | Where the region's (0, 0) is on Earth. Also the sun's latitude and the time zone (`round(lon / 15)` hours), so sunrise and sunset follow the region (ticket 14). |
+| `size_m` | Up to 16 x 16 km in v1, centred on the origin. Positions are local metres (x east, z south). |
+| `magnetic_variation_deg` | East positive (12 W = -12). |
+| `prevailing_from_deg`, `weather_mix` | Prevailing wind and weather mix (ticket 13); `data/weather/weather_config.tres` keeps only the tuning. |
+| `tide_harmonics` | `[{name, period_h, amp_m, phase_deg}]` (ticket 39). Their amplitudes sum to the chart datum (lowest astronomical tide below mean sea level); empty = no tide. |
+| `current_*` | Tidal current numbers the current bake uses (flood speed and direction, land fade, pass jets, lagoon). |
+| `current_passes` | Extra pass jets for narrows and fjord mouths: `[{centre: Vector2, into_deg: float}]`. Atoll passes are found from the islands; anything else must be listed here. |
+| `islands`, `docks`, `anchorages`, `marks` | The layout (tickets 18, 54, 66). The bake fills the harbour docks and the marks from the island builders. |
+| `start_position`, `start_heading_deg` | Where a new game puts the boat. |
+| `start_dock_id` | A dock id to start at once docking exists (ticket 23); empty = `start_position`. |
+| `economy` | The region's markets (ticket 24's `EconomyConfig`). |
+| `traffic` | The region's fleet (ticket 36). |
+| `species_ids` | Which species appear (marine life in `data/species/`, birds in `world/wildlife/species/`); empty = all. A bird kind that is not listed is replaced by gulls. |
+| `water_palette` | Ocean colours by depth, `deep` / `mid` / `shallow` / `sand` (Color), and `visibility_m` (water clarity). A missing key keeps the shader default. |
+| `patches` | `SeabedPatch` list: finer seabed (default 0.5 m per pixel) for dive sites, wrecks and harbour detail. |
+| `depth_path`, `bottom_path`, `shelter_path`, `wind_map_path`, `current_map_path`, `generator_version` | Written by the bake. |
+
+## Recipe
+
+1. Copy an existing region file to `data/regions/<id>.tres`; set `id`, `display_name`, the
+   origin, size, variation, wind, weather mix, tides and current numbers.
+2. Edit the islands, docks, anchorages and marks; set the start, species, water palette,
+   economy and traffic. Add `current_passes` for any narrows or channel the current should jet
+   through (atoll passes are automatic).
+3. Add seabed patches if the region has dive sites or detailed harbours: `id`, `rect` (world
+   x, z of the north-west corner and size, metres; align it to 40 m from the region's corner so
+   every sea floor level of detail leaves a clean hole), `px_m`, `kind`, `coral_heads`.
+4. Bake everything in one run (depth, bottom, shelter, patches, wind map, currents; about a
+   minute for 8 km):
+
+   ```
+   /Applications/Godot.app/Contents/MacOS/Godot --headless --path . -s tools/bake_region.gd -- --region=<id>
+   ```
+
+   The bake writes `data/regions/<id>/{depth,bottom,shelter}.png`, `patches/<patch>_*.png`,
+   `wind.exr` and `currents.exr`, gives every PNG a "keep" `.import` file (the game reads their
+   bytes) and saves the region file with the paths, docks, marks and generator version.
+5. Run the Godot import (`... --headless --path . --import`) so the game sees the new files: the
+   EXR maps are imported as Image resources, because exported builds have no EXR reader.
+6. Review the chart (F2 debug menu, "Save chart base PNG") and a `region_tour`-style quality
+   scenario for the new region (sail its harbours, a top-down still over a reef or patch).
+7. Add the region to `data/regions/index.tres` (`id`, `name_key`, `description_key`,
+   `unlocked`) and its name and one-line description to `data/text/en.csv`. The new game
+   picker (`RegionPicker`) and the loading screen read them from there.
+
+## Notes
+
+- The game never bakes: a region that changes its islands must be re-baked. A
+  `generator_version` that differs from `IslandShapes.VERSION` warns at load.
+- The wind map and the current map are region-scale: they are baked from the region's images,
+  not from its patches.
+- Chart caches (`ChartData.for_region`, `ChartBaseBaker.atlas_for`) are per region and are
+  cleared by `RegionLoader.clear()`.
+- Seabed patches keep the region's datum and bottom codes. Inside a patch `Seabed.depth` and
+  `Seabed.bottom` read the patch (bilinear and nearest); the sea floor mesh draws it at 1 m.

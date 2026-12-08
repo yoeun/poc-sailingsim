@@ -1,10 +1,13 @@
 extends SceneTree
 ## Bakes a region's depth, bottom and shelter images from its island list (ticket 54):
-##   godot --headless -s tools/bake_region.gd -- --region=tropical
-## Reads res://data/regions/<id>.tres, writes res://data/regions/<id>/{depth,bottom,shelter}.png
-## (and wind.exr through tools/bake_wind.gd, currents.exr through tools/bake_currents.gd),
-## fills the harbour docks and the generator version and saves the region file again. Never run
-## at game start: the game only reads the baked images.
+##   godot --headless -s tools/bake_region.gd -- --region=<id>
+## (no --region: the first region in data/regions/index.tres). Reads res://data/regions/<id>.tres,
+## writes res://data/regions/<id>/{depth,bottom,shelter}.png, each seabed patch's images in
+## <id>/patches/ (ticket 43), wind.exr through tools/bake_wind.gd and currents.exr through
+## tools/bake_currents.gd; fills the harbour docks and the generator version and saves the region
+## file again. Every PNG gets a "keep" .import file (the game reads the bytes). Run the Godot
+## import afterwards so the game sees new files. Never run at game start: the game only reads the
+## baked images.
 
 const REGIONS_DIR: String = "res://data/regions/"
 const SHORE_H: float = -1.5  # "shore" for the shelf distance: land, and reef flats this shallow
@@ -28,6 +31,13 @@ const SHELTER_FAR_W: float = 0.3  # ... falling to this at SHELTER_REACH_M
 const SHELTER_K: float = 0.9
 const SHELTER_MIN: float = 0.1
 const NONE: int = 255
+const PATCH_BLEND_M: float = 20.0  # a patch fades into the region's images over this at its edge
+const HEAD_DEPTH_M: Vector2 = Vector2(3.0, 25.0)  # coral heads grow where the floor is this deep
+const HEAD_HEIGHT_M: Vector2 = Vector2(0.8, 2.2)
+const HEAD_RADIUS_M: Vector2 = Vector2(1.5, 4.0)
+const HEAD_MIN_DEPTH_M: float = 1.5  # a head's top stays at least this deep (below LAT)
+const HEAD_CORAL_M: float = 0.25  # coral where a head rises more than this
+const KEEP_IMPORT: String = '[remap]\n\nimporter="keep"\n'
 const WIND_BAKE: GDScript = preload("res://tools/bake_wind.gd")
 const CURRENT_BAKE: GDScript = preload("res://tools/bake_currents.gd")
 
@@ -40,10 +50,11 @@ var _height := PackedFloat32Array()
 var _hint := PackedByteArray()
 var _carved := PackedByteArray()
 var _code := PackedByteArray()
+var _shelf := PackedFloat32Array()
 
 
 func _init() -> void:
-	var id: String = "tropical"
+	var id: String = String(RegionIndex.default_id())
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--region="):
 			id = a.trim_prefix("--region=")
@@ -86,12 +97,11 @@ func bake(id: String) -> int:
 	_r.depth_path = dir + "depth.png"
 	_r.bottom_path = dir + "bottom.png"
 	_r.shelter_path = dir + "shelter.png"
-	var f := FileAccess.open(_r.depth_path, FileAccess.WRITE)
-	f.store_buffer(Png16.encode(_w, _h, _depth_samples()))
-	f.close()
-	Image.create_from_data(_w, _h, false, Image.FORMAT_L8, _code).save_png(_r.bottom_path)
+	_write_png16(_r.depth_path, _w, _h, _depth_samples())
+	_write_png8(_r.bottom_path, _w, _h, _code)
 	var cells: int = roundi(_r.size_m.x / Seabed.SHELTER_CELL_M)
-	Image.create_from_data(cells, cells, false, Image.FORMAT_L8, shelter).save_png(_r.shelter_path)
+	_write_png8(_r.shelter_path, cells, cells, shelter)
+	_bake_patches(dir)
 	_fill_docks()
 	_fill_marks()
 	_r.generator_version = IslandShapes.VERSION
@@ -102,6 +112,28 @@ func bake(id: String) -> int:
 	if err != OK:
 		return err
 	return CURRENT_BAKE.bake_region(_r, path)  # ticket 39: the tidal current map
+
+
+static func _write_png16(path: String, w: int, h: int, samples: PackedByteArray) -> void:
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_buffer(Png16.encode(w, h, samples))
+	f.close()
+	_keep_import(path)
+
+
+static func _write_png8(path: String, w: int, h: int, bytes: PackedByteArray) -> void:
+	Image.create_from_data(w, h, false, Image.FORMAT_L8, bytes).save_png(path)
+	_keep_import(path)
+
+
+## The region images are read as bytes (Png16, Image.load_png_from_buffer): imported as "keep".
+static func _keep_import(path: String) -> void:
+	var imp: String = path + ".import"
+	if FileAccess.file_exists(imp):
+		return
+	var f := FileAccess.open(imp, FileAccess.WRITE)
+	f.store_string(KEEP_IMPORT)
+	f.close()
 
 
 func _centre(x: int, y: int) -> Vector2:
@@ -141,6 +173,7 @@ func _sample_islands() -> void:
 ## marina basin, the water around a T-head).
 func _apply_shelf() -> void:
 	var dist: PackedFloat32Array = _shore_distance()
+	_shelf.resize(_w * _h)
 	for i: int in _w * _h:
 		var shelf: float = -(SHELF_TOP_M + SHELF_DROP_M * smoothstep(0.0, SHELF_RUN_M, dist[i]))
 		# The shelf deepens to the outside depth at the region's edge (no step at the border).
@@ -149,6 +182,7 @@ func _apply_shelf() -> void:
 		var edge: float = mini(mini(x, y), mini(_w - 1 - x, _h - 1 - y)) * _px
 		var t: float = smoothstep(0.0, EDGE_RUN_M, edge)
 		shelf = minf(shelf, -lerpf(Seabed.OUTSIDE_DEPTH_M, SHELF_TOP_M, t))
+		_shelf[i] = shelf
 		if _carved[i] == 1:
 			continue
 		_height[i] = maxf(_height[i], shelf)  # the island's bottom hint (coral, rock) stays
@@ -252,14 +286,140 @@ func _classify_bottom() -> void:
 ## −10 m.
 func _depth_samples() -> PackedByteArray:
 	var amps: float = _r.datum_m()
-	var out := PackedByteArray()
-	out.resize(_w * _h * 2)
+	var lat := PackedFloat64Array()
+	lat.resize(_w * _h)
 	for i: int in _w * _h:
-		var depth_lat: float = maxf(-_height[i] - amps, -Seabed.DEPTH_OFFSET_M)
-		var cm: int = clampi(roundi((depth_lat + Seabed.DEPTH_OFFSET_M) * 100.0), 0, 65535)
+		lat[i] = -_height[i] - amps
+	return _encode_depth(lat)
+
+
+static func _encode_depth(depth_lat: PackedFloat64Array) -> PackedByteArray:
+	var out := PackedByteArray()
+	out.resize(depth_lat.size() * 2)
+	for i: int in depth_lat.size():
+		var d: float = maxf(depth_lat[i], -Seabed.DEPTH_OFFSET_M)
+		var cm: int = clampi(roundi((d + Seabed.DEPTH_OFFSET_M) * 100.0), 0, 65535)
 		out[i * 2] = cm >> 8
 		out[i * 2 + 1] = cm & 0xff
 	return out
+
+
+## Ticket 43: each SeabedPatch's depth and bottom images at its px_m. The island shapes are
+## sampled at the patch's own pixels (the regional shelf and anchorages as in the region's
+## images), faded into the region's images over PATCH_BLEND_M at the patch edge, plus the patch's
+## extra coral heads.
+func _bake_patches(dir: String) -> void:
+	if _r.patches.is_empty():
+		return
+	Seabed.load_region(_r, false)  # the region's images just written: the blend target
+	var pdir: String = dir + "patches/"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(pdir))
+	for sp: SeabedPatch in _r.patches:
+		var t0: int = Time.get_ticks_msec()
+		var pw: int = roundi(sp.rect.size.x / sp.px_m)
+		var ph: int = roundi(sp.rect.size.y / sp.px_m)
+		var heads: Array[Vector4] = _coral_heads(sp)
+		var lat := PackedFloat64Array()
+		lat.resize(pw * ph)
+		var codes := PackedByteArray()
+		codes.resize(pw * ph)
+		for y: int in ph:
+			for x: int in pw:
+				var p: Vector2 = sp.rect.position + Vector2(x + 0.5, y + 0.5) * sp.px_m
+				var e: Vector2 = p - sp.rect.position
+				var edge: float = minf(
+					minf(e.x, e.y), minf(sp.rect.size.x - e.x, sp.rect.size.y - e.y)
+				)
+				var w: float = smoothstep(0.0, PATCH_BLEND_M, edge)
+				var fine: Vector2 = _fine_sample(p)  # (depth below LAT, bottom code)
+				var base: float = Seabed.depth_below_lat(p)
+				var d: float = lerpf(base, fine.x, w)
+				var rise: float = 0.0
+				for hd: Vector4 in heads:
+					var q: float = p.distance_squared_to(Vector2(hd.x, hd.y))
+					rise += hd.z * exp(-q / (hd.w * hd.w))
+				rise = minf(rise * w, maxf(d - HEAD_MIN_DEPTH_M, 0.0))
+				var i: int = y * pw + x
+				lat[i] = d - rise
+				var code: int = int(fine.y) if w >= 0.5 else Seabed.bottom_code(p)
+				if rise > HEAD_CORAL_M and code != Seabed.CODE_LAND:
+					code = Seabed.CODE_CORAL
+				codes[i] = code
+		sp.depth_path = pdir + str(sp.id) + "_depth.png"
+		sp.bottom_path = pdir + str(sp.id) + "_bottom.png"
+		_write_png16(sp.depth_path, pw, ph, _encode_depth(lat))
+		_write_png8(sp.bottom_path, pw, ph, codes)
+		print("patch %s: %d x %d px in %d ms" % [sp.id, pw, ph, Time.get_ticks_msec() - t0])
+	Seabed.unload()
+
+
+## (x, z, height, radius) of the patch's extra coral heads, seeded by its id, on floor
+## HEAD_DEPTH_M deep and clear of the blend band.
+func _coral_heads(sp: SeabedPatch) -> Array[Vector4]:
+	var out: Array[Vector4] = []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(str(_r.id) + "/" + str(sp.id)) & 0x7fffffff
+	var inner: Rect2 = sp.rect.grow(-PATCH_BLEND_M)
+	var tries: int = 0
+	while out.size() < sp.coral_heads and tries < sp.coral_heads * 30:
+		tries += 1
+		var p := Vector2(
+			rng.randf_range(inner.position.x, inner.end.x),
+			rng.randf_range(inner.position.y, inner.end.y)
+		)
+		var d: float = _fine_sample(p).x
+		if d < HEAD_DEPTH_M.x or d > HEAD_DEPTH_M.y:
+			continue
+		var h: float = rng.randf_range(HEAD_HEIGHT_M.x, HEAD_HEIGHT_M.y)
+		out.append(Vector4(p.x, p.y, h, rng.randf_range(HEAD_RADIUS_M.x, HEAD_RADIUS_M.y)))
+	return out
+
+
+## The region bake at one point (any resolution): (depth below LAT, bottom code). The island
+## shapes, the shelf (bilinear from the bake's shelf grid), the anchorages' forced sand; weed
+## comes from the region's image.
+func _fine_sample(p: Vector2) -> Vector2:
+	var h: float = -1e9
+	var hint: int = NONE
+	var carved: bool = false
+	for d: IslandData in _r.islands:
+		var s: IslandShapes.Shape = IslandShapes.shape(d)
+		if p.distance_to(d.position) > s.reach_m():
+			continue
+		var v: Vector3 = s.sample(p)
+		if v.x > h:
+			h = v.x
+			hint = NONE if int(v.y) < 0 else int(v.y)
+			carved = v.z > 0.5
+	if not carved:
+		h = maxf(h, _grid_bilinear(_shelf, p))
+	for an: AnchorageData in _r.anchorages:
+		var r: float = p.distance_to(an.position)
+		if r > ANCHOR_INNER_M + ANCHOR_BLEND_M:
+			continue
+		var forced: float = -clampf(-h, ANCHOR_DEPTH.x, ANCHOR_DEPTH.y)
+		h = lerpf(forced, h, smoothstep(ANCHOR_INNER_M, ANCHOR_INNER_M + ANCHOR_BLEND_M, r))
+		if r <= ANCHOR_INNER_M:
+			hint = Seabed.CODE_SAND
+	var code: int = Seabed.CODE_LAND
+	if h <= 0.0:
+		code = hint if hint != NONE else Seabed.bottom_code(p)
+		if code == Seabed.CODE_LAND:
+			code = Seabed.CODE_SAND
+	return Vector2(-h - _r.datum_m(), code)
+
+
+## Bilinear between pixel centres of one of the bake's full-size grids.
+func _grid_bilinear(g: PackedFloat32Array, p: Vector2) -> float:
+	var fx: float = clampf((p.x - _origin.x) / _px - 0.5, 0.0, _w - 1.0)
+	var fy: float = clampf((p.y - _origin.y) / _px - 0.5, 0.0, _h - 1.0)
+	var x0: int = mini(floori(fx), _w - 1)
+	var y0: int = mini(floori(fy), _h - 1)
+	var x1: int = mini(x0 + 1, _w - 1)
+	var y1: int = mini(y0 + 1, _h - 1)
+	var a: float = lerpf(g[y0 * _w + x0], g[y0 * _w + x1], fx - x0)
+	var b: float = lerpf(g[y1 * _w + x0], g[y1 * _w + x1], fx - x0)
+	return lerpf(a, b, fy - y0)
 
 
 ## For each 64 m cell, rays 2 km upwind (prevailing ± 30°): hits on land or shallow reef shelter

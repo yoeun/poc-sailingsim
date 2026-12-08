@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://world/island/island_data.gd" id="3_4jn8q"]
 [ext_resource type="Script" path="res://world/region/mark_data.gd" id="4_il8py"]
 [ext_resource type="Script" path="res://world/region/region_data.gd" id="5_1igfg"]
+[ext_resource type="Script" path="res://world/region/seabed_patch.gd" id="6_sp"]
 
 [sub_resource type="Resource" id="Resource_o3vgp"]
 script = ExtResource("1_iv525")
@@ -42,7 +43,7 @@ id = &"ashby_bay"
 display_name = "Ashby Bay"
 position = Vector2(-1532, -3100)
 
-[sub_resource type="Resource" id="Resource_iv525"]
+[sub_resource type="Resource" id="Resource_kivvs"]
 script = ExtResource("2_kivvs")
 id = &"palm_cay_dock"
 island_id = &"palm_cay"
@@ -51,7 +52,7 @@ heading_deg = 235.304846468766
 services = PackedStringArray("cargo", "market")
 market_id = &"palm_cay"
 
-[sub_resource type="Resource" id="Resource_kivvs"]
+[sub_resource type="Resource" id="Resource_4jn8q"]
 script = ExtResource("2_kivvs")
 id = &"isla_verde_dock"
 island_id = &"isla_verde"
@@ -60,7 +61,7 @@ heading_deg = 200.0
 services = PackedStringArray("cargo", "market")
 market_id = &"isla_verde"
 
-[sub_resource type="Resource" id="Resource_4jn8q"]
+[sub_resource type="Resource" id="Resource_il8py"]
 script = ExtResource("2_kivvs")
 id = &"coral_bay_dock"
 island_id = &"coral_bay"
@@ -69,7 +70,7 @@ heading_deg = 250.0
 services = PackedStringArray("cargo", "market")
 market_id = &"coral_bay"
 
-[sub_resource type="Resource" id="Resource_il8py"]
+[sub_resource type="Resource" id="Resource_1igfg"]
 script = ExtResource("2_kivvs")
 id = &"saltwind_dock"
 island_id = &"saltwind"
@@ -201,6 +202,14 @@ position = Vector2(900, 2900)
 radius_m = 45.0
 peak_height_m = 3.0
 
+[sub_resource type="Resource" id="Resource_turtle_wall"]
+script = ExtResource("6_sp")
+id = &"turtle_reef_wall"
+rect = Rect2(-3800, 200, 200, 200)
+depth_path = "res://data/regions/tropical/patches/turtle_reef_wall_depth.png"
+bottom_path = "res://data/regions/tropical/patches/turtle_reef_wall_bottom.png"
+coral_heads = 60
+
 [resource]
 script = ExtResource("5_1igfg")
 id = &"tropical"
@@ -224,7 +233,7 @@ tide_harmonics = Array[Dictionary]([{
 "phase_deg": 0.0
 }])
 islands = Array[ExtResource("3_4jn8q")]([SubResource("Resource_ga77m"), SubResource("Resource_ci3v5"), SubResource("Resource_d1fwe"), SubResource("Resource_c0khb"), SubResource("Resource_p1uyu"), SubResource("Resource_t0kaw"), SubResource("Resource_tu3tw"), SubResource("Resource_671jk"), SubResource("Resource_g4xru"), SubResource("Resource_w5y7r"), SubResource("Resource_io838")])
-docks = Array[ExtResource("2_kivvs")]([SubResource("Resource_iv525"), SubResource("Resource_kivvs"), SubResource("Resource_4jn8q"), SubResource("Resource_il8py")])
+docks = Array[ExtResource("2_kivvs")]([SubResource("Resource_kivvs"), SubResource("Resource_4jn8q"), SubResource("Resource_il8py"), SubResource("Resource_1igfg")])
 anchorages = Array[ExtResource("1_iv525")]([SubResource("Resource_o3vgp"), SubResource("Resource_vikyd"), SubResource("Resource_7ae8h"), SubResource("Resource_q4ek8"), SubResource("Resource_wa7u3"), SubResource("Resource_nycpq")])
 depth_path = "res://data/regions/tropical/depth.png"
 bottom_path = "res://data/regions/tropical/bottom.png"
@@ -233,3 +242,12 @@ wind_map_path = "res://data/regions/tropical/wind.exr"
 current_map_path = "res://data/regions/tropical/currents.exr"
 start_position = Vector2(-846, 308)
 start_heading_deg = 340.0
+species_ids = PackedStringArray("dolphin", "sea_turtle", "manta", "reef_shark", "humpback", "fish_school", "gull", "booby")
+water_palette = {
+"deep": Color(0.043, 0.31, 0.478, 1),
+"mid": Color(0.114, 0.561, 0.702, 1),
+"sand": Color(0.902, 0.847, 0.659, 1),
+"shallow": Color(0.31, 0.82, 0.773, 1),
+"visibility_m": 16.0
+}
+patches = Array[ExtResource("6_sp")]([SubResource("Resource_turtle_wall")])

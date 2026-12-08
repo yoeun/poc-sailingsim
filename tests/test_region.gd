@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 54: the tropical region file, its baked maps and the harbour/anchorage layout.
+## Ticket 54: the default region file (Calder Islands), its baked maps and the harbour/anchorage layout.
 
 const NM: float = 1852.0
 const OPEN_SEA := Vector2(3800.0, -3800.0)  # nothing within 2 km upwind
@@ -8,7 +8,7 @@ var _r: RegionData
 
 
 func before_all() -> void:
-	_r = RegionLoader.load_region(RegionLoader.DEFAULT_PATH)
+	_r = RegionLoader.load_region(RegionIndex.default_path())
 
 
 func after_all() -> void:
@@ -19,7 +19,7 @@ func after_all() -> void:
 func test_region_loads() -> void:
 	assert_not_null(_r)
 	assert_true(Seabed.has_region())
-	assert_eq(_r.id, &"tropical")
+	assert_eq(_r.id, RegionIndex.default_id())
 	assert_eq(_r.islands.size(), 11)
 	assert_gte(_r.docks.size(), 4)
 	assert_eq(_r.anchorages.size(), 6)
@@ -178,4 +178,4 @@ func test_world_starts_in_the_region() -> void:
 	remove_child(w)
 	w.free()
 	assert_false(Seabed.has_region(), "a freed World leaves a clean Seabed")
-	_r = RegionLoader.load_region(RegionLoader.DEFAULT_PATH)
+	_r = RegionLoader.load_region(RegionIndex.default_path())

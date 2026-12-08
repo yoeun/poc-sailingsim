@@ -18,7 +18,7 @@ const ORDER: Array[StringName] = [
 ]
 const HURRICANE: StringName = &"hurricane"
 const STORMY: StringName = &"stormy"
-const CONFIG_PATH := "res://data/weather/tropical.tres"
+const CONFIG_PATH := "res://data/weather/weather_config.tres"  # tuning; regions set mix, wind
 const DAY_S: float = 86400.0
 
 ## The next steps, earliest first (Weather keeps config.plan_steps of them).

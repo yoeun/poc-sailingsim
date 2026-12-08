@@ -2,7 +2,10 @@ class_name RegionData
 extends Resource
 ## One sailing area (ticket 54): where it is, its weather and tide numbers, its islands, docks,
 ## anchorages and marks, and the baked depth, bottom and shelter images (tools/bake_region.gd).
-## Later regions are new files like this, not new code.
+## Later regions are new files like this, not new code (ticket 43: data/regions/index.tres lists
+## them; docs/making-a-region.md is the recipe). Everything regional is a field here: latitude
+## (origin_lat_deg also sets the sun, ticket 14), prevailing wind and weather mix, tides and
+## currents, magnetic variation, markets, traffic, species, water colours, the start.
 
 @export var id: StringName
 @export var display_name: String
@@ -36,10 +39,28 @@ extends Resource
 @export var current_pass_sigma_m: float = 25.0
 @export var current_pass_along_m: float = 120.0
 @export var current_lagoon_mps: float = 0.05
+## Ticket 43: extra current jets the bake adds to the atoll passes (narrows, fjord mouths):
+## [{ "centre": Vector2 (world x, z), "into_deg": float (compass, the flood direction) }], with
+## the current_pass_* speed and sigmas.
+@export var current_passes: Array[Dictionary] = []
 @export var px_m: float = 5.0
 ## Where a new game puts the boat (world x, z) and its heading (compass degrees).
 @export var start_position: Vector2 = Vector2.ZERO
 @export var start_heading_deg: float = 0.0
+## Ticket 43. Where a new game starts once docking exists (ticket 23); empty = start_position.
+@export var start_dock_id: StringName = &""
+## The region's markets (ticket 24's EconomyConfig, moved out of the global economy file); null
+## until ticket 24.
+@export var economy: Resource
+## Ticket 36's fleet file; null until ticket 36.
+@export var traffic: Resource
+## Which data/species/ rows appear here (tickets 28, 29); empty = all of them.
+@export var species_ids: PackedStringArray = PackedStringArray()
+## Ocean shader colours by depth (ticket 02): "deep", "mid", "shallow", "sand" -> Color; a
+## missing key keeps the shader's default.
+@export var water_palette: Dictionary = {}
+## Finer seabed for dive sites, wrecks and harbour detail (SeabedPatch).
+@export var patches: Array[SeabedPatch] = []
 
 
 ## Σ tide amplitudes: lowest astronomical tide (chart datum) is this far below mean sea level.

@@ -112,8 +112,18 @@ func setup() -> void:
 	time = 0.0
 	_minute_acc = 0.0
 	habitat.build()
-	fish.setup(_species[FISH], habitat.fish_school_sites())
+	var sites: PackedVector2Array = (
+		habitat.fish_school_sites() if region_allows(FISH) else PackedVector2Array()
+	)
+	fish.setup(_species[FISH], sites)
 	_build_meshes()
+
+
+## Ticket 43: the loaded region lists the species (RegionData.species_ids; empty, or no region:
+## every species).
+static func region_allows(id: StringName) -> bool:
+	var r: RegionData = Seabed.region
+	return r == null or r.species_ids.is_empty() or r.species_ids.has(String(id))
 
 
 ## Removes every mobile animal.
@@ -226,6 +236,8 @@ func suitable(sp: SpeciesData, p: Vector2, reach_m: float = -1.0) -> bool:
 ## Would a spawn roll be made for this species now (the boat in suitable water, rules, caps)?
 func can_spawn(sp: SpeciesData) -> bool:
 	if boat == null or group_count(sp.id) > 0 or _groups.size() >= MAX_GROUPS:
+		return false
+	if not region_allows(sp.id):
 		return false
 	return allowed_now(sp) and suitable(sp, boat_pos())
 

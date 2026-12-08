@@ -4,7 +4,6 @@ extends GutTest
 
 const KN: float = 0.514444
 const DT: float = 1.0 / 30.0
-const REGION_PATH: String = "res://data/regions/tropical.tres"
 const BOAT_CONFIG: String = "res://data/boat_config.tres"
 const DOLPHIN_WATER := Vector2(2012.5, 392.5)  # 38 m, 0.5 km and more from land
 const WHALE_WATER := Vector2(3857.5, -3867.5)  # 60 m, over 2 km from land
@@ -21,7 +20,7 @@ var _messages: Array[String] = []
 
 
 func before_all() -> void:
-	_region = load(REGION_PATH) as RegionData
+	_region = load(RegionIndex.default_path()) as RegionData
 
 
 func before_each() -> void:

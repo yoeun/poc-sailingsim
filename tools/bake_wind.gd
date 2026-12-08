@@ -1,6 +1,7 @@
 extends SceneTree
 ## Bakes a region's island wind map (ticket 22):
-##   godot --headless -s tools/bake_wind.gd -- --region=tropical
+##   godot --headless -s tools/bake_wind.gd -- --region=<id>
+## (no --region: the first region in data/regions/index.tres).
 ## Reads res://data/regions/<id>.tres and its baked depth/bottom images, writes
 ## res://data/regions/<id>/wind.exr (WindMap's layout) and sets the region's wind_map_path.
 ## tools/bake_region.gd calls bake_region() at its end. The game never bakes.
@@ -34,7 +35,7 @@ const OFFSET_MAX_RAD: float = 0.2
 
 
 func _init() -> void:
-	var id: String = "tropical"
+	var id: String = String(RegionIndex.default_id())
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--region="):
 			id = a.trim_prefix("--region=")
@@ -51,7 +52,7 @@ func _init() -> void:
 ## Bakes r's wind map from its depth and bottom images and saves r (at path) with the map path.
 static func bake_region(r: RegionData, path: String) -> int:
 	var t0: int = Time.get_ticks_msec()  # bake time print only
-	Seabed.load_region(r)
+	Seabed.load_region(r, false)  # region-scale map: the region's images, not its patches
 	if not Seabed.has_region():
 		return ERR_FILE_NOT_FOUND
 	IslandShapes.clear_cache()

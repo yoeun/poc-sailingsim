@@ -14,7 +14,7 @@ signal hurricane_warning(arrives_game_time: float)
 signal hurricane_arrived
 
 const KN: float = 0.514444
-const CONFIG_PATH := "res://data/weather/tropical.tres"
+const CONFIG_PATH := "res://data/weather/weather_config.tres"  # tuning; regions set mix, wind
 const KIND_DIR := "res://data/weather/"
 const FOG_CLEAR := Color("#9fb7c6")  # until ticket 15 gives the sky's horizon colour
 const FOG_DARK := Color("#59656d")

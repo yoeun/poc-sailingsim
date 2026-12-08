@@ -24,13 +24,15 @@ Turn the single tropical region into one of many: a list of regions the player p
 
 ```gdscript
 # RegionData additions
-@export var latitude_deg: float                 # for the sun (14); tropical 15.0
+# (corrected in 43: no latitude_deg; origin_lat_deg (54) already is the latitude, and
+# RegionLoader.apply_geo puts it into GeoUtil, which the sun (14) reads)
 @export var start_dock_id: StringName           # where a new game starts
 @export var economy: EconomyConfig              # moves the market table out of the global economy.tres (24)
 @export var traffic: Resource                   # 36's fleet file
 @export var species_ids: PackedStringArray      # which SpeciesData appear (28, 29)
 @export var water_palette: Dictionary           # deep / mid / shallow / sand colours for the ocean shader (02)
 @export var patches: Array[SeabedPatch] = []
+@export var current_passes: Array[Dictionary] = []  # (added in 43) narrows/fjord jets for the current bake (39)
 ```
 
 ```gdscript
@@ -61,7 +63,7 @@ class_name SeabedPatch extends Resource
 `tests/test_region_format.gd`:
 - Loading tropical through the index gives identical `Seabed.depth` samples to before (100 random points) except inside the patch.
 - Inside the patch, `depth()` matches the patch image within 1 cm at its pixel centres; just outside it matches the base image.
-- The sun at 15° N on day 60 gives sunrise near 06:10 (14's formulas with the region latitude); a test region at 48.5° N gives a later sunrise on the same day (about 06:50 local solar time).
+- The sun at 15° N on day 60 gives sunrise near 06:10 (as built: 06:22 at −61° E with 14's formulas; the test allows ± 15 min) (14's formulas with the region latitude); a test region at 48.5° N gives a later sunrise on the same day (about 06:50 local solar time).
 - The new game picker lists every region in the index.
 - No `.gd` file outside `region_index.gd` contains the string "tropical" (grep test).
 
@@ -75,5 +77,17 @@ Re-run `region_tour` (54): unchanged results. Render still `dive_patch_top` (top
 
 ## 10. Done when
 
-- [ ] Tests and the quality gate pass.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#43 Region format for more regions".
+- [x] Tests and the quality gate pass (region_tour: only the stale Overall baseline, see build notes).
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#43 Region format for more regions".
+
+## Build notes (2026-12-08)
+
+- **Missing dependencies:** 24 (economy), 36 (traffic), 51 (new game screen) and 53 (loading screen) are not built. `RegionData.economy` and `traffic` are plain `Resource` fields, null until 24/36 fill them. The picker is `ui/menus/region_picker.gd` (`RegionPicker`, ui_left/ui_right step through the index's unlocked regions; `selected_path()` is what `World.region_path` takes): 51 puts it on its screen. World prints the region's display name at load until 53. `start_dock_id` is empty for the Calder Islands (Port Calder's docks are ticket 66's): a new game uses `start_position`.
+- **Index:** `data/regions/index.tres` (`RegionIndex`, `regions = [{id, name_key, description_key, unlocked}]`, names in `en.csv`). `RegionIndex.default_id()/default_path()` (the first entry) replace `RegionLoader.DEFAULT_PATH`; tests, World and the three bake tools use them. No `.gd` file outside `region_index.gd` names a region (grep test; the weather tuning file is now `data/weather/weather_config.tres`).
+- **Latitude:** no new `latitude_deg`; `origin_lat_deg` sets the sun (`RegionLoader.apply_geo`). Sunrise on day 60 at 15° N, −61° E is 06:22 with 14's formulas (the ticket's 06:10 is approximate); at 48.5° N on its zone meridian 06:44.
+- **Water palette** keys `deep`, `mid`, `shallow`, `sand` (Color) and `visibility_m` (44 needs 6 m), sent by `RegionLoader.ocean_params_for(region)`. The Calder Islands hold the shader's own colours and 16 m, so nothing changes.
+- **Species:** `species_ids` filters marine life (`MarineLife.region_allows`) and birds (an unlisted booby kind becomes gulls); empty = all.
+- **Currents (for 44):** `RegionData.current_passes = [{centre, into_deg}]` are extra pass jets for narrows and fjords (`CurrentField.region_passes`), added to the atoll passes by the bake with the same `current_pass_*` numbers.
+- **Seabed patches:** `Seabed.load_region(r, with_patches = true)`; the wind and current bakes load without patches (region-scale maps), so `wind.exr`, `currents.exr` and the region PNGs re-baked byte-identical. The patch bake samples the island shapes at 0.5 m (shelf bilinear from the bake's shelf grid), fades into the region image over 20 m at the edge, and adds `coral_heads` seeded Gaussian heads (0.8–2.2 m, on 3–25 m floor, tops ≥ 1.5 m below LAT). Calder Islands patch `turtle_reef_wall`: Rect2(−3800, 200, 200, 200), 60 heads, about 3 s to bake. Align patch rects to 40 m from the region corner so every mesh LOD leaves a clean hole. The bake now writes a "keep" `.import` next to every PNG it creates.
+- **Sea floor mesh:** coarser LODs reuse the 10 m grid's heights and index arrays are cached: the region build went 1.87 s → 1.47 s, 1.64 s with the patch (`test_seabed_real`'s 2 s limit; `test_seabed_real` now tests the region images alone, `test_region_format` the patch).
+- **Quality:** new scenario `dive_patch` (still `dive_patch_top`), judge Water 3: no step at the patch edge; the coral heads read as grey-blue, saw-edged blobs (bottom colour per 1 m cell under the water tint) — an art pass could shade heads by height. `region_tour`: Water 3, Wildlife 4, Overall 4 → 3 with the same reason ticket 39 recorded (top-down lagoon "a nearly featureless wash", a toast clipped at the right edge); main gives the same, so the baseline is stale: it still needs Yoeun's `tools/quality.sh region_tour --accept`. `dive_patch` has no baseline yet (`--accept` to set one).

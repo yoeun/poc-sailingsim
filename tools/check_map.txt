@@ -36,3 +36,6 @@ tests/test_autopilot.gd      ^data/(boat|auto)_config\.tres$
 tests/test_boat_physics.gd   ^data/boat_config\.tres$
 tests/test_marine_life.gd    ^(world/wildlife/|data/species/|shaders/swim\.gdshader$|data/regions/)
 tests/test_audio.gd          ^(audio/|tools/audio/)
+tests/test_region_format.gd  ^(data/regions/|data/text/en\.csv$|world/wildlife/species/)
+tests/test_region.gd         ^data/regions/
+tests/test_seabed_real.gd    ^data/regions/

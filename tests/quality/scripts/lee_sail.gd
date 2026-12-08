@@ -1,5 +1,5 @@
 extends QualityScript
-## lee_sail (ticket 22): the tropical region, 15 kn from 075 deg. Auto-sail takes the boat from
+## lee_sail (ticket 22): the Calder Islands region, 15 kn from 075 deg. Auto-sail takes the boat from
 ## 1.5 km east of Mount Ashby's shore south on a reach (the open-water leg, OPEN_START_S until
 ## the first waypoint), west around the island's south side, through its lee (300 m off the
 ## shore at bearings 235-275 deg from the centre), to 600 m off its west shore and on to 2 km west of

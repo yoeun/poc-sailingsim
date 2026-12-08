@@ -8,6 +8,8 @@ extends RefCounted
 ## LAT = MSL − Σ(tide amplitudes). The depth image stores (depth below LAT + 10 m) in centimetres
 ## (16-bit), pixel (0, 0) at the north-west corner, x east, rows south, `px_m` metres per pixel.
 ## Bottom image codes: CODE_*. Shelter image: 0–255 → 0..1, SHELTER_CELL_M per cell.
+## Ticket 43: a region's SeabedPatch images (finer, same datum and codes) replace the region's
+## images inside their rectangles (depth bilinear, bottom nearest).
 
 enum Bottom { SAND, MUD, CORAL, ROCK, WEED, LAND }
 
@@ -45,10 +47,15 @@ static var _datum: float = 0.0
 static var _depth_be := PackedByteArray()  # the image's samples, for the shader texture
 static var _depth_tex: ImageTexture
 static var _shelter_tex: ImageTexture
+## Loaded patches: { "rect": Rect2, "w": int, "h": int, "px": float,
+## "depth": PackedFloat32Array (below LAT), "bottom": PackedByteArray }.
+static var _patches: Array[Dictionary] = []
+static var _patch_bounds := Rect2()  # union of the patch rectangles (a quick reject)
 
 
-## Reads r's three images. Prints an error and stays unloaded when one is missing.
-static func load_region(r: RegionData) -> void:
+## Reads r's three images and its seabed patches (with_patches false: the region's images only,
+## for the region-scale bakes). Prints an error and stays unloaded when one is missing.
+static func load_region(r: RegionData, with_patches: bool = true) -> void:
 	unload()
 	var png: Dictionary = Png16.decode(FileAccess.get_file_as_bytes(r.depth_path))
 	var bottom_img: Image = _load_png(r.bottom_path)
@@ -68,6 +75,51 @@ static func load_region(r: RegionData) -> void:
 		shelter_img.get_height(),
 		shelter_img.get_data()
 	)
+	if with_patches:
+		for sp: SeabedPatch in r.patches:
+			_load_patch(sp)
+
+
+## Reads one patch's images (a missing one warns; the region's images apply there).
+static func _load_patch(sp: SeabedPatch) -> void:
+	var png: Dictionary = Png16.decode(FileAccess.get_file_as_bytes(sp.depth_path))
+	var bottom_img: Image = _load_png(sp.bottom_path)
+	if png.is_empty() or bottom_img == null:
+		push_warning("Seabed: patch %s images missing: run tools/bake_region.gd" % sp.id)
+		return
+	bottom_img.convert(Image.FORMAT_L8)
+	add_patch(sp.rect, sp.px_m, int(png["w"]), int(png["h"]), png["samples"], bottom_img.get_data())
+
+
+## Installs a patch directly (the bake tool and tests): depth_be as in set_maps, bottom one code
+## per pixel, pixel (0, 0) at rect's north-west corner.
+static func add_patch(
+	r: Rect2, px: float, w: int, h: int, depth_be: PackedByteArray, bottom: PackedByteArray
+) -> void:
+	var d := PackedFloat32Array()
+	d.resize(w * h)
+	for i: int in w * h:
+		d[i] = float((depth_be[i * 2] << 8) | depth_be[i * 2 + 1]) * 0.01 - DEPTH_OFFSET_M
+	_patches.append({"rect": r, "w": w, "h": h, "px": px, "depth": d, "bottom": bottom})
+	_patch_bounds = r if _patches.size() == 1 else _patch_bounds.merge(r)
+
+
+## The loaded patch rectangles (the sea floor mesh builds them finer).
+static func patch_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for pt: Dictionary in _patches:
+		out.append(pt["rect"])
+	return out
+
+
+## The loaded patch holding p, or {} (outside every patch).
+static func _patch_at(p: Vector2) -> Dictionary:
+	if _patches.is_empty() or not _patch_bounds.has_point(p):
+		return {}
+	for pt: Dictionary in _patches:
+		if (pt["rect"] as Rect2).has_point(p):
+			return pt
+	return {}
 
 
 ## An 8-bit PNG read as bytes (the region images are imported as "keep": exported as is).
@@ -109,6 +161,8 @@ static func set_maps(
 		_shelter[i] = shelter[i] / 255.0
 	_depth_tex = null
 	_shelter_tex = null
+	_patches = []
+	_patch_bounds = Rect2()
 
 
 static func unload() -> void:
@@ -124,6 +178,8 @@ static func unload() -> void:
 	_datum = 0.0
 	_depth_tex = null
 	_shelter_tex = null
+	_patches = []
+	_patch_bounds = Rect2()
 
 
 static func has_region() -> bool:
@@ -159,6 +215,15 @@ static func depth(p: Vector2) -> float:
 static func depth_below_lat(p: Vector2) -> float:
 	if _w == 0:
 		return STUB_DEPTH_M - _datum
+	if not _patches.is_empty() and _patch_bounds.has_point(p):
+		var pt: Dictionary = _patch_at(p)
+		if not pt.is_empty():
+			return _patch_depth(pt, p)
+	return _base_depth_below_lat(p)
+
+
+## depth_below_lat from the region's image alone (patches ignored).
+static func _base_depth_below_lat(p: Vector2) -> float:
 	var fx: float = (p.x - _origin.x) / _px - 0.5
 	var fy: float = (p.y - _origin.y) / _px - 0.5
 	if fx < -0.5 or fy < -0.5 or fx > _w - 0.5 or fy > _h - 0.5:
@@ -174,6 +239,26 @@ static func depth_below_lat(p: Vector2) -> float:
 	return lerpf(a, b, ty)
 
 
+## Bilinear in a patch's depth image (pixel centres; clamped at its edge pixels).
+static func _patch_depth(pt: Dictionary, p: Vector2) -> float:
+	var r: Rect2 = pt["rect"]
+	var w: int = pt["w"]
+	var h: int = pt["h"]
+	var px: float = pt["px"]
+	var d: PackedFloat32Array = pt["depth"]
+	var fx: float = clampf((p.x - r.position.x) / px - 0.5, 0.0, w - 1.0)
+	var fy: float = clampf((p.y - r.position.y) / px - 0.5, 0.0, h - 1.0)
+	var x0: int = mini(floori(fx), w - 1)
+	var y0: int = mini(floori(fy), h - 1)
+	var x1: int = mini(x0 + 1, w - 1)
+	var y1: int = mini(y0 + 1, h - 1)
+	var tx: float = fx - x0
+	var ty: float = fy - y0
+	var a: float = lerpf(d[y0 * w + x0], d[y0 * w + x1], tx)
+	var b: float = lerpf(d[y1 * w + x0], d[y1 * w + x1], tx)
+	return lerpf(a, b, ty)
+
+
 ## Bottom type at the nearest pixel.
 static func bottom(p: Vector2) -> Bottom:
 	if bottom_override.is_valid():
@@ -186,6 +271,16 @@ static func bottom(p: Vector2) -> Bottom:
 static func bottom_code(p: Vector2) -> int:
 	if _w == 0:
 		return CODE_SAND
+	if not _patches.is_empty() and _patch_bounds.has_point(p):
+		var pt: Dictionary = _patch_at(p)
+		if not pt.is_empty():
+			var r: Rect2 = pt["rect"]
+			var pw: int = pt["w"]
+			var px: int = clampi(floori((p.x - r.position.x) / float(pt["px"])), 0, pw - 1)
+			var py: int = clampi(
+				floori((p.y - r.position.y) / float(pt["px"])), 0, int(pt["h"]) - 1
+			)
+			return (pt["bottom"] as PackedByteArray)[py * pw + px]
 	var x: int = floori((p.x - _origin.x) / _px)
 	var y: int = floori((p.y - _origin.y) / _px)
 	if x < 0 or y < 0 or x >= _w or y >= _h:

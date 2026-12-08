@@ -1,7 +1,7 @@
 @tool
 class_name Island
 extends Node3D
-## A low poly tropical island built from an IslandData (ticket 18): terrain, palms and trees,
+## A low poly island built from an IslandData (ticket 18): terrain, palms and trees,
 ## buildings, a timber T-dock and moored boats; ported from the proof of concept.
 ## The shape itself lives in IslandShapes (ticket 54); `height_at` asks it.
 ## Local space: the island centre is the origin, y = 0 is mean sea level, and the node turns by

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"dive_patch"
+course = &"script"
+script_path = "res://tests/quality/scripts/dive_patch.gd"
+requires_ticket = 43
+tickets = Array[int]([43])
+weather = &"sunny"
+wind_kn = 6.0
+wind_from_deg = 75.0
+time_of_day_h = 12.0
+duration_s = 30.0
+rubric = Array[String](["Water"])
+stills = Array[Dictionary]([{"name": "dive_patch_top", "camera": &"top_down", "at": "hold", "offset": 2.0, "settle_s": 10.0}])
+judge_notes = "Ticket 43 (seabed patches for later diving). The boat is held still with its sails down inside Turtle Reef's lagoon (an atoll), bow north, about 25 m west of the east edge of a 200 x 200 m dive site on the atoll's western reef wall; the camera looks down from behind the boat at midday. Inside the dive site the sea floor is built at 1 m (instead of the region's 10 m) and has extra coral heads (pinkish mounds 1-2 m tall and a few metres across) on the sandy lagoon floor 6-9 m deep; the dive site fades into the region's coarser sea floor over its last 20 m, so its east edge (to the right of the boat, about 25 m away) should not show as a line, step or seam. Judge whether the finer sea floor shows through the clear water and blends into the surrounding sea floor without seams."

@@ -14,7 +14,7 @@ extends Resource
 @export var sea_dir_turn_rate: float = deg_to_rad(2.0)  # rad/s
 ## Shallow water is see-through (ticket 54): ALPHA = clamp(1 − exp(−depth / visibility_m),
 ## alpha_min, 1). Ticket 72: 16 m and 0.2 (was 12 and 0.35) so the sand and reef show through.
-@export var visibility_m: float = 16.0  # tropical
+@export var visibility_m: float = 16.0  # a region's water_palette may set its own
 @export var alpha_min: float = 0.2
 ## Components relative to sea_dir: x = angle (rad), y = amplitude (m), z = wavelength (m).
 @export var components: Array[Vector3] = [

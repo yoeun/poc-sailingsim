@@ -7,7 +7,7 @@ extends Node3D
 ## 26: AudioDirector) and the marine life (ticket 29: MarineLife, stepped in sim_step).
 
 const KN: float = 0.514444
-const START_WIND_FROM_DEG: float = 75.0  # open water (no region): tropical prevailing wind
+const START_WIND_FROM_DEG: float = 75.0  # open water (no region): trade wind from 075°
 const START_WIND_KN: float = 11.0
 const START_GUSTINESS: float = 0.6  # sunny
 const DEBUG_SPEED_STEP_MPS: float = 1.0
@@ -24,8 +24,9 @@ const TIDE_KEEL_M: float = 0.3  # skip time stops when the tide leaves less wate
 const ALARM_EVERY: int = 15  # sim steps between shallow alarm checks (4 a second)
 const FULL_CHART_SCENE := preload("res://ui/chart/full_chart.tscn")
 
-## The region to sail in; empty = open water with no islands (headless course tests).
-@export_file("*.tres") var region_path: String = RegionLoader.DEFAULT_PATH
+## The region to sail in (RegionIndex.path_for(id); ticket 51's new game sets it); default the
+## index's first region; empty = open water with no islands (headless course tests).
+@export_file("*.tres") var region_path: String = RegionIndex.default_path()
 ## Treat this World as the game start even when it is not the tree's current scene (tests).
 var force_game_start: bool = false
 
@@ -182,7 +183,7 @@ func _load_region() -> void:
 	root.name = "Islands"
 	add_child(root)
 	islands = RegionLoader.build_islands(root, region)
-	_ocean.call("set_region_maps", RegionLoader.ocean_params())
+	_ocean.call("set_region_maps", RegionLoader.ocean_params_for(region))
 	seabed_mesh = SeabedMesh.new()
 	seabed_mesh.name = "SeabedMesh"
 	add_child(seabed_mesh)
@@ -190,7 +191,12 @@ func _load_region() -> void:
 	_boat.physics.pos = region.start_position
 	_boat.physics.heading = deg_to_rad(region.start_heading_deg)
 	_boat.snap_visual()
-	print("Region %s loaded in %d ms" % [region.id, Time.get_ticks_msec() - t0])
+	print(
+		(
+			"Region %s (%s) loaded in %d ms"
+			% [region.display_name, region.id, Time.get_ticks_msec() - t0]
+		)
+	)
 
 
 func _physics_process(delta: float) -> void:

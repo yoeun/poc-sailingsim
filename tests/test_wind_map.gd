@@ -1,8 +1,7 @@
 extends GutTest
-## Ticket 22: the baked tropical wind map, read through Wind.main.velocity_at (gustiness 0, so
+## Ticket 22: the default region's baked wind map, read through Wind.main.velocity_at (gustiness 0, so
 ## only the map changes the wind).
 
-const REGION_PATH: String = "res://data/regions/tropical.tres"
 const KN: float = 0.514444
 const TWS_KN: float = 15.0
 const SEED: int = 4242
@@ -11,7 +10,7 @@ var _r: RegionData
 
 
 func before_all() -> void:
-	_r = RegionLoader.load_region(REGION_PATH)
+	_r = RegionLoader.load_region(RegionIndex.default_path())
 
 
 func after_all() -> void:

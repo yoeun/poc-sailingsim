@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RegionIndex" format=3]
+
+[ext_resource type="Script" path="res://world/region/region_index.gd" id="1_ri"]
+
+[resource]
+script = ExtResource("1_ri")
+regions = Array[Dictionary]([{
+"description_key": "REGION_CALDER_DESC",
+"id": &"tropical",
+"name_key": "REGION_CALDER_NAME",
+"unlocked": true
+}])

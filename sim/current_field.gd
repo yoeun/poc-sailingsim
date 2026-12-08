@@ -111,6 +111,22 @@ static func atoll_passes(r: RegionData) -> Array[Dictionary]:
 	return out
 
 
+## Ticket 43: the region's own pass jets (RegionData.current_passes: narrows, fjord mouths), in
+## atoll_passes' layout.
+static func region_passes(r: RegionData) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for e: Dictionary in r.current_passes:
+		var a: float = deg_to_rad(float(e.get("into_deg", 0.0)))
+		out.append(
+			{
+				"island": &"",
+				"centre": e.get("centre", Vector2.ZERO),
+				"into": Vector2(sin(a), -cos(a))
+			}
+		)
+	return out
+
+
 ## True inside an atoll's lagoon (inside the reef flat's inner edge).
 static func in_lagoon(r: RegionData, p: Vector2) -> bool:
 	for d: IslandData in r.islands:

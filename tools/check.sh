@@ -40,7 +40,7 @@ GUT_SHARD_misc="test_hud_layout test_hud_night test_event_bar test_fps_counter t
 	test_input_router test_pause_menu test_camera_rig test_first_person test_export
 	test_resource_editor test_trimmer test_world_start test_chart_data test_shallow_alarm test_track
 	test_nav_util test_full_chart test_audio test_nav_lights test_tide"
-GUT_SHARD_solo="test_seabed_real test_birds test_wind_map"
+GUT_SHARD_solo="test_seabed_real test_birds test_wind_map test_region_format"
 
 ncpu() { sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4; }
 

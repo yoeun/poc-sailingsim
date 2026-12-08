@@ -2,7 +2,6 @@ extends GutTest
 ## Ticket 54: the real Seabed reads the baked depth, bottom and shelter images, and the
 ## SeabedMesh matches it.
 
-const REGION_PATH: String = "res://data/regions/tropical.tres"
 const COPY_DIR: String = "user://test_seabed_real/"
 
 var _r: RegionData
@@ -13,7 +12,7 @@ var _rng := RandomNumberGenerator.new()
 
 
 func before_all() -> void:
-	_r = load(REGION_PATH) as RegionData
+	_r = load(RegionIndex.default_path()) as RegionData
 	var png: Dictionary = Png16.decode(FileAccess.get_file_as_bytes(_r.depth_path))
 	_w = int(png["w"])
 	_h = int(png["h"])
@@ -21,7 +20,7 @@ func before_all() -> void:
 
 
 func before_each() -> void:
-	Seabed.load_region(_r)
+	Seabed.load_region(_r, false)  # the region's images (seabed patches: test_region_format)
 	Seabed.tide_fn = Callable()
 	_rng.seed = 5454
 

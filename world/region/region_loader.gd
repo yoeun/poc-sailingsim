@@ -5,7 +5,7 @@ extends RefCounted
 ## textures, one Island per IslandData and the visible sea floor. The loading screen (ticket
 ## 53) shows progress; for now World prints the time.
 
-const DEFAULT_PATH: String = "res://data/regions/tropical.tres"
+const PALETTE_KEYS: Array[String] = ["deep", "mid", "shallow", "sand"]
 ## Island terrain below this is left to the SeabedMesh (no overlapping floors).
 const ISLAND_TRIM_M: float = -0.1
 
@@ -25,6 +25,11 @@ static func load_region(path: String) -> RegionData:
 		push_error("RegionLoader: no region at " + path)
 		clear()
 		return null
+	return load_data(r)
+
+
+## load_region for a region already in memory (tests may pass a modified copy).
+static func load_data(r: RegionData) -> RegionData:
 	if r.generator_version != IslandShapes.VERSION:
 		push_warning(
 			(
@@ -34,12 +39,18 @@ static func load_region(path: String) -> RegionData:
 		)
 	if Seabed.region != r or not Seabed.has_region():
 		Seabed.load_region(r)
-	GeoUtil.origin_lat_deg = r.origin_lat_deg
-	GeoUtil.origin_lon_deg = r.origin_lon_deg
+	apply_geo(r)
 	Waves.shelter_fn = Seabed.shelter
 	_load_wind_map(r)
 	_load_tide(r)
 	return r
+
+
+## The region's place on Earth: GeoUtil's origin, which also sets the sun's latitude and time
+## zone (ticket 14).
+static func apply_geo(r: RegionData) -> void:
+	GeoUtil.origin_lat_deg = r.origin_lat_deg
+	GeoUtil.origin_lon_deg = r.origin_lon_deg
 
 
 ## Ticket 39: the region's tide harmonics (Seabed.depth follows the tide from now on) and its
@@ -145,3 +156,17 @@ static func ocean_params() -> Dictionary:
 		"visibility_m": Waves.cfg().visibility_m,
 		"alpha_min": Waves.cfg().alpha_min,
 	}
+
+
+## ocean_params with the region's water palette (ticket 43): its colours, and its visibility_m
+## when it has one.
+static func ocean_params_for(r: RegionData) -> Dictionary:
+	var out: Dictionary = ocean_params()
+	if r == null or not out["depth_tex_enabled"]:
+		return out
+	for key: String in PALETTE_KEYS:
+		if r.water_palette.has(key):
+			out[key + "_color"] = r.water_palette[key]
+	if r.water_palette.has("visibility_m"):
+		out["visibility_m"] = float(r.water_palette["visibility_m"])
+	return out

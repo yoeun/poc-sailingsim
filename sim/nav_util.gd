@@ -6,7 +6,7 @@ extends RefCounted
 
 const NM_M: float = 1852.0
 const MIN_VMG: float = 0.1  # m/s; slower than this toward the target = no ETA
-const DEFAULT_VARIATION_DEG: float = -12.0  # with no region loaded (tropical: 12° W)
+const DEFAULT_VARIATION_DEG: float = -12.0  # with no region loaded (Calder Islands: 12° W)
 const METRES_BELOW_NM: float = 0.2  # distances under this many nm are given in metres
 
 
@@ -23,7 +23,7 @@ static func variation_deg() -> float:
 	return DEFAULT_VARIATION_DEG
 
 
-## Magnetic = true − variation (variation W is negative): tropical 254°T -> 266°M.
+## Magnetic = true − variation (variation W is negative): with 12° W, 254°T -> 266°M.
 static func to_magnetic_deg(true_deg: float) -> float:
 	return fposmod(true_deg - variation_deg(), 360.0)
 

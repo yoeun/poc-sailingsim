@@ -1,5 +1,5 @@
 extends QualityScript
-## birds (tickets 28, 68): the tropical region at 10:00, sunny, 10 kn. (1) The boat lies 40 m
+## birds (tickets 28, 68): the Calder Islands region at 10:00, sunny, 10 kn. (1) The boat lies 40 m
 ## off Palm Cay's T-head, sails down (still "dock" at 20 s); (2) at 30 s it is moved 200 m off
 ## Little Cay (a booby cay), facing it (still "booby_cay" at 45 s); (3) at 50 s it motors away
 ## along the cay's shore, within 2 km of land, so the followers join (clip over the stern).

@@ -347,12 +347,16 @@ func _place_island(i: int) -> void:
 
 
 func _kind_for(type: IslandData.Type, rng: RandomNumberGenerator) -> int:
+	var k: int = BirdMesh.Kind.GULL
 	match type:
 		IslandData.Type.CAY, IslandData.Type.ATOLL:
-			return BirdMesh.Kind.BOOBY
+			k = BirdMesh.Kind.BOOBY
 		IslandData.Type.HIGH:
-			return BirdMesh.Kind.GULL if rng.randf() < 0.5 else BirdMesh.Kind.BOOBY
-	return BirdMesh.Kind.GULL
+			k = BirdMesh.Kind.GULL if rng.randf() < 0.5 else BirdMesh.Kind.BOOBY
+	# Ticket 43: a region without boobies (RegionData.species_ids) has gulls there instead.
+	if k == BirdMesh.Kind.BOOBY and not MarineLife.region_allows(_species[k].id):
+		k = BirdMesh.Kind.GULL
+	return k
 
 
 func _init_common(b: Bird, rng: RandomNumberGenerator) -> void:

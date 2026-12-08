@@ -2,7 +2,6 @@ extends GutTest
 ## Ticket 39: tides (Tide), the tide in Seabed.depth and the sea surface, the tidal current map
 ## (CurrentField through Waves.current), the anchor's low tide warning and the skip time stop.
 
-const REGION_PATH: String = "res://data/regions/tropical.tres"
 const WORLD_SCENE: String = "res://world/world.tscn"
 const BOAT_CONFIG: String = "res://data/boat_config.tres"
 const KN: float = 0.514444
@@ -18,7 +17,7 @@ var _amp_saved: float
 
 
 func before_all() -> void:
-	_r = load(REGION_PATH) as RegionData
+	_r = load(RegionIndex.default_path()) as RegionData
 	_amp_saved = Waves.cfg().amp_scale
 
 
@@ -47,7 +46,7 @@ func after_each() -> void:
 
 
 ## A tiny synthetic region (10 x 10 m, 2 x 2 pixels) charted depth_lat below LAT everywhere,
-## with the tropical tide.
+## with the default region's tide.
 func _flat_region(depth_lat: float) -> void:
 	var r := RegionData.new()
 	r.id = &"flat"
@@ -62,7 +61,7 @@ func _flat_region(depth_lat: float) -> void:
 	Seabed.tide_fn = func(t: float) -> float: return Tide.height(t)
 
 
-func test_tropical_harmonics_are_m2_and_s2() -> void:
+func test_default_region_harmonics_are_m2_and_s2() -> void:
 	var names: Array[String] = []
 	for hd: Dictionary in _r.tide_harmonics:
 		names.append(String(hd["name"]))
@@ -111,7 +110,7 @@ func test_lowest_between() -> void:
 
 
 func test_depth_changes_with_the_tide() -> void:
-	RegionLoader.load_region(REGION_PATH)
+	RegionLoader.load_region(RegionIndex.default_path())
 	assert_true(Seabed.tide_fn.is_valid())
 	var p := Vector2(-800.0, 300.0)
 	Clock.game_time = 1.0 * H
@@ -170,7 +169,7 @@ func _blue_lagoon_pass() -> Dictionary:
 
 
 func test_current_map() -> void:
-	RegionLoader.load_region(REGION_PATH)
+	RegionLoader.load_region(RegionIndex.default_path())
 	var cf: CurrentField = RegionLoader.current_field
 	assert_not_null(cf)
 	var ps: Dictionary = _blue_lagoon_pass()
@@ -200,7 +199,7 @@ func test_current_map() -> void:
 
 
 func test_pass_current_drifts_the_boat() -> void:
-	RegionLoader.load_region(REGION_PATH)
+	RegionLoader.load_region(RegionIndex.default_path())
 	Waves.cfg().amp_scale = 0.0
 	Waves.time = 0.0
 	Clock.game_time = _peak_flood()
