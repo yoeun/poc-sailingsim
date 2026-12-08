@@ -10,6 +10,11 @@ const INDEX_PATH: String = "res://data/regions/index.tres"
 const REGIONS_DIR: String = "res://data/regions/"
 
 static var _main: RegionIndex
+## Ticket 44 (until ticket 51's new game screen): the region a World loads when nothing else
+## chose one, set by the F2 debug menu or a `-- --region=<id>` command line argument; empty =
+## the default.
+static var play_id: StringName = &""
+static var _args_read: bool = false
 
 @export var regions: Array[Dictionary] = []
 
@@ -38,6 +43,19 @@ static func default_id() -> StringName:
 static func default_path() -> String:
 	var id: StringName = default_id()
 	return path_for(id) if id != &"" else ""
+
+
+## Where a World sails by default: play_id (or --region=<id>) when the index lists it, else
+## default_path().
+static func play_path() -> String:
+	if not _args_read:
+		_args_read = true
+		for a: String in OS.get_cmdline_user_args():
+			if a.begins_with("--region=") and play_id == &"":
+				play_id = StringName(a.trim_prefix("--region="))
+	if play_id != &"" and main().ids().has(play_id):
+		return path_for(play_id)
+	return default_path()
 
 
 ## Region ids in picker order.

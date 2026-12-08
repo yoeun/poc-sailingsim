@@ -155,6 +155,8 @@ SPECIES_SEA_TURTLE,Sea turtle
 SPECIES_MANTA,Manta ray
 SPECIES_REEF_SHARK,Blacktip reef shark
 SPECIES_HUMPBACK,Humpback whale
+SPECIES_HARBOR_SEAL,Harbour seal
+SPECIES_ORCA,Orca
 MSG_WHALE_AHEAD,Whale ahead: keep clear
 PAUSE_TITLE,Paused
 PAUSE_RESUME,Resume
@@ -269,4 +271,6 @@ CHART_TIDE_LOW,Low
 CHART_TIDE_ROW,%s  %s  %.1f m
 REGION_CALDER_NAME,Calder Islands
 REGION_CALDER_DESC,"Warm trade winds, coral reefs, two atolls and a marina town in the tropics."
+REGION_NORTHERN_NAME,Northern Sound
+REGION_NORTHERN_DESC,"Cool grey-green water, rocky fir-covered islands, a glacier fjord, big tides and strong currents in the narrows."
 REGION_PICK_TITLE,Region

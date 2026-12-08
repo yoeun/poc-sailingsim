@@ -58,5 +58,13 @@ Knobs: FirstPersonRig.HELM_X (eye offset to windward, line of sight past the mas
 ## HUD (20)
 - (-) The round depth chart sits at the bottom of the left column like the reference HUD: round, with a thin dark ring, a red N badge on the rim at north, the boat icon in the middle, and a legible depth number inside the bottom of the circle.
 
+## Islands (44)
+- (44) Cold-water islands read as a rocky, fir-covered archipelago in the low-poly style (granite shores, pebble beaches, dark firs, golden meadows); the fjord reads as steep forested walls under snowy ridges with a glacier tongue ending in a blue-white ice cliff at the water, small ice floating off it.
+Knobs: RockyFirBuilder colours and FIR_* numbers, RockyFirShape ELONGATION and noise amplitudes, FjordShape ICE_CLIFF_M, SNOWLINE_M, TREELINE_M, FjordBuilder ICE_CHUNKS.
+
+## Sky and light (44)
+- (44) A northern region's sky and light read cooler and greyer than the tropics (a paler, greyer blue, grey haze toward the horizon), while a clear day still looks like a clear day.
+Knobs: RegionData.sky_palette "grey" (0.2-0.45), water_palette colours.
+
 ## Overall
 - (-) The still could pass as a screenshot from a polished low-poly game; nothing looks broken, placeholder or out of style.

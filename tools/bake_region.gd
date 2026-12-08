@@ -11,14 +11,12 @@ extends SceneTree
 
 const REGIONS_DIR: String = "res://data/regions/"
 const SHORE_H: float = -1.5  # "shore" for the shelf distance: land, and reef flats this shallow
-const SHELF_TOP_M: float = 4.0
-const SHELF_DROP_M: float = 56.0
-const SHELF_RUN_M: float = 1500.0
 const EDGE_RUN_M: float = 600.0  # the shelf reaches the outside depth at the region edge
 const ANCHOR_INNER_M: float = 60.0  # forced sand at 4-8 m inside this
 const ANCHOR_BLEND_M: float = 60.0  # ... blending back to the natural bottom over this
 const ANCHOR_DEPTH: Vector2 = Vector2(4.5, 7.5)
 const SAND_MAX_M: float = 25.0
+const COLD_SAND_MAX_M: float = 15.0  # cold water: mud below this (RegionData.cold_water)
 const WEED_MAX_M: float = 40.0
 const WEED_FRACTION: float = 0.15
 const REEF_BLOCK_M: float = 2.5  # coral shallower than this blocks the swell
@@ -175,13 +173,15 @@ func _apply_shelf() -> void:
 	var dist: PackedFloat32Array = _shore_distance()
 	_shelf.resize(_w * _h)
 	for i: int in _w * _h:
-		var shelf: float = -(SHELF_TOP_M + SHELF_DROP_M * smoothstep(0.0, SHELF_RUN_M, dist[i]))
+		var shelf: float = -(
+			_r.shelf_top_m + _r.shelf_drop_m * smoothstep(0.0, _r.shelf_run_m, dist[i])
+		)
 		# The shelf deepens to the outside depth at the region's edge (no step at the border).
 		var x: int = i % _w
 		var y: int = i / _w
 		var edge: float = mini(mini(x, y), mini(_w - 1 - x, _h - 1 - y)) * _px
 		var t: float = smoothstep(0.0, EDGE_RUN_M, edge)
-		shelf = minf(shelf, -lerpf(Seabed.OUTSIDE_DEPTH_M, SHELF_TOP_M, t))
+		shelf = minf(shelf, -lerpf(Seabed.OUTSIDE_DEPTH_M, _r.shelf_top_m, t))
 		_shelf[i] = shelf
 		if _carved[i] == 1:
 			continue
@@ -264,6 +264,10 @@ func _classify_bottom() -> void:
 			_code[i] = Seabed.CODE_LAND
 		elif _hint[i] != NONE:
 			_code[i] = _hint[i]
+			if _r.cold_water and _code[i] == Seabed.CODE_CORAL:
+				_code[i] = Seabed.CODE_ROCK
+		elif _r.cold_water:
+			_code[i] = Seabed.CODE_MUD if -hh > COLD_SAND_MAX_M else Seabed.CODE_SAND
 		else:
 			_code[i] = Seabed.CODE_SAND
 			if -hh > SAND_MAX_M and -hh <= WEED_MAX_M:
@@ -471,26 +475,36 @@ func _bake_shelter() -> PackedByteArray:
 	return out
 
 
-## One dock per harbour island (and per HIGH island that lists one): id <island>_dock, cargo
-## and market, at the T-head the island builder makes.
+## One dock per harbour island (and per HIGH, ROCKY_FIR or FJORD island that lists one): id
+## <island>_dock, cargo and market, at the T-head the island builder makes. A filled dock keeps
+## the services and market the region file gave it.
 func _fill_docks() -> void:
 	var kept: Array[DockData] = []
+	var old: Dictionary = {}  # id -> DockData
 	for dd: DockData in _r.docks:
+		old[dd.id] = dd
 		var isl: IslandData = _r.island(dd.island_id)
-		if isl == null or (isl.type != IslandData.Type.HARBOR and isl.type != IslandData.Type.HIGH):
-			kept.append(dd)  # Port Calder's are ticket 66's
+		if isl == null or isl.type == IslandData.Type.MARINA or isl.type == IslandData.Type.ATOLL:
+			kept.append(dd)  # the marina town's and the atolls' are ticket 66's
+		elif isl.type == IslandData.Type.CAY:
+			kept.append(dd)
 	for d: IslandData in _r.islands:
-		var hs: IslandShapes.HarborShape = IslandShapes.shape(d) as IslandShapes.HarborShape
-		if hs == null or hs.dock == null or d.type == IslandData.Type.MARINA:
+		var hs: IslandShapes.Shape = IslandShapes.shape(d)
+		var dock: DockBuilder = hs.dock_builder()
+		if dock == null or d.type == IslandData.Type.MARINA:
 			continue
 		var dd := DockData.new()
 		dd.id = d.dock_ids[0] if not d.dock_ids.is_empty() else StringName(str(d.id) + "_dock")
 		dd.island_id = d.id
-		var hc: Vector3 = hs.world * hs.dock.head_center
+		var hc: Vector3 = hs.world * dock.head_center
 		dd.position = Vector2(hc.x, hc.z)
-		dd.heading_deg = fposmod(d.rotation_deg + d.dock_angle_deg, 360.0)
+		dd.heading_deg = hs.dock_heading_deg()
 		dd.services = PackedStringArray(["cargo", "market"])
 		dd.market_id = d.id
+		var prev: DockData = old.get(dd.id) as DockData
+		if prev != null:
+			dd.services = prev.services
+			dd.market_id = prev.market_id
 		if d.dock_ids.is_empty():
 			d.dock_ids = [dd.id]
 		kept.append(dd)

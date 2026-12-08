@@ -27,7 +27,9 @@ const KEEP_TYPES: Array[int] = [
 
 static func capture(world: Node) -> Dictionary:
 	var boat: PlayerBoat = world.call("boat")
+	var region: RegionData = world.get("region") as RegionData
 	return {
+		"region": String(region.id) if region != null else "",  # ticket 44
 		"seed": Game.seed_text,
 		"clock": Clock.to_dict(),
 		"wind": Wind.main.to_dict(),
@@ -47,6 +49,13 @@ static func capture(world: Node) -> Dictionary:
 		"autopilot": boat.autopilot.to_dict(),
 		"exact": _systems(world).map(func(o: Object) -> Dictionary: return _vars(o)),
 	}
+
+
+## Ticket 44: the region file a World must load (World.region_path) before restore(d): the
+## snapshot's region (RegionIndex.path_for), or "" for open water.
+static func region_path(d: Dictionary) -> String:
+	var id: String = str(d.get("region", ""))
+	return RegionIndex.path_for(StringName(id)) if id != "" else ""
 
 
 static func restore(world: Node, d: Dictionary) -> void:

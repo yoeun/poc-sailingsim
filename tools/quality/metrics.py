@@ -482,6 +482,14 @@ def m_grounding_events(runs: dict, sc: str) -> float | None:
     return float(r.info["grounding_events"])
 
 
+def m_tour_stops_missed(runs: dict, sc: str) -> float | None:
+    """Ticket 44: named stops of a scripted tour the boat never reached (script result)."""
+    r = runs.get(sc)
+    if r is None or "stops_missed" not in r.info:
+        return None
+    return float(r.info["stops_missed"])
+
+
 # --- weather_cycle (ticket 13): water targets (ticket 02) and the weather ramp ---
 
 WATER_TABLE_KN = [6.0, 12.0, 18.0, 23.0]
@@ -895,6 +903,7 @@ METRICS = {
     "pitch_period": m_pitch_period,
     "bobbing": m_bobbing,
     "grounding_events": m_grounding_events,
+    "tour_stops_missed": m_tour_stops_missed,
     "water_hs": m_water_hs,
     "water_tp": m_water_tp,
     "weather_ramp": m_weather_ramp,

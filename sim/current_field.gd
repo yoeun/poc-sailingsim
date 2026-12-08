@@ -10,6 +10,7 @@ extends RefCounted
 ## σ = 25 m across, and a 64 m grid read bilinearly loses up to half of it at the centreline.
 
 const CELL_M := 8.0
+const PASS_KEYS: Array[String] = ["mps", "sigma_m", "along_m"]
 
 var cells_x: int = 0
 var cells_y: int = 0
@@ -112,18 +113,22 @@ static func atoll_passes(r: RegionData) -> Array[Dictionary]:
 
 
 ## Ticket 43: the region's own pass jets (RegionData.current_passes: narrows, fjord mouths), in
-## atoll_passes' layout.
+## atoll_passes' layout, plus any of PASS_KEYS the entry gives (ticket 44: "mps", "sigma_m",
+## "along_m" replace the region's current_pass_* numbers for that jet; a wide, slow one makes
+## a channel current).
 static func region_passes(r: RegionData) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for e: Dictionary in r.current_passes:
 		var a: float = deg_to_rad(float(e.get("into_deg", 0.0)))
-		out.append(
-			{
-				"island": &"",
-				"centre": e.get("centre", Vector2.ZERO),
-				"into": Vector2(sin(a), -cos(a))
-			}
-		)
+		var ps: Dictionary = {
+			"island": &"",
+			"centre": e.get("centre", Vector2.ZERO),
+			"into": Vector2(sin(a), -cos(a)),
+		}
+		for k: String in PASS_KEYS:  # ticket 44: a jet's own speed and size
+			if e.has(k):
+				ps[k] = float(e[k])
+		out.append(ps)
 	return out
 
 

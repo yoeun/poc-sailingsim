@@ -217,7 +217,7 @@ def judge_scenario(sc: dict, rend: dict, metric_rows: list, plot_paths: list, ru
     if dry_run:
         log("---- judge prompt for " + sid + " ----\n" + prompt + "\n---- end ----")
         return {"ok": False, "error": "dry run", "lines": [], "classify": {}}
-    if not lines:
+    if not lines or not (stills or frames):  # behaviour-only scenarios: nothing to judge
         return {"ok": True, "lines": [], "classify": {}, "error": ""}
     res = judge.judge(prompt, lines, model, ROOT, log=log)
     want = sc.get("classify") or {}

@@ -9,4 +9,9 @@ regions = Array[Dictionary]([{
 "id": &"tropical",
 "name_key": "REGION_CALDER_NAME",
 "unlocked": true
+}, {
+"description_key": "REGION_NORTHERN_DESC",
+"id": &"northwest",
+"name_key": "REGION_NORTHERN_NAME",
+"unlocked": true
 }])

@@ -30,6 +30,10 @@ static func make(d: IslandData) -> Shape:
 			return AtollShape.new(d)
 		IslandData.Type.MARINA:
 			return MarinaShape.new(d)
+		IslandData.Type.ROCKY_FIR:
+			return RockyFirShape.new(d)
+		IslandData.Type.FJORD:
+			return FjordShape.new(d)
 	return HarborShape.new(d)
 
 
@@ -92,6 +96,14 @@ class Shape:
 	## World distance from the centre beyond which this shape no longer shapes the sea floor.
 	func reach_m() -> float:
 		return 0.0
+
+	## The island's cargo dock (T-head, berths), or null.
+	func dock_builder() -> DockBuilder:
+		return null
+
+	## Compass heading (degrees) the pier points from the shore out to sea.
+	func dock_heading_deg() -> float:
+		return fposmod(data.rotation_deg + data.dock_angle_deg, 360.0)
 
 	## (height, bottom hint (Seabed.CODE_*, or NO_HINT), carved (1: the island's own depth
 	## wins over the regional shelf here)) at world point p. Height −INF: no say here.
@@ -171,7 +183,11 @@ class HarborShape:
 			var rd: float = radius_at(phi)
 			dock = DockBuilder.new()
 			dock.setup(out_dir, rd * DOCK_S0, _head_distance(out_dir, rd))
+			dock.head_depth = DockBuilder.HEAD_DEPTH + d.dredge_m
 			house_center = out_dir * rd * HOUSE_S + side_dir * HOUSE_SIDE
+
+	func dock_builder() -> DockBuilder:
+		return dock
 
 	func radius_at(phi: float) -> float:
 		return radius * (1.0 + 0.22 * noise_shape.get_noise_2d(cos(phi) * 50.0, sin(phi) * 50.0))
@@ -334,7 +350,7 @@ class MarinaShape:
 			var tw: float = smoothstep(-120.0, -80.0, a) * (1.0 - smoothstep(118.0, 150.0, b))
 			h = lerpf(h, QUAY_Y, tw)
 		else:
-			h = lerpf(h, minf(h, BASIN_Y), _basin_weight(q))
+			h = lerpf(h, minf(h, BASIN_Y - data.dredge_m), _basin_weight(q))
 			if CARGO_QUAY.has_point(q):
 				h = QUAY_Y
 		if a > -5.0:
@@ -498,3 +514,356 @@ class AtollShape:
 					ok = false
 			if ok:
 				patches.append(Vector3(q.x, rng.randf_range(9.0, 18.0), q.y))
+
+
+## Cold-water island (ticket 44, PoC northwest.gd SAN_JUANS): rounded granite domes and knolls,
+## rocky ledges with pebble beaches between them, steep rocky shores under water with kelp, and
+## an optional cargo dock (dock_ids) facing dock_angle_deg on a short pier. Big islands (up to
+## 1000 m) are lobed and bayed; the region shelf (RegionData.shelf_*) shapes the water beyond.
+class RockyFirShape:
+	extends Shape
+
+	const ROCK_SLOPE: float = 0.45  # under water, m down per m out (rocky shore)
+	const BEACH_SLOPE: float = 0.12  # ... off a beach, for its first BEACH_RUN_M
+	const BEACH_RUN_M: float = 40.0
+	const ELONGATION: float = 0.25  # the outline stretched along a seeded axis
+	const ROCK_BAND_M: float = 12.0  # rock bottom this far out from a rocky shore ...
+	const KELP_BAND_M: float = 50.0  # ... then kelp (weed) to here, where the noise allows
+	const BEACH_SAND_M: float = 25.0
+	const LEDGE_M: float = 3.0  # a rocky shore rises this high within a few metres
+	const BEACH_TOP_M: float = 1.2
+	const PIER_IN_M: float = 8.0  # the pier starts this far inland
+	const HEAD_OUT_M: float = 26.0  # the T-head starts at least this far out from the shore
+	const YARD_M: float = 12.0  # a level yard by the pier for the dock cabin
+	const YARD_Y: float = 2.4
+
+	var radius: float = 300.0
+	var peak: float = 40.0
+	var dock: DockBuilder  # null: no dock
+	var out_dir := Vector3.FORWARD  # local, toward the dock
+	var side_dir := Vector3.RIGHT
+	var house_center := Vector3(1e5, 0, 1e5)
+	var axis_phi: float = 0.0  # the long axis of the outline (local angle)
+	var noise_shape := FastNoiseLite.new()
+	var noise_lobe := FastNoiseLite.new()
+	var noise_hill := FastNoiseLite.new()
+	var noise_detail := FastNoiseLite.new()
+	var noise_beach := FastNoiseLite.new()
+	var noise_kelp := FastNoiseLite.new()
+
+	func _init(d: IslandData) -> void:
+		super(d)
+		radius = clampf(d.radius_m, 15.0, 1000.0)
+		peak = clampf(d.peak_height_m, 0.0, 120.0)
+		var sd: int = IslandShapes.seed_for(d)
+		noise_shape.seed = sd
+		noise_shape.frequency = 0.025
+		noise_lobe.seed = sd + 7
+		noise_lobe.frequency = 0.06
+		noise_hill.seed = sd + 13
+		noise_hill.fractal_octaves = 3
+		noise_hill.frequency = 1.6 / maxf(radius, 30.0)
+		noise_detail.seed = sd + 101
+		noise_detail.frequency = 0.05
+		noise_beach.seed = sd + 29
+		noise_beach.frequency = 0.06
+		noise_kelp.seed = sd + 37
+		noise_kelp.frequency = 0.03
+		var arng := RandomNumberGenerator.new()
+		arng.seed = sd + 3
+		axis_phi = arng.randf() * PI
+		var a: float = deg_to_rad(d.dock_angle_deg)
+		out_dir = Vector3(sin(a), 0.0, -cos(a))
+		side_dir = out_dir.cross(Vector3.UP)
+		if not d.dock_ids.is_empty():
+			var phi: float = atan2(out_dir.z, out_dir.x)
+			var rd: float = radius_at(phi)
+			dock = DockBuilder.new()
+			dock.setup(out_dir, rd - PIER_IN_M, _head_distance(rd))
+			dock.head_depth = DockBuilder.HEAD_DEPTH + d.dredge_m
+			house_center = out_dir * (rd - PIER_IN_M - 6.0) + side_dir * (YARD_M * 0.9)
+
+	func dock_builder() -> DockBuilder:
+		return dock
+
+	func radius_at(phi: float) -> float:
+		var c := Vector2(cos(phi), sin(phi))
+		var lobes: float = (
+			0.3 * noise_shape.get_noise_2d(c.x * 50.0, c.y * 50.0)
+			+ 0.14 * noise_lobe.get_noise_2d(c.x * 60.0, c.y * 60.0)
+			+ ELONGATION * cos(2.0 * (phi - axis_phi))
+		)
+		return radius * maxf(1.0 + lobes, 0.3)
+
+	func reach_m() -> float:
+		return radius * 1.8 + 100.0
+
+	## 0 rocky shore .. 1 pebble beach, by the angle round the island.
+	func beach_weight(phi: float) -> float:
+		var n: float = noise_beach.get_noise_2d(cos(phi) * 40.0, sin(phi) * 40.0)
+		return smoothstep(0.12, 0.3, n)
+
+	## True where the shape stands for the meadow look (a south-facing slope, ticket 44).
+	func meadow(p: Vector2) -> bool:
+		return noise_detail.get_noise_2d(p.x * 0.35 + 900.0, p.y * 0.35) > 0.12
+
+	func height_local(p: Vector2) -> float:
+		var phi: float = atan2(p.y, p.x)
+		var rs: float = radius_at(phi)
+		var d: float = p.length() - rs  # metres outside the shore line
+		var bw: float = beach_weight(phi)
+		var fine: float = noise_detail.get_noise_2d(p.x, p.y)
+		var h: float
+		if d >= 0.0:
+			var near: float = minf(d, BEACH_RUN_M)
+			var beach: float = near * BEACH_SLOPE + (d - near) * ROCK_SLOPE
+			h = -lerpf(d * ROCK_SLOPE, beach, bw) - 0.3
+			h = maxf(h, -80.0) + fine * 0.4 * clampf(d / 10.0, 0.0, 1.0)
+		else:
+			var t: float = -d
+			var rock: float = LEDGE_M * pow(clampf(t / 6.0, 0.0, 1.0), 0.6) + t * 0.05
+			var beach: float = BEACH_TOP_M * pow(clampf(t / (rs * 0.06 + 10.0), 0.0, 1.0), 0.8)
+			var shore: float = lerpf(rock, beach, bw)
+			var w: float = smoothstep(0.0, maxf(rs * 0.55, 15.0), t)
+			var hill: float = noise_hill.get_noise_2d(p.x, p.y) * 0.5 + 0.5
+			var knob: float = absf(noise_detail.get_noise_2d(p.x * 0.4, p.y * 0.4))
+			h = shore + peak * w * (0.35 + 0.75 * hill) + knob * minf(peak * 0.12, 6.0) * w
+			h += fine * 0.3
+		if dock != null:
+			h = minf(h, dock.head_cap(p))
+			var dp: float = dock.dist_to_pier(p)
+			h = minf(h, lerpf(0.75, h, smoothstep(2.5, 5.5, dp)))
+			var yd: float = p.distance_to(Vector2(house_center.x, house_center.z))
+			if yd < YARD_M * 1.6:
+				h = lerpf(YARD_Y, h, smoothstep(YARD_M, YARD_M * 1.6, yd))
+		return h
+
+	func sample(p: Vector2) -> Vector3:
+		var l: Vector2 = to_local(p)
+		var phi: float = atan2(l.y, l.x)
+		var d: float = l.length() - radius_at(phi)
+		if d > reach_m() - radius:
+			return Vector3(-INF, IslandShapes.NO_HINT, 0.0)
+		var h: float = height_local(l)
+		var hint: int = IslandShapes.NO_HINT
+		var carved: float = 0.0
+		if dock != null and dock.dist_to_head(l) < DockBuilder.HEAD_CLEAR_M:
+			carved = 1.0
+		elif d >= 0.0:
+			var bw: float = beach_weight(phi)
+			if bw >= 0.5:
+				if d < BEACH_SAND_M:
+					hint = Seabed.CODE_SAND
+			elif d < ROCK_BAND_M:
+				hint = Seabed.CODE_ROCK
+			elif d < KELP_BAND_M and noise_kelp.get_noise_2d(l.x, l.y) > -0.25:
+				hint = Seabed.CODE_WEED
+		return Vector3(h, hint, carved)
+
+	## The T-head far enough out that the dredged water round it never reaches the shore.
+	func _head_distance(rd: float) -> float:
+		var dist: float = rd + HEAD_OUT_M
+		var clear: float = DockBuilder.HEAD_CLEAR_M + 1.0
+		for i: int in 300:
+			var hc: Vector2 = Vector2(out_dir.x, out_dir.z) * (dist + DockBuilder.HEAD_D * 0.5)
+			var ok: bool = true
+			for k: int in 180:
+				var phi: float = TAU * k / 180.0
+				var shore: Vector2 = Vector2(cos(phi), sin(phi)) * radius_at(phi)
+				if shore.distance_to(hc) < clear:
+					ok = false
+					break
+			if ok:
+				return dist
+			dist += 1.0
+		return dist
+
+
+## A fjord (ticket 44, PoC northwest.gd INSIDE_PASSAGE): a block of mountains 300-600 m high
+## (peak_height_m) cut by a long inlet. position is the block's centre, rotation_deg the inlet's
+## heading from its mouth to its head, radius_m half the inlet's length. Local frame: −Z runs
+## up the inlet, +X is its right-hand side. A narrows at the mouth, a glacier tongue filling the
+## valley at the head with an ice cliff at the water, and a village dock (Ice Bay) on the wall
+## dock_angle_deg names (90 right, 270 left) near the head.
+class FjordShape:
+	extends Shape
+
+	const MOUTH_HALF_W: float = 250.0  # the narrows: 500 m wide
+	const INNER_HALF_W: float = 360.0
+	const HEAD_TAPER: float = 0.72
+	const WALL_SLOPE: float = 0.75  # up the walls, m per m
+	const SEA_SLOPE: float = 1.1  # down the walls under water
+	const INLET_DEPTH_M: float = 65.0
+	const SILL_DEPTH_M: float = 30.0  # over the narrows' sill
+	const MORAINE_DEPTH_M: float = 22.0  # off the glacier face
+	const FACE_FROM_HEAD_M: float = 250.0  # the glacier face, this far short of the head
+	const ICE_CLIFF_M: float = 24.0
+	const ICE_RISE: float = 0.12  # the glacier surface climbs this per m up the valley
+	const LAND_HALF_W: float = 1500.0  # the block's half width across the inlet
+	const LAND_BEHIND_M: float = 150.0  # the block starts this far seaward of the mouth
+	const OUTER_SLOPE: float = 0.5
+	const RIDGE_MIN_M: float = 300.0
+	const SNOWLINE_M: float = 450.0
+	const TREELINE_M: float = 340.0
+	const VILLAGE_FROM_HEAD_M: float = 650.0
+	const VILLAGE_M: float = 120.0  # flat ground round the village, a shallow bay before it
+	const BAY_SLOPE: float = 0.12  # the bay's floor, m down per m out from the beach
+	const ROCK_BAND_M: float = 4.0  # rock bottom along the walls, then kelp to KELP_BAND_M
+	const KELP_BAND_M: float = 14.0
+	const ICE_FIELD_M: float = 600.0  # floating ice within this of the face
+	const MOUTH_CHANNEL_M: float = 400.0  # the mouth's channel runs this far out to sea
+
+	var half_len: float = 1500.0
+	var peak: float = 600.0
+	var dock: DockBuilder
+	var village := Vector2.ZERO  # local shore point of the village
+	var village_side: float = 1.0  # +1 right wall, −1 left wall
+	var house_center := Vector3(1e5, 0, 1e5)
+	var noise_ridge := FastNoiseLite.new()
+	var noise_detail := FastNoiseLite.new()
+	var noise_edge := FastNoiseLite.new()
+
+	func _init(d: IslandData) -> void:
+		super(d)
+		half_len = clampf(d.radius_m, 600.0, 2500.0)
+		peak = clampf(d.peak_height_m, RIDGE_MIN_M, 800.0)
+		seg_mult = 1
+		var sd: int = IslandShapes.seed_for(d)
+		noise_ridge.seed = sd
+		noise_ridge.fractal_type = FastNoiseLite.FRACTAL_FBM
+		noise_ridge.fractal_octaves = 4
+		noise_ridge.frequency = 0.0012
+		noise_detail.seed = sd + 7
+		noise_detail.frequency = 0.012
+		noise_edge.seed = sd + 19
+		noise_edge.frequency = 0.0025
+		village_side = -1.0 if fposmod(d.dock_angle_deg, 360.0) > 180.0 else 1.0
+		var tv: float = length() - VILLAGE_FROM_HEAD_M
+		var cx: float = centre_x(tv) + village_side * half_width(tv)
+		village = Vector2(cx, -(tv - half_len))
+		if not d.dock_ids.is_empty():
+			var out := Vector3(-village_side, 0.0, 0.0)
+			var base := Vector3(village.x, 0.0, village.y)
+			dock = DockBuilder.new()
+			dock.setup(out, -6.0, 32.0, base)
+			dock.head_depth = DockBuilder.HEAD_DEPTH + d.dredge_m
+			house_center = base + Vector3(village_side * 22.0, 0.0, 14.0)
+
+	func dock_builder() -> DockBuilder:
+		return dock
+
+	func dock_heading_deg() -> float:
+		var d: Vector3 = world.basis * dock.dir
+		return fposmod(rad_to_deg(atan2(d.x, -d.z)), 360.0)
+
+	func length() -> float:
+		return half_len * 2.0
+
+	## Metres up the inlet from its mouth at local p.
+	func along(p: Vector2) -> float:
+		return -p.y + half_len
+
+	## The inlet's centreline offset (local x) and half width at t metres up from the mouth.
+	func centre_x(t: float) -> float:
+		return 70.0 * sin(t / 520.0 + 0.6) * smoothstep(0.0, 400.0, t)
+
+	func half_width(t: float) -> float:
+		var w: float = MOUTH_HALF_W + (INNER_HALF_W - MOUTH_HALF_W) * smoothstep(250.0, 800.0, t)
+		w += 40.0 * noise_edge.get_noise_1d(t * 2.0) * smoothstep(250.0, 600.0, t)
+		return w * lerpf(1.0, HEAD_TAPER, smoothstep(length() - 900.0, face_t(), t))
+
+	func face_t() -> float:
+		return length() - FACE_FROM_HEAD_M
+
+	## Metres from local p to the inlet's wall: + on land, − in the inlet's water.
+	func inlet_edge(p: Vector2) -> float:
+		var t: float = along(p)
+		return absf(p.x - centre_x(t)) - half_width(t)
+
+	## Metres inside the block's outer coast (+ inside).
+	func outer_edge(p: Vector2) -> float:
+		var t: float = along(p)
+		var hw: float = LAND_HALF_W + 160.0 * noise_edge.get_noise_1d(t + 3000.0)
+		var behind: float = t + LAND_BEHIND_M + 90.0 * noise_edge.get_noise_1d(p.x - 5000.0)
+		return minf(hw - absf(p.x), behind)
+
+	func on_glacier(p: Vector2) -> bool:
+		return along(p) > face_t() and inlet_edge(p) < 8.0
+
+	func radius_at(_phi: float) -> float:
+		return LAND_HALF_W
+
+	func reach_m() -> float:
+		return Vector2(half_len + 900.0, LAND_HALF_W + 400.0).length()
+
+	func height_local(p: Vector2) -> float:
+		var t: float = along(p)
+		var e_out: float = outer_edge(p)
+		var bumps: float = noise_detail.get_noise_2d(p.x * 3.0, p.y * 3.0) * 10.0
+		var e_in: float = inlet_edge(p)
+		if e_out <= 0.0:
+			var sea: float = maxf(e_out * OUTER_SLOPE, -60.0) + bumps * 0.05
+			if e_in < 0.0:  # the channel into the mouth runs on out to sea
+				sea = minf(sea, maxf(e_in * SEA_SLOPE, -SILL_DEPTH_M))
+			return sea
+		if t > face_t() and e_in < 8.0:  # the glacier fills the valley at the head
+			var ice: float = ICE_CLIFF_M + (t - face_t()) * ICE_RISE + bumps * 0.25
+			return lerpf(
+				ice, _land(p, minf(e_out, maxf(e_in, 0.0)), bumps), smoothstep(-4.0, 8.0, e_in)
+			)
+		if e_in < 0.0:  # the inlet's water (its channel runs out through the block's edge)
+			var h: float = maxf(e_in * SEA_SLOPE, -INLET_DEPTH_M) + bumps * 0.15
+			h = maxf(h, -lerpf(SILL_DEPTH_M, INLET_DEPTH_M, smoothstep(150.0, 450.0, t)))
+			h = maxf(
+				h, -lerpf(INLET_DEPTH_M, MORAINE_DEPTH_M, smoothstep(face_t() - 300.0, face_t(), t))
+			)
+			h = _village(p, h)
+			return minf(h, dock.head_cap(p)) if dock != null else h
+		var land: float = _land(p, minf(e_in, e_out), bumps)
+		land = _village(p, land)
+		if dock != null:
+			var dp: float = dock.dist_to_pier(p)
+			land = minf(land, lerpf(0.75, land, smoothstep(2.5, 5.5, dp)))
+		return land
+
+	## Mountain ground e metres in from the nearest water.
+	func _land(p: Vector2, e: float, bumps: float) -> float:
+		var m01: float = noise_ridge.get_noise_2d(p.x, p.y) * 0.5 + 0.5
+		var ceiling: float = RIDGE_MIN_M + (peak - RIDGE_MIN_M) * m01
+		return minf(e * WALL_SLOPE, ceiling) + bumps * minf(e / 40.0, 1.0) + 0.5
+
+	## h with the village's level ground (gently rising inland) and the shallow bay before it
+	## blended in near the village.
+	func _village(p: Vector2, h: float) -> float:
+		var dv: float = p.distance_to(village)
+		if dv > VILLAGE_M * 1.6:
+			return h
+		var inland: float = (p.x - village.x) * village_side
+		var flat: float = 1.8 + maxf(inland, 0.0) * 0.06
+		if inland < 0.0:
+			flat = 1.8 + inland * BAY_SLOPE  # the beach and the bay in front of the village
+		return lerpf(flat, h, smoothstep(VILLAGE_M, VILLAGE_M * 1.6, dv))
+
+	func sample(p: Vector2) -> Vector3:
+		var l: Vector2 = to_local(p)
+		var h: float = height_local(l)
+		var hint: int = IslandShapes.NO_HINT
+		var carved: float = 0.0
+		var e_out: float = outer_edge(l)
+		var e_in: float = -inlet_edge(l)
+		if e_out > 0.0 and e_in > 0.0 and h <= 0.0:
+			carved = 1.0  # steep walls: the inlet keeps its own depth, no regional shelf
+			if dock != null and dock.dist_to_head(l) < DockBuilder.HEAD_CLEAR_M:
+				pass
+			elif e_in < ROCK_BAND_M:
+				hint = Seabed.CODE_ROCK
+			elif e_in < KELP_BAND_M:
+				hint = Seabed.CODE_WEED
+		elif e_out <= 0.0 and h <= 0.0:
+			if e_in > 0.0 and e_out > -MOUTH_CHANNEL_M:
+				carved = 1.0  # the channel off the mouth keeps its depth too
+			if -e_out < ROCK_BAND_M * 2.0:
+				hint = Seabed.CODE_ROCK
+			elif -e_out < KELP_BAND_M * 2.0:
+				hint = Seabed.CODE_WEED
+		return Vector3(h, hint, carved)

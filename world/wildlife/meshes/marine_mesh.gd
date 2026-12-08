@@ -1,12 +1,13 @@
 class_name MarineMesh
 extends RefCounted
 ## Low-poly marine animal meshes built in code (ticket 29): reef fish (two colour variants),
-## dolphin, sea turtle, manta, blacktip reef shark and humpback. Bodies are lofted rings (nose
+## dolphin, sea turtle, manta, blacktip reef shark and humpback; ticket 44 adds the harbour
+## seal and the orca. Bodies are lofted rings (nose
 ## toward −Z at z = −length / 2, tail at +length / 2, Y up), fins and wings are flat panels.
 ## Colours are vertex colours (stored linear); shaders/swim.gdshader shades the faces flat and
 ## bends the body. swim_uniforms() gives the matching shader uniforms per species.
 
-enum Kind { FISH_SILVER, FISH_YELLOW, DOLPHIN, TURTLE, MANTA, SHARK, HUMPBACK }
+enum Kind { FISH_SILVER, FISH_YELLOW, DOLPHIN, TURTLE, MANTA, SHARK, HUMPBACK, SEAL, ORCA }
 
 ## Swim modes of shaders/swim.gdshader.
 const MODE_LATERAL: int = 0
@@ -49,6 +50,15 @@ const WHALE_RINGS: Array[Vector4] = [
 	Vector4(0.79, 0.04, 0.038, 0.005),
 	Vector4(0.87, 0.025, 0.024, 0.002),
 	Vector4(0.93, 0.016, 0.014, 0.0),
+]
+const SEAL_RINGS: Array[Vector4] = [
+	Vector4(0.05, 0.06, 0.06, 0.02),
+	Vector4(0.14, 0.09, 0.09, 0.02),
+	Vector4(0.24, 0.1, 0.1, 0.01),
+	Vector4(0.4, 0.14, 0.13, 0.0),
+	Vector4(0.58, 0.14, 0.12, 0.0),
+	Vector4(0.74, 0.1, 0.08, 0.0),
+	Vector4(0.86, 0.06, 0.05, 0.0),
 ]
 const SHELL_RINGS: Array[Vector4] = [
 	Vector4(0.12, 0.12, 0.05, 0.02),
@@ -99,6 +109,20 @@ static func params(kind: Kind, scale: float = 1.0) -> Dictionary:
 				"belly": Color(0.93, 0.93, 0.9),
 				"fin": Color(0.1, 0.1, 0.12),
 			}
+		Kind.SEAL:
+			return {
+				"length": 1.6 * scale,
+				"top": Color(0.42, 0.42, 0.4),
+				"belly": Color(0.62, 0.6, 0.55),
+				"fin": Color(0.3, 0.3, 0.29),
+			}
+		Kind.ORCA:
+			return {
+				"length": 7.0 * scale,
+				"top": Color(0.05, 0.05, 0.06),
+				"belly": Color(0.93, 0.93, 0.92),
+				"fin": Color(0.05, 0.05, 0.06),
+			}
 		Kind.SHARK:
 			return {
 				"length": 1.6 * scale,
@@ -130,6 +154,10 @@ static func swim_uniforms(kind: Kind, scale: float = 1.0) -> Dictionary:
 			return _u(MODE_FLAP, length, 0.22, 0.8, length * 0.5, length * 0.07)
 		Kind.SHARK:
 			return _u(MODE_LATERAL, length, 0.09, 0.8, 0.0, 0.0)
+		Kind.SEAL:
+			return _u(MODE_LATERAL, length, 0.07, 0.6, 0.0, 0.0)
+		Kind.ORCA:
+			return _u(MODE_VERTICAL, length, 0.05, 0.6, 0.0, 0.0)
 	return _u(MODE_VERTICAL, length, 0.05, 0.5, 0.0, 0.0)
 
 
@@ -161,6 +189,10 @@ static func build(kind: Kind, scale: float = 1.0) -> ArrayMesh:
 			_manta(st, p)
 		Kind.SHARK:
 			_shark(st, p)
+		Kind.SEAL:
+			_seal(st, p)
+		Kind.ORCA:
+			_orca(st, p)
 		_:
 			_humpback(st, p)
 	return st.commit()
@@ -375,6 +407,58 @@ static func _humpback(st: SurfaceTool, p: Dictionary) -> void:
 		_tri(st, lead1, trail2, trail1, top)
 		_tri(st, lead2, tip_pt, trail2, top)
 		_tri(st, c, trail1, notch, top)
+
+
+## Harbour seal (ticket 44): a plump spindle, fore flippers, the hind flippers as a fan.
+static func _seal(st: SurfaceTool, p: Dictionary) -> void:
+	var length: float = p["length"]
+	_loft(st, p, SEAL_RINGS, 8, 0.0, 0.9)
+	var fin: Color = p["fin"]
+	for s: float in [-1.0, 1.0]:
+		_tri(
+			st,
+			_at(length, s * 0.1, -0.06, 0.3),
+			_at(length, s * 0.2, -0.1, 0.38),
+			_at(length, s * 0.1, -0.07, 0.4),
+			fin
+		)
+		_tri(
+			st,
+			_at(length, 0.0, 0.0, 0.86),
+			_at(length, s * 0.12, 0.0, 1.0),
+			_at(length, s * 0.02, 0.0, 0.98),
+			fin
+		)
+
+
+## Orca (ticket 44): the dolphin's body, black above and white below, a tall dorsal fin.
+static func _orca(st: SurfaceTool, p: Dictionary) -> void:
+	var length: float = p["length"]
+	_loft(st, p, DOLPHIN_RINGS, 10, 0.0, 0.97)
+	var fin: Color = p["fin"]
+	_tri(
+		st,
+		_at(length, 0.0, 0.08, 0.36),
+		_at(length, 0.0, 0.32, 0.46),
+		_at(length, 0.0, 0.08, 0.52),
+		fin
+	)
+	for s: float in [-1.0, 1.0]:
+		_quad(
+			st,
+			_at(length, s * 0.06, -0.04, 0.22),
+			_at(length, s * 0.17, -0.1, 0.3),
+			_at(length, s * 0.15, -0.1, 0.35),
+			_at(length, s * 0.06, -0.05, 0.3),
+			fin
+		)
+		_tri(
+			st,
+			_at(length, 0.0, 0.0, 0.9),
+			_at(length, s * 0.16, 0.0, 1.03),
+			_at(length, s * 0.03, 0.0, 1.0),
+			fin
+		)
 
 
 static func _turtle(st: SurfaceTool, p: Dictionary) -> void:

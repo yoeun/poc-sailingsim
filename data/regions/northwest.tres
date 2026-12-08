@@ -1,0 +1,390 @@
+[gd_resource type="Resource" script_class="RegionData" format=3]
+
+[ext_resource type="Script" path="res://world/region/anchorage_data.gd" id="1_fgv0m"]
+[ext_resource type="Script" path="res://world/island/dock_data.gd" id="2_dock"]
+[ext_resource type="Script" path="res://world/island/island_data.gd" id="3_isl"]
+[ext_resource type="Script" path="res://world/region/mark_data.gd" id="4_2ftep"]
+[ext_resource type="Script" path="res://world/region/seabed_patch.gd" id="5_81216"]
+[ext_resource type="Script" path="res://world/region/region_data.gd" id="5_reg"]
+
+[sub_resource type="Resource" id="Anch_harlow_cove"]
+script = ExtResource("1_fgv0m")
+id = &"harlow_cove"
+display_name = "Harlow Cove"
+position = Vector2(-280, 386)
+
+[sub_resource type="Resource" id="Anch_cedar_bay"]
+script = ExtResource("1_fgv0m")
+id = &"cedar_bay"
+display_name = "Cedar Bay"
+position = Vector2(-2448, -461)
+
+[sub_resource type="Resource" id="Anch_otter_cove"]
+script = ExtResource("1_fgv0m")
+id = &"otter_cove"
+display_name = "Otter Cove"
+position = Vector2(-337, -2007)
+
+[sub_resource type="Resource" id="Anch_madrona_bay"]
+script = ExtResource("1_fgv0m")
+id = &"madrona_bay"
+display_name = "Madrona Bay"
+position = Vector2(-1548, 2746)
+
+[sub_resource type="Resource" id="Anch_ice_bay"]
+script = ExtResource("1_fgv0m")
+id = &"ice_bay"
+display_name = "Ice Bay"
+position = Vector2(3918, 4157)
+
+[sub_resource type="Resource" id="Resource_fgv0m"]
+script = ExtResource("2_dock")
+id = &"cedar_dock"
+island_id = &"cedar"
+position = Vector2(-2200, -586.9029)
+heading_deg = 180.0
+services = PackedStringArray("cargo", "market")
+market_id = &"cedar"
+
+[sub_resource type="Resource" id="Resource_2ftep"]
+script = ExtResource("2_dock")
+id = &"otter_dock"
+island_id = &"otter"
+position = Vector2(-507.07263, -2111.0728)
+heading_deg = 200.0
+services = PackedStringArray("cargo", "market")
+market_id = &"otter"
+
+[sub_resource type="Resource" id="Resource_81216"]
+script = ExtResource("2_dock")
+id = &"ice_bay_dock"
+island_id = &"glacier"
+position = Vector2(3945.77, 4256.3115)
+heading_deg = 45.0
+services = PackedStringArray("cargo", "market")
+market_id = &"ice_bay"
+
+[sub_resource type="Resource" id="Isl_harlow"]
+script = ExtResource("3_isl")
+id = &"harlow"
+display_name = "Port Harlow"
+type = 4
+seed = 111
+radius_m = 400.0
+dock_angle_deg = 160.0
+peak_height_m = 30.0
+palm_count = 500
+dredge_m = 2.2
+anchorage_ids = Array[StringName]([&"harlow_cove"])
+
+[sub_resource type="Resource" id="Isl_cedar"]
+script = ExtResource("3_isl")
+id = &"cedar"
+display_name = "Cedar Island"
+type = 5
+seed = 121
+position = Vector2(-2200, -1500)
+radius_m = 900.0
+dock_angle_deg = 180.0
+peak_height_m = 85.0
+palm_count = 2000
+dredge_m = 2.2
+dock_ids = Array[StringName]([&"cedar_dock"])
+anchorage_ids = Array[StringName]([&"cedar_bay"])
+
+[sub_resource type="Resource" id="Isl_otter"]
+script = ExtResource("3_isl")
+id = &"otter"
+display_name = "Otter Island"
+type = 5
+seed = 131
+position = Vector2(-300, -2680)
+radius_m = 700.0
+dock_angle_deg = 200.0
+peak_height_m = 60.0
+palm_count = 1500
+dredge_m = 2.2
+dock_ids = Array[StringName]([&"otter_dock"])
+anchorage_ids = Array[StringName]([&"otter_cove"])
+
+[sub_resource type="Resource" id="Isl_madrona"]
+script = ExtResource("3_isl")
+id = &"madrona"
+display_name = "Madrona Island"
+type = 5
+seed = 141
+position = Vector2(-1800, 2400)
+radius_m = 600.0
+peak_height_m = 45.0
+palm_count = 1000
+anchorage_ids = Array[StringName]([&"madrona_bay"])
+
+[sub_resource type="Resource" id="Isl_shaw"]
+script = ExtResource("3_isl")
+id = &"shaw"
+display_name = "Shaw Rocks"
+type = 5
+seed = 151
+position = Vector2(1200, 1600)
+radius_m = 150.0
+peak_height_m = 7.0
+palm_count = 0
+village = false
+
+[sub_resource type="Resource" id="Isl_glacier"]
+script = ExtResource("3_isl")
+id = &"glacier"
+display_name = "Glacier Inlet"
+type = 6
+seed = 161
+position = Vector2(3500, 3500)
+radius_m = 1500.0
+rotation_deg = 135.0
+dock_angle_deg = 90.0
+peak_height_m = 600.0
+palm_count = 7000
+dredge_m = 2.2
+dock_ids = Array[StringName]([&"ice_bay_dock"])
+anchorage_ids = Array[StringName]([&"ice_bay"])
+
+[sub_resource type="Resource" id="Isl_islet_1"]
+script = ExtResource("3_isl")
+id = &"islet_1"
+display_name = "Tern Islet"
+type = 5
+seed = 171
+position = Vector2(-3220, -4126)
+radius_m = 53.0
+peak_height_m = 10.0
+palm_count = 53
+village = false
+
+[sub_resource type="Resource" id="Isl_islet_2"]
+script = ExtResource("3_isl")
+id = &"islet_2"
+display_name = "Heron Islet"
+type = 5
+seed = 172
+position = Vector2(115, 4112)
+radius_m = 95.0
+palm_count = 95
+village = false
+
+[sub_resource type="Resource" id="Isl_islet_3"]
+script = ExtResource("3_isl")
+id = &"islet_3"
+display_name = "Kelp Rock"
+type = 5
+seed = 173
+position = Vector2(985, -3259)
+radius_m = 46.0
+peak_height_m = 10.0
+palm_count = 0
+village = false
+
+[sub_resource type="Resource" id="Isl_islet_4"]
+script = ExtResource("3_isl")
+id = &"islet_4"
+display_name = "Puffin Rock"
+type = 5
+seed = 174
+position = Vector2(-3405, 3855)
+radius_m = 49.0
+peak_height_m = 10.0
+palm_count = 0
+village = false
+
+[sub_resource type="Resource" id="Isl_islet_5"]
+script = ExtResource("3_isl")
+id = &"islet_5"
+display_name = "Cormorant Islet"
+type = 5
+seed = 175
+position = Vector2(-3787, 1459)
+radius_m = 105.0
+peak_height_m = 16.0
+palm_count = 105
+village = false
+
+[sub_resource type="Resource" id="Isl_islet_6"]
+script = ExtResource("3_isl")
+id = &"islet_6"
+display_name = "Spruce Islet"
+type = 5
+seed = 176
+position = Vector2(2129, 1233)
+radius_m = 83.0
+peak_height_m = 13.0
+palm_count = 83
+village = false
+
+[sub_resource type="Resource" id="Mark_harlow_bw_g"]
+script = ExtResource("4_2ftep")
+kind = 9
+position = Vector2(145, 529)
+label = "Port Harlow"
+light = "Fl G 4s"
+
+[sub_resource type="Resource" id="Mark_harlow_bw_r"]
+script = ExtResource("4_2ftep")
+kind = 9
+position = Vector2(69, 504)
+label = "Port Harlow"
+light = "Fl R 4s"
+
+[sub_resource type="Resource" id="Mark_cedar_r2"]
+script = ExtResource("4_2ftep")
+position = Vector2(-2155, -497)
+label = "2"
+light = "Fl R 4s"
+
+[sub_resource type="Resource" id="Mark_cedar_g1"]
+script = ExtResource("4_2ftep")
+kind = 1
+position = Vector2(-2245, -497)
+label = "1"
+light = "Fl G 4s"
+
+[sub_resource type="Resource" id="Mark_otter_r2"]
+script = ExtResource("4_2ftep")
+position = Vector2(-495.5, -2011.1)
+label = "2"
+light = "Fl R 4s"
+
+[sub_resource type="Resource" id="Mark_otter_g1"]
+script = ExtResource("4_2ftep")
+kind = 1
+position = Vector2(-580.1, -2041.9)
+label = "1"
+light = "Fl G 4s"
+
+[sub_resource type="Resource" id="Mark_ice_bay_r2"]
+script = ExtResource("4_2ftep")
+position = Vector2(3977.6, 4160.9)
+label = "2"
+light = "Fl R 4s"
+
+[sub_resource type="Resource" id="Mark_ice_bay_g1"]
+script = ExtResource("4_2ftep")
+kind = 1
+position = Vector2(4041.2, 4224.5)
+label = "1"
+light = "Fl G 4s"
+
+[sub_resource type="Resource" id="Mark_narrows_r4"]
+script = ExtResource("4_2ftep")
+position = Vector2(2413, 2678)
+label = "4"
+light = "Fl R 4s"
+
+[sub_resource type="Resource" id="Mark_narrows_g3"]
+script = ExtResource("4_2ftep")
+kind = 1
+position = Vector2(2653, 2437)
+label = "3"
+light = "Fl G 4s"
+
+[sub_resource type="Resource" id="Mark_shaw_light"]
+script = ExtResource("4_2ftep")
+kind = 5
+position = Vector2(1200, 1600)
+label = "Shaw Rocks"
+light = "Fl W 6s"
+
+[resource]
+script = ExtResource("5_reg")
+id = &"northwest"
+display_name = "Northern Sound"
+origin_lat_deg = 48.5
+origin_lon_deg = -123.0
+size_m = Vector2(10000, 10000)
+magnetic_variation_deg = 15.0
+prevailing_from_deg = 315.0
+weather_mix = {
+"cloudy": 0.25,
+"hurricane": 0.0,
+"partly_cloudy": 0.3,
+"rain": 0.13,
+"stormy": 0.02,
+"sunny": 0.3
+}
+diurnal_boost_kn = 4.0
+tide_harmonics = Array[Dictionary]([{
+"amp_m": 1.1,
+"name": "M2",
+"period_h": 12.42,
+"phase_deg": 0.0
+}, {
+"amp_m": 0.3,
+"name": "S2",
+"period_h": 12.0,
+"phase_deg": 15.0
+}, {
+"amp_m": 0.8,
+"name": "K1",
+"period_h": 23.93,
+"phase_deg": 225.0
+}])
+islands = Array[ExtResource("3_isl")]([SubResource("Isl_harlow"), SubResource("Isl_cedar"), SubResource("Isl_otter"), SubResource("Isl_madrona"), SubResource("Isl_shaw"), SubResource("Isl_glacier"), SubResource("Isl_islet_1"), SubResource("Isl_islet_2"), SubResource("Isl_islet_3"), SubResource("Isl_islet_4"), SubResource("Isl_islet_5"), SubResource("Isl_islet_6")])
+docks = Array[ExtResource("2_dock")]([SubResource("Resource_fgv0m"), SubResource("Resource_2ftep"), SubResource("Resource_81216")])
+anchorages = Array[ExtResource("1_fgv0m")]([SubResource("Anch_harlow_cove"), SubResource("Anch_cedar_bay"), SubResource("Anch_otter_cove"), SubResource("Anch_madrona_bay"), SubResource("Anch_ice_bay")])
+marks = Array[ExtResource("4_2ftep")]([SubResource("Mark_harlow_bw_g"), SubResource("Mark_harlow_bw_r"), SubResource("Mark_cedar_r2"), SubResource("Mark_cedar_g1"), SubResource("Mark_otter_r2"), SubResource("Mark_otter_g1"), SubResource("Mark_ice_bay_r2"), SubResource("Mark_ice_bay_g1"), SubResource("Mark_narrows_r4"), SubResource("Mark_narrows_g3"), SubResource("Mark_shaw_light")])
+depth_path = "res://data/regions/northwest/depth.png"
+bottom_path = "res://data/regions/northwest/bottom.png"
+shelter_path = "res://data/regions/northwest/shelter.png"
+wind_map_path = "res://data/regions/northwest/wind.exr"
+current_map_path = "res://data/regions/northwest/currents.exr"
+current_flood_mps = 0.1
+current_flood_toward_deg = 135.0
+current_pass_mps = 2.06
+current_pass_sigma_m = 60.0
+current_pass_along_m = 400.0
+current_lagoon_mps = 0.0
+current_passes = Array[Dictionary]([{
+"centre": Vector2(-1057, -2235),
+"into_deg": 135.0,
+"name": "Cedar Pass"
+}, {
+"centre": Vector2(2533, 2557),
+"into_deg": 135.0,
+"name": "Inlet Narrows"
+}, {
+"along_m": 700.0,
+"centre": Vector2(-1200, -700),
+"into_deg": 135.0,
+"mps": 0.5,
+"sigma_m": 250.0
+}, {
+"along_m": 700.0,
+"centre": Vector2(-150, -1300),
+"into_deg": 100.0,
+"mps": 0.5,
+"sigma_m": 250.0
+}, {
+"along_m": 700.0,
+"centre": Vector2(-900, 1300),
+"into_deg": 135.0,
+"mps": 0.5,
+"sigma_m": 250.0
+}])
+shelf_top_m = 5.0
+shelf_drop_m = 55.0
+shelf_run_m = 450.0
+cold_water = true
+start_position = Vector2(150, 630)
+start_heading_deg = 160.0
+species_ids = PackedStringArray("harbor_seal", "orca", "humpback", "gull")
+species_seasons = {
+"humpback": PackedStringArray("summer")
+}
+water_palette = {
+"deep": Color(0.051, 0.227, 0.275, 1),
+"mid": Color(0.114, 0.353, 0.353, 1),
+"sand": Color(0.541, 0.541, 0.439, 1),
+"shallow": Color(0.247, 0.498, 0.439, 1),
+"visibility_m": 6.0
+}
+sky_palette = {
+"fog_scale": 0.45,
+"grey": 0.3
+}

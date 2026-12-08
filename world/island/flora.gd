@@ -1,7 +1,8 @@
 @tool
 class_name Flora
 extends RefCounted
-## Low poly palms, broadleaf trees, bushes and rocks (ported from the proof of concept). Each
+## Low poly palms, broadleaf trees, bushes and rocks, and the cold-water firs and madrones of
+## ticket 44 (ported from the proof of concept). Each
 ## builder makes one mesh variant at the origin; islands place many copies with MultiMesh.
 
 const C_TRUNK := Color("#8a6a45")
@@ -12,6 +13,12 @@ const C_ROCK := Color("#8c857a")
 const C_GRASS := Color("#7fb27a")
 const C_JUNGLE := Color(0.20, 0.45, 0.24)
 const C_BARK := Color(0.42, 0.31, 0.21)
+const C_FIR := Color(0.12, 0.30, 0.17)
+const C_FIR_LIGHT := Color(0.18, 0.36, 0.20)
+const C_FIR_TRUNK := Color(0.36, 0.25, 0.17)
+const C_MADRONE_BARK := Color(0.66, 0.30, 0.18)
+const C_MADRONE_LEAF := Color(0.26, 0.45, 0.20)
+const FIR_H: float = 18.0  # conifer_mesh height; instances scale it
 
 
 ## Coconut palm leaning toward local +X by `lean` (0..0.5). Two surfaces: trunk, fronds.
@@ -166,6 +173,65 @@ static func rock_mesh(seed: int) -> ArrayMesh:
 	rng.seed = seed
 	var st: SurfaceTool = LowPoly.new_st()
 	LowPoly.blob(st, Vector3.ZERO, Vector3.ONE, C_ROCK, rng, 0.3, 0.05)
+	var mesh: ArrayMesh = st.commit()
+	mesh.surface_set_material(0, LowPoly.material())
+	return mesh
+
+
+## Douglas fir / spruce style conifer (PoC flora.gd): stacked cones on a short trunk, FIR_H tall
+## at scale 1. `low` is the far version: two cones of four sides, no trunk (about a fifth of the
+## triangles).
+static func conifer_mesh(seed: int, low: bool) -> ArrayMesh:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed
+	var st: SurfaceTool = LowPoly.new_st()
+	var h: float = FIR_H
+	var col: Color = C_FIR.lerp(C_FIR_LIGHT, rng.randf() * 0.6)
+	var layers: int = 2 if low else 4
+	var sides: int = 4 if low else 6
+	if not low:
+		LowPoly.prism(
+			st,
+			Vector3.DOWN * 0.5,
+			Vector3.UP * h * 0.3,
+			h * 0.025,
+			h * 0.018,
+			5,
+			C_FIR_TRUNK,
+			false
+		)
+	for k: int in layers:
+		var t: float = float(k) / layers
+		var y0: float = h * (0.1 + 0.8 * t) if low else h * (0.18 + 0.2 * k)
+		var top: float = minf(y0 + h * (0.5 if low else 0.34), h)
+		var r: float = h * 0.2 * (1.0 - t * 0.62)
+		var c: Color = LowPoly.vary(col, rng, 0.035)
+		LowPoly.prism(
+			st, Vector3.UP * y0, Vector3.UP * top, r, 0.0, sides, c, false, true, c.darkened(0.3)
+		)
+	var mesh: ArrayMesh = st.commit()
+	mesh.surface_set_material(0, LowPoly.material())
+	return mesh
+
+
+## Pacific madrone (PoC flora.gd): a crooked red trunk leaning toward local +X, rounded leaf
+## clumps. About 5-8 m tall.
+static func madrone_mesh(seed: int) -> ArrayMesh:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed
+	var st: SurfaceTool = LowPoly.new_st()
+	var h: float = rng.randf_range(5.0, 8.0)
+	var lean := Vector3(1.0, 0.0, rng.randf_range(-0.4, 0.4)).normalized()
+	var mid: Vector3 = Vector3.UP * h * 0.5 + lean * h * 0.25
+	var top: Vector3 = Vector3.UP * h + lean * h * 0.45
+	LowPoly.prism(st, Vector3.DOWN * 0.3, mid, 0.28, 0.2, 5, C_MADRONE_BARK, false)
+	LowPoly.prism(st, mid, top, 0.2, 0.12, 5, C_MADRONE_BARK)
+	for i: int in 3:
+		var off := Vector3(
+			rng.randf_range(-1.5, 1.5), rng.randf_range(-0.5, 0.8), rng.randf_range(-1.5, 1.5)
+		)
+		var sc: Vector3 = Vector3(2.0, 1.4, 2.0) * rng.randf_range(0.8, 1.2)
+		LowPoly.blob(st, top + off, sc, C_MADRONE_LEAF, rng, 0.2, 0.04)
 	var mesh: ArrayMesh = st.commit()
 	mesh.surface_set_material(0, LowPoly.material())
 	return mesh

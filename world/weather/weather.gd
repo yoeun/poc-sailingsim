@@ -62,6 +62,9 @@ var overcast: float
 var darkness: float  # the kind's darkness + a squall's (Squalls.main), what the world shows
 var rain: float  # the kind's rain, or a squall's if more (ticket 17)
 var fog_density: float
+## Ticket 44: the region's fog multiplier (RegionData.sky_palette "fog_scale"; 1 = the kinds'
+## own density): a region with long sight lines across a sound keeps its far islands readable.
+var fog_scale: float = 1.0
 var lightning_per_min: float
 var light_level: float = 1.0  # ambient factor 1 - 0.6 x darkness
 var sun_factor: float = 1.0  # the sun's energy factor (Celestial multiplies it in)
@@ -111,6 +114,7 @@ func setup(seed_value: int, region: RegionData = null) -> void:
 	plan = WeatherPlan.new(seed_value)
 	if region != null:
 		plan.configure(config, region.weather_mix, region.prevailing_from_deg)
+		fog_scale = maxf(float(region.sky_palette.get("fog_scale", 1.0)), 0.0)
 	else:
 		plan.configure(config)
 	var s: float = step_s()
@@ -339,7 +343,7 @@ func _apply_environment() -> void:
 	if environment != null:
 		environment.fog_enabled = true
 		environment.fog_mode = Environment.FOG_MODE_EXPONENTIAL
-		environment.fog_density = fog_density
+		environment.fog_density = fog_density * fog_scale
 		environment.fog_light_color = by_day(fog_color)
 		environment.fog_sky_affect = SKY_FOG_AFFECT
 		environment.volumetric_fog_enabled = false

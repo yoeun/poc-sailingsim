@@ -25,8 +25,9 @@ const ALARM_EVERY: int = 15  # sim steps between shallow alarm checks (4 a secon
 const FULL_CHART_SCENE := preload("res://ui/chart/full_chart.tscn")
 
 ## The region to sail in (RegionIndex.path_for(id); ticket 51's new game sets it); default the
-## index's first region; empty = open water with no islands (headless course tests).
-@export_file("*.tres") var region_path: String = RegionIndex.default_path()
+## index's first region, or the one the F2 menu or a --region=<id> argument chose
+## (RegionIndex.play_path, ticket 44); empty = open water with no islands (headless course tests).
+@export_file("*.tres") var region_path: String = RegionIndex.play_path()
 ## Treat this World as the game start even when it is not the tree's current scene (tests).
 var force_game_start: bool = false
 
@@ -153,6 +154,8 @@ func _add_weather() -> void:
 	var we: WorldEnvironment = $WorldEnvironment
 	we.environment = we.environment.duplicate() as Environment
 	sky = SkyController.new()  # ticket 15: the background and the fog colour
+	if region != null:
+		sky.grey = clampf(float(region.sky_palette.get("grey", 0.0)), 0.0, 1.0)  # ticket 44
 	add_child(sky)
 	weather.sky = sky
 	sky.attach(we.environment)

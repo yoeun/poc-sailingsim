@@ -63,9 +63,13 @@ static func bake_data(r: RegionData, cx: int, cy: int) -> PackedFloat32Array:
 	var ta: float = deg_to_rad(r.current_flood_toward_deg)
 	var flood := Vector2(sin(ta), -cos(ta))
 	var passes: Array[Dictionary] = CurrentField.atoll_passes(r) + CurrentField.region_passes(r)
-	var reach: float = 4.0 * maxf(r.current_pass_along_m, r.current_pass_sigma_m)
-	var s2: float = 2.0 * r.current_pass_sigma_m * r.current_pass_sigma_m
-	var a2: float = 2.0 * r.current_pass_along_m * r.current_pass_along_m
+	for ps: Dictionary in passes:  # each jet's speed and size (the region's unless it has its own)
+		var sig: float = float(ps.get("sigma_m", r.current_pass_sigma_m))
+		var alo: float = float(ps.get("along_m", r.current_pass_along_m))
+		ps["mps"] = float(ps.get("mps", r.current_pass_mps))
+		ps["reach"] = 4.0 * maxf(alo, sig)
+		ps["s2"] = 2.0 * sig * sig
+		ps["a2"] = 2.0 * alo * alo
 	var out := PackedFloat32Array()
 	out.resize(cx * cy * 2)
 	for y: int in cy:
@@ -82,13 +86,15 @@ static func bake_data(r: RegionData, cx: int, cy: int) -> PackedFloat32Array:
 				v = flood * r.current_flood_mps * fade
 			for ps: Dictionary in passes:
 				var q: Vector2 = p - (ps["centre"] as Vector2)
-				if q.length() > reach:
+				if q.length() > float(ps["reach"]):
 					continue
 				var into: Vector2 = ps["into"]
 				var along: float = q.dot(into)
 				var across: float = q.dot(Vector2(-into.y, into.x))
-				var g: float = exp(-across * across / s2 - along * along / a2)
-				v = v * (1.0 - g) + into * r.current_pass_mps * g
+				var g: float = exp(
+					-across * across / float(ps["s2"]) - along * along / float(ps["a2"])
+				)
+				v = v * (1.0 - g) + into * float(ps["mps"]) * g
 			out[i * 2] = v.x
 			out[i * 2 + 1] = v.y
 	return out

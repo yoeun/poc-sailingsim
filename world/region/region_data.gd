@@ -16,6 +16,9 @@ extends Resource
 @export var magnetic_variation_deg: float = -12.0  # 12° W
 @export var prevailing_from_deg: float = 75.0
 @export var weather_mix: Dictionary = {}
+## Ticket 44: an afternoon sea breeze adds up to this much wind (kn) between 13:00 and 18:00
+## local game time (a sine bump, strongest at 15:30); 0 = none.
+@export var diurnal_boost_kn: float = 0.0
 ## [{ "name": "M2", "period_h": 12.42, "amp_m": 0.35, "phase_deg": 0 }] (ticket 39 uses them)
 @export var tide_harmonics: Array[Dictionary] = []
 @export var islands: Array[IslandData] = []
@@ -44,6 +47,15 @@ extends Resource
 ## the current_pass_* speed and sigmas.
 @export var current_passes: Array[Dictionary] = []
 @export var px_m: float = 5.0
+## Ticket 44: the regional shelf the bake lays between the islands: shelf_top_m deep at the
+## shore, dropping shelf_drop_m more over shelf_run_m from it (the defaults are ticket 54's
+## gentle warm-water shelf; a cold-water sound drops fast into deep channels).
+@export var shelf_top_m: float = 4.0
+@export var shelf_drop_m: float = 56.0
+@export var shelf_run_m: float = 1500.0
+## Ticket 44: cold water: no coral (the bake turns any coral into rock), mud on the unmarked
+## floor deeper than 15 m and sand above it, and no deep weed band (kelp comes from the shores).
+@export var cold_water: bool = false
 ## Where a new game puts the boat (world x, z) and its heading (compass degrees).
 @export var start_position: Vector2 = Vector2.ZERO
 @export var start_heading_deg: float = 0.0
@@ -56,9 +68,16 @@ extends Resource
 @export var traffic: Resource
 ## Which data/species/ rows appear here (tickets 28, 29); empty = all of them.
 @export var species_ids: PackedStringArray = PackedStringArray()
+## Ticket 44: species id -> seasons it appears in here, replacing the species row's (humpbacks
+## in a northern "summer"); see MarineLife.seasons_now().
+@export var species_seasons: Dictionary = {}
 ## Ocean shader colours by depth (ticket 02): "deep", "mid", "shallow", "sand" -> Color; a
 ## missing key keeps the shader's default.
 @export var water_palette: Dictionary = {}
+## Ticket 44: the sky keyframes (ticket 15) mixed this far (0..1, key "grey") toward the
+## overcast greys, so a northern sky and its fog read cooler and greyer; "fog_scale" multiplies
+## the weather's fog density (clear northern air over a wide sound); {} = ticket 15's.
+@export var sky_palette: Dictionary = {}
 ## Finer seabed for dive sites, wrecks and harbour detail (SeabedPatch).
 @export var patches: Array[SeabedPatch] = []
 

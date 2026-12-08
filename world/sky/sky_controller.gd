@@ -46,6 +46,9 @@ var star_alpha: float = 0.0
 var horizon_now: Color = Color("#a9d6f2")
 var zenith_now: Color = Color("#2f6fd0")
 var clouds: Clouds3D
+## Ticket 44: the region's sky greyness (RegionData.sky_palette "grey", 0..1): the clear-sky
+## keyframes mixed this far toward the overcast greys, the fog with them. World sets it.
+var grey: float = 0.0
 
 var _env: Environment
 var _sky: Sky
@@ -110,6 +113,9 @@ func colors_for(
 	var h: Color = _key_color(elevation_deg, 2)
 	var day_h: Color = KEYS[0][2]
 	var k: float = clampf(h.get_luminance() / day_h.get_luminance(), 0.0, 1.0)
+	if grey > 0.0:
+		z = z.lerp(OVERCAST_ZENITH * Color(k, k, k), grey)
+		h = h.lerp(OVERCAST_HORIZON * Color(k, k, k), grey)
 	z = z.lerp(OVERCAST_ZENITH * Color(k, k, k), overcast)
 	h = h.lerp(OVERCAST_HORIZON * Color(k, k, k), overcast)
 	var dim: float = 1.0 - DARKNESS_DIM * darkness

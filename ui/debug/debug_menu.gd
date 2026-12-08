@@ -74,6 +74,9 @@ func rebuild() -> void:
 		var label: String = "Triangle course (%d kn)" % int(c)
 		list.add_button(StringName("triangle_" + c), label, _run.bind(open_triangle.bind(c)))
 	list.add_button(&"reload", "Reload world", _run.bind(reload_world))
+	for id: StringName in RegionIndex.main().ids():  # ticket 44, until the new game screen (51)
+		var label: String = "Sail in region: %s" % RegionIndex.main().display_name(id)
+		list.add_button(StringName("region_" + String(id)), label, _run.bind(sail_in.bind(id)))
 	list.add_button(&"dest", "Toggle auto-sail destination 1 nm upwind", _run.bind(_toggle_dest))
 	list.add_button(&"seabed_on", "Set seabed: 6 m sand everywhere", _run.bind(_seabed.bind(true)))
 	list.add_button(&"seabed_off", "Clear seabed override", _run.bind(_seabed.bind(false)))
@@ -96,6 +99,12 @@ func open_triangle(condition: String) -> void:
 
 
 func reload_world() -> void:
+	get_tree().reload_current_scene.call_deferred()
+
+
+## Reloads the world in region id (RegionIndex.play_id; a new game in it, ticket 44).
+func sail_in(id: StringName) -> void:
+	RegionIndex.play_id = id
 	get_tree().reload_current_scene.call_deferred()
 
 

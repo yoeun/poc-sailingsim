@@ -23,7 +23,9 @@ signal spawned(species: StringName, count: int)
 const SPECIES_DIR: String = "res://data/species/"
 const SHADER_PATH: String = "res://shaders/swim.gdshader"
 const FISH: StringName = &"fish_school"
-const MOBILE: Array[StringName] = [&"dolphin", &"sea_turtle", &"manta", &"reef_shark", &"humpback"]
+const MOBILE: Array[StringName] = [
+	&"dolphin", &"sea_turtle", &"manta", &"reef_shark", &"humpback", &"harbor_seal", &"orca"
+]
 const MAX_GROUPS: int = 4
 const DESPAWN_M: float = 1500.0
 ## Spawn at least this far from the camera. The simulation never reads the camera (a headless
@@ -40,6 +42,7 @@ const GROUP_SPREAD_M: float = 4.0  # animals start this far apart (x length)
 const GAME_MINUTE_S: float = 60.0
 const NIGHT_ELEVATION_DEG: float = -4.0  # "day" above this sun elevation
 const DRY_SEASON: Array[Vector2i] = [Vector2i(1, 150), Vector2i(320, 365)]  # days of the year
+const NORTH_SUMMER := Vector2i(121, 273)  # "summer" north of the equator (May to September)
 const HULL_HALF_M: float = 4.9  # the hull as a segment, stem to stern, for clearances
 const WHALE_WARN_M: float = 300.0
 const SEED_OFFSET: int = 2901
@@ -50,6 +53,8 @@ const KINDS: Dictionary = {
 	&"manta": MarineMesh.Kind.MANTA,
 	&"reef_shark": MarineMesh.Kind.SHARK,
 	&"humpback": MarineMesh.Kind.HUMPBACK,
+	&"harbor_seal": MarineMesh.Kind.SEAL,
+	&"orca": MarineMesh.Kind.ORCA,
 }
 
 ## The player boat's physics (position, heading, velocity); null = no boat.
@@ -206,9 +211,33 @@ func allowed_now(sp: SpeciesData) -> bool:
 		return false
 	if int(weather_index_source.call()) > int(_max_weather.get(sp.id, 3)):
 		return false
-	if not sp.seasons.is_empty() and not sp.seasons.has(season()):
-		return false
-	return true
+	var seasons: PackedStringArray = species_seasons(sp)
+	if seasons.is_empty():
+		return true
+	var now: PackedStringArray = seasons_now()
+	for s: String in seasons:
+		if now.has(s):
+			return true
+	return false
+
+
+## The seasons sp appears in: the loaded region's override (RegionData.species_seasons, ticket
+## 44: humpbacks in a northern summer) or the species row's; empty = all year.
+static func species_seasons(sp: SpeciesData) -> PackedStringArray:
+	var r: RegionData = Seabed.region
+	if r != null and r.species_seasons.has(String(sp.id)):
+		return PackedStringArray(r.species_seasons[String(sp.id)])
+	return sp.seasons
+
+
+## Every season name true now: season() ("dry" or "wet") and "summer" or "winter" (by the
+## loaded region's hemisphere; north without a region).
+static func seasons_now() -> PackedStringArray:
+	var doy: int = SunCalc.day_of_year(Clock.day())
+	var north_summer: bool = doy >= NORTH_SUMMER.x and doy <= NORTH_SUMMER.y
+	var south: bool = Seabed.region != null and Seabed.region.origin_lat_deg < 0.0
+	var summer: bool = north_summer != south
+	return PackedStringArray([season(), "summer" if summer else "winter"])
 
 
 ## "dry" (day of the year 1–150 and 320–365) or "wet".

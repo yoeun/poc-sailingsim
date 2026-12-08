@@ -2,7 +2,8 @@
 class_name Island
 extends Node3D
 ## A low poly island built from an IslandData (ticket 18): terrain, palms and trees,
-## buildings, a timber T-dock and moored boats; ported from the proof of concept.
+## buildings, a timber T-dock and moored boats; ported from the proof of concept. The cold-water
+## types (ticket 44) are built by RockyFirBuilder (ROCKY_FIR) and FjordBuilder (FJORD).
 ## The shape itself lives in IslandShapes (ticket 54); `height_at` asks it.
 ## Local space: the island centre is the origin, y = 0 is mean sea level, and the node turns by
 ## data.rotation_deg (compass, clockwise). No collision: the seabed (tickets 54, 19) and the
@@ -81,6 +82,7 @@ var _keepouts: Array[Vector3] = []  # x, radius, z
 var _props: Dictionary = {}  # StringName -> Array[Transform3D]
 var _moored: Array[Node3D] = []
 var _prepared: bool = false
+var _cold: bool = false  # ticket 44: the loaded region is cold water (granite, not sand)
 var _build_queued: bool = false
 
 
@@ -116,6 +118,10 @@ func build() -> void:
 	transform = _world
 	var rng := RandomNumberGenerator.new()
 	rng.seed = _seed()
+	if _type == IslandData.Type.ROCKY_FIR or _type == IslandData.Type.FJORD:
+		_build_cold(rng)
+		set_process(not _moored.is_empty())
+		return
 	var terrain := MeshInstance3D.new()
 	terrain.mesh = _build_terrain(rng)
 	terrain.material_override = LowPoly.material()
@@ -129,6 +135,8 @@ func build() -> void:
 	_keepouts.append_array(b.keepouts)
 	if _type != IslandData.Type.ATOLL and _type != IslandData.Type.MARINA:
 		_build_vegetation(rng)  # the atoll's and the town's own builders are ticket 66
+	elif _cold and data.palm_count > 0:
+		_build_cold_firs(rng)  # ticket 44: firs on the town island's hills until ticket 66
 	b.build_simple(simple)
 	if _dock != null or not b.blocks.is_empty():
 		var far := MeshInstance3D.new()
@@ -229,17 +237,30 @@ func _seed() -> int:
 
 func _prepare() -> void:
 	_prepared = true
+	_cold = Seabed.region != null and Seabed.region.cold_water
 	_s = IslandShapes.make(data)
 	_type = data.type
 	_world = _s.world
 	_dock = null
 	_house_center = Vector3(1e5, 0, 1e5)
 	var hs: IslandShapes.HarborShape = _s as IslandShapes.HarborShape
+	var rs: IslandShapes.RockyFirShape = _s as IslandShapes.RockyFirShape
+	var fs: IslandShapes.FjordShape = _s as IslandShapes.FjordShape
 	if hs != null:
 		_radius = hs.radius
 		_peak = hs.peak
 		_dock = hs.dock
 		_house_center = hs.house_center
+	elif rs != null:
+		_radius = rs.radius
+		_peak = rs.peak
+		_dock = rs.dock
+		_house_center = rs.house_center
+	elif fs != null:
+		_radius = fs.half_len
+		_peak = fs.peak
+		_dock = fs.dock
+		_house_center = fs.house_center
 	else:
 		_radius = (_s as IslandShapes.AtollShape).radius
 		_peak = 2.0
@@ -267,6 +288,16 @@ func _queue_build() -> void:
 func _deferred_build() -> void:
 	_build_queued = false
 	build()
+
+
+## Adds a generated child (the builders' meshes) with its visibility range.
+func adopt(n: Node, node_name: String, lod_begin: float = 0.0, lod_end: float = 0.0) -> void:
+	_adopt(n, node_name, lod_begin, lod_end)
+
+
+## n floats: its y follows the wave height every frame (moored boats, floating ice).
+func add_floating(n: Node3D) -> void:
+	_moored.append(n)
 
 
 func _adopt(n: Node, node_name: String, lod_begin: float = 0.0, lod_end: float = 0.0) -> void:
@@ -388,7 +419,9 @@ func _ground_tri(
 	var n: Vector3 = (b - a).cross(c - a).normalized()
 	var sand_top: float = 2.4 if _type == IslandData.Type.CAY else 1.25
 	var col: Color
-	if y < -2.0:
+	if _cold:
+		col = _cold_color(y, ymax, n, rng)
+	elif y < -2.0:
 		col = LowPoly.vary(C_SEABED, rng, 0.03)
 	elif y < 0.12:
 		col = LowPoly.vary(C_SAND_WET, rng, 0.02)
@@ -401,6 +434,53 @@ func _ground_tri(
 		var t: float = smoothstep(2.0, 9.0, y)
 		col = LowPoly.vary(C_GRASS.lerp(C_JUNGLE, t), rng, 0.05)
 	LowPoly.tri(st, a, b, c, col, Vector3.UP)
+
+
+# ---------------------------------------------------------------- cold-water types
+
+
+## ROCKY_FIR and FJORD (ticket 44): the builder's terrain and dressing, then the dock. No
+## impostor: these islands are big enough to stay as meshes in the distance.
+func _build_cold(rng: RandomNumberGenerator) -> void:
+	if _type == IslandData.Type.ROCKY_FIR:
+		RockyFirBuilder.build(self, _s as IslandShapes.RockyFirShape, rng)
+	else:
+		FjordBuilder.build(self, _s as IslandShapes.FjordShape, rng)
+	if _dock == null:
+		return
+	var simple: SurfaceTool = LowPoly.new_st()
+	_build_dock(rng, simple)
+	var far := MeshInstance3D.new()
+	far.mesh = simple.commit()
+	far.material_override = LowPoly.material()
+	_adopt(far, "BuildingsFar", LOD_BUILDINGS_M, 0.0)
+	_build_props()
+
+
+## Ticket 44: firs (palm_count of them) on the higher, gentler ground of a town island in a
+## cold-water region (Port Harlow), clear of the quay; ticket 66's town builder may replace this.
+func _build_cold_firs(rng: RandomNumberGenerator) -> void:
+	var reach: float = _radius * 1.3
+	var rect := Rect2(-reach, -reach, reach * 2.0, reach * 2.0)
+	var ok: Callable = func(p: Vector3, _r: RandomNumberGenerator) -> bool:
+		return p.y > 4.0 and RockyFirBuilder.slope(height_local, Vector2(p.x, p.z)) < 0.9
+	var firs: Array[Transform3D] = RockyFirBuilder.place(
+		rng, rect, data.palm_count, ok, height_local, 7.0
+	)
+	RockyFirBuilder.add_firs(self, firs, _seed())
+
+
+## Ticket 44: a HARBOR or MARINA island (Port Harlow) in a cold-water region gets the
+## granite, pebble, meadow and forest floor of RockyFirBuilder instead of sand and palms' grass.
+func _cold_color(y: float, ymax: float, n: Vector3, rng: RandomNumberGenerator) -> Color:
+	if y < -2.0:
+		return LowPoly.vary(RockyFirBuilder.C_SEABED, rng, 0.03)
+	if ymax < 1.6:
+		return LowPoly.vary(RockyFirBuilder.C_PEBBLE, rng, 0.03)
+	if absf(n.y) < 0.75:
+		return LowPoly.vary(RockyFirBuilder.C_ROCK, rng, 0.05)
+	var t: float = smoothstep(3.0, 12.0, y)
+	return LowPoly.vary(RockyFirBuilder.C_MEADOW.lerp(RockyFirBuilder.C_FOREST_FLOOR, t), rng, 0.04)
 
 
 # ---------------------------------------------------------------- dock and buildings
@@ -419,7 +499,7 @@ func _build_dock(rng: RandomNumberGenerator, simple: SurfaceTool) -> void:
 	dd.island_id = data.id
 	var hc: Vector3 = _world * _dock.head_center
 	dd.position = Vector2(hc.x, hc.z)
-	dd.heading_deg = fposmod(data.rotation_deg + data.dock_angle_deg, 360.0)
+	dd.heading_deg = _s.dock_heading_deg()
 	for i: int in berths.size():
 		var m := Marker3D.new()
 		m.transform = berths[i]

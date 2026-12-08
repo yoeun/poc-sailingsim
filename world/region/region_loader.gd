@@ -8,6 +8,8 @@ extends RefCounted
 const PALETTE_KEYS: Array[String] = ["deep", "mid", "shallow", "sand"]
 ## Island terrain below this is left to the SeabedMesh (no overlapping floors).
 const ISLAND_TRIM_M: float = -0.1
+const KN: float = 0.514444
+const BREEZE_HOURS := Vector2(13.0, 18.0)  # the afternoon sea breeze (ticket 44)
 
 ## The loaded region's island wind map (ticket 22); null when none is loaded.
 static var wind_map: WindMap
@@ -15,7 +17,9 @@ static var wind_map: WindMap
 static var current_field: CurrentField
 static var _current_region: RegionData  # the region current_field was read for
 static var _wind_field: Callable = Callable()
+static var _breeze_field: Callable = Callable()  # ticket 44: the afternoon sea breeze
 static var _wind: Wind  # the wind the map's field is attached to
+static var _region: RegionData  # the region load_data last loaded
 
 
 ## Loads r's maps into Seabed (skipped when r is already loaded) and points the sim at them.
@@ -39,6 +43,7 @@ static func load_data(r: RegionData) -> RegionData:
 		)
 	if Seabed.region != r or not Seabed.has_region():
 		Seabed.load_region(r)
+	_region = r
 	apply_geo(r)
 	Waves.shelter_fn = Seabed.shelter
 	_load_wind_map(r)
@@ -83,27 +88,47 @@ static func _load_wind_map(r: RegionData) -> void:
 		wind_map = null
 
 
-## Puts the wind map's field first in w.extra_fields (before squalls). World calls it once
-## Wind.main exists.
+## Puts the wind map's field first in w.extra_fields (before squalls), and the region's
+## afternoon sea breeze (ticket 44) after it. World calls it once Wind.main exists.
 static func attach_wind(w: Wind) -> void:
 	detach_wind()
-	if wind_map == null or w == null:
+	if w == null:
 		return
-	_wind_field = wind_map.field
 	_wind = w
-	w.extra_fields.insert(0, _wind_field)
+	if wind_map != null:
+		_wind_field = wind_map.field
+		w.extra_fields.insert(0, _wind_field)
+	if _region != null and _region.diurnal_boost_kn > 0.0:
+		var boost_mps: float = _region.diurnal_boost_kn * KN
+		_breeze_field = func(_p: Vector2, _t: float, v: Vector2) -> Vector2:
+			var b: float = boost_mps * sea_breeze(Clock.time_of_day())
+			return v * (1.0 + b / maxf(w.base_speed, 1.0))
+		w.extra_fields.insert(1 if _wind_field.is_valid() else 0, _breeze_field)
 
 
 static func detach_wind() -> void:
 	if _wind != null and _wind_field.is_valid():
 		_wind.extra_fields.erase(_wind_field)
+	if _wind != null and _breeze_field.is_valid():
+		_wind.extra_fields.erase(_breeze_field)
 	_wind = null
 	_wind_field = Callable()
+	_breeze_field = Callable()
+
+
+## Ticket 44: the afternoon sea breeze's share (0..1) at local game hour h: a sine bump from
+## BREEZE_HOURS.x to BREEZE_HOURS.y, strongest half way (15:30). The breeze scales the local
+## wind (island shadows stay shadows) by its share of RegionData.diurnal_boost_kn.
+static func sea_breeze(h: float) -> float:
+	if h <= BREEZE_HOURS.x or h >= BREEZE_HOURS.y:
+		return 0.0
+	return sin(PI * (h - BREEZE_HOURS.x) / (BREEZE_HOURS.y - BREEZE_HOURS.x))
 
 
 ## Open water: no region maps, no shelter.
 static func clear() -> void:
 	detach_wind()
+	_region = null
 	wind_map = null
 	current_field = null
 	_current_region = null

@@ -30,13 +30,19 @@ var side := Vector3.RIGHT  # along the T-head
 var start := Vector3.ZERO  # shore end of the pier, at deck height
 var end := Vector3.ZERO  # where the pier meets the T-head, at deck height
 var head_center := Vector3.ZERO  # at deck height
+var head_depth: float = HEAD_DEPTH  # m below MSL; big-tide regions dredge deeper (ticket 44)
 
 
-func setup(out_dir: Vector3, start_dist: float, head_dist: float) -> void:
+## The pier runs out along out_dir from `base` (local, y ignored; the island centre by default):
+## its shore end start_dist along, the T-head head_dist along.
+func setup(
+	out_dir: Vector3, start_dist: float, head_dist: float, base: Vector3 = Vector3.ZERO
+) -> void:
 	dir = out_dir.normalized()
 	side = dir.cross(Vector3.UP)
-	start = dir * start_dist + Vector3.UP * DECK_Y
-	end = dir * head_dist + Vector3.UP * DECK_Y
+	var b := Vector3(base.x, 0.0, base.z)
+	start = b + dir * start_dist + Vector3.UP * DECK_Y
+	end = b + dir * head_dist + Vector3.UP * DECK_Y
 	head_center = end + dir * HEAD_D * 0.5
 
 
@@ -57,13 +63,13 @@ func dist_to_head(p: Vector2) -> float:
 	return p.distance_to(Vector2(head_center.x, head_center.z))
 
 
-## The seabed cap near the T-head: −HEAD_DEPTH inside, blending out to +INF at HEAD_CLEAR_M.
+## The seabed cap near the T-head: −head_depth inside, blending out to +INF at HEAD_CLEAR_M.
 func head_cap(p: Vector2) -> float:
 	var d: float = dist_to_head(p)
 	if d >= HEAD_CLEAR_M:
 		return INF
 	var t: float = smoothstep(HEAD_CLEAR_M - HEAD_BLEND_M, HEAD_CLEAR_M, d)
-	return lerpf(-HEAD_DEPTH, 40.0, t * t)
+	return lerpf(-head_depth, 40.0, t * t)
 
 
 ## Berths at y = 0: seaward side centred, shoreward side moved along the T-head clear of the
