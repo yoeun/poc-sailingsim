@@ -89,7 +89,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 22 | [Wind shadows, acceleration and eddies around islands](22-wind-shadows.md) | M3 Islands and navigation | 03, 54 | done |
 | 55 | [Passage mode](55-passage-mode.md) | M3 Islands and navigation | 08, 13, 14, 17, 21, 54 | todo |
 | 56 | [Hull damage, leaks, bilge pumps and towing](56-damage-tow.md) | M3 Islands and navigation | 13, 19, 50 | done |
-| 66 | [Atolls, the marina town, navigation marks and lights](66-island-types-marks.md) | M3 Islands and navigation | 14, 18, 54 | todo |
+| 66 | [Atolls, the marina town, navigation marks and lights](66-island-types-marks.md) | M3 Islands and navigation | 14, 18, 54 | doing |
 | 23 | [Dock zone, automatic docking, cast off, moorings and the trade screen shell](23-docking-trade.md) | M4 Cargo loop | 08, 10, 18, 65, 66 | todo |
 | 24 | [Economy, markets, contracts and dock services](24-economy.md) | M4 Cargo loop | 23, 56 | todo |
 | 25 | [Save and load (game state format)](25-save-load.md) | M4 Cargo loop | 24 | todo |

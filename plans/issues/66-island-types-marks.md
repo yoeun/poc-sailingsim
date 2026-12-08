@@ -111,3 +111,11 @@ Render scenario `islands_tour` (new): stills at day and at night (21:00): `atoll
 - [ ] Tests and the quality gate pass.
 - [ ] Sailing at night toward Blue Lagoon, the lighthouse and the pass buoys flash with their characteristics, and the pass can be entered between red (to starboard) and green.
 - [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#66 Atolls, the marina town, navigation marks and lights".
+
+## Note from the hull contact layer (65), added by planning 2026-12-08
+
+Northern Sound (44) has a ~4.4 m tidal range: at the top of a spring tide (about +2.2 m) the water is above the fixed T-dock deck (1.3 m), so the deck model is under water and stops counting for hull contact (the T-head pilings, top 2.15 m, still do). Fix it here, since this ticket builds docks and pontoons:
+- Fixed docks and quays get a deck height above the region's highest astronomical tide plus freeboard (read from the region's tide data, not a hard-coded 1.3 m), in every region; pilings tall enough to match.
+- Floating pontoons and slip fingers rise and fall with the tide (`Tides`, ticket 39), with their `ContactShape`s following.
+- Every new dock, pontoon, slip finger, breakwater, cargo quay and the freighter adds `ContactShape` boxes/circles to `ContactWorld` (65's build notes); a boat at any berth must sit clear of every shape at both high and low water.
+- Add a test: at the region's highest and lowest tide, every berth's dock deck is above water and the berth boat touches nothing.
