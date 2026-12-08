@@ -30,6 +30,8 @@ var mix: PackedFloat32Array = PackedFloat32Array()  # by ORDER index, sums to 1
 var prevailing_from_deg: float = 75.0
 var stay_p: float = 0.6  # a roll that is neither a jump nor a rung attempt
 var rung_p: float = 0.35  # a roll that tries a rung move
+## Ticket 41: Learn never has hurricanes (a rolled one becomes Stormy, as in the first days).
+var no_hurricanes: bool = false
 
 
 func _init(seed_in: int) -> void:
@@ -86,7 +88,7 @@ func roll_next(prev_kind: StringName, at_game_time: float, day: int) -> Dictiona
 		if rng.randf() < _acceptance(i, to):
 			j = to
 	var kind: StringName = ORDER[j]
-	if kind == HURRICANE and day <= config.no_hurricane_days:
+	if kind == HURRICANE and (no_hurricanes or day <= config.no_hurricane_days):
 		kind = STORMY
 	var drift: float = rng.randf_range(-config.dir_drift_deg, config.dir_drift_deg)
 	return {

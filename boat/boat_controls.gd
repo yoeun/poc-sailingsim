@@ -62,7 +62,6 @@ var _main_luff_t: float = 0.0
 var _jib_luff_t: float = 0.0
 var _main_over_t: float = 0.0
 var _jib_over_t: float = 0.0
-var _heel_shown: bool = false
 var _lower_mps: float = 0.0  # > 0: cmd_lower_main's halyard speed for this lowering
 
 
@@ -538,10 +537,6 @@ func _tick_events(dt: float) -> void:
 	_jib_over_t = _timer(
 		_jib_over_t, jib_set and p.jib_aoa > over, dt, cfg.oversheet_s, "MSG_JIB_OVERSHEET"
 	)
-	var heeled: bool = absf(p.heel) > deg_to_rad(cfg.heel_warn_deg)
-	if heeled and not _heel_shown:
-		_msg("MSG_HEEL30", &"warning")
-	_heel_shown = heeled
 
 
 ## Accumulates while `on`; shows the message once when it reaches `limit`. Returns the timer.

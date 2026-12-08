@@ -115,6 +115,9 @@ extends Resource
 var gz_m: PackedFloat32Array = [0.0, 0.23, 0.44, 0.60, 0.72, 0.70, 0.55, 0.38, 0.17, 0.0, -0.5]
 @export var gz_scale: float = 0.72  # tuning knob for heel 0.6-1.0 (0.72 ~ GM 1.0 m)
 @export var roll_damping: float = 26000.0  # N m s
+## Ticket 41: the most heel (deg) the integration allows: a knockdown, mast in the water, where
+## the rig and sails stop the roll; the righting arm (gz_m) brings the boat back up from there.
+@export var knockdown_heel_deg: float = 90.0
 # sail handling and helm controls (ticket 05)
 @export var helm_kb_rate_deg_s: float = 60.0  # keyboard rudder target ramp, each way
 @export var main_sheet_rate: float = 0.30  # per s at full trigger
@@ -137,7 +140,6 @@ var gz_m: PackedFloat32Array = [0.0, 0.23, 0.44, 0.60, 0.72, 0.70, 0.55, 0.38, 0
 @export var luff_msg_s: float = 3.0
 @export var oversheet_aoa_deg: float = 25.0
 @export var oversheet_s: float = 5.0
-@export var heel_warn_deg: float = 30.0
 # integration
 @export var substep_hz: float = 240.0
 # visual heave/pitch follow

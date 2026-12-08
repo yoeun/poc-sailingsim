@@ -46,7 +46,8 @@ MSG_MAIN_LUFF,Main luffing
 MSG_JIB_LUFF,Jib luffing
 MSG_MAIN_OVERSHEET,Main over-sheeted
 MSG_JIB_OVERSHEET,Jib over-sheeted
-MSG_HEEL30,"Heeling over 30°: ease the main or reef"
+MSG_OVERPOWERED,Overpowered: ease the main or reef
+MSG_KNOCKDOWN_RISK,Knockdown risk!
 MSG_REEF1,Reef 1 in
 MSG_REEF2,Reef 2 in
 MSG_REEF_OUT,Reef shaken out
@@ -99,6 +100,7 @@ HUD_HEEL,Heel
 HUD_MAIN,Main
 HUD_REEF,Reef
 HUD_JIB,Jib
+HUD_STORM_JIB,Storm jib
 HUD_DOWN_HOLD,down · hold
 HUD_TO_HOIST,to hoist
 HUD_FURLED,furled
@@ -215,6 +217,8 @@ MSG_HURRICANE,Hurricane! Head for harbour
 MSG_SQUALL,Squall approaching from %03d°
 HUD_GUST_PILL,Gust in %d s · %d kn
 BANNER_SEEK_SHELTER,Seek shelter
+BANNER_HURRICANE_IN,Hurricane in %d h
+MSG_AUTO_SHELTER,Auto-sail: heading for shelter at %s
 FORECAST_TITLE,Forecast · issued %s
 FORECAST_HURRICANE,Hurricane warning: arrives Day %d about %s. Seek shelter in a harbour.
 FORECAST_HURRICANE_NOW,Hurricane now. Stay in a harbour until it has passed.

@@ -120,6 +120,7 @@ func setup(seed_value: int, region: RegionData = null) -> void:
 		fog_scale = maxf(float(region.sky_palette.get("fog_scale", 1.0)), 0.0)
 	else:
 		plan.configure(config)
+	plan.no_hurricanes = Game.mode == &"learn"
 	var s: float = step_s()
 	plan.fill(target.id, (floorf(Clock.game_time / s) + 1.0) * s, s)
 	warning_at = -1.0
@@ -207,7 +208,7 @@ func next_step_now() -> void:
 
 ## Debug: the last planned step (24 game hours ahead) becomes a hurricane, with its warning.
 func force_hurricane_warning() -> void:
-	if plan == null or plan.steps.is_empty():
+	if plan == null or plan.steps.is_empty() or plan.no_hurricanes:
 		return
 	var last: Dictionary = plan.steps[-1]
 	last["kind"] = HURRICANE

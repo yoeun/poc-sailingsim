@@ -241,6 +241,12 @@ func _substep(h: float) -> void:
 	heading = wrapf(heading + h * yaw_rate, 0.0, TAU)
 	heel_rate += h * (_m_heel - m_right - cfg.roll_damping * heel_rate) / cfg.roll_inertia
 	heel += h * heel_rate
+	# Ticket 41, knockdown: with the mast in the water the rig and sails stop the roll there.
+	var knock: float = deg_to_rad(cfg.knockdown_heel_deg)
+	if absf(heel) > knock:
+		heel = signf(heel) * knock
+		if heel * heel_rate > 0.0:
+			heel_rate = 0.0
 	pos += h * (u * f + v * s)
 	var vel: Vector2 = world_velocity()
 	sog = vel.length()
@@ -451,7 +457,9 @@ func _windage(a10: Vector2) -> void:
 	_fu += force.x
 	_fw += force.y
 	_n += cfg.windage_x_m * force.y
-	_m_heel += force.y * cfg.windage_z_m
+	# Ticket 41: heeled, the rig and topsides show less side area and the arm shortens, as the
+	# sails' cos^2 (without it bare poles in hurricane gusts rolled the boat over and over).
+	_m_heel += force.y * cfg.windage_z_m * cos(heel) * cos(heel)
 
 
 func _residuary(fn: float) -> float:

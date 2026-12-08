@@ -43,7 +43,10 @@ const JIB_HEAD_ALONG: float = 12.8
 const JIB_FOOT: float = 5.2
 const JIB_CLEW_RISE: float = 0.4
 const FURL_R0: float = 0.03
-const FURL_R1: float = 0.08
+const FURL_R1: float = 0.12
+## The furled genoa's sacrificial UV strip (ticket 41): the rolled sail on the forestay shows
+## navy, so a part-furled (storm) jib reads as a sliver of white beside its roll.
+const UV_COVER := Color(0.16, 0.22, 0.38)
 const DRUM_TURNS: float = 4.0
 const POLE_Y: float = 2.2
 const TELLTALE_LEN: float = 0.25
@@ -274,7 +277,8 @@ func _jib(p: BoatPhysics, ja: float, lee: float, t: float) -> Dictionary:
 					# copy just off the opposite face, under that face's own telltale.
 					_telltale(q - n * 0.015, d, curl, col.lerp(CLOTH, THROUGH_CLOTH), -n)
 	# Furled sail on the forestay.
-	SailMesh.cylinder(_cloth, tack, head, FURL_R0 + FURL_R1 * (1.0 - furl), 6, CLOTH)
+	var roll_col: Color = CLOTH if furl >= cfg.furl_full_out else UV_COVER
+	SailMesh.cylinder(_cloth, tack, head, FURL_R0 + FURL_R1 * (1.0 - furl), 6, roll_col)
 	# Furler drum with a mark that turns 4 times from out to in.
 	var drum_b: Vector3 = tack + Vector3.DOWN * 0.12
 	SailMesh.cylinder(_cloth, drum_b, tack, 0.08, 8, SPAR)

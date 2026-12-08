@@ -115,7 +115,7 @@ func nearest_dock() -> DockData:
 	var best: DockData = null
 	var best_d: float = INF
 	for d: DockData in _docks():
-		var b: Vector3 = _berth_of(d)
+		var b: Vector3 = berth_of(d)
 		var dist: float = boat.physics.pos.distance_to(Vector2(b.x, b.y))
 		if dist < best_d:
 			best_d = dist
@@ -189,7 +189,7 @@ func _docks() -> Array[DockData]:
 
 
 ## The dock's first berth as Vector3(x, z, heading): heading (compass rad) from its −Z.
-func _berth_of(d: DockData) -> Vector3:
+func berth_of(d: DockData) -> Vector3:
 	if not d.berths.is_empty():
 		var t: Transform3D = d.berths[0]
 		var fwd: Vector3 = -t.basis.z
@@ -203,7 +203,7 @@ func _berth_of(d: DockData) -> Vector3:
 
 
 func _distance_to(dock: DockData) -> float:
-	var b: Vector3 = _berth_of(dock)
+	var b: Vector3 = berth_of(dock)
 	return boat.physics.pos.distance_to(Vector2(b.x, b.y))
 
 
@@ -217,7 +217,7 @@ func _place(dock: DockData, free: bool) -> void:
 	var d: float = _distance_to(dock)
 	var cost: float = 0.0 if free else cost_to(dock)
 	_last_cost = cost
-	var b: Vector3 = _berth_of(dock)
+	var b: Vector3 = berth_of(dock)
 	var p: BoatPhysics = boat.physics
 	p.pos = Vector2(b.x, b.y)
 	p.heading = b.z

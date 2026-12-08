@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"storm_beat"
+weather = &"stormy"
+wind_kn = 26.0
+wind_from_deg = 0.0
+time_of_day_h = 11.0
+course = &"script"
+script_path = "res://tests/quality/scripts/storm_beat.gd"
+requires_ticket = 41
+tickets = Array[int]([41])
+rubric = Array[String](["Boat details"])
+stills = Array[Dictionary]([{"name": "storm_jib", "camera": &"chase", "at": "rig", "offset": 2.0, "settle_s": 5.0}, {"name": "storm_jib_side", "camera": &"side", "at": "rig", "offset": 2.0, "settle_s": 5.0}])
+judge_notes = "Ticket 41: Stormy, open water, 11:00. The boat beats close-hauled towards a point 1 nm upwind under auto-sail; 60 s in, the 26 kn storm wind (gusts to the mid 30s) arrives and auto-sail reefs the main twice and rolls the genoa down to a storm jib (25% of its area). The still `storm_jib` (chase camera, taken at a moment the storm rig is set and drawing, the boat heeled and moving) and `storm_jib_side` (the same moment from abeam, since from astern on a beat the main hides the jib) show the boat in that rig: the storm jib is the genoa rolled to a quarter on its roller furler, so it is a narrow white sliver along the whole forestay (a roller-furled sail keeps its luff length; the foot is about 1.3 m instead of 5.2 m) next to the rolled sail, which shows its navy UV strip; the main with two reefs in has its head about 2.6 m below the masthead (a quarter of the luff gone) and the reef bundle tied along the boom with dark ties. Score the Boat details line on whether the small jib and the double-reefed main read clearly."

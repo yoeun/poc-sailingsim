@@ -1,7 +1,8 @@
 class_name ShelterBanner
 extends HudBox
 ## The red "Seek shelter" banner under the compass (ticket 13, in the HUD's objective slot):
-## shown from a hurricane warning until the hurricane arrives, unless the boat is docked.
+## shown from a hurricane warning until the hurricane arrives, unless the boat is docked; with
+## the time left (ticket 41).
 
 const BANNER_H: float = 34.0
 const TEXT_PX: float = 16.0
@@ -22,13 +23,22 @@ func _exit_tree() -> void:
 		Events.cast_off.disconnect(_on_cast_off)
 
 
+## "Seek shelter · Hurricane in 7 h" (ticket 41): the hours left, rounded up.
+func label() -> String:
+	var t: String = tr("BANNER_SEEK_SHELTER")
+	if Weather.main == null or not Weather.main.warning_active():
+		return t
+	var h: int = maxi(1, ceili((Weather.main.warning_at - Clock.game_time) / 3600.0 - 1e-6))
+	return t + " · " + tr("BANNER_HURRICANE_IN") % h
+
+
 ## Whether the banner should show now.
 func wanted() -> bool:
 	return Weather.main != null and Weather.main.warning_active() and not docked
 
 
 func box_size() -> Vector2:
-	var w: float = PAD * 2.0 + text_w(tr("BANNER_SEEK_SHELTER"), &"bold", TEXT_PX)
+	var w: float = PAD * 2.0 + text_w(label(), &"bold", TEXT_PX)
 	return Vector2(roundf(w), maxf(BANNER_H, px(TEXT_PX) + 14.0))
 
 
@@ -44,7 +54,7 @@ func _draw() -> void:
 	draw_panel(Rect2(Vector2.ZERO, size), HudStyle.RED)
 	var bl: float = baseline(0.0, size.y, &"bold", TEXT_PX)
 	text(
-		tr("BANNER_SEEK_SHELTER"),
+		label(),
 		Vector2(0.0, bl),
 		&"bold",
 		TEXT_PX,

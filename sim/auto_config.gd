@@ -26,6 +26,11 @@ extends Resource
 @export var jib_half_furl_at_reef2: float = 0.5
 @export var jib_furl_kn: float = 28.0
 @export var jib_unfurl_kn: float = 24.0
+## Ticket 41 (boat/auto_heavy.gd): at reef 2 the jib goes to the storm jib above storm_jib_kn
+## (30 s mean TWS) and back to jib_half_furl_at_reef2 under storm_jib_off_kn.
+@export var storm_jib_kn: float = 25.0
+@export var storm_jib_off_kn: float = 23.0
+@export var storm_jib_furl: float = 0.25
 @export var irons_wait_s: float = 5.0
 @export var irons_exit_twa_deg: float = 52.0
 @export var engine_off_stw_kn: float = 2.0

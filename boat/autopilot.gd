@@ -581,7 +581,8 @@ func _reef_rules(dt: float) -> void:
 		want = maxi(want, r + 1)
 	var pre: int = _gust.squall_reef(physics, avg, cfg)  # a squall ahead: reef before it hits
 	want = maxi(want, pre)
-	if want == r or (_since_reef < cfg.reef_min_interval_s and not gust and pre <= r):
+	var urgent: bool = gust or pre > r or AutoHeavy.reef2_due(avg, r, cfg)  # ticket 41
+	if want == r or (_since_reef < cfg.reef_min_interval_s and not urgent):
 		return
 	_gust.reefed()
 	# One change per interval; a jump of two reefs is one change (the second is queued).
@@ -606,9 +607,7 @@ func _furl_rule() -> float:
 		_jib_storm = false
 	if _jib_storm:
 		return 0.0
-	if controls.reef >= 2:
-		return cfg.jib_half_furl_at_reef2
-	return 1.0
+	return AutoHeavy.jib_target(avg, controls.reef, physics.jib_furl, cfg)  # ticket 41
 
 
 ## Rolls the jib to target with the furl buttons' API: hold to roll in, tap to roll out.

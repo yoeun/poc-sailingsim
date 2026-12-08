@@ -5,7 +5,8 @@ extends Node3D
 ## the region (ticket 54): islands, sea floor, depth and shelter maps, and runs skip time (ticket
 ## 14: pause menu > Skip time while anchored), the full chart (ticket 21), the sound (ticket
 ## 26: AudioDirector), the marine life (ticket 29: MarineLife, stepped in sim_step) and the hull
-## leak and towing (ticket 56: HullState and Tow, ticked in sim_step after the physics) and the
+## leak and towing (ticket 56: HullState and Tow, ticked in sim_step after the physics; ticket 41's
+## HeavyWeather after them) and the
 ## hull contact with docks, pilings and boats (ticket 65: HullContact, inside the physics) and
 ## the region's navigation marks and lights (ticket 66: MarksLayer) and reef surf, and automatic
 ## docking (ticket 23: DockingSequence with its dock zones, marina gates and mooring pickup,
@@ -78,6 +79,7 @@ var audio: AudioDirector  # ticket 26: continuous layers, mix rules, one-shots o
 var marine_life: MarineLife  # ticket 29: fish schools, dolphins, turtles, mantas, sharks, whales
 var hull_state: HullState  # ticket 56: leak, bilge water, pumps
 var tow: Tow  # ticket 56: tow offers, the tow, the hurricane rescue
+var heavy_weather: HeavyWeather  # ticket 41: heel warnings, squall reef, shelter run
 var docking: DockingSequence  # ticket 23: docking, the docked state, moorings
 var trade_screen: TradeScreen  # ticket 23: opens when docked
 var economy: Economy  # ticket 24: money, hold, markets, contracts; also Economy.main
@@ -440,6 +442,7 @@ func _inner_step(dt: float) -> void:
 		hints.tick(dt)
 	hull_state.tick(dt, docking.state == DockingSequence.State.DOCKED)
 	tow.tick(dt)
+	heavy_weather.tick(dt)
 	marine_life.step(dt)
 	track.update(_boat.physics.pos)
 	_alarm_ticks += 1
@@ -540,7 +543,10 @@ func _check_tide_keel() -> String:
 
 
 ## Skip stop check: the weather turning Stormy or worse.
+## Ticket 41: docked (or moored), the storm does not stop the skip: the boat is in harbour.
 func _check_stormy() -> String:
+	if docking != null and docking.is_docked():
+		return ""
 	if weather.is_stormy() and weather.target != _skip_start_kind:
 		return tr("SKIP_STOP_STORMY")
 	return ""
@@ -772,6 +778,13 @@ func _add_tow() -> void:
 		tow.docks.assign(region.docks)
 	add_child(tow)
 	tow.watch_weather(weather)
+	heavy_weather = HeavyWeather.new()
+	heavy_weather.physics = _boat.physics
+	heavy_weather.controls = _boat.controls
+	heavy_weather.autopilot = _boat.autopilot
+	heavy_weather.tow = tow
+	heavy_weather.weather = weather
+	add_child(heavy_weather)
 
 
 func _add_full_chart() -> void:

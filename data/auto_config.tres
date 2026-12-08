@@ -5,3 +5,5 @@
 [resource]
 script = ExtResource("1_ac")
 reef2_kn = 23.0
+jib_furl_kn = 34.0
+jib_unfurl_kn = 30.0

@@ -171,8 +171,11 @@ func _refresh_jib(p: BoatPhysics, c: BoatControls) -> void:
 	elif p.jib_luffing:
 		st = [tr("HUD_LUFFING"), HudStyle.AMBER]
 	var value: String = "%d%%" % roundi(p.jib_furl * 100.0)
+	var jib_name: String = (
+		tr("HUD_STORM_JIB") if HeavyWeather.is_storm_jib(p.jib_furl) else tr("HUD_JIB")
+	)
 	rows = [
-		[tr("HUD_JIB"), &"bold", NAME_PX, HudStyle.JIB],
+		[jib_name, &"bold", NAME_PX, HudStyle.JIB],
 		[value, &"num", VALUE_PX, HudStyle.TEXT],
 	]
 	if hud.learn():

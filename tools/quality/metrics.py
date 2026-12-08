@@ -955,6 +955,9 @@ METRICS = {
     "passage_completed": _info_metric("passage_completed"),
     "passage_wall_s": _info_metric("passage_wall_s"),
     "passage_end_diff": _info_metric("end_state_diff"),
+    "storm_set": _info_metric("storm_set_s"),
+    "storm_heel_under_30": _info_metric("heel_under_30"),
+    "storm_knockdowns": _info_metric("knockdowns"),
     **{k: _sky_metric(k) for k in SKY_STILLS},
 }
 
