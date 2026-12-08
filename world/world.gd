@@ -3,7 +3,8 @@ extends Node3D
 ## a fixed order), holds the player boat and its grounding contact, the chase camera rig, the
 ## HUD, the birds, the pause menu, the weather (ticket 13) and the sun and moon (ticket 14), loads
 ## the region (ticket 54): islands, sea floor, depth and shelter maps, and runs skip time (ticket
-## 14: pause menu > Skip time while anchored) and the full chart (ticket 21).
+## 14: pause menu > Skip time while anchored), the full chart (ticket 21) and the sound (ticket
+## 26: AudioDirector).
 
 const KN: float = 0.514444
 const START_WIND_FROM_DEG: float = 75.0  # open water (no region): tropical prevailing wind
@@ -50,6 +51,7 @@ var physics_ticks: int = 0  # sim_step calls from _physics_process so far (F3 ov
 var track := TrackRecorder.new()  # ticket 20: the boat's track for the charts
 var shallow_alarm := ShallowAlarm.new()  # ticket 20: ticked every ALARM_EVERY sim steps
 var full_chart: FullChart  # ticket 21: View hold / G
+var audio: AudioDirector  # ticket 26: continuous layers, mix rules, one-shots on events
 var _alarm_ticks: int = 0
 
 var _skip_start_kind: WeatherKind
@@ -119,6 +121,7 @@ func _ready() -> void:
 		func() -> String: return tr("SKIP_ONLY_ANCHORED")
 	)
 	_add_fade()
+	_add_audio()
 	if not FpsCounter.clean_render:
 		_add_fps_counter()
 	if Game.debug_build:
@@ -325,6 +328,19 @@ func _add_full_chart() -> void:
 	full_chart.track = track
 	full_chart.hud = _hud
 	add_child(full_chart)
+
+
+func _add_audio() -> void:
+	audio = AudioDirector.new()
+	audio.boat = _boat
+	audio.grounding = grounding
+	audio.weather = weather
+	audio.birds = _birds
+	audio.shallow_alarm = shallow_alarm
+	audio.squalls = squalls
+	audio.full_chart = full_chart
+	audio.pause_menu = _pause_menu
+	add_child(audio)
 
 
 func _add_fps_counter() -> void:

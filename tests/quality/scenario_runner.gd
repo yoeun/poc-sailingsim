@@ -10,6 +10,9 @@ extends Node
 ##                          saves out/<id>/<name>.png, then one more frame with Clock.paused for
 ##                          the z-fighting check (out/<id>/zfight/<name>.png); the clip saves
 ##                          clip_s x 30 frames to out/<id>/clip/0001.png ...
+##   --mode=audio           headless with --audio-driver Dummy (ticket 26): fast-forwards to
+##                          audio_start_s, then runs in real time and records the Master bus for
+##                          audio_s seconds to out/<id>/audio.wav (AudioCapture)
 ##   --mode=describe        writes out/scenarios.json with every scenario's fields
 ## The render run replays the telemetry run's simulation exactly (same seed, same 1/60 s steps),
 ## so the markers the telemetry run wrote (tack start, leg 3, ...) place the stills.
@@ -83,6 +86,8 @@ func _ready() -> void:
 		return
 	if mode == "render":
 		_start_render.call_deferred()
+	elif mode == "audio":
+		_start_audio.call_deferred()
 	else:
 		_run_telemetry.call_deferred()
 
@@ -389,6 +394,41 @@ func _finish_render() -> void:
 	for i in QUIT_DELAY_FRAMES:
 		await get_tree().process_frame
 	_quit(0)
+
+
+# --- audio (ticket 26) ---
+
+
+## --audio-s=N and --audio-start=T override the scenario's audio_s / audio_start_s (manual checks
+## of other scenarios, e.g. a stormy squall).
+func _start_audio() -> void:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--audio-s="):
+			sc.audio_s = float(a.get_slice("=", 1))
+		elif a.begins_with("--audio-start="):
+			sc.audio_start_s = float(a.get_slice("=", 1))
+	if sc.audio_s <= 0.0:
+		sc.audio_s = 60.0
+	FpsCounter.clean_render = true
+	_build_world()
+	while Clock.sim_time < sc.audio_start_s - 1e-6:
+		_step()
+	DirAccess.make_dir_recursive_absolute(_dir())
+	var cap := AudioCapture.new()
+	cap.runner = self
+	cap.seconds = sc.audio_s
+	cap.path = ProjectSettings.globalize_path(_dir() + "audio.wav")
+	add_child(cap)
+
+
+func _finish_audio(ok: bool) -> void:
+	_write_json(
+		_dir() + "audio.json",
+		{"scenario": String(sc.id), "ok": ok, "start_s": sc.audio_start_s, "seconds": sc.audio_s}
+	)
+	for i in QUIT_DELAY_FRAMES:
+		await get_tree().process_frame
+	_quit(0 if ok else 1)
 
 
 func _dir() -> String:

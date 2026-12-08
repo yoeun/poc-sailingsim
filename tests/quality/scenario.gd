@@ -45,3 +45,7 @@ extends Resource
 @export var classify: Dictionary = {}
 ## Environment variables for both runs, e.g. SAILSIM_WAVES=fft (ticket 45's ocean_fft).
 @export var env: Dictionary = {}
+## Ticket 26: > 0 = the audio check records the Master bus for this many real seconds, from
+## audio_start_s of sim time, and measures loudness and true peak (tools/quality/audio_check.py).
+@export var audio_s: float = 0.0
+@export var audio_start_s: float = 240.0

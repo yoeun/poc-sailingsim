@@ -33,6 +33,8 @@ var in_contact: bool = false  # any sample in contact this sub-step
 var penetration: float = 0.0  # deepest sample's penetration, metres (0 when afloat)
 var bottom_kind: Seabed.Bottom = Seabed.Bottom.SAND  # bottom under the deepest sample
 var grounded_time: float = 0.0  # sim seconds since entering GROUNDED (ticket 56: tow offer)
+## What the last first contact hit (LAND for land): read by the grounding sound (ticket 26).
+var contact_kind: Seabed.Bottom = Seabed.Bottom.SAND
 
 var _physics: BoatPhysics
 var _deep_p: Vector2 = Vector2.ZERO  # world position of the deepest sample in contact
@@ -191,6 +193,7 @@ func _first_contact(s_imp: float) -> void:
 	var hard: bool = _on_land or _is_hard(bottom_kind)
 	var kind: Seabed.Bottom = Seabed.Bottom.LAND if _on_land else bottom_kind
 	var severity: float = clampf(s_imp / SEVERITY_MPS, 0.0, 1.0)
+	contact_kind = kind
 	Events.grounded.emit(severity)
 	_shake(severity)
 	var what: String = tr(BOTTOM_KEYS[kind])

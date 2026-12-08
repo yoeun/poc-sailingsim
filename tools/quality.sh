@@ -20,6 +20,10 @@ if [ ! -x "$VENV/bin/python" ]; then
 	python3 -m venv "$VENV"
 	"$VENV/bin/pip" install -q -r tools/quality/requirements.txt
 fi
+if ! "$VENV/bin/python" -c "import pyloudnorm, scipy" >/dev/null 2>&1; then
+	echo "== installing the audio check's packages (ticket 26)"
+	"$VENV/bin/pip" install -q -r tools/quality/requirements.txt
+fi
 
 if ! command -v claude >/dev/null 2>&1; then
 	echo "WARNING: Judge not run: Claude Code CLI not available (claude is not on the PATH)"

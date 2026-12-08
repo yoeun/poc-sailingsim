@@ -16,3 +16,6 @@ __pycache__/
 
 # check logs (ticket 81)
 tests/out/
+
+# audio synth (ticket 26)
+tools/audio/.venv/

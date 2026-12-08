@@ -245,3 +245,9 @@ CHART_CURSOR,Cursor
 OBJ_ETA_MIN,%d min
 OBJ_ETA_NONE,— min
 HUD_MAGNETIC,M
+CAPTION_THUNDER,[Thunder]
+CAPTION_FLOGGING,[Sails flogging]
+CAPTION_SHALLOW,[Shallow alarm]
+CAPTION_DRAG,[Anchor dragging alarm]
+CAPTION_GROUNDING,[Grounding alarm]
+CAPTION_SQUALL,[Squall warning bell]

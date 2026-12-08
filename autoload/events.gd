@@ -14,3 +14,6 @@ signal tacked
 signal jibed
 signal lightning(distance_m: float)  # a flash (ticket 16); sounds and captions: 26, 52
 signal thunder(distance_m: float)  # its thunder, distance / 343 s later (real seconds)
+## A hull touch (ticket 65 emits it; added early by ticket 26, whose bump sounds listen to it).
+signal hull_contact(speed_mps: float, hard: bool, damage_pct: float)
+signal payment(amount: float)  # money received (ticket 24 emits it); the coin sound (26)

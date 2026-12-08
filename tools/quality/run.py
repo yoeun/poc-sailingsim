@@ -27,6 +27,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+import audio_check  # noqa: E402
 import baseline  # noqa: E402
 import image_checks  # noqa: E402
 import judge  # noqa: E402
@@ -44,6 +45,7 @@ RUNNER = "res://tests/quality/scenario_runner.tscn"
 TELEMETRY_TIMEOUT_S = 1500
 RENDER_TIMEOUT_S = 1800
 DESCRIBE_TIMEOUT_S = 120
+AUDIO_TIMEOUT_S = 900
 CLIP_FPS = 30
 
 
@@ -141,6 +143,25 @@ def render(godot: str, sc: dict, reuse: bool) -> list:
     if not os.path.exists(os.path.join(d, "render.json")):
         errs.append(f"render run did not finish (exit {rc}); see {sid}/render.log")
     log(f"  render: {time.time() - t0:.0f} s{' ERRORS' if errs else ''}")
+    return errs
+
+
+def audio(godot: str, sc: dict, reuse: bool) -> list:
+    """Ticket 26: records the Master bus for audio_s real seconds (headless, Dummy driver)."""
+    sid = sc["id"]
+    wav = os.path.join(OUT, sid, "audio.wav")
+    if reuse and os.path.exists(wav):
+        return []
+    if os.path.exists(wav):
+        os.remove(wav)
+    t0 = time.time()
+    rc, out = run_godot(godot, ["--audio-driver", "Dummy", RUNNER, "--", f"--scenario={sid}",
+                                "--mode=audio"],
+                        AUDIO_TIMEOUT_S, os.path.join(OUT, sid, "audio.log"), sc.get("env") or {})
+    errs = script_errors(out)
+    if not os.path.exists(wav):
+        errs.append(f"audio run wrote no recording (exit {rc}); see {sid}/audio.log")
+    log(f"  audio: {time.time() - t0:.0f} s{' ERRORS' if errs else ''}")
     return errs
 
 
@@ -295,6 +316,8 @@ def main() -> int:
         res["errors"] += telemetry(godot, sc, a.reuse)
         if a.only is None and (sc.get("stills") or sc.get("clip_at") or sc.get("clip_start_s", -1) >= 0):
             res["errors"] += render(godot, sc, a.reuse)
+        if a.only is None and float(sc.get("audio_s") or 0) > 0:
+            res["errors"] += audio(godot, sc, a.reuse)
         results[sid] = res
 
     runs = {sid: metrics.load_run(OUT, sid) for sid in scenarios}
@@ -305,6 +328,10 @@ def main() -> int:
     for sid in order:
         sc, res = scenarios[sid], results[sid]
         res["metrics"] = [m for m in rows if m["scenario"] == sid]
+        if a.only is None and float(sc.get("audio_s") or 0) > 0:
+            arows, aerrs = audio_check.rows(sid, OUT)
+            res["metrics"] += arows
+            res["errors"] += aerrs
         run = runs.get(sid)
         res["plots"] = plots.plot_run(run, polar, os.path.join(OUT, sid, "plots")) if run else []
         rend = {}

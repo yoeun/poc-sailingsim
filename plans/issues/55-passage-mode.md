@@ -40,6 +40,8 @@ func stop(reason: StringName) -> void
 func set_factor(f: int) -> void      # one of TimeConfig.passage_speeds
 ```
 
+**Audio (ticket 26, built):** on `started` call `World.audio.set_passage(true)`, on `stopped` `set_passage(false)`; `AudioDirector` then mutes Boat and Music and plays Ambience at -10 dB.
+
 ## 5. Behaviour
 
 **Exact same simulation.** `world.sim_step(dt)` becomes: `for i in Clock.passage_factor: _inner_step(dt)`, where `_inner_step` is the old body (Clock advance, waves time, wind, weather, autopilot, controls, motor, anchor, physics, events). Change `Clock.advance(real_dt)` so it no longer multiplies by `passage_factor` (the loop does it): each inner step advances `sim_time` by dt and `game_time` by dt × `day_rate`. So at ×16 one 1/60 s frame runs sixteen ordinary 1/60 s steps, and a ×16 passage ends at the identical state to the same seed sailed at ×1 (spec acceptance asks for within 1%; this design gives an exact match). Ticket 12's `SimRunner` keeps `passage_factor` 1 and just loops.

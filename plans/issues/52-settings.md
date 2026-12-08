@@ -32,6 +32,8 @@ func get_or_default(section: String, key: String) -> Variant   # DEFAULTS when m
 func reset_section(section: String) -> void
 ```
 
+**Audio hooks (ticket 26, built):** bus faders (`AudioServer.set_bus_volume_db`) are free for these settings: the mix ducking lives in an `AudioEffectAmplify` ("MixGain", effect 0) on Music, Ambience and Boat, owned by `AudioDirector`. Captions: `Cues.set_caption_enabled(on)` (Cues reads `accessibility/captions`, default true, at start).
+
 ## 5. Behaviour
 
 **Screen.** Opens from the main menu (Settings) and the pause menu (order 30). Tabs switched with L1/R1 (and clickable): Graphics, Display, Audio, Camera, HUD, Controls, Accessibility, Gameplay. Each row: label left, control right, a one-line description under the focused row. A confirm/changes, D-pad left/right changes options and sliders (sliders step 5%), B goes back (saving is immediate, so there is no Apply button). Mouse and keyboard work too (spec M15). The screen uses `menu_theme.tres`; minimum text 14 px (spec I27). While open from the pause menu both clocks stay paused.

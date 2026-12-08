@@ -145,6 +145,7 @@ func page_depth() -> int:
 
 ## B / Esc / Menu: one page back, or close on the top page.
 func back() -> void:
+	Cues.play(&"ui_back")
 	if _pages.size() <= 1:
 		close()
 		return

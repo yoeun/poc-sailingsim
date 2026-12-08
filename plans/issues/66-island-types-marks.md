@@ -42,6 +42,8 @@ class_name Mark extends Node3D
 var light_on: bool                   # current state of the lamp (night and in the "on" part of the pattern)
 ```
 
+**Surf sound (ticket 26, built):** set `World.audio.surf_source` to a Callable `(boat_pos: Vector2) -> Vector3` returning the nearest point of any reef surf band (`Vector3.INF` when none); `AudioDirector` places the surf loop there within 600 m.
+
 ## 5. Behaviour
 
 **Atoll** (port `atoll.gd`; shape from `IslandShapes` ATOLL). A ring of reef at the island radius with an irregular outline (seeded); reef flat 26 m wide on the lagoon side and 10 m on the ocean side, awash (0.2–0.5 m below MSL, bottom coral); 4–7 motus (sandy islets with palms, 30–120 m long) on the ring, none within 60 m of the pass; lagoon floor 6–9 m (sand), with 6–10 patch reefs (coral heads rising to 1–2 m below MSL, 10–30 m across); the pass is 28 m wide at full depth (6.5 m) at `pass_angle` and widens to 60 m at the reef edges. A surf band: a white foam strip mesh along the ocean side of the reef, animated (UV scroll and alpha pulse every 6–9 s), hidden in the pass and in the lee when TWS < 8 kn. Corals: low-poly coral heads (tints from the PoC: brown, olive, pink) on the reef flats, MultiMesh, visible through the clear lagoon water (with the seabed mesh from 54).

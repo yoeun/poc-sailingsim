@@ -19,7 +19,7 @@ The boat can touch and bump docks, pilings, pontoons, slip fingers, moored boats
 - `sim/hull_outline.gd` (class `HullOutline`: the 12-point outline, scalable for other boats)
 - `sim/hull_contact.gd` (class `HullContact`: the external force Callable and contact episodes)
 - `world/island/*` scenes from ticket 18: add `ContactShape` nodes to every dock edge, slip finger, piling, pontoon and moored boat
-- `autoload/events.gd` (add `signal hull_contact(speed_mps: float, hard: bool, damage_pct: float)`)
+- `autoload/events.gd` (`signal hull_contact(speed_mps: float, hard: bool, damage_pct: float)`: already added by ticket 26, whose AudioDirector plays the soft and hard bump sounds on it; only emit it)
 - `boat/boat_physics.gd` (add `var hull_damage: float = 0.0` (0–100) if ticket 19/56 hasn't yet; they reuse it)
 - `data/text/en.csv`
 - `tests/test_hull_contact.gd`

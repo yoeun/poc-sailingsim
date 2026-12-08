@@ -48,6 +48,7 @@ var caption: CaptionBox
 var compass: CompassTape
 var mode_chip: ModeChip
 var engine_pill: EnginePill
+var captions: Captions  # ticket 26: sound captions above the engine pill
 var anchor_panel: AnchorPanel
 var event_bar: EventBar
 var hold_ring: HoldRing
@@ -116,6 +117,10 @@ func _ready() -> void:
 	slot_depth_chart.add_child(depth_chart)
 	hold_ring = HoldRing.new()
 	_root.add_child(hold_ring)
+	captions = Captions.new()
+	captions.name = "Captions"
+	captions.hud = self
+	_root.add_child(captions)
 	if not InputRouter.hold_progress.is_connected(_on_hold_progress):
 		InputRouter.hold_progress.connect(_on_hold_progress)
 	if Settings.has_signal(&"changed"):
@@ -283,6 +288,7 @@ func screen_size() -> Vector2:
 
 func _process(delta: float) -> void:
 	event_bar.advance(delta)
+	captions.advance(delta)
 	if anchor_panel.visible:
 		anchor_panel.sample(delta)
 	_update()
@@ -372,6 +378,11 @@ func _layout() -> void:
 	engine_pill.position = Vector2(
 		roundf((vs.x - engine_pill.size.x) * 0.5),
 		vs.y - HudStyle.ENGINE_BOTTOM - engine_pill.size.y
+	)
+	captions.text_scale = text_scale
+	_size(captions)
+	captions.position = Vector2(
+		roundf((vs.x - captions.size.x) * 0.5), engine_pill.position.y - g - captions.size.y
 	)
 	_place_ring()
 

@@ -7,6 +7,8 @@ extends Node
 ## curtain, and the HUD, auto-sail and skip time ask for the cell ahead. Ticked from
 ## World.sim_step (real seconds); created by world.gd; reachable as Squalls.main.
 
+signal warned(bearing_deg: int)  # the HUD warning for a cell was given (the bell, ticket 26)
+
 const CONFIG_PATH := "res://data/squall_config.tres"
 const DARKNESS_BOOST: float = 0.25  # sky darkness + this x inside
 const LIFE_MARGIN: float = 1.5  # a cell's life = travel time to its end x this + LIFE_PAD_S
@@ -250,6 +252,7 @@ func _warn() -> void:
 			c.warned = true
 			var deg: int = roundi(rad_to_deg(bearing_to(boat_pos, c))) % 360
 			Events.message.emit(tr("MSG_SQUALL") % deg, &"warning")
+			warned.emit(deg)
 
 
 ## Skip time (ticket 14): the squalls live on through the skipped game time, and a squall within

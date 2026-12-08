@@ -1,0 +1,380 @@
+[gd_resource type="Resource" script_class="CueTable" load_steps=80 format=3]
+
+[ext_resource type="Script" path="res://audio/cue_def.gd" id="1_cue"]
+[ext_resource type="Script" path="res://audio/cue_table.gd" id="1_table"]
+[ext_resource type="AudioStream" uid="uid://bpg4hmg2mxllo" path="res://audio/music/music_calm.ogg" id="2_music_calm"]
+[ext_resource type="AudioStream" uid="uid://bar8vk3owwvkf" path="res://audio/music/music_tense.ogg" id="3_music_tense"]
+[ext_resource type="AudioStream" uid="uid://2gtuhapj0cq4" path="res://audio/sfx/alarm_drag.ogg" id="4_alarm_drag"]
+[ext_resource type="AudioStream" uid="uid://58r86fy1ai67" path="res://audio/sfx/alarm_grounding.ogg" id="5_alarm_grounding"]
+[ext_resource type="AudioStream" uid="uid://o3famweq1cj8" path="res://audio/sfx/alarm_shallow.ogg" id="6_alarm_shallow"]
+[ext_resource type="AudioStream" uid="uid://bng8tba1b21fu" path="res://audio/sfx/anchor_splash.ogg" id="7_anchor_splash"]
+[ext_resource type="AudioStream" uid="uid://ssvypsciwtqj" path="res://audio/sfx/boom_bang.ogg" id="8_boom_bang"]
+[ext_resource type="AudioStream" uid="uid://cevwtdhfewhvl" path="res://audio/sfx/bow_wave.ogg" id="9_bow_wave"]
+[ext_resource type="AudioStream" uid="uid://ch3y1x0pk1jku" path="res://audio/sfx/chain_run.ogg" id="10_chain_run"]
+[ext_resource type="AudioStream" uid="uid://bm7d3u3jy38sb" path="res://audio/sfx/coin.ogg" id="11_coin"]
+[ext_resource type="AudioStream" uid="uid://c2r768api71wm" path="res://audio/sfx/engine.ogg" id="12_engine"]
+[ext_resource type="AudioStream" uid="uid://b8s40od8dnka4" path="res://audio/sfx/engine_start.ogg" id="13_engine_start"]
+[ext_resource type="AudioStream" uid="uid://cyw5y1uyfplbj" path="res://audio/sfx/engine_stop.ogg" id="14_engine_stop"]
+[ext_resource type="AudioStream" uid="uid://ducrawf5e7ytb" path="res://audio/sfx/furler_run.ogg" id="15_furler_run"]
+[ext_resource type="AudioStream" uid="uid://by4tuo7oryljb" path="res://audio/sfx/ground_crunch.ogg" id="16_ground_crunch"]
+[ext_resource type="AudioStream" uid="uid://bxxo4gkq81cd6" path="res://audio/sfx/ground_scrape.ogg" id="17_ground_scrape"]
+[ext_resource type="AudioStream" uid="uid://bta3724hj6r4s" path="res://audio/sfx/gull_1.ogg" id="18_gull_1"]
+[ext_resource type="AudioStream" uid="uid://bo6pnx1mmwgja" path="res://audio/sfx/gull_2.ogg" id="19_gull_2"]
+[ext_resource type="AudioStream" uid="uid://gw6ow1ud73er" path="res://audio/sfx/gull_3.ogg" id="20_gull_3"]
+[ext_resource type="AudioStream" uid="uid://csl8qmt00eb8" path="res://audio/sfx/hull_bump_hard.ogg" id="21_hull_bump_hard"]
+[ext_resource type="AudioStream" uid="uid://cou68j1josl" path="res://audio/sfx/hull_bump_soft.ogg" id="22_hull_bump_soft"]
+[ext_resource type="AudioStream" uid="uid://r16disq61ffm" path="res://audio/sfx/hull_rush.ogg" id="23_hull_rush"]
+[ext_resource type="AudioStream" uid="uid://dtqvnifvwhceq" path="res://audio/sfx/rain_deck.ogg" id="24_rain_deck"]
+[ext_resource type="AudioStream" uid="uid://v266ha4vjpwd" path="res://audio/sfx/rain_sea.ogg" id="25_rain_sea"]
+[ext_resource type="AudioStream" uid="uid://8lkpgqpxlomm" path="res://audio/sfx/rigging_whistle.ogg" id="26_rigging_whistle"]
+[ext_resource type="AudioStream" uid="uid://btdkquesvjhks" path="res://audio/sfx/sail_flog_1.ogg" id="27_sail_flog_1"]
+[ext_resource type="AudioStream" uid="uid://cphbqp5nwupel" path="res://audio/sfx/sail_flog_2.ogg" id="28_sail_flog_2"]
+[ext_resource type="AudioStream" uid="uid://bvh8pnf40cw7b" path="res://audio/sfx/sail_flog_3.ogg" id="29_sail_flog_3"]
+[ext_resource type="AudioStream" uid="uid://b2pjistwe4gq" path="res://audio/sfx/sail_luff.ogg" id="30_sail_luff"]
+[ext_resource type="AudioStream" uid="uid://d2qjgndoakw13" path="res://audio/sfx/squall_bell.ogg" id="31_squall_bell"]
+[ext_resource type="AudioStream" uid="uid://dtvqbfh3aaxhy" path="res://audio/sfx/surf.ogg" id="32_surf"]
+[ext_resource type="AudioStream" uid="uid://dnaxw704oimua" path="res://audio/sfx/thunder_far.ogg" id="33_thunder_far"]
+[ext_resource type="AudioStream" uid="uid://dwqwtsj6i8q14" path="res://audio/sfx/thunder_near.ogg" id="34_thunder_near"]
+[ext_resource type="AudioStream" uid="uid://eyqt7j70vvj4" path="res://audio/sfx/ui_back.ogg" id="35_ui_back"]
+[ext_resource type="AudioStream" uid="uid://dltvy3sbve2fy" path="res://audio/sfx/ui_click.ogg" id="36_ui_click"]
+[ext_resource type="AudioStream" uid="uid://cj6wr06cdvdx" path="res://audio/sfx/wake_fizz.ogg" id="37_wake_fizz"]
+[ext_resource type="AudioStream" uid="uid://cnk5jbwpamcld" path="res://audio/sfx/water_slap.ogg" id="38_water_slap"]
+[ext_resource type="AudioStream" uid="uid://kfweqc2nwdht" path="res://audio/sfx/winch_click.ogg" id="39_winch_click"]
+[ext_resource type="AudioStream" uid="uid://dytad746ybppb" path="res://audio/sfx/wind_light.ogg" id="40_wind_light"]
+[ext_resource type="AudioStream" uid="uid://1kld62qr7cre" path="res://audio/sfx/wind_strong.ogg" id="41_wind_strong"]
+[ext_resource type="AudioStream" uid="uid://ubtpa5rvnrp" path="res://audio/sfx/windlass.ogg" id="42_windlass"]
+
+[sub_resource type="Resource" id="Cue_wind_light"]
+script = ExtResource("1_cue")
+name = &"wind_light"
+streams = Array[AudioStream]([ExtResource("40_wind_light")])
+bus = &"Ambience"
+volume_db = -5.0
+
+[sub_resource type="Resource" id="Cue_wind_strong"]
+script = ExtResource("1_cue")
+name = &"wind_strong"
+streams = Array[AudioStream]([ExtResource("41_wind_strong")])
+bus = &"Ambience"
+volume_db = -3.0
+
+[sub_resource type="Resource" id="Cue_rigging_whistle"]
+script = ExtResource("1_cue")
+name = &"rigging_whistle"
+streams = Array[AudioStream]([ExtResource("26_rigging_whistle")])
+bus = &"Ambience"
+volume_db = -14.0
+
+[sub_resource type="Resource" id="Cue_bow_wave"]
+script = ExtResource("1_cue")
+name = &"bow_wave"
+streams = Array[AudioStream]([ExtResource("9_bow_wave")])
+bus = &"Boat"
+volume_db = -2.0
+positional = true
+unit_size = 8.0
+
+[sub_resource type="Resource" id="Cue_hull_rush"]
+script = ExtResource("1_cue")
+name = &"hull_rush"
+streams = Array[AudioStream]([ExtResource("23_hull_rush")])
+bus = &"Boat"
+volume_db = -4.0
+positional = true
+unit_size = 8.0
+
+[sub_resource type="Resource" id="Cue_water_slap"]
+script = ExtResource("1_cue")
+name = &"water_slap"
+streams = Array[AudioStream]([ExtResource("38_water_slap")])
+bus = &"Boat"
+volume_db = -4.0
+positional = true
+unit_size = 8.0
+
+[sub_resource type="Resource" id="Cue_wake_fizz"]
+script = ExtResource("1_cue")
+name = &"wake_fizz"
+streams = Array[AudioStream]([ExtResource("37_wake_fizz")])
+bus = &"Boat"
+volume_db = -8.0
+positional = true
+unit_size = 8.0
+
+[sub_resource type="Resource" id="Cue_surf"]
+script = ExtResource("1_cue")
+name = &"surf"
+streams = Array[AudioStream]([ExtResource("32_surf")])
+bus = &"Ambience"
+volume_db = -1.0
+positional = true
+unit_size = 60.0
+
+[sub_resource type="Resource" id="Cue_sail_luff_main"]
+script = ExtResource("1_cue")
+name = &"sail_luff_main"
+streams = Array[AudioStream]([ExtResource("30_sail_luff")])
+bus = &"Boat"
+volume_db = -4.0
+positional = true
+unit_size = 8.0
+
+[sub_resource type="Resource" id="Cue_sail_luff_jib"]
+script = ExtResource("1_cue")
+name = &"sail_luff_jib"
+streams = Array[AudioStream]([ExtResource("30_sail_luff")])
+bus = &"Boat"
+volume_db = -5.0
+positional = true
+unit_size = 8.0
+
+[sub_resource type="Resource" id="Cue_engine"]
+script = ExtResource("1_cue")
+name = &"engine"
+streams = Array[AudioStream]([ExtResource("12_engine")])
+bus = &"Boat"
+volume_db = -1.0
+positional = true
+unit_size = 8.0
+
+[sub_resource type="Resource" id="Cue_rain_deck"]
+script = ExtResource("1_cue")
+name = &"rain_deck"
+streams = Array[AudioStream]([ExtResource("24_rain_deck")])
+bus = &"Ambience"
+volume_db = -6.0
+
+[sub_resource type="Resource" id="Cue_rain_sea"]
+script = ExtResource("1_cue")
+name = &"rain_sea"
+streams = Array[AudioStream]([ExtResource("25_rain_sea")])
+bus = &"Ambience"
+volume_db = -8.0
+
+[sub_resource type="Resource" id="Cue_chain_run"]
+script = ExtResource("1_cue")
+name = &"chain_run"
+streams = Array[AudioStream]([ExtResource("10_chain_run")])
+bus = &"Boat"
+volume_db = -1.0
+positional = true
+unit_size = 8.0
+
+[sub_resource type="Resource" id="Cue_windlass"]
+script = ExtResource("1_cue")
+name = &"windlass"
+streams = Array[AudioStream]([ExtResource("42_windlass")])
+bus = &"Boat"
+volume_db = -2.0
+positional = true
+unit_size = 8.0
+
+[sub_resource type="Resource" id="Cue_music_calm"]
+script = ExtResource("1_cue")
+name = &"music_calm"
+streams = Array[AudioStream]([ExtResource("2_music_calm")])
+bus = &"Music"
+volume_db = -12.0
+
+[sub_resource type="Resource" id="Cue_music_tense"]
+script = ExtResource("1_cue")
+name = &"music_tense"
+streams = Array[AudioStream]([ExtResource("3_music_tense")])
+bus = &"Music"
+volume_db = -12.0
+
+[sub_resource type="Resource" id="Cue_boom_bang"]
+script = ExtResource("1_cue")
+name = &"boom_bang"
+streams = Array[AudioStream]([ExtResource("8_boom_bang")])
+bus = &"Boat"
+volume_db = -1.0
+pitch_min = 0.92
+pitch_max = 1.05
+positional = true
+unit_size = 8.0
+
+[sub_resource type="Resource" id="Cue_winch_click"]
+script = ExtResource("1_cue")
+name = &"winch_click"
+streams = Array[AudioStream]([ExtResource("39_winch_click")])
+bus = &"Boat"
+volume_db = -10.0
+pitch_min = 0.95
+pitch_max = 1.08
+positional = true
+unit_size = 6.0
+
+[sub_resource type="Resource" id="Cue_furler_run"]
+script = ExtResource("1_cue")
+name = &"furler_run"
+streams = Array[AudioStream]([ExtResource("15_furler_run")])
+bus = &"Boat"
+volume_db = -8.0
+pitch_min = 0.95
+pitch_max = 1.05
+positional = true
+unit_size = 6.0
+
+[sub_resource type="Resource" id="Cue_engine_start"]
+script = ExtResource("1_cue")
+name = &"engine_start"
+streams = Array[AudioStream]([ExtResource("13_engine_start")])
+bus = &"Boat"
+volume_db = -2.0
+positional = true
+unit_size = 8.0
+
+[sub_resource type="Resource" id="Cue_engine_stop"]
+script = ExtResource("1_cue")
+name = &"engine_stop"
+streams = Array[AudioStream]([ExtResource("14_engine_stop")])
+bus = &"Boat"
+volume_db = -2.0
+positional = true
+unit_size = 8.0
+
+[sub_resource type="Resource" id="Cue_anchor_splash"]
+script = ExtResource("1_cue")
+name = &"anchor_splash"
+streams = Array[AudioStream]([ExtResource("7_anchor_splash")])
+bus = &"Boat"
+volume_db = -2.0
+pitch_min = 0.95
+pitch_max = 1.05
+positional = true
+unit_size = 8.0
+
+[sub_resource type="Resource" id="Cue_thunder"]
+script = ExtResource("1_cue")
+name = &"thunder"
+streams = Array[AudioStream]([ExtResource("34_thunder_near"), ExtResource("33_thunder_far")])
+bus = &"Ambience"
+volume_db = -1.0
+pitch_min = 0.9
+pitch_max = 1.05
+caption_key = "CAPTION_THUNDER"
+
+[sub_resource type="Resource" id="Cue_hull_bump_soft"]
+script = ExtResource("1_cue")
+name = &"hull_bump_soft"
+streams = Array[AudioStream]([ExtResource("22_hull_bump_soft")])
+bus = &"Boat"
+volume_db = -4.0
+pitch_min = 0.95
+pitch_max = 1.05
+positional = true
+unit_size = 8.0
+
+[sub_resource type="Resource" id="Cue_hull_bump_hard"]
+script = ExtResource("1_cue")
+name = &"hull_bump_hard"
+streams = Array[AudioStream]([ExtResource("21_hull_bump_hard")])
+bus = &"Boat"
+volume_db = -1.0
+pitch_min = 0.95
+pitch_max = 1.05
+positional = true
+unit_size = 8.0
+
+[sub_resource type="Resource" id="Cue_ground_scrape"]
+script = ExtResource("1_cue")
+name = &"ground_scrape"
+streams = Array[AudioStream]([ExtResource("17_ground_scrape")])
+bus = &"Boat"
+volume_db = -1.0
+pitch_min = 0.95
+pitch_max = 1.05
+positional = true
+unit_size = 8.0
+
+[sub_resource type="Resource" id="Cue_ground_crunch"]
+script = ExtResource("1_cue")
+name = &"ground_crunch"
+streams = Array[AudioStream]([ExtResource("16_ground_crunch")])
+bus = &"Boat"
+volume_db = -1.0
+pitch_min = 0.95
+pitch_max = 1.05
+positional = true
+unit_size = 8.0
+
+[sub_resource type="Resource" id="Cue_ui_click"]
+script = ExtResource("1_cue")
+name = &"ui_click"
+streams = Array[AudioStream]([ExtResource("36_ui_click")])
+bus = &"UI"
+volume_db = -8.0
+
+[sub_resource type="Resource" id="Cue_ui_back"]
+script = ExtResource("1_cue")
+name = &"ui_back"
+streams = Array[AudioStream]([ExtResource("35_ui_back")])
+bus = &"UI"
+volume_db = -8.0
+
+[sub_resource type="Resource" id="Cue_coin"]
+script = ExtResource("1_cue")
+name = &"coin"
+streams = Array[AudioStream]([ExtResource("11_coin")])
+bus = &"UI"
+volume_db = -4.0
+
+[sub_resource type="Resource" id="Cue_alarm_shallow"]
+script = ExtResource("1_cue")
+name = &"alarm_shallow"
+streams = Array[AudioStream]([ExtResource("6_alarm_shallow")])
+bus = &"Alarms"
+volume_db = -4.0
+caption_key = "CAPTION_SHALLOW"
+
+[sub_resource type="Resource" id="Cue_alarm_drag"]
+script = ExtResource("1_cue")
+name = &"alarm_drag"
+streams = Array[AudioStream]([ExtResource("4_alarm_drag")])
+bus = &"Alarms"
+volume_db = -4.0
+caption_key = "CAPTION_DRAG"
+
+[sub_resource type="Resource" id="Cue_alarm_grounding"]
+script = ExtResource("1_cue")
+name = &"alarm_grounding"
+streams = Array[AudioStream]([ExtResource("5_alarm_grounding")])
+bus = &"Alarms"
+volume_db = -4.0
+caption_key = "CAPTION_GROUNDING"
+
+[sub_resource type="Resource" id="Cue_squall_bell"]
+script = ExtResource("1_cue")
+name = &"squall_bell"
+streams = Array[AudioStream]([ExtResource("31_squall_bell")])
+bus = &"Alarms"
+volume_db = -8.0
+caption_key = "CAPTION_SQUALL"
+
+[sub_resource type="Resource" id="Cue_sail_flog"]
+script = ExtResource("1_cue")
+name = &"sail_flog"
+streams = Array[AudioStream]([ExtResource("27_sail_flog_1"), ExtResource("28_sail_flog_2"), ExtResource("29_sail_flog_3")])
+bus = &"Boat"
+volume_db = -6.0
+pitch_min = 0.85
+pitch_max = 1.15
+positional = true
+unit_size = 8.0
+caption_key = "CAPTION_FLOGGING"
+
+[sub_resource type="Resource" id="Cue_gull"]
+script = ExtResource("1_cue")
+name = &"gull"
+streams = Array[AudioStream]([ExtResource("18_gull_1"), ExtResource("19_gull_2"), ExtResource("20_gull_3")])
+bus = &"Ambience"
+volume_db = -8.0
+pitch_min = 0.9
+pitch_max = 1.1
+positional = true
+unit_size = 25.0
+
+[resource]
+script = ExtResource("1_table")
+cues = Array[ExtResource("1_cue")]([SubResource("Cue_wind_light"), SubResource("Cue_wind_strong"), SubResource("Cue_rigging_whistle"), SubResource("Cue_bow_wave"), SubResource("Cue_hull_rush"), SubResource("Cue_water_slap"), SubResource("Cue_wake_fizz"), SubResource("Cue_surf"), SubResource("Cue_sail_luff_main"), SubResource("Cue_sail_luff_jib"), SubResource("Cue_engine"), SubResource("Cue_rain_deck"), SubResource("Cue_rain_sea"), SubResource("Cue_chain_run"), SubResource("Cue_windlass"), SubResource("Cue_music_calm"), SubResource("Cue_music_tense"), SubResource("Cue_boom_bang"), SubResource("Cue_winch_click"), SubResource("Cue_furler_run"), SubResource("Cue_engine_start"), SubResource("Cue_engine_stop"), SubResource("Cue_anchor_splash"), SubResource("Cue_thunder"), SubResource("Cue_hull_bump_soft"), SubResource("Cue_hull_bump_hard"), SubResource("Cue_ground_scrape"), SubResource("Cue_ground_crunch"), SubResource("Cue_ui_click"), SubResource("Cue_ui_back"), SubResource("Cue_coin"), SubResource("Cue_alarm_shallow"), SubResource("Cue_alarm_drag"), SubResource("Cue_alarm_grounding"), SubResource("Cue_squall_bell"), SubResource("Cue_sail_flog"), SubResource("Cue_gull")])

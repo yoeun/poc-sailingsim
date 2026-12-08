@@ -28,6 +28,7 @@ func add_button(
 	b.custom_minimum_size = Vector2(0.0, ITEM_MIN_H)
 	b.disabled = not enabled
 	if enabled and action.is_valid():
+		b.pressed.connect(_click)
 		b.pressed.connect(action)
 	if enabled or reason == "":
 		add_child(b)
@@ -55,6 +56,7 @@ func add_toggle(id: StringName, text: String, value: bool, on_toggled: Callable)
 	t.theme_type_variation = &"MenuToggle"
 	t.custom_minimum_size = Vector2(0.0, ITEM_MIN_H)
 	t.set_pressed_no_signal(value)
+	t.toggled.connect(func(_on: bool) -> void: _click())
 	if on_toggled.is_valid():
 		t.toggled.connect(on_toggled)
 	add_child(t)
@@ -164,3 +166,8 @@ func _add_item(id: StringName, c: Control) -> void:
 func _on_mouse_entered(c: Control) -> void:
 	if c.is_inside_tree() and c.is_visible_in_tree():
 		c.grab_focus()
+
+
+## The UI click (ticket 26) when a button or toggle is confirmed.
+func _click() -> void:
+	Cues.play(&"ui_click")

@@ -95,6 +95,8 @@ func sell_price(good_id: StringName) -> float # what the market pays (price × s
 func tick_game_hours(h: float) -> void
 ```
 
+**Coin sound (ticket 26):** every payment received emits `Events.payment(amount)` (the signal already exists); `AudioDirector` plays the coin cue on it.
+
 ## 5. Behaviour
 
 **Goods** (`data/goods/*.tres`; spec section 19 with I7):

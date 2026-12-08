@@ -17,6 +17,7 @@ Clock="*res://autoload/clock.gd"
 Settings="*res://autoload/settings.gd"
 Events="*res://autoload/events.gd"
 InputRouter="*res://autoload/input_router.gd"
+Cues="*res://audio/cues.gd"
 
 [display]
 
