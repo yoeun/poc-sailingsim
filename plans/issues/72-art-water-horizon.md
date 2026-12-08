@@ -114,3 +114,7 @@ Kept (round-4 state):
 - **Sea floor** (`shaders/seabed.gdshader`, ticket 54's file): world-anchored light/dark patches leaning to a grass tint, domain-warped animated caustics in 1.5-9 m of water (faded by pixel footprint), and floor shadows at 45% (the water above scatters light into them). Uses shader `TIME` for the caustic drift (visual only).
 
 To unblock: Yoeun to decide whether the Water line's remaining complaints go to (a) a sea floor content pass (bottom map variety in the lagoons: sand, seagrass, coral heads, finer floor mesh near the boat; 54), (b) a non-periodic water detail layer or 45's FFT backend for the calm lattice, and (c) moving triangle_12's `leg3` top-down still to daylight (it reads navy at 17:13 whatever the water does).
+
+## Follow-ups filed (Yoeun, 2026-12-07)
+
+The remaining Water complaints moved to their own tickets: 82 (lagoon sea floor), 83 (non-repeating detail on a calm sea), 84 (triangle_12 top-down still in daylight). Re-judge this ticket's gate after those; it stays `blocked` until then.

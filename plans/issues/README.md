@@ -72,12 +72,15 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 79 | [Fix: solid, better-looking hull](79-hull-model.md) | M1 Core sailing | 04, 27 | done |
 | 80 | [Fix: game starts at midnight (highest priority)](80-start-time-fix.md) | M2 Weather and sky | 01, 14, 15 | done |
 | 81 | [Faster check: parallel runs and a changed-files mode](81-faster-check.md) | M1 Core sailing | 01, 12, 68 | done |
+| 82 | [Art pass: lagoon sea floor](82-art-lagoon-floor.md) | M3 Islands and navigation | 54, 72 | todo |
+| 83 | [Art pass: non-repeating detail on a calm sea](83-calm-sea-detail.md) | M1 Core sailing | 02, 72 | todo |
+| 84 | [Fix: triangle race top-down still in daylight](84-triangle-still-daylight.md) | M1 Core sailing | 12, 14, 68 | todo |
 | 13 | [Weather kinds and weather plan](13-weather.md) | M2 Weather and sky | 02, 03, 68 | done |
 | 14 | [Day/night, sun, moon, skip time](14-day-night.md) | M2 Weather and sky | 01, 13 | done |
 | 15 | [Sky shader and clouds](15-sky.md) | M2 Weather and sky | 14 | done |
 | 16 | [Rain and lightning](16-rain-lightning.md) | M2 Weather and sky | 13 | done |
 | 17 | [Squalls and gust warning](17-squalls.md) | M2 Weather and sky | 13, 11 | done |
-| 65 | [Hull contact layer](65-hull-contact.md) | M2 Weather and sky | 04, 18 | todo |
+| 65 | [Hull contact layer](65-hull-contact.md) | M2 Weather and sky | 04, 18 | doing |
 | 18 | [Island scene kit and docks](18-island-kit.md) | M3 Islands and navigation | 01 | done |
 | 54 | [World data: region file, depth and bottom maps, real Seabed](54-world-data.md) | M3 Islands and navigation | 18 | done |
 | 19 | [Grounding on sand, coral, rock and land](19-grounding.md) | M3 Islands and navigation | 04, 12, 54 | done |
