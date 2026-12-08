@@ -35,3 +35,19 @@ func update(pos: Vector2) -> void:
 func clear() -> void:
 	points = PackedVector2Array()
 	length_m = 0.0
+
+
+## Ticket 25: the track as [x, z] pairs.
+func to_dict() -> Dictionary:
+	var pts: Array = []
+	for p: Vector2 in points:
+		pts.append([p.x, p.y])
+	return {"points": pts, "length_m": length_m}
+
+
+func from_dict(d: Dictionary) -> void:
+	points = PackedVector2Array()
+	for e: Variant in d.get("points", []):
+		var a: Array = e
+		points.append(Vector2(float(a[0]), float(a[1])))
+	length_m = float(d.get("length_m", 0.0))

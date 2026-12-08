@@ -17,7 +17,7 @@ A Cruise game can be saved and loaded so that play continues exactly as if it ha
 
 - `world/save/save_game.gd` (class `SaveGame`, RefCounted, static)
 - `world/save/save_rules.gd` (class `SaveRules`: when saving is allowed)
-- `tests/helpers/sim_snapshot.gd` (now calls `SaveGame.capture/apply`)
+- `world/sim_snapshot.gd` (now calls `SaveGame.capture/apply`; it lived in `world/`, not `tests/helpers/`, since ticket 12)
 - `tests/fixtures/saves/v1_docked.json`, `v1_sailing.json` (fixtures written by this ticket's test once and committed)
 - `tests/test_save_game.gd`, `tests/test_save_rules.gd`
 
@@ -114,6 +114,20 @@ Behaviour: run `dock_smoke` (23) with a save and load in the middle (after the f
 
 ## 10. Done when
 
-- [ ] Tests pass; the save-and-load-in-the-middle `dock_smoke` run matches.
-- [ ] In the game: save from the pause menu while sailing, quit to the main menu (or restart), load, and carry on with everything as it was.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#25 Save and load (game state format)".
+- [x] Tests pass; the save-and-load-in-the-middle `dock_smoke` run matches.
+- [x] In the game: save from the pause menu while sailing, quit to the main menu (or restart), load, and carry on with everything as it was. *(Checked headless with the World as the current scene: quick Save while sailing, pause-menu Load changes scene to a new World on the saved state, unpaused. Not played by hand.)*
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#25 Save and load (game state format)".
+
+## Notes from the build (2026-12-08)
+
+- **Exact layer.** `SaveGame.register(name, obj, exact := false)`: with `exact = true` the system's dict also gets an `"exact"` block, every plain script variable as JSON (`SaveVars`: decoded by the live variable's type; enums as names from the declaring script's constants; ints beyond 2^53, inf and nan as text; vectors as arrays; Arrays/Dictionaries through `JSON.from_native`; a `RandomNumberGenerator` as seed and state text). That is what makes a load bit-exact (the old in-memory `SimSnapshot` copied the same variables). Never copied: `paused`, `start_set`, `visuals`, `visuals_on`. Exact systems: clock, wind, weather, squalls, physics, controls, motor, anchor, autopilot, grounding, hull, contact.
+- **Enums.** Older `to_dict()`s write enum ints (controls, motor, anchor, autopilot); `SaveGame` turns every top-level key that names one of the system's enum variables (`state`, or `turn` for `_turn`) into its name on capture and back on apply (`SaveVars.enums_to_names/names_to_enums`), so those files stayed untouched. New `from_dict`s accept both (`SaveVars.enum_index`).
+- **Added to_dict/from_dict:** `Grounding`, `TrackRecorder`, `DockingSequence` (state, berth, occupied berths, its timers and its zones', gates' and mooring pickup's suppression state; a DOCKED load puts the boat at the berth asleep and emits `Events.docked` without opening the trade screen; a MOORED load rehangs the pendant and sets `NavLights.moored`), `Tow` (`dismasted`, `docked_id`), `HullContact`, and `WavesState` (the static `Waves` sea state).
+- **Registry.** The spec's order plus two at the end: `tow`, `contact` (hull contact episode; its held contact directions name shapes and are not saved). AI boats (36) go after these. `SaveGame.system(name)` and `registered()` for tests.
+- **World.** `Game.pending_load`: `World._enter_tree` sets the Clock from it (so ticket 80's start time never applies to a load); `_ready` takes the save's region, seed and mode, builds a new game, registers every system and calls `SaveGame.apply` (which ends with `World.after_load()`: visuals snapped, sky, camera). `World.passage` (null) is where ticket 55 puts its Passage; `SaveRules` reads its `active`.
+- **SaveRules extras:** anchoring = auto-sail on in ANCHORING or RAISE, or the anchor DROPPING or RAISING; sails = `BoatControls.is_handling_sails()` (main HOISTING, LOWERING or REEFING, or the jib furl moving) or auto-sail in HOIST.
+- **Quick slot.** `QuickSave` (world/save/quick_save.gd) registers pause-menu Save (20) and Load (21) in Cruise; Save closes the menu with "Game saved"; Load is greyed with `SaveGame.error_text` ("No saved game", "Made with an older build", ...). Load sets `Game.pending_load` and changes to `res://world/world.tscn`.
+- **Quality gate.** New scenario `dock_smoke_save` (script `dock_smoke_save.gd`, `dock_smoke.gd` with `save_load = true`): right after the Palm Cay cast off it writes the save to a file, frees the World, loads the file into a new World and carries on. Target `save_load_gap` (metrics.py) compares its later markers with `dock_smoke`'s; run both together: `tools/quality.sh dock_smoke dock_smoke_save`. Result: 0.0 s (every marker identical). No baseline exists for `dock_smoke_save` (none needed to pass).
+- **Tests.** `test_save_game` (≈100 s, in the autopilot shard): exact continuation (every 0.1 s row identical over 10 min), file round trip, economy, docked, anchored, moored, versions, fixtures, enum names, registry order. The fixtures in `tests/fixtures/saves/` are regenerated by the test when deleted; delete and rerun after a `SAVE_VERSION` bump.
+- **For later tickets.** 51/53: `SaveGame.read(path)` then `Game.pending_load = d` and change to the World scene; `SaveGame.error_text(d["error"])` for a greyed slot; `SaveRules.can_save(world)` for autosave; replace `QuickSave` (unregister `save`/`load` or re-register the ids). 36, 60: `SaveGame.register(&"ai_boats" / &"systems", obj)` in `World._register_saves` (systems after hull per ticket 60: insert it there). 55: set `World.passage`.
+

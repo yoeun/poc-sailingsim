@@ -103,6 +103,29 @@ func reset() -> void:
 		state_changed.emit(state)
 
 
+## Ticket 25: the contact state (SaveGame also keeps the private timers exactly).
+func to_dict() -> Dictionary:
+	return {
+		"state": State.keys()[state],
+		"grounded_time": grounded_time,
+		"penetration": penetration,
+		"in_contact": in_contact,
+		"bottom_kind": Seabed.Bottom.keys()[bottom_kind],
+		"contact_kind": Seabed.Bottom.keys()[contact_kind],
+	}
+
+
+func from_dict(d: Dictionary) -> void:
+	state = SaveVars.enum_index(State.keys(), d.get("state", "AFLOAT")) as State
+	grounded_time = float(d.get("grounded_time", 0.0))
+	penetration = float(d.get("penetration", 0.0))
+	in_contact = bool(d.get("in_contact", false))
+	var bottoms: Array = Seabed.Bottom.keys()
+	bottom_kind = SaveVars.enum_index(bottoms, d.get("bottom_kind", "SAND")) as Seabed.Bottom
+	contact_kind = SaveVars.enum_index(bottoms, d.get("contact_kind", "SAND")) as Seabed.Bottom
+	state_changed.emit(state)
+
+
 func is_grounded() -> bool:
 	return state == State.GROUNDED
 

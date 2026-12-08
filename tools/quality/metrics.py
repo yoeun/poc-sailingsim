@@ -883,6 +883,27 @@ def _info_metric(key: str):
     return fn
 
 
+SAVE_LOAD_MARKERS = ("gate_calder", "docked_calder", "paid", "cast_off_calder")
+
+
+def m_save_load_gap(runs: dict, sc: str) -> float | None:
+    """Ticket 25: dock_smoke_save saves and loads right after the Palm Cay cast off; the largest
+    difference (s) between its later markers and the same markers of the unbroken dock_smoke run
+    (both must run in the same quality call). inf when a marker is missing in one run only."""
+    r, base = runs.get(sc), runs.get("dock_smoke")
+    if r is None or base is None or r.marker("save_load") is None:
+        return None
+    gap = abs(r.marker("cast_off_palm") - base.marker("cast_off_palm"))
+    for name in SAVE_LOAD_MARKERS:
+        a, b = r.marker(name), base.marker(name)
+        if a is None and b is None:
+            continue
+        if a is None or b is None:
+            return math.inf
+        gap = max(gap, abs(a - b))
+    return gap
+
+
 def m_not_yet(runs: dict, sc: str) -> float | None:
     """Metrics whose scenario needs a later ticket: that ticket implements them."""
     return None
@@ -930,6 +951,7 @@ METRICS = {
     "hull_contact_events": _info_metric("hull_contact_events"),
     "contract_delivered": _info_metric("contract_delivered"),
     "contract_pay_gap": _info_metric("contract_pay_gap"),
+    "save_load_gap": m_save_load_gap,
     **{k: _sky_metric(k) for k in SKY_STILLS},
 }
 

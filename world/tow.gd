@@ -75,6 +75,16 @@ func watch_weather(w: Weather) -> void:
 		w.hurricane_arrived.connect(_on_hurricane)
 
 
+## Ticket 25: the rigging failure (60) and the dock the boat is held at.
+func to_dict() -> Dictionary:
+	return {"dismasted": dismasted, "docked_id": String(docked_id)}
+
+
+func from_dict(d: Dictionary) -> void:
+	dismasted = bool(d.get("dismasted", false))
+	docked_id = StringName(str(d.get("docked_id", "")))
+
+
 func is_docked() -> bool:
 	if docking != null:
 		return docking.is_docked()

@@ -1,0 +1,160 @@
+class_name SaveGame
+extends RefCounted
+## The Cruise save format (ticket 25): JSON, one file per save. World registers every system in a
+## fixed order when it loads; capture() calls each one's to_dict() in that order and apply()
+## calls from_dict() in the same order. A system registered with exact = true also keeps every
+## plain script variable (SaveVars), so a loaded game continues bit for bit like the one saved.
+## Enums are saved as their names (SaveVars.enums_to_names turns an older to_dict()'s ints into
+## names). Slots, autosave, .tmp/.bak and the loading screen are ticket 53.
+##
+## Versions (spec section 20): SAVE_VERSION is bumped whenever the saved fields change. Until the
+## first public release there are no upgraders: read() refuses an older file ("older") and a
+## newer one ("newer"). From the first public release on, every bump adds a function
+## `migrate_N_to_N+1(d: Dictionary) -> Dictionary` here, and read() runs them in order from the
+## file's version up to SAVE_VERSION before the version check. No migrations exist yet.
+
+const SAVE_VERSION := 1
+const QUICK_PATH := "user://saves/quick.json"  # the pause menu's one slot until ticket 53
+
+## Owner World of the registry (World clears it on exit only when it is still its own).
+static var owner: Node = null
+static var _names: Array[StringName] = []
+static var _objects: Array[Object] = []
+static var _exact: Array[bool] = []
+
+
+## Systems register at World load, in the save order. obj has to_dict() -> Dictionary and
+## from_dict(d) -> void. exact: also save its plain script variables (simulation systems).
+static func register(name: StringName, obj: Object, exact: bool = false) -> void:
+	var i: int = _names.find(name)
+	if i >= 0:
+		_objects[i] = obj
+		_exact[i] = exact
+		return
+	_names.append(name)
+	_objects.append(obj)
+	_exact.append(exact)
+
+
+static func clear_registry() -> void:
+	_names.clear()
+	_objects.clear()
+	_exact.clear()
+	owner = null
+
+
+static func registered() -> Array[StringName]:
+	return _names.duplicate()
+
+
+static func system(name: StringName) -> Object:
+	var i: int = _names.find(name)
+	return _objects[i] if i >= 0 else null
+
+
+## The whole game state as a JSON-safe Dictionary. Changes nothing.
+static func capture(world: Node) -> Dictionary:
+	var region: RegionData = world.get("region") as RegionData if world != null else null
+	var systems: Dictionary = {}
+	for i: int in _names.size():
+		var o: Object = _objects[i]
+		if o == null or not is_instance_valid(o):
+			continue
+		var d: Dictionary = (o.call("to_dict") as Dictionary).duplicate(true)
+		SaveVars.enums_to_names(o, d)
+		if _exact[i]:
+			d["exact"] = SaveVars.capture(o)
+		systems[String(_names[i])] = d
+	return {
+		"save_version": SAVE_VERSION,
+		"saved_at_unix": int(Time.get_unix_time_from_system()),  # file info, not game logic
+		"game_mode": String(Game.mode),
+		"region": String(region.id) if region != null else "",
+		"seed_text": Game.seed_text,
+		"player": {},  # reserved: the playable character of the next version
+		"systems": systems,
+	}
+
+
+## Restores a capture into a World that already has the file's region loaded and every system
+## built (World._ready does this for Game.pending_load).
+static func apply(world: Node, d: Dictionary) -> void:
+	var seed_text: String = str(d.get("seed_text", Game.seed_text))
+	if seed_text != Game.seed_text:
+		Game.set_seed(seed_text)
+	Game.mode = StringName(str(d.get("game_mode", Game.mode)))
+	var systems: Dictionary = d.get("systems", {})
+	for i: int in _names.size():
+		var key: String = String(_names[i])
+		var o: Object = _objects[i]
+		if not systems.has(key) or o == null or not is_instance_valid(o):
+			continue
+		var s: Dictionary = (systems[key] as Dictionary).duplicate(true)
+		var exact: Dictionary = s.get("exact", {})
+		s.erase("exact")
+		SaveVars.names_to_enums(o, s)
+		o.call("from_dict", s)
+		if _exact[i] and not exact.is_empty():
+			SaveVars.apply(o, exact)
+	if world != null and world.has_method("after_load"):
+		world.call("after_load")
+
+
+## The region file a World must load for this save ("" = open water).
+static func region_path(d: Dictionary) -> String:
+	var id: String = str(d.get("region", ""))
+	return RegionIndex.path_for(StringName(id)) if id != "" else ""
+
+
+## Plain write (53 adds .tmp/.bak). Full-precision floats, so a read gives the same values back.
+static func write(path: String, d: Dictionary) -> Error:
+	var dir: String = path.get_base_dir()
+	if dir != "" and not DirAccess.dir_exists_absolute(dir):
+		var e: Error = DirAccess.make_dir_recursive_absolute(dir)
+		if e != OK:
+			return e
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		return FileAccess.get_open_error()
+	f.store_string(JSON.stringify(d, "\t", false, true))
+	f.close()
+	return OK
+
+
+## The save, or {"error": "missing" | "corrupt" | "older" | "newer"}.
+static func read(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {"error": "missing"}
+	var text: String = FileAccess.get_file_as_string(path)
+	var json := JSON.new()
+	if json.parse(text) != OK or typeof(json.data) != TYPE_DICTIONARY:
+		return {"error": "corrupt"}
+	var d: Dictionary = json.data
+	if not d.has("save_version") or not d.has("systems"):
+		return {"error": "corrupt"}
+	var v: String = check_version(d)
+	if v != "":
+		return {"error": v}
+	return d
+
+
+## "" when this build reads the file, else "older" or "newer".
+static func check_version(d: Dictionary) -> String:
+	var v: int = int(d.get("save_version", 0))
+	if v < SAVE_VERSION:
+		return "older"
+	if v > SAVE_VERSION:
+		return "newer"
+	return ""
+
+
+## The text the menu shows under a slot that cannot load (ticket 53 greys the slot with it).
+static func error_text(error: String) -> String:
+	match error:
+		"older":
+			return TranslationServer.translate("SAVE_OLDER")
+		"newer":
+			return TranslationServer.translate("SAVE_NEWER")
+		"missing":
+			return TranslationServer.translate("SAVE_MISSING")
+	return TranslationServer.translate("SAVE_CORRUPT")

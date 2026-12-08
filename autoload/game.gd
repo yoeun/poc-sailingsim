@@ -15,6 +15,9 @@ var mode: StringName = &"cruise"
 ## Debug tools on (F2-F5 panels, T, the [ ] , . F8 F9 keys): OS.is_debug_build(). Tests set it
 ## false to check that a release build creates none of them (ticket 67).
 var debug_build: bool = OS.is_debug_build()
+## Ticket 25: a save (SaveGame.read) for the next World to load; World._ready restores it and
+## clears this. The main menu (51) and the slots (53) set it, then change to the World scene.
+var pending_load: Dictionary = {}
 
 
 func _ready() -> void:

@@ -310,6 +310,13 @@ func reef_target() -> int:
 
 
 ## True while the jib is held aback (for the HUD's Jib box).
+## Ticket 25 (SaveRules): the main hoisting, lowering or changing reef, or the jib furling.
+func is_handling_sails() -> bool:
+	if main_state in [MainState.HOISTING, MainState.LOWERING, MainState.REEFING]:
+		return true
+	return _furl_pressed or not is_equal_approx(physics.jib_furl, _furl_target)
+
+
 func is_backed() -> bool:
 	return _backed
 

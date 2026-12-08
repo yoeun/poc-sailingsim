@@ -12,6 +12,9 @@ extends QualityScript
 ## contract_delivered (1 = delivered), contract_pay_gap ($ between the money's rise and the
 ## pay due: the full pay, or half of it when late), contract_late_real_s (real seconds late; the
 ## route to the marina's gate ends in a beat, so auto-sail can arrive after the deadline).
+## Ticket 25: with save_load on (dock_smoke_save), the run saves to a file right after the Palm
+## Cay cast off, frees the World and loads the file into a new World (Game.pending_load), then
+## carries on; the quality target save_load_gap compares its later markers with dock_smoke's.
 
 const PALM: StringName = &"palm_cay_dock"
 const CALDER: StringName = &"port_calder_cargo"
@@ -19,6 +22,9 @@ const START_M: float = 1852.0
 const DOCKED_WAIT_S: float = 5.0
 const MOTOR_OUT_M: float = 220.0
 const HALF_AHEAD: int = 4  # MotorConfig.steps index (0.66)
+const SAVE_PATH: String = "user://quality/dock_smoke_save.json"
+
+var save_load: bool = false  # dock_smoke_save.gd sets it
 
 var _seq: DockingSequence
 var _step: int = 0
@@ -82,6 +88,8 @@ func tick(t: float) -> void:
 				target_heading = p.heading
 				helm_on = true
 				_step = 7
+				if save_load:
+					_save_and_load()
 		7:
 			if boat.motor.state == Motor.State.RUNNING and boat.motor.step_index != HALF_AHEAD:
 				boat.motor.cmd_set_step(HALF_AHEAD)
@@ -104,6 +112,33 @@ func tick(t: float) -> void:
 			if t - _t0 >= 10.0:
 				finish()
 	drive()
+
+
+## Ticket 25: save to a file, then continue in a new World loaded from it.
+func _save_and_load() -> void:
+	var err: Error = SaveGame.write(SAVE_PATH, SaveGame.capture(world))
+	var d: Dictionary = SaveGame.read(SAVE_PATH)
+	if err != OK or d.has("error"):
+		push_error("dock_smoke_save: save or load failed: %s" % [d.get("error", err)])
+		finish()
+		return
+	var parent: Node = world.get_parent()
+	parent.remove_child(world)
+	world.free()
+	Game.pending_load = d
+	world = (load(WORLD_SCENE) as PackedScene).instantiate()
+	parent.add_child(world)
+	world.set_physics_process(false)  # the runner steps it
+	runner.set("world", world)
+	boat = world.call("boat")
+	_seq = world.get("docking")
+	if _contract != null:
+		var id: StringName = _contract.id
+		_contract = null
+		for c: Contract in Economy.main.active:
+			if c.id == id:
+				_contract = c
+	mark("save_load")
 
 
 func _docked(t: float, name: String, from_t: float) -> void:

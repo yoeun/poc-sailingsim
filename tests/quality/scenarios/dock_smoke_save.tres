@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"dock_smoke_save"
+course = &"script"
+script_path = "res://tests/quality/scripts/dock_smoke_save.gd"
+requires_ticket = 25
+tickets = Array[int]([25])
+wind_kn = 12.0
+wind_from_deg = 75.0
+weather = &"sunny"
+duration_s = 5400.0
+judge_notes = "Behaviour only: dock_smoke saved to a file and loaded into a new World right after the Palm Cay cast off; the later markers must match dock_smoke's."

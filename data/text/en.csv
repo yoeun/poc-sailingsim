@@ -367,3 +367,17 @@ ECON_NO_DAMAGE,Nothing to repair
 ECON_DUE,"Day %d, %02d:%02d"
 ECON_LATE,late
 OBJ_CONTRACT_DUE,due %s
+PAUSE_SAVE,Save
+PAUSE_LOAD,Load
+SAVE_NO_LESSON,No saving during a lesson
+SAVE_NO_PASSAGE,Not during a passage
+SAVE_NO_DOCKING,Not while docking
+SAVE_NO_ANCHORING,Not while anchoring
+SAVE_NO_SAILS,Not while handling sails
+SAVE_NO_AGROUND,Not while aground
+SAVE_OLDER,Made with an older build
+SAVE_NEWER,Made with a newer build
+SAVE_CORRUPT,Save file damaged
+SAVE_MISSING,No saved game
+MSG_GAME_SAVED,Game saved
+MSG_SAVE_FAILED,Could not save the game

@@ -10,7 +10,9 @@ extends Node3D
 ## the region's navigation marks and lights (ticket 66: MarksLayer) and reef surf, and automatic
 ## docking (ticket 23: DockingSequence with its dock zones, marina gates and mooring pickup,
 ## ticked after the boat; the trade screen shell) and the economy (ticket 24: Economy, ticked
-## after every clock change; its Market, Contracts and Services tabs on the trade screen).
+## after every clock change; its Market, Contracts and Services tabs on the trade screen) and
+## saving and loading (ticket 25: every system registers with SaveGame; Game.pending_load is
+## restored before the first sim_step; the pause menu's quick Save and Load).
 
 const KN: float = 0.514444
 const START_WIND_FROM_DEG: float = 75.0  # open water (no region): trade wind from 075°
@@ -71,6 +73,9 @@ var tow: Tow  # ticket 56: tow offers, the tow, the hurricane rescue
 var docking: DockingSequence  # ticket 23: docking, the docked state, moorings
 var trade_screen: TradeScreen  # ticket 23: opens when docked
 var economy: Economy  # ticket 24: money, hold, markets, contracts; also Economy.main
+## Ticket 55 sets its Passage here (SaveRules reads `active`); null = no passage mode.
+var passage: Object = null
+var quick_save: QuickSave  # ticket 25: pause menu Save / Load (ticket 53 replaces it)
 var _alarm_ticks: int = 0
 
 var _skip_start_kind: WeatherKind
@@ -91,7 +96,10 @@ var _fade: ColorRect
 ## reads the clock. Scenario, triangle and headless runners, tools and tests add the World under
 ## their own scene, so it never applies to them and they keep the time they set.
 func _enter_tree() -> void:
-	if is_game_start():
+	var load_d: Dictionary = Game.pending_load
+	if not load_d.is_empty():  # ticket 25: a loaded game keeps its saved time
+		Clock.from_dict((load_d.get("systems", {}) as Dictionary).get("clock", {}))
+	elif is_game_start():
 		Clock.set_start(1, Clock.config.start_time_game_h)
 
 
@@ -102,6 +110,12 @@ func is_game_start() -> bool:
 
 
 func _ready() -> void:
+	var load_d: Dictionary = Game.pending_load
+	Game.pending_load = {}
+	if not load_d.is_empty():  # ticket 25: the save's region, seed and mode, then a new game
+		region_path = SaveGame.region_path(load_d)
+		Game.set_seed(str(load_d.get("seed_text", Game.seed_text)))
+		Game.mode = StringName(str(load_d.get("game_mode", "cruise")))
 	var from_deg: float = START_WIND_FROM_DEG
 	Waves.reset_phase()
 	_load_region()
@@ -154,10 +168,15 @@ func _ready() -> void:
 		_add_fps_counter()
 	if Game.debug_build:
 		_add_debug_root()
+	_register_saves()
+	if not load_d.is_empty():
+		SaveGame.apply(self, load_d)
 
 
 func _exit_tree() -> void:
 	PauseMenu.unregister_item(&"skip_time")
+	if SaveGame.owner == self:
+		SaveGame.clear_registry()
 	if Events.towed.is_connected(_on_towed):
 		Events.towed.disconnect(_on_towed)
 	if region != null:
@@ -473,6 +492,45 @@ func _add_economy() -> void:
 	trade_screen.money_text = func() -> String: return Economy.money_text(economy.money)
 	economy.money_changed.connect(func(_m: float) -> void: trade_screen.refresh_header())
 	skip_checks.append(economy.skip_check)
+
+
+## Ticket 25: every saved system in the save order (SaveGame), and the pause menu's quick slot.
+## exact = true: simulation systems whose every plain variable is saved too (bit-exact load).
+func _register_saves() -> void:
+	SaveGame.clear_registry()
+	SaveGame.owner = self
+	SaveGame.register(&"clock", Clock, true)
+	SaveGame.register(&"wind", Wind.main, true)
+	SaveGame.register(&"waves", WavesState.new())
+	SaveGame.register(&"weather", weather, true)
+	SaveGame.register(&"squalls", squalls, true)
+	SaveGame.register(&"economy", economy)
+	SaveGame.register(&"physics", _boat.physics, true)
+	SaveGame.register(&"controls", _boat.controls, true)
+	SaveGame.register(&"motor", _boat.motor, true)
+	SaveGame.register(&"anchor", _boat.anchor, true)
+	SaveGame.register(&"autopilot", _boat.autopilot, true)
+	SaveGame.register(&"grounding", grounding, true)
+	SaveGame.register(&"hull", hull_state, true)
+	SaveGame.register(&"docking", docking)
+	SaveGame.register(&"track", track)
+	SaveGame.register(&"tow", tow)
+	SaveGame.register(&"contact", hull_contact, true)
+	quick_save = QuickSave.new()
+	quick_save.name = "QuickSave"
+	quick_save.world = self
+	add_child(quick_save)
+
+
+## SaveGame.apply calls this last: visuals and the sky on the loaded state, no animations.
+func after_load() -> void:
+	_boat.snap_visual()
+	var wake: Node = _boat.get_node_or_null("WakeTrail")
+	if wake != null and wake.has_method("clear"):
+		wake.call("clear")
+	celestial.update(Clock.game_time)
+	sky.update_now()
+	_rig.set("_snapped", false)
 
 
 ## Ticket 56: the hull's bilge and the tow (after the fade rect, which the tow uses).

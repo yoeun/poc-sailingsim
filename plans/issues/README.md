@@ -93,7 +93,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 66 | [Atolls, the marina town, navigation marks and lights](66-island-types-marks.md) | M3 Islands and navigation | 14, 18, 54 | done |
 | 23 | [Dock zone, automatic docking, cast off, moorings and the trade screen shell](23-docking-trade.md) | M4 Cargo loop | 08, 10, 18, 65, 66 | done |
 | 24 | [Economy, markets, contracts and dock services](24-economy.md) | M4 Cargo loop | 23, 56 | done |
-| 25 | [Save and load (game state format)](25-save-load.md) | M4 Cargo loop | 24 | doing |
+| 25 | [Save and load (game state format)](25-save-load.md) | M4 Cargo loop | 24 | done |
 | 51 | [Main menu, new game and first-time hints](51-main-menu.md) | M4 Cargo loop | 25 | todo |
 | 52 | [Settings screen](52-settings.md) | M4 Cargo loop | 50, 51 | todo |
 | 53 | [Save slots, autosave, loading screen and robustness](53-save-slots.md) | M4 Cargo loop | 25, 51 | todo |

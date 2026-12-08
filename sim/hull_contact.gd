@@ -76,6 +76,17 @@ func reset() -> void:
 	penetration = 0.0
 
 
+## Ticket 25: the contact episode (SaveGame keeps the other timers exactly; the held contact
+## directions name shapes and are found again on the next contact).
+func to_dict() -> Dictionary:
+	return {"episode_active": episode_active, "last_impact_mps": last_impact_mps}
+
+
+func from_dict(d: Dictionary) -> void:
+	episode_active = bool(d.get("episode_active", false))
+	last_impact_mps = float(d.get("last_impact_mps", 0.0))
+
+
 ## The outline in world x, z now.
 func world_outline() -> PackedVector2Array:
 	var f: Vector2 = _physics.forward()

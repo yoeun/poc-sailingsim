@@ -21,6 +21,9 @@ const YAW_HARD_DEG_S: float = 19.5  # the glide's heading never turns faster tha
 const MIN_FREE: int = 2  # every harbour keeps this many berths free (spec I18)
 const LINE_REACH_M: float = 7.0  # dock lines reach for dock points this far from the cleat
 
+## Ticket 25: never restored from a save: they mirror InputRouter contexts and the arrival.
+const SAVE_SKIP: Array[String] = ["_automated", "_prompt_ctx", "_marina_ctx", "prompt_kind"]
+
 var cfg: DockingConfig = DockPath.cfg()
 var boat: PlayerBoat
 var hull_contact: HullContact
@@ -129,6 +132,93 @@ func setup(b: PlayerBoat, dock_list: Array[DockData], marks: Array[MarkData]) ->
 		if m.kind == MarkData.Kind.MOORING:
 			pickup.balls.append(m)
 	add_child(pickup)
+
+
+## Ticket 25: SaveRules refuses a save while busy, so a save holds NONE, DOCKED or MOORED.
+func to_dict() -> Dictionary:
+	var occ: Dictionary = {}
+	for k: Variant in occupied:
+		occ[String(k)] = (occupied[k] as Array).duplicate()
+	var zs: Dictionary = {}
+	for z: Node in zones:
+		zs[String(z.name)] = SaveVars.capture(z)
+	return {
+		"state": State.keys()[state] if not is_busy() else "NONE",
+		"dock_id": String(dock_id),
+		"berth_index": berth_index,
+		"occupied": occ,
+		"vars": SaveVars.capture(self, SAVE_SKIP) if not is_busy() else {},
+		"zones": zs,
+		"pickup": SaveVars.capture(pickup) if pickup != null else {},
+	}
+
+
+## Puts the boat back at the saved berth (asleep) or on the saved mooring, without the arrival's
+## trade screen and messages.
+func from_dict(d: Dictionary) -> void:
+	occupied.clear()
+	var occ: Dictionary = d.get("occupied", {})
+	for k: Variant in occ:
+		occupied[StringName(str(k))] = (occ[k] as Array).map(func(i: Variant) -> int: return int(i))
+	var id := StringName(str(d.get("dock_id", "")))
+	match SaveVars.enum_index(State.keys(), d.get("state", "NONE")):
+		State.DOCKED:
+			_restore_docked(dock_by_id(id), int(d.get("berth_index", -1)))
+		State.MOORED:
+			_restore_moored(id)
+	# The timers, the engine goal after a cast off, the zones' suppression after one.
+	var v: Dictionary = (d.get("vars", {}) as Dictionary).duplicate()
+	for k: String in SAVE_SKIP:
+		v.erase(k)
+	SaveVars.apply(self, v)
+	var zs: Dictionary = d.get("zones", {})
+	for z: Node in zones:
+		SaveVars.apply(z, zs.get(String(z.name), {}))
+	if pickup != null:
+		SaveVars.apply(pickup, d.get("pickup", {}))
+
+
+func _restore_docked(d: DockData, i: int) -> void:
+	if d == null or i < 0 or i >= d.berths.size():
+		return
+	dock = d
+	dock_id = d.id
+	berth_index = i
+	mooring = null
+	var p: BoatPhysics = boat.physics
+	var b: Transform3D = d.berths[i]
+	_berth_pos = Vector2(b.origin.x, b.origin.z)
+	_berth_psi = DockPath.berth_heading(b)
+	p.sleeping = true
+	p.pos = _berth_pos
+	p.heading = _berth_psi
+	boat.autopilot.paused_by_sequence = true
+	boat.controls.input_enabled = false
+	boat.motor.input_enabled = false
+	boat.snap_visual()
+	_show_props()
+	_set_state(State.DOCKED)
+	Events.docked.emit(dock_id)
+
+
+func _restore_moored(id: StringName) -> void:
+	if pickup == null:
+		return
+	for m: MarkData in pickup.balls:
+		if m.id != id:
+			continue
+		mooring = m
+		dock = null
+		dock_id = id
+		berth_index = -1
+		_ball = m.position
+		_mooring_fn = _pendant_force
+		if not boat.physics.external_forces.has(_mooring_fn):
+			boat.physics.external_forces.append(_mooring_fn)
+		boat.props.show_pendant(Vector3(_ball.x, 0.0, _ball.y))
+		boat.nav_lights.moored = true
+		_set_state(State.MOORED)
+		return
 
 
 func is_busy() -> bool:
