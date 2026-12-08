@@ -11,6 +11,9 @@ const ISLAND_TRIM_M: float = -0.1
 
 ## The loaded region's island wind map (ticket 22); null when none is loaded.
 static var wind_map: WindMap
+## The loaded region's tidal current map (ticket 39); null when none is loaded.
+static var current_field: CurrentField
+static var _current_region: RegionData  # the region current_field was read for
 static var _wind_field: Callable = Callable()
 static var _wind: Wind  # the wind the map's field is attached to
 
@@ -35,7 +38,28 @@ static func load_region(path: String) -> RegionData:
 	GeoUtil.origin_lon_deg = r.origin_lon_deg
 	Waves.shelter_fn = Seabed.shelter
 	_load_wind_map(r)
+	_load_tide(r)
 	return r
+
+
+## Ticket 39: the region's tide harmonics (Seabed.depth follows the tide from now on) and its
+## baked current map (Waves.current; a missing map warns and the water stays still).
+static func _load_tide(r: RegionData) -> void:
+	Tide.set_harmonics(r.tide_harmonics)
+	Seabed.tide_fn = (
+		(func(t: float) -> float: return Tide.height(t)) if Tide.has_tide() else Callable()
+	)
+	if current_field == null or _current_region != r:
+		_current_region = r
+		current_field = CurrentField.new()
+		if r.current_map_path == "" or not current_field.load(r.current_map_path, r):
+			current_field = null
+	if current_field == null:
+		push_warning("Region %s has no current map: run tools/bake_currents.gd" % r.id)
+		Waves.current_fn = Callable()
+		return
+	var cf: CurrentField = current_field
+	Waves.current_fn = func(p: Vector2) -> Vector2: return cf.current(p, Clock.game_time)
 
 
 ## Ticket 22: reads the region's baked wind map (a missing map warns; the wind stays plain).
@@ -70,6 +94,12 @@ static func detach_wind() -> void:
 static func clear() -> void:
 	detach_wind()
 	wind_map = null
+	current_field = null
+	_current_region = null
+	Waves.current_fn = Callable()
+	Waves.tide_m = 0.0
+	Seabed.tide_fn = Callable()
+	Tide.clear()
 	Seabed.unload()
 	ChartData.clear_cache()  # ticket 20: the charts rebuild for the next region load
 	ChartBaseBaker.clear_cache()
@@ -108,7 +138,7 @@ static func ocean_params() -> Dictionary:
 		"depth_rect": Vector4(dr.position.x, dr.position.y, dr.size.x, dr.size.y),
 		"depth_tex_enabled": true,
 		"datum_m": Seabed.datum_m(),
-		"tide_m": 0.0,
+		"tide_m": Seabed.tide_m(),
 		"shelter_tex": Seabed.shelter_texture(),
 		"shelter_rect": Vector4(sr.position.x, sr.position.y, sr.size.x, sr.size.y),
 		"shelter_tex_enabled": true,

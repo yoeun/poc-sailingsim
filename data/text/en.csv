@@ -258,3 +258,12 @@ CAPTION_SHALLOW,[Shallow alarm]
 CAPTION_DRAG,[Anchor dragging alarm]
 CAPTION_GROUNDING,[Grounding alarm]
 CAPTION_SQUALL,[Squall warning bell]
+HUD_TIDE_RISING,"Tide %.1f m, rising"
+HUD_TIDE_FALLING,"Tide %.1f m, falling"
+HUD_CURRENT_KN,%.1f kn
+SKIP_STOP_TIDE,Skip stopped: the falling tide is close to grounding the keel
+CHART_TIDE_TABLE,Tide table
+CHART_TIDE_DAY,Day %d
+CHART_TIDE_HIGH,High
+CHART_TIDE_LOW,Low
+CHART_TIDE_ROW,%s  %s  %.1f m

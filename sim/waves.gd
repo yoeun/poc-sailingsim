@@ -15,6 +15,11 @@ static var time: float = 0.0  # wave clock in seconds; World.sim_step sets it to
 static var sea_dir: Vector2 = Vector2(0, 1)  # unit vector, direction the waves TRAVEL (x, z)
 static var sea_scale: float = 1.0
 static var shelter_fn: Callable = Callable()  # func(p: Vector2) -> float in 0..1; empty = 1.0
+## Ticket 39: the tide (m above mean sea level) that lifts the whole sea; World.sim_step sets it
+## from Seabed.tide_m(). height() includes it; displacement() is the waves alone.
+static var tide_m: float = 0.0
+## Ticket 39: func(p: Vector2) -> Vector2, the tidal current (m/s, x, z); empty = none.
+static var current_fn: Callable = Callable()
 ## Per-component phase offsets (rad, Gerstner). A component's phase is k (d . p) - omega t +
 ## wave_phase[i]; when update_sea_state changes the wavelengths or the direction, the offsets
 ## are rebased so the phase stays continuous at phase_anchor (the boat, set by World.sim_step).
@@ -92,9 +97,9 @@ static func rest_point(p: Vector2) -> Vector2:
 	return backend().rest_point(p, time)
 
 
-## Water surface height (m) above world point p = (x, z).
+## Water surface height (m) above world point p = (x, z): the waves on top of the tide.
 static func height(p: Vector2) -> float:
-	return backend().height(p, time)
+	return backend().height(p, time) + tide_m
 
 
 ## Orbital velocity of the surface particle with rest point p, m/s.
@@ -107,8 +112,10 @@ static func normal(p: Vector2) -> Vector3:
 	return backend().normal(p, time)
 
 
-## Tidal current, m/s (x, z). Zero until ticket 39.
-static func current(_p: Vector2) -> Vector2:
+## Tidal current, m/s (x, z): the region's CurrentField at the game time now (ticket 39).
+static func current(p: Vector2) -> Vector2:
+	if current_fn.is_valid():
+		return current_fn.call(p)
 	return Vector2.ZERO
 
 

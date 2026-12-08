@@ -20,6 +20,7 @@ const FPS_LAYER: int = 11  # above the HUD (10), below the pause menu and debug 
 const SKIP_STEP_S: float = 600.0  # skip time runs in 10 game-minute steps
 const SKIP_FADE_S: float = 0.3
 const ORDER_SKIP: int = 50  # pause menu order
+const TIDE_KEEL_M: float = 0.3  # skip time stops when the tide leaves less water under the keel
 const ALARM_EVERY: int = 15  # sim steps between shallow alarm checks (4 a second)
 const FULL_CHART_SCENE := preload("res://ui/chart/full_chart.tscn")
 
@@ -113,6 +114,9 @@ func _ready() -> void:
 	_add_marine_life()
 	skip_checks.append(_check_stormy)
 	skip_checks.append(squalls.skip_check)
+	skip_checks.append(_check_tide_keel)
+	if not skip_hook.is_valid():
+		skip_hook = func(_step: float) -> void: Waves.tide_m = Seabed.tide_m()
 	PauseMenu.register_item(
 		&"skip_time",
 		"PAUSE_SKIP_TIME",
@@ -209,6 +213,7 @@ func sim_step(dt: float) -> void:
 	weather.tick(dt)
 	lightning.tick(dt)
 	Waves.time = Clock.sim_time
+	Waves.tide_m = Seabed.tide_m()  # ticket 39: 0 in open water
 	Wind.main.step(dt)
 	var sf: Vector2 = Wind.main.speed_from_at(_boat.physics.pos)
 	Waves.phase_anchor = _boat.physics.pos
@@ -286,6 +291,17 @@ func skip_to(target: float) -> String:
 	if stop != "":
 		Events.message.emit(stop, &"warning")
 	return stop
+
+
+## Skip stop check (ticket 39, spec I6): the tide bringing the keel within TIDE_KEEL_M of the
+## bottom (still water at the boat).
+func _check_tide_keel() -> String:
+	if not Seabed.has_region() or not Seabed.tide_fn.is_valid():
+		return ""
+	var p: BoatPhysics = _boat.physics
+	if Seabed.depth(p.pos) - p.cfg.draft_m < TIDE_KEEL_M:
+		return tr("SKIP_STOP_TIDE")
+	return ""
 
 
 ## Skip stop check: the weather turning Stormy or worse.

@@ -5,7 +5,8 @@ extends CanvasLayer
 ## mouse wheel) zoom, the left stick (or the mouse) moves a cursor that snaps to docks,
 ## anchorages and marks, pushing against an edge (or right-dragging) pans. A (left click) sets
 ## or clears the destination on the boat's Autopilot, the one owner of the destination. The info
-## panel (bottom left) gives bearing (magnetic), distance and ETA; Y toggles the wind lines.
+## panel (bottom left) gives bearing (magnetic), distance and ETA; Y toggles the wind lines (and
+## ticket 39's tidal current arrows). Ticket 39: the tide table bottom right.
 ## The layer sits just under the HUD, which hides everything but its top strip while the chart
 ## is open, so the objective pill, the clock and the weather pills stay on top; the chart keeps
 ## the top TOP_PX clear for them. Both clocks keep running and the boat keeps its last controls
@@ -47,6 +48,8 @@ var autopilot: Autopilot
 var track: TrackRecorder
 var hud: Hud  # hides all but its top strip while open; null in tests
 var wind_lines := WindLines.new()
+var current_arrows := CurrentArrows.new()  # ticket 39: shown with the wind lines
+var tide_table: TideTable  # ticket 39: bottom right
 var course_line := CourseLine.new()
 
 var _cursor_px: Vector2 = Vector2.ZERO
@@ -66,6 +69,10 @@ func _ready() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_STOP
 	root.gui_input.connect(_on_gui_input)
 	chart.overlays.append(wind_lines.draw)
+	chart.overlays.append(current_arrows.draw)
+	tide_table = TideTable.new()
+	tide_table.name = "TideTable"
+	root.add_child(tide_table)
 	chart.overlays.append(course_line.draw)
 	chart.set_process(false)  # refreshed from here while open
 	_overlay.draw.connect(_draw_overlay)
@@ -93,6 +100,7 @@ func _on_command(name: StringName) -> void:
 		&"chart_tools":
 			if is_open:
 				wind_lines.enabled = not wind_lines.enabled
+				current_arrows.enabled = wind_lines.enabled
 
 
 func open() -> void:
@@ -134,6 +142,9 @@ func _layout() -> void:
 	_overlay.size = vs
 	info.size = Vector2(INFO_W, _info_h())
 	info.position = Vector2(MARGIN, vs.y - MARGIN - info.size.y)
+	tide_table.visible = TideTable.wanted()
+	tide_table.size = tide_table.panel_size()
+	tide_table.position = vs - Vector2(MARGIN, MARGIN) - tide_table.size
 	chips_row.size = chips_row.get_combined_minimum_size()
 	chips_row.position = Vector2(
 		roundf((vs.x - chips_row.size.x) * 0.5), vs.y - MARGIN - chips_row.size.y
@@ -156,6 +167,7 @@ func _refresh(delta: float) -> void:
 	_layout()
 	_shake_t = maxf(0.0, _shake_t - delta)
 	wind_lines.tick(delta)
+	current_arrows.tick(delta)
 	chart.physics = physics
 	chart.track = track
 	course_line.autopilot = autopilot
@@ -165,6 +177,7 @@ func _refresh(delta: float) -> void:
 	chart.refresh()
 	_overlay.queue_redraw()
 	info.queue_redraw()
+	tide_table.queue_redraw()
 
 
 # --- view ---

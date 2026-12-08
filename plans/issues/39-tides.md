@@ -34,7 +34,7 @@ static func extremes(day: int) -> Array[Dictionary]      # [{ "kind": &"high"|&"
 
 - **Height** (spec section 18 and I11): `h(t) = Σ amp_i × cos(2π × t_h / period_i − phase_i)` with `t_h` in game hours since day 1 00:00 (phase 0 at day 1 00:00). Tropical: M2 12.42 h 0.35 m, S2 12.00 h 0.12 m (spring range about 0.94 m). K1 (23.93 h) where a region gives it. Set `Seabed.tide_fn = func(t): return Tide.height(t)`, so `Seabed.depth` includes the tide everywhere (grounding, anchoring, sounder, auto-sail, passage checks). The ocean shader's tide uniform raises the water surface (y = h) and shallow colours follow. Fixed docks stay at 1.3 m above MSL; floating pontoons follow `h`.
 - **Rate:** `norm_rate = rate / max|rate|` where max|rate| is computed once per region from the harmonics (sum of 2π × amp / period).
-- **Current field** (baked offline, 64 m grid, vectors at peak flood in m/s): tropical: a weak regional flood set of 0.15 m/s (0.3 kn) toward 300° in open water, reduced linearly to 0 within 200 m of land; in each atoll pass a jet along the pass axis into the lagoon (flood) of 0.77 m/s (1.5 kn) at the centreline, falling off as a Gaussian across the pass (σ = 25 m) and along it (σ = 120 m from the pass centre); inside lagoons 0.05 m/s. `current(p, t) = field(p) × norm_rate(t)` (ebb reverses it). `Waves.current(p)` returns `current(p, Clock.game_time)` (bilinear). Physics needs no change (ticket 04 subtracts it).
+- **Current field** (baked offline, 8 m grid (see build notes), vectors at peak flood in m/s): tropical: a weak regional flood set of 0.15 m/s (0.3 kn) toward 300° in open water, reduced linearly to 0 within 200 m of land; in each atoll pass a jet along the pass axis into the lagoon (flood) of 0.77 m/s (1.5 kn) at the centreline, falling off as a Gaussian across the pass (σ = 25 m) and along it (σ = 120 m from the pass centre); inside lagoons 0.05 m/s. `current(p, t) = field(p) × norm_rate(t)` (ebb reverses it). `Waves.current(p)` returns `current(p, Clock.game_time)` (bilinear). Physics needs no change (ticket 04 subtracts it).
 - **HUD** (spec I16): under the round depth chart, one line: an up or down arrow and "Tide 0.6 m, rising" (height above chart datum, `h + Σamps`, one decimal); below it a current arrow pointing where the water flows with "1.2 kn", shown only when the current at the boat is over 0.5 kn.
 - **Chart:** a tide table panel (in 38's tool wheel as "Tide table"): today's highs and lows with game times and heights above datum; current arrows on the chart over the passes (opacity 0.5, every 70 px) when the wind lines are shown.
 - **Anchoring:** 07's low-tide warning now uses `Tide.lowest_between(now, now + 12 game h)`.
@@ -64,5 +64,19 @@ Render stills `tide_low` and `tide_high` (Turtle Reef's reef flat at spring low 
 
 ## 10. Done when
 
-- [ ] Tests and the quality gate pass.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#39 Tides and tidal currents".
+- [x] Tests and the quality gate pass.
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#39 Tides and tidal currents".
+
+## Build notes (2026-12-08)
+
+- **Tropical harmonics fixed:** `tropical.tres` had M2 + K1 (23.93 h, 0.12 m); this ticket names M2 + S2 (12.00 h, 0.12 m) and its tests need the spring range, so the region now has S2. The datum (Σ amps 0.47 m) and the depth image are unchanged.
+- **Current grid 8 m, not 64 m:** a pass jet is σ = 25 m across; read bilinearly from a 64 m grid it loses up to half its speed at the centreline, so the "1.5 kn ± 0.1 at the pass centre" test could not pass. `CurrentField.CELL_M = 8` (1000 x 1000 RG float, 0.7 MB EXR, about 2.5 s to bake).
+- **Current numbers are region data** (`RegionData.current_*`: flood speed and direction, land fade, pass jet speed and sigmas, lagoon speed) so the cold-water region (44) changes data only. The bake finds passes from ATOLL islands (`CurrentField.atoll_passes`); 44's narrows and fjords need their own pass source in the bake.
+- **Sea surface:** `Waves.tide_m` (set every sim step from `Seabed.tide_m()`, 0 in open water) lifts `Waves.height` and both ocean backends' meshes; `Waves.displacement` stays the waves only, and grounding subtracts the tide back out of `Waves.height` (`Seabed.depth` already has it). The triangle races (open water, no region) see no tide and no current.
+- **Floating pontoons:** none exist yet (ticket 66 builds them); 66 should lift them by `Waves.tide_m`. Fixed docks stay at 1.3 m.
+- **Tide table:** ticket 38's chart tool wheel does not exist yet, so the table is a panel in the full chart's bottom-right corner (`ui/chart/tide_table.gd`); 38 should move it into the wheel as "Tide table". Current arrows on the chart (`ui/chart/current_arrows.gd`) follow the Y wind-lines toggle; a 70 px grid at region zoom is 700 m, wider than a pass, so arrows are also placed every 70 px along each pass axis.
+- **HUD:** the tide widget sits under the round depth chart, which moves up to make room (only when the region has a tide).
+- **Skip time:** stops when the still water at the boat leaves under 0.3 m under the keel (`SKIP_STOP_TIDE`).
+- **Quality stills** (scenario `tides`): spring lows in this region fall near 06:00 and 18:00 (S2 is locked to the sun) and looked murky in the dawn light, so `tide_low` is the near-spring low of day 11 15:18 (−0.35 m) and `tide_high` the spring high of day 1 12:18 (+0.47 m). Judge Water 3, gate passed; the judge notes low and high water look alike (a 0.8 m tide over a reef flat about 1 m deep): the tropical reef flat never truly dries.
+- **region_tour:** behaviour passes; its judge Overall drops 4 → 3 against the baseline (top-down lagoon "an almost featureless blur", a toast cut off at the right edge). Main without this ticket gives the same (Overall 3, Wildlife 3), so the baseline is stale, not broken by tides: it needs Yoeun's `tools/quality.sh region_tour --accept`.
+

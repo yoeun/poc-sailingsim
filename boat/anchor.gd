@@ -13,6 +13,7 @@ enum State { UP, DROPPING, SET, RAISING }
 const CONFIG_PATH := "res://data/anchor_config.tres"
 const KN: float = 0.514444
 const PROGRESS_EPS_M: float = 0.01  # rode growth under this does not count as progress
+const LOW_TIDE_AHEAD_S: float = 12.0 * 3600.0  # the low tide warning looks this far ahead
 
 var physics: BoatPhysics:
 	set = _set_physics
@@ -101,6 +102,21 @@ func cmd_hold() -> void:
 
 func depth_at_anchor() -> float:
 	return Seabed.depth(anchor_pos)
+
+
+## Ticket 39: the least still water at the boat over the next 12 game hours (from game time now).
+func lowest_water_m(now: float) -> float:
+	var d: float = Seabed.depth(physics.pos) - Seabed.tide_m()
+	return d + Tide.lowest_between(now, now + LOW_TIDE_AHEAD_S)
+
+
+## Ticket 07's low tide warning, real since ticket 39: anchored (not UP) where the lowest water
+## over the next 12 game hours is under draft + min_extra_depth_m.
+func low_tide_warning() -> bool:
+	if state == State.UP or physics == null or not Seabed.tide_fn.is_valid():
+		return false
+	var need: float = physics.cfg.draft_m + cfg.min_extra_depth_m
+	return lowest_water_m(Clock.game_time) < need
 
 
 func scope() -> float:

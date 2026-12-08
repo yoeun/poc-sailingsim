@@ -23,7 +23,19 @@ extends Resource
 @export var bottom_path: String
 @export var shelter_path: String
 @export var wind_map_path: String = ""  # ticket 22
-@export var current_map_path: String = ""  # ticket 39
+@export var current_map_path: String = ""  # ticket 39 (tools/bake_currents.gd)
+## Ticket 39: the tidal current at peak flood that tools/bake_currents.gd bakes (the ebb reverses
+## it). Open water: current_flood_mps toward current_flood_toward_deg, fading linearly to 0 within
+## current_land_fade_m of land. Each atoll pass: a jet into the lagoon of current_pass_mps on the
+## centreline, Gaussian across (σ current_pass_sigma_m) and along (σ current_pass_along_m) the pass.
+## Inside lagoons: current_lagoon_mps.
+@export var current_flood_mps: float = 0.15
+@export var current_flood_toward_deg: float = 300.0
+@export var current_land_fade_m: float = 200.0
+@export var current_pass_mps: float = 0.77
+@export var current_pass_sigma_m: float = 25.0
+@export var current_pass_along_m: float = 120.0
+@export var current_lagoon_mps: float = 0.05
 @export var px_m: float = 5.0
 ## Where a new game puts the boat (world x, z) and its heading (compass degrees).
 @export var start_position: Vector2 = Vector2.ZERO

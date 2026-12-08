@@ -92,6 +92,8 @@ func refresh() -> void:
 	scope_text = "%.1f:1" % sc
 	scope_frac = clampf(sc / maxf(a.cfg.target_scope, 0.1), 0.0, 1.2)
 	hint_text = tr(a.hint) if a.hint != "" else ""
+	if hint_text == "" and a.low_tide_warning():
+		hint_text = tr("MSG_LOW_TIDE_WARN")  # ticket 39
 	queue_redraw()
 
 

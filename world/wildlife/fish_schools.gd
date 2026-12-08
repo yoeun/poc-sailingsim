@@ -68,7 +68,7 @@ func setup(sp: SpeciesData, sites: PackedVector2Array) -> void:
 		s.variant = 0 if rng.randf() < SILVER_SHARE else 1
 		s.count = rng.randi_range(sp.group_size.x, hi)
 		s.radius = rng.randf_range(BALL_RADIUS_M.x, BALL_RADIUS_M.y)
-		var depth: float = Seabed.depth(site)
+		var depth: float = Seabed.depth(site) - Seabed.tide_m()  # at mean sea level (ticket 39)
 		var bottom_y: float = -depth + FLOOR_CLEARANCE_M
 		var y: float = maxf(bottom_y, minf(-depth * 0.4, TOP_Y_M))
 		s.centre = Vector3(site.x, y, site.y)
@@ -116,6 +116,7 @@ func _ready() -> void:
 func update(dt: float, cam: Vector3, ml: MarineLife) -> void:
 	var t0: int = Time.get_ticks_usec()  # timing for the F3 overlay only
 	anim_time = fmod(anim_time + dt, 3600.0)
+	position.y = Waves.tide_m  # ticket 39: the schools rise and fall with the tide
 	for m: ShaderMaterial in _mats:
 		m.set_shader_parameter(&"anim_time", anim_time)
 	_cull_t -= dt

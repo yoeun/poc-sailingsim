@@ -219,8 +219,8 @@ tide_harmonics = Array[Dictionary]([{
 "phase_deg": 0.0
 }, {
 "amp_m": 0.12,
-"name": "K1",
-"period_h": 23.93,
+"name": "S2",
+"period_h": 12.0,
 "phase_deg": 0.0
 }])
 islands = Array[ExtResource("3_4jn8q")]([SubResource("Resource_ga77m"), SubResource("Resource_ci3v5"), SubResource("Resource_d1fwe"), SubResource("Resource_c0khb"), SubResource("Resource_p1uyu"), SubResource("Resource_t0kaw"), SubResource("Resource_tu3tw"), SubResource("Resource_671jk"), SubResource("Resource_g4xru"), SubResource("Resource_w5y7r"), SubResource("Resource_io838")])
@@ -230,5 +230,6 @@ depth_path = "res://data/regions/tropical/depth.png"
 bottom_path = "res://data/regions/tropical/bottom.png"
 shelter_path = "res://data/regions/tropical/shelter.png"
 wind_map_path = "res://data/regions/tropical/wind.exr"
+current_map_path = "res://data/regions/tropical/currents.exr"
 start_position = Vector2(-846, 308)
 start_heading_deg = 340.0

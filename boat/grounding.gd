@@ -81,7 +81,7 @@ func samples() -> Array[Dictionary]:
 		var draft_eff: float = float(d[2]) * c
 		var water: float = Seabed.depth(p)
 		if water - draft_eff < crest:
-			water += Waves.height(p)
+			water += Waves.height(p) - Waves.tide_m  # the waves only: depth() has the tide
 		out.append(
 			{"name": d[0], "p": p, "draft_eff": draft_eff, "depth": water, "pen": draft_eff - water}
 		)

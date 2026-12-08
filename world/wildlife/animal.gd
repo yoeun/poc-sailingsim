@@ -98,10 +98,12 @@ func water_depth() -> float:
 	return Seabed.depth(Vector2(pos.x, pos.z))
 
 
-## A swimming height: `below` m under the still surface, never under the sea floor.
+## A swimming height: `below` m under the still surface (raised by the tide, ticket 39), never
+## under the sea floor.
 func swim_y(below: float) -> float:
-	var floor_y: float = -water_depth() + FLOOR_CLEARANCE_M
-	return maxf(-below, minf(floor_y, -0.2))
+	var still: float = Waves.tide_m
+	var floor_y: float = still - water_depth() + FLOOR_CLEARANCE_M
+	return maxf(still - below, minf(floor_y, still - 0.2))
 
 
 func xz() -> Vector2:

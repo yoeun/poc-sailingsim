@@ -11,6 +11,7 @@ extends CanvasLayer
 ## draw themselves; this script reads settings, refreshes them and lays them out every frame.
 
 const SECTION := "hud"
+const TIDE_GAP: float = 4.0  # depth chart to tide widget (ticket 39)
 ## Hold command -> the box its progress ring sits on.
 const HOLD_TARGETS: Dictionary = {
 	&"main_hoist_drop": &"main",
@@ -58,6 +59,7 @@ var weather_pill: WeatherPill
 var shelter_banner: ShelterBanner
 var gust_pill: GustPill
 var depth_chart: DepthChart  # ticket 20, in slot_depth_chart
+var tide_widget: TideWidget  # ticket 39, under the depth chart (not in _boxes)
 var objective_pill: ObjectivePill  # ticket 21, in slot_objective
 ## Ticket 20: World's shallow-water alarms and track (the depth chart shows them).
 var shallow_alarm: ShallowAlarm:
@@ -115,6 +117,10 @@ func _ready() -> void:
 	depth_chart.alarm = shallow_alarm
 	depth_chart.track = track
 	slot_depth_chart.add_child(depth_chart)
+	tide_widget = TideWidget.new()
+	tide_widget.name = "TideWidget"
+	tide_widget.hud = self
+	_root.add_child(tide_widget)
 	hold_ring = HoldRing.new()
 	_root.add_child(hold_ring)
 	captions = Captions.new()
@@ -158,6 +164,8 @@ func set_text_scale(s: float) -> void:
 	text_scale = clampf(s, 1.0, 1.5)
 	for b: HudBox in _boxes.values():
 		b.text_scale = text_scale
+	if tide_widget != null:
+		tide_widget.text_scale = text_scale
 	main_box.merge_reef = text_scale > 1.0
 	if is_node_ready():
 		_update()
@@ -322,6 +330,9 @@ func _update() -> void:
 	objective_pill.visible = has_boat and objective_pill.wanted() and not shelter_banner.visible
 	gust_pill.visible = has_boat and gust_pill.shown
 	depth_chart.visible = has_boat and not chart_open
+	tide_widget.visible = depth_chart.visible and TideWidget.wanted()
+	if tide_widget.visible:
+		tide_widget.refresh()
 	if chart_open:
 		for n: StringName in _boxes.keys():
 			if not CHART_KEEP.has(n):
@@ -360,6 +371,11 @@ func _layout() -> void:
 	var lcx: float = e + HudStyle.COL_W * 0.5
 	var y: float = vs.y - HudStyle.LEFT_BOTTOM
 	var dc: float = HudStyle.DEPTH_CHART_PX
+	if tide_widget.visible:  # ticket 39: the tide line sits under the depth chart
+		_size(tide_widget)
+		var th: float = tide_widget.reserved_h() + TIDE_GAP
+		y = minf(y, vs.y - HudStyle.EDGE * 0.5 - th)
+		tide_widget.position = Vector2(roundf(lcx - tide_widget.size.x * 0.5), y + TIDE_GAP)
 	slot_depth_chart.size = Vector2(dc, dc)
 	slot_depth_chart.position = Vector2(lcx - dc * 0.5, y - dc)
 	y -= dc + g

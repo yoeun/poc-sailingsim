@@ -2,6 +2,8 @@ extends Node3D
 ## The visible sea. Holds the active wave backend's render node (Waves.render_node(), ticket 45)
 ## and hands it the camera point to follow.
 
+const TIDE_SEND_M: float = 0.002
+
 @export var grid_cells: int = 200  # per side; settings presets use 100/150/200/150 (ticket 52)
 @export var size_m: float = 600.0
 @export var far_radius_m: float = 20000.0
@@ -14,6 +16,7 @@ var follow_target: Node3D:  # camera rig look point
 
 var _view: Node3D
 var _region_params: Dictionary = {}
+var _tide_sent: float = 0.0  # the tide_m the shaders have (ticket 39)
 
 
 func _ready() -> void:
@@ -34,5 +37,17 @@ func _ready() -> void:
 ## Depth and shelter maps of the loaded region (RegionLoader.ocean_params(), ticket 54).
 func set_region_maps(params: Dictionary) -> void:
 	_region_params = params
+	_tide_sent = float(params.get("tide_m", 0.0))
 	if _view != null and _view.has_method(&"set_region_maps"):
 		_view.call(&"set_region_maps", params)
+
+
+## Ticket 39: the shaders' tide (shallow colours and see-through follow the water over the
+## bottom). The backends lift the meshes by Waves.tide_m themselves.
+func _process(_delta: float) -> void:
+	if _region_params.is_empty() or absf(Waves.tide_m - _tide_sent) < TIDE_SEND_M:
+		return
+	_tide_sent = Waves.tide_m
+	_region_params["tide_m"] = _tide_sent
+	if _view != null and _view.has_method(&"set_region_maps"):
+		_view.call(&"set_region_maps", {"tide_m": _tide_sent})

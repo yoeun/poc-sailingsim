@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://c2n0qujdnixbj"
+path="res://.godot/imported/currents.exr-a0234d1223508f36e1d127d815c2546d.image"
+
+[deps]
+
+source_file="res://data/regions/tropical/currents.exr"
+dest_files=["res://.godot/imported/currents.exr-a0234d1223508f36e1d127d815c2546d.image"]
+
+[params]
+

@@ -66,8 +66,8 @@ func _process(_delta: float) -> void:
 		var t: Vector3 = follow_target.global_position
 		var x: float = roundf(t.x / step) * step
 		var z: float = roundf(t.z / step) * step
-		_near.global_position = Vector3(x, 0.0, z)
-		_far.global_position = Vector3(x, FAR_Y, z)
+		_near.global_position = Vector3(x, Waves.tide_m, z)  # ticket 39: the tide lifts the sea
+		_far.global_position = Vector3(x, FAR_Y + Waves.tide_m, z)
 	_update_uniforms()
 
 
