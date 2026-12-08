@@ -4,7 +4,8 @@ extends Node3D
 ## HUD, the birds, the pause menu, the weather (ticket 13) and the sun and moon (ticket 14), loads
 ## the region (ticket 54): islands, sea floor, depth and shelter maps, and runs skip time (ticket
 ## 14: pause menu > Skip time while anchored), the full chart (ticket 21), the sound (ticket
-## 26: AudioDirector) and the marine life (ticket 29: MarineLife, stepped in sim_step).
+## 26: AudioDirector), the marine life (ticket 29: MarineLife, stepped in sim_step) and the hull
+## leak and towing (ticket 56: HullState and Tow, ticked in sim_step after the physics).
 
 const KN: float = 0.514444
 const START_WIND_FROM_DEG: float = 75.0  # open water (no region): trade wind from 075°
@@ -23,6 +24,7 @@ const ORDER_SKIP: int = 50  # pause menu order
 const TIDE_KEEL_M: float = 0.3  # skip time stops when the tide leaves less water under the keel
 const ALARM_EVERY: int = 15  # sim steps between shallow alarm checks (4 a second)
 const FULL_CHART_SCENE := preload("res://ui/chart/full_chart.tscn")
+const TOW_PROMPT_SCENE := preload("res://ui/tow_prompt.tscn")
 
 ## The region to sail in (RegionIndex.path_for(id); ticket 51's new game sets it); default the
 ## index's first region, or the one the F2 menu or a --region=<id> argument chose
@@ -56,6 +58,8 @@ var shallow_alarm := ShallowAlarm.new()  # ticket 20: ticked every ALARM_EVERY s
 var full_chart: FullChart  # ticket 21: View hold / G
 var audio: AudioDirector  # ticket 26: continuous layers, mix rules, one-shots on events
 var marine_life: MarineLife  # ticket 29: fish schools, dolphins, turtles, mantas, sharks, whales
+var hull_state: HullState  # ticket 56: leak, bilge water, pumps
+var tow: Tow  # ticket 56: tow offers, the tow, the hurricane rescue
 var _alarm_ticks: int = 0
 
 var _skip_start_kind: WeatherKind
@@ -129,6 +133,7 @@ func _ready() -> void:
 		func() -> String: return tr("SKIP_ONLY_ANCHORED")
 	)
 	_add_fade()
+	_add_tow()
 	_add_audio()
 	if not FpsCounter.clean_render:
 		_add_fps_counter()
@@ -228,6 +233,8 @@ func sim_step(dt: float) -> void:
 	Waves.phase_anchor = _boat.physics.pos
 	Waves.update_sea_state(dt, sf.x, sf.y)
 	_boat.sim_step(dt)
+	hull_state.tick(dt, tow.is_docked())
+	tow.tick(dt)
 	marine_life.step(dt)
 	track.update(_boat.physics.pos)
 	_alarm_ticks += 1
@@ -359,6 +366,26 @@ func _add_marine_life() -> void:
 		return weather.target.index if weather.target != null else 0
 	add_child(marine_life)
 	marine_life.setup()
+
+
+## Ticket 56: the hull's bilge and the tow (after the fade rect, which the tow uses).
+func _add_tow() -> void:
+	hull_state = HullState.new(_boat.physics)
+	var prompt := TOW_PROMPT_SCENE.instantiate() as TowPrompt
+	add_child(prompt)
+	tow = Tow.new()
+	tow.name = "Tow"
+	tow.boat = _boat
+	tow.grounding = grounding
+	tow.hull = hull_state
+	tow.track = track
+	tow.pause_menu = _pause_menu
+	tow.prompt = prompt
+	tow.fade = _fade
+	if region != null:
+		tow.docks.assign(region.docks)
+	add_child(tow)
+	tow.watch_weather(weather)
 
 
 func _add_full_chart() -> void:

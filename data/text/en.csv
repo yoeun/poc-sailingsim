@@ -274,3 +274,15 @@ REGION_CALDER_DESC,"Warm trade winds, coral reefs, two atolls and a marina town 
 REGION_NORTHERN_NAME,Northern Sound
 REGION_NORTHERN_DESC,"Cool grey-green water, rocky fir-covered islands, a glacier fjord, big tides and strong currents in the narrows."
 REGION_PICK_TITLE,Region
+MSG_LEAKING,Leaking
+MSG_BILGE_RISING,Bilge %d L and rising
+MSG_LEAK_FAST,Taking on water fast
+MSG_BILGE_FULL,Bilge full
+PAUSE_TOW,Call for a tow
+TOW_ONLY_WHEN,"Only when aground, badly damaged, out of fuel in a calm, or sinking"
+TOW_PROMPT,Call for a tow to %s? $%d
+TOW_ACCEPT,Call the tow
+TOW_DECLINE,Not now
+TOW_PROMPT_HINT,{accept} Call the tow   ·   {cancel} Not now
+MSG_TOWED,Towed to %s. $%d
+MSG_TOW_RESCUE,A harbour launch towed you in to shelter

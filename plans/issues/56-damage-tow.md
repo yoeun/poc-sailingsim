@@ -62,7 +62,7 @@ func do_tow(free: bool = false) -> void
 
 **Pumps.** Electric pump: 2 L/s while `electric_pump_on` (the battery switch; ticket 60 makes it switchable, Battery Off stops it). Manual pump: 1 L/s while `manual_pumping`. Water never goes below 0. While docked: the leak stops and the dock crew pumps the bilge out at 10 L/s.
 
-**Effect on the boat.** `physics.extra_mass_kg = water_l` (1 L = 1 kg). Speed loss (I8): 2% per 100 L, at most 40%: `loss = min(0.02 × water_l / 100, 0.40)`. Apply it as `physics.resistance_factor = 1 / (1 − loss)²` multiplying hull friction and residuary resistance in ticket 04's force sum (resistance grows about with speed squared, so this lowers steady speed by about `loss`). Both are 0 / 1.0 with a dry bilge, so earlier tests are unchanged.
+**Effect on the boat.** `physics.extra_mass_kg = water_l` (1 L = 1 kg). Speed loss (I8): 2% per 100 L, at most 40%: `loss = min(0.02 × water_l / 100, 0.40)`. Apply it as `physics.resistance_factor = 1 / (1 − loss)^4.5` (`HullState.RESISTANCE_EXP`) multiplying hull friction and residuary resistance in ticket 04's force sum. (Corrected while building: the first draft said `1 / (1 − loss)²`, which lowers the steady speed by `loss` only with a constant drive; the motor's thrust falls linearly to 0 at its free speed, so the square gave only a 9 % loss for 1,000 L instead of 20 %. The exponent 4.5 meets the motoring test below.) Both are 0 / 1.0 with a dry bilge, so earlier tests are unchanged.
 
 **Messages** (all through `tr()`):
 - Damage crosses 20%: "Leaking" (warning).
@@ -129,6 +129,18 @@ None visual. Behaviour: the triangle scenarios still pass with `HullState` activ
 
 ## 10. Done when
 
-- [ ] Tests pass and earlier tests still pass.
-- [ ] In the game: hit the reef hard, see "Leaking" and the bilge messages, feel the boat slow, and call a tow from the pause menu that puts the boat at the nearest dock with the clock moved on.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#56 Hull damage, leaks, bilge pumps and towing".
+- [x] Tests pass and earlier tests still pass.
+- [x] In the game: hit the reef hard, see "Leaking" and the bilge messages, feel the boat slow, and call a tow from the pause menu that puts the boat at the nearest dock with the clock moved on.
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#56 Hull damage, leaks, bilge pumps and towing".
+
+## Notes from the build
+
+- **Speed loss exponent.** `resistance_factor = 1 / (1 − loss)^4.5`, not the square (see section 5): the motor's thrust falls to 0 at its free speed, so the square only cost 9 % of steady motoring speed for 1,000 L.
+- **Docked until 23.** There is no docking yet, so `Tow` holds a towed boat at its berth (position, heading, velocities pinned each `tick`) and treats it as docked (`Tow.is_docked()`, `docked_id`) until the engine starts or a sail goes up, which emits `Events.cast_off`. Ticket 23 should take over the docked state (and give `HullState.tick` its `docked` flag) and drop this hold.
+- **Stowing for the tow** goes through `Motor/Anchor/BoatControls.from_dict` (engine OFF in neutral, anchor UP with no rode, main DOWN, jib furled) and `Autopilot.cancel_sequence()` + `clear_destination()`. `Grounding.reset()` was added.
+- **Money.** `Events.charge(cost, &"tow")` is emitted and nothing listens yet (24 takes it). Repair is API only: `HullState.repair_cost()` / `repair()`; `World.hull_state` is the instance.
+- **Save (25).** `HullState.to_dict()` saves `water_l`; damage is in `BoatPhysics.to_dict()`. `Tow.docked_id` and `Tow.dismasted` are not saved yet.
+- **Hurricane rescue** is deferred to the next `Tow.tick` (so it never runs inside a skip-time fade); only with a region's docks (open water: nothing happens).
+- **Heavy weather (41):** the runaway heel with bare poles beam-on in a hurricane is not touched here (no knockdown/capsize model in this ticket); it stays for 41.
+- **Auto-offer prompt** (`ui/tow_prompt.tscn`) pauses the Clock and takes the MENUS context; it waits while the pause menu is open. The pause item opens the same prompt (destination and cost) rather than towing at once.
+- No new sounds (tow and pump sounds are 26's, out of scope).

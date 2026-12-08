@@ -17,3 +17,6 @@ signal thunder(distance_m: float)  # its thunder, distance / 343 s later (real s
 ## A hull touch (ticket 65 emits it; added early by ticket 26, whose bump sounds listen to it).
 signal hull_contact(speed_mps: float, hard: bool, damage_pct: float)
 signal payment(amount: float)  # money received (ticket 24 emits it); the coin sound (26)
+## Money taken (ticket 56: tows); the economy (ticket 24) takes it and handles debt.
+signal charge(amount: float, reason: StringName)
+signal towed(dock_id: StringName, cost: float, free: bool)  # ticket 56

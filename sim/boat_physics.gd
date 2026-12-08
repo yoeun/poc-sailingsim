@@ -82,6 +82,10 @@ var friction_limits: Array[Callable] = []
 ## once per sub-step after integration and before the position update (impacts, the land wall).
 var velocity_filters: Array[Callable] = []
 var hull_damage: float = 0.0  # 0..100 (tickets 19, 56, 65)
+## Bilge water (ticket 56, HullState): kg added to the surge and sway inertia, and a factor on
+## hull friction and residuary resistance. 0 and 1.0 with a dry bilge.
+var extra_mass_kg: float = 0.0
+var resistance_factor: float = 1.0
 # outputs, updated every sub-step
 var sog: float = 0.0
 var cog: float = 0.0
@@ -205,8 +209,8 @@ func _substep(h: float) -> void:
 		cfg.mass_kg * cfg.gravity * cfg.gz_scale * _gz(absf(rad_to_deg(heel))) * signf(heel)
 	)
 
-	var m_u: float = cfg.mass_kg * (1.0 + cfg.added_mass_surge)
-	var m_w: float = cfg.mass_kg * (1.0 + cfg.added_mass_sway)
+	var m_u: float = (cfg.mass_kg + extra_mass_kg) * (1.0 + cfg.added_mass_surge)
+	var m_w: float = (cfg.mass_kg + extra_mass_kg) * (1.0 + cfg.added_mass_sway)
 	var du: float = (_fu + m_w * v * yaw_rate) / m_u
 	var dv: float = (_fw - m_u * u * yaw_rate) / m_w
 	u += h * du
@@ -420,7 +424,7 @@ func _hull(u_w: float, v_w: float) -> void:
 		* _residuary(fn)
 		* (1.0 + cfg.heel_resistance_k * sh * sh)
 	)
-	_fu -= signf(u_w) * (rf + rr)
+	_fu -= signf(u_w) * (rf + rr) * resistance_factor
 	_fw -= 0.5 * rho * cfg.crossflow_cd * cfg.crossflow_area_m2 * v_w * absf(v_w)
 	_n -= cfg.yaw_damp_lin * yaw_rate + cfg.yaw_damp_quad * yaw_rate * absf(yaw_rate)
 

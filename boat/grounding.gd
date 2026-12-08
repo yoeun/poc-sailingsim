@@ -88,6 +88,21 @@ func samples() -> Array[Dictionary]:
 	return out
 
 
+## Back to AFLOAT with no contact (ticket 56: the tow lifts the boat off).
+func reset() -> void:
+	var was: State = state
+	state = State.AFLOAT
+	in_contact = false
+	penetration = 0.0
+	grounded_time = 0.0
+	_on_land = false
+	_contact_t = 0.0
+	_free_t = 0.0
+	_impact_pending = false
+	if was != state:
+		state_changed.emit(state)
+
+
 func is_grounded() -> bool:
 	return state == State.GROUNDED
 
