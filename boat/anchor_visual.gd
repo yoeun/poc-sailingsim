@@ -2,7 +2,7 @@ class_name AnchorVisual
 extends Node3D
 ## Anchor visuals: the rode as a sagging line from the bow roller to the anchor, a small
 ## low-poly anchor on the bottom, an orange buoy with its trip line above it, and while SET a
-## black anchor ball in the foretriangle by day and a white all-round masthead light by night.
+## black anchor ball in the foretriangle by day (the anchor light is NavLights', ticket 30).
 ## Child of PlayerBoat, so its local space is the boat's (starboard +X, up +Y, forward -Z);
 ## the rode, anchor and buoy live in a top-level child in world space.
 
@@ -15,8 +15,6 @@ const BUOY_RADIUS_M: float = 0.22
 const BALL_COLOR := Color(0.03, 0.03, 0.03)
 const BALL_RADIUS_M: float = 0.3
 const BALL_POS := Vector3(0.0, 4.0, -3.0)  # in the foretriangle, 4 m up
-const LIGHT_POS := Vector3(0.0, HullMesh.MAST_TOP_Y + 0.1, HullMesh.MAST_Z)
-const LIGHT_RANGE_M: float = 25.0
 const NIGHT_ELEV_DEG: float = -6.0  # night: the sun 6 degrees below the horizon (ticket 14)
 const SEABED_CLEAR_M: float = 0.05
 
@@ -28,7 +26,6 @@ var _imesh: ImmediateMesh
 var _anchor_node: Node3D
 var _buoy: MeshInstance3D
 var _ball: MeshInstance3D
-var _light: Node3D
 
 
 func _ready() -> void:
@@ -62,8 +59,6 @@ func _ready() -> void:
 	_ball.material_override = _material(BALL_COLOR, false)
 	_ball.position = BALL_POS
 	add_child(_ball)
-	_light = _make_light()
-	add_child(_light)
 	refresh()
 
 
@@ -85,7 +80,6 @@ func refresh() -> void:
 	var set_now: bool = down and anchor.state == Anchor.State.SET
 	var night: bool = _is_night()
 	_ball.visible = set_now and not night
-	_light.visible = set_now and night
 	_imesh.clear_surfaces()
 	if not down:
 		return
@@ -156,31 +150,6 @@ func _make_anchor() -> Node3D:
 	f.position = Vector3(0.0, 0.15, 0.5)
 	f.rotation = Vector3(-PI * 0.5, 0.0, 0.0)
 	root.add_child(f)
-	return root
-
-
-func _make_light() -> Node3D:
-	var root := Node3D.new()
-	root.name = "AnchorLight"
-	root.position = LIGHT_POS
-	var bulb := SphereMesh.new()
-	bulb.radius = 0.08
-	bulb.height = 0.16
-	bulb.radial_segments = 6
-	bulb.rings = 3
-	var m := MeshInstance3D.new()
-	m.mesh = bulb
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color.WHITE
-	mat.emission_enabled = true
-	mat.emission = Color.WHITE
-	m.material_override = mat
-	root.add_child(m)
-	var lamp := OmniLight3D.new()
-	lamp.omni_range = LIGHT_RANGE_M
-	lamp.light_color = Color.WHITE
-	root.add_child(lamp)
 	return root
 
 

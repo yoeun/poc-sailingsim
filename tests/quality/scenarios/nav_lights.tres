@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"nav_lights"
+course = &"script"
+script_path = "res://tests/quality/scripts/nav_lights.gd"
+requires_ticket = 30
+tickets = Array[int]([30])
+weather = &"sunny"
+time_of_day_h = 21.5
+wind_kn = 9.0
+wind_from_deg = 0.0
+duration_s = 200.0
+rubric = Array[String](["Boat details", "Overall"])
+stills = Array[Dictionary]([{"name": "sailing_ahead", "camera": &"chase_low", "t": 40.0, "settle_s": 6.0, "yaw_deg": 180.0, "zoom": 2.6}, {"name": "sailing_port_beam", "camera": &"chase_low", "t": 49.0, "settle_s": 6.0, "yaw_deg": -90.0, "zoom": 2.6}, {"name": "sailing_starboard_beam", "camera": &"chase_low", "t": 58.0, "settle_s": 6.0, "yaw_deg": 90.0, "zoom": 2.6}, {"name": "sailing_astern", "camera": &"chase_low", "t": 67.0, "settle_s": 6.0, "yaw_deg": 0.0, "zoom": 2.6}, {"name": "motoring_ahead", "camera": &"chase_low", "t": 104.0, "settle_s": 8.0, "yaw_deg": 180.0, "zoom": 2.6}, {"name": "anchored", "camera": &"chase_low", "at": "anchored", "offset": 15.0, "settle_s": 8.0, "yaw_deg": 135.0, "zoom": 2.6}])
+judge_notes = "The boat's navigation lights at night (about 21:40, a clear moonlit sky), each still from about 40 m and low (chase camera, pitch 0.1). A sailboat under 20 m shows: red sidelight to port and green to starboard, both on the bow pulpit, each visible from dead ahead to 22.5 deg abaft its beam; a white stern light visible only from astern (135 deg arc); a white steaming light on the front of the mast 7 m up only while motoring (visible from ahead and abeam, not astern); at anchor only one all-round white light at the masthead. 'sailing_ahead' (from dead ahead): red AND green both show, no white. 'sailing_port_beam': red only. 'sailing_starboard_beam': green only. 'sailing_astern': the white stern light only, no red or green. 'motoring_ahead' (sails down): red, green and a white light on the mast above them. 'anchored' (from the starboard bow quarter, sails down): only the white masthead light, no red, green or stern light. Score Boat details on whether the right colours show from each side and whether the lamps are small, crisp points of light (not big blurry blobs); the lamps also light nothing much around them (no real light sources on this graphics preset)."

@@ -100,7 +100,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 27 | [Wake and spray](27-wake-spray.md) | M5 Feel and wildlife | 04 | done |
 | 28 | [Birds](28-birds.md) | M5 Feel and wildlife | 18 | done |
 | 29 | [Fish and dolphins](29-fish-dolphins.md) | M5 Feel and wildlife | 02, 54 | done |
-| 30 | [Navigation lights](30-nav-lights.md) | M5 Feel and wildlife | 13, 14 | doing |
+| 30 | [Navigation lights](30-nav-lights.md) | M5 Feel and wildlife | 13, 14 | done |
 | 31 | [Export presets: Steam Deck and Mac](31-export.md) | M6 Steam Deck | 01 | blocked |
 | 32 | [Performance pass on Steam Deck](32-performance.md) | M6 Steam Deck | 31 | todo |
 | 33 | [First person helm view](33-first-person.md) | M7 First person | 09 | done |

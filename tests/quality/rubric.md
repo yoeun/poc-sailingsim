@@ -47,8 +47,9 @@ Knobs: FirstPersonRig.HELM_X (eye offset to windward, line of sight past the mas
 ## Wake and spray (27)
 - (27) Wake length and spray visibly scale with speed and sea state; foam reads as foam in the low-poly style; no hard edges popping.
 
-## Boat details (27)
+## Boat details (27, 30)
 - (27) The wheel, Windex, telltales and flag behave plausibly (they turn and stream with the rudder and the wind).
+- (30) At night the navigation lights show the right colours from each side (red to port, green to starboard, white astern, a white steaming light on the mast when motoring, only the white masthead light at anchor); the lamps are small and crisp, not blobs.
 
 ## Chart (20)
 - (-) Reads like a real nautical chart: clean, continuous contour lines, readable soundings, land, reefs and depth bands clearly told apart, no clutter, island names legible.

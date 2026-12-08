@@ -4,10 +4,10 @@ extends Node3D
 ## places the visual, interpolated between the last two physics states. Its BoatControls
 ## child moves the control targets before each physics step; its Motor adds thrust and prop
 ## wash; its Anchor adds the rode tension; its SailRig draws the sails, MotorFx the exhaust and
-## foam, AnchorVisual the rode, anchor, buoy, anchor ball and anchor light, WakeTrail, BowWave
-## and Spray the water effects, Wheel and Flag the moving details and CockpitDetail the
-## close-up cockpit (ticket 33). Its Autopilot
-## (auto-sail) runs first each tick and drives the others through their command APIs.
+## foam, AnchorVisual the rode, anchor, buoy and anchor ball, NavLights the navigation lights
+## (ticket 30), WakeTrail, BowWave and Spray the water effects, Wheel and Flag the moving
+## details and CockpitDetail the close-up cockpit (ticket 33). Its Autopilot (auto-sail) runs
+## first each tick and drives the others through their command APIs.
 
 const CONFIG_PATH := "res://data/boat_config.tres"
 const DEBUG_DEST_M: float = 1852.0  # F8 (debug builds): destination 1 nm upwind
@@ -17,6 +17,7 @@ var controls: BoatControls
 var motor: Motor
 var anchor: Anchor
 var autopilot: Autopilot
+var nav_lights: NavLights
 var heading: float = 0.0  # interpolated visual heading, rad (compass); read by CameraRig
 
 var _boom: Node3D
@@ -76,6 +77,11 @@ func _ready() -> void:
 	var cockpit := CockpitDetail.new()
 	cockpit.name = "CockpitDetail"
 	add_child(cockpit)
+	nav_lights = NavLights.new()
+	nav_lights.name = "NavLights"
+	nav_lights.motor = motor
+	nav_lights.anchor = anchor
+	add_child(nav_lights)
 	_add_water_fx()
 	_cur = _snapshot()
 	_prev = _cur

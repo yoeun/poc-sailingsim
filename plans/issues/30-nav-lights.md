@@ -61,5 +61,13 @@ Render scenario `nav_lights` (new): night stills of the boat from ahead, from ea
 
 ## 10. Done when
 
-- [ ] Tests and the quality gate pass.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#30 Boat navigation lights".
+- [x] Tests and the quality gate pass.
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#30 Boat navigation lights".
+
+## Notes (build)
+
+- The anchor light moved from AnchorVisual (ticket 07, on below -6 deg sun) into NavLights; the anchor ball by day stays in AnchorVisual.
+- NavLights also builds simple bow and stern pulpit rails, the lamps' mounts on the ticket 79 hull.
+- The glow sprites of the sidelights (1.2 m) and the steaming light (2.5 m) are drawn toward the camera so the jib's foot and the furled jib on the forestay do not hide them; the arc cut-off starts 1 deg outside each arc and spans 2 deg (COLREGs Annex I allows 1-3 deg).
+- Quality scenario `nav_lights` runs under a clear (sunny) night sky: with partly cloudy cloud edges the horizon image check picks a cloud edge instead of the horizon. No baseline yet: the first `tools/quality.sh nav_lights --accept` is Yoeun's.
+- `moored` is a plain flag for tickets 23/58; docking listens to Events.docked / cast_off.
