@@ -94,7 +94,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 23 | [Dock zone, automatic docking, cast off, moorings and the trade screen shell](23-docking-trade.md) | M4 Cargo loop | 08, 10, 18, 65, 66 | done |
 | 24 | [Economy, markets, contracts and dock services](24-economy.md) | M4 Cargo loop | 23, 56 | done |
 | 25 | [Save and load (game state format)](25-save-load.md) | M4 Cargo loop | 24 | done |
-| 51 | [Main menu, new game and first-time hints](51-main-menu.md) | M4 Cargo loop | 25 | todo |
+| 51 | [Main menu, new game and first-time hints](51-main-menu.md) | M4 Cargo loop | 25 | doing |
 | 52 | [Settings screen](52-settings.md) | M4 Cargo loop | 50, 51 | todo |
 | 53 | [Save slots, autosave, loading screen and robustness](53-save-slots.md) | M4 Cargo loop | 25, 51 | todo |
 | 26 | [Audio](26-audio.md) | M5 Feel and wildlife | 04, 06, 07, 13 | done |
