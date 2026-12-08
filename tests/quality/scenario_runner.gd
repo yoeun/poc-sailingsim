@@ -376,6 +376,11 @@ func _save(path: String) -> void:
 
 func _finish_render() -> void:
 	_phase = Phase.DONE
+	# Extra images a script renders itself (ticket 20: the chart atlas and the full chart).
+	if driver != null:
+		var extra: Array = await driver.render_extras(self, _dir())
+		for e: Variant in extra:
+			_saved.append(e)
 	_write_json(
 		_dir() + "render.json",
 		{"scenario": String(sc.id), "saved": _saved, "skipped": _skipped, "markers": markers}
@@ -402,7 +407,8 @@ func _set_camera(kind: StringName) -> void:
 	var rig: CameraRig = _rig()
 	match kind:
 		&"chase", &"chase_low":
-			rig.set_view_mode(CameraRig.ViewMode.BOAT_UP)
+			var north: bool = bool(_shot.get("north_up", false))  # ticket 20's HUD still
+			rig.set_view_mode(CameraRig.ViewMode.NORTH_UP if north else CameraRig.ViewMode.BOAT_UP)
 			rig.yaw_offset = deg_to_rad(float(_shot.get("yaw_deg", 0.0)))
 			rig.zoom_scale = 1.0
 			rig.pitch = CHASE_LOW_PITCH if kind == &"chase_low" else CameraRig.DEFAULT_PITCH

@@ -242,6 +242,26 @@ static func shelter_texture() -> ImageTexture:
 	return _shelter_tex
 
 
+## The depth image size in pixels (0 x 0 without a region).
+static func grid_size() -> Vector2i:
+	return Vector2i(_w, _h)
+
+
+## Metres per depth image pixel.
+static func grid_px_m() -> float:
+	return _px
+
+
+## Charted depth (below LAT) per pixel, row-major from the north-west corner (the charts, 20).
+static func depth_lat_grid() -> PackedFloat32Array:
+	return _depth
+
+
+## Bottom code per pixel, row-major (the charts, 20).
+static func bottom_grid() -> PackedByteArray:
+	return _bottom
+
+
 ## World rectangle covered by the images (x, z of the north-west corner, size).
 static func rect() -> Rect2:
 	return Rect2(_origin, Vector2(_w, _h) * _px)

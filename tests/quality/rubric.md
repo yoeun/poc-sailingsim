@@ -50,5 +50,11 @@ Knobs: FirstPersonRig.HELM_X (eye offset to windward, line of sight past the mas
 ## Boat details (27)
 - (27) The wheel, Windex, telltales and flag behave plausibly (they turn and stream with the rudder and the wind).
 
+## Chart (20)
+- (-) Reads like a real nautical chart: clean, continuous contour lines, readable soundings, land, reefs and depth bands clearly told apart, no clutter, island names legible.
+
+## HUD (20)
+- (-) The round depth chart sits at the bottom of the left column like the reference HUD: round, with a thin dark ring, a red N badge on the rim at north, the boat icon in the middle, and a legible depth number inside the bottom of the circle.
+
 ## Overall
 - (-) The still could pass as a screenshot from a polished low-poly game; nothing looks broken, placeholder or out of style.

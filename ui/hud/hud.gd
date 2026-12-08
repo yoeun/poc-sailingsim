@@ -19,6 +19,7 @@ const HOLD_TARGETS: Dictionary = {
 }
 const TOP_STRIP: Array[StringName] = [&"compass", &"mode_chip", &"events", &"shelter"]
 const LOOK_INDICATOR := preload("res://ui/hud/look_indicator.tscn")
+const DEPTH_CHART := preload("res://ui/hud/depth_chart.tscn")
 
 var boat: Node  # PlayerBoat (physics, controls, motor, anchor, autopilot)
 var rig: CameraRig  # for boat-up / north-up; null = boat-up
@@ -47,6 +48,18 @@ var clock_pill: ClockPill
 var weather_pill: WeatherPill
 var shelter_banner: ShelterBanner
 var gust_pill: GustPill
+var depth_chart: DepthChart  # ticket 20, in slot_depth_chart
+## Ticket 20: World's shallow-water alarms and track (the depth chart shows them).
+var shallow_alarm: ShallowAlarm:
+	set(v):
+		shallow_alarm = v
+		if depth_chart != null:
+			depth_chart.alarm = v
+var track: TrackRecorder:
+	set(v):
+		track = v
+		if depth_chart != null:
+			depth_chart.track = v
 
 var _boxes: Dictionary = {}  # StringName -> HudBox
 
@@ -84,6 +97,11 @@ func _ready() -> void:
 	look_indicator = LOOK_INDICATOR.instantiate() as LookIndicator
 	look_indicator.hud = self
 	slot_top_right.add_child(look_indicator)
+	depth_chart = DEPTH_CHART.instantiate() as DepthChart
+	depth_chart.hud = self
+	depth_chart.alarm = shallow_alarm
+	depth_chart.track = track
+	slot_depth_chart.add_child(depth_chart)
 	hold_ring = HoldRing.new()
 	_root.add_child(hold_ring)
 	if not InputRouter.hold_progress.is_connected(_on_hold_progress):
@@ -284,6 +302,7 @@ func _update() -> void:
 	weather_pill.visible = has_boat and Weather.main != null
 	shelter_banner.visible = has_boat and shelter_banner.wanted()
 	gust_pill.visible = has_boat and gust_pill.shown
+	depth_chart.visible = has_boat
 	look_indicator.refresh()
 	_layout()
 

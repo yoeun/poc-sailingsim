@@ -41,3 +41,21 @@ def test_zfight():
     assert I.check_zfight(a, b)["passed"]
     b[100:200, 100:300] += 0.2  # 2% of the pixels change
     assert not I.check_zfight(a, b)["passed"]
+
+
+def test_chart_atlas_colours():
+    # seven equal stripes, one per chart colour (ticket 20): all present
+    cols = list(I.CHART_COLOURS.values())
+    img = np.zeros((70, 10, 3), dtype=np.float32)
+    for i, h in enumerate(cols):
+        img[i * 10:(i + 1) * 10] = [int(h[j:j + 2], 16) / 255.0 for j in (1, 3, 5)]
+    assert all(c["passed"] for c in I.check_chart_atlas(img))
+    # vegetation missing (painted over with sand): that check fails
+    img[60:70] = img[50]
+    bad = [c for c in I.check_chart_atlas(img) if not c["passed"]]
+    assert [c["check"] for c in bad] == ["colour_land_vegetation"]
+
+
+def test_bake_time():
+    assert I.check_bake_ms(320.0)["passed"]
+    assert not I.check_bake_ms(640.0)["passed"]

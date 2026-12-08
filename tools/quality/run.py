@@ -166,6 +166,13 @@ def check_images(sc: dict, rend: dict) -> list:
         for c in image_checks.check_image(p, s.get("camera", ""), z if os.path.exists(z) else None):
             c["image"] = s["name"] + ".png"
             out.append(c)
+        if s.get("checks") == "chart_atlas":  # ticket 20
+            extra = image_checks.check_chart_atlas(image_checks.load(p))
+            if "bake_ms" in s:
+                extra.append(image_checks.check_bake_ms(float(s["bake_ms"])))
+            for c in extra:
+                c["image"] = s["name"] + ".png"
+                out.append(c)
     cam = str(sc.get("clip_camera") or "chase")
     for p in clip_frames(sid):
         for c in image_checks.check_image(p, cam):

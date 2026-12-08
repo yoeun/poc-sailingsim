@@ -77,6 +77,7 @@ func rebuild() -> void:
 	list.add_button(&"dest", "Toggle auto-sail destination 1 nm upwind", _run.bind(_toggle_dest))
 	list.add_button(&"seabed_on", "Set seabed: 6 m sand everywhere", _run.bind(_seabed.bind(true)))
 	list.add_button(&"seabed_off", "Clear seabed override", _run.bind(_seabed.bind(false)))
+	list.add_button(&"chart_png", "Save chart base PNG (user://)", _run.bind(_save_chart))
 	var i: int = 0
 	for it: Dictionary in _registry:
 		var action: Callable = it["action"]
@@ -104,6 +105,13 @@ func _toggle_dest() -> void:
 	var boat: PlayerBoat = world.call("boat") as PlayerBoat if world != null else null
 	if boat != null:
 		boat.toggle_debug_destination()
+
+
+## Ticket 20: the baked chart base layer of the loaded region as user://chart_base.png.
+func _save_chart() -> void:
+	var path: String = ChartBaseBaker.save_png("user://chart_base.png", self)
+	if path != "":
+		print("Chart base saved: " + ProjectSettings.globalize_path(path))
 
 
 func _seabed(on: bool) -> void:

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"charts"
+course = &"script"
+script_path = "res://tests/quality/scripts/charts.gd"
+requires_ticket = 20
+tickets = Array[int]([20])
+weather = &"sunny"
+wind_kn = 12.0
+wind_from_deg = 160.0
+time_of_day_h = 11.0
+rubric = Array[String](["Chart", "HUD"])
+stills = Array[Dictionary]([{"name": "hud_depth_chart", "camera": &"chase", "at": "at_still", "settle_s": 10.0}, {"name": "hud_depth_chart_north", "camera": &"chase", "at": "at_still", "offset": 2.0, "settle_s": 1.0, "north_up": true}])
+judge_notes = "The tropical region, the boat on a beam reach heading 250 deg about 300 m west of Port Calder. 'hud_depth_chart' is the chase view in boat-up mode: the round depth chart at the bottom of the left column turns with the boat (bow up); 'hud_depth_chart_north' is the same moment in north-up view (the chart's N badge at the top). 'base_atlas' is the whole 8 x 8 km chart base layer at full resolution (depth bands, land, coastline, contours, coral and rock crosses); 'chart_full' is the whole region drawn by the chart renderer at 20 m per pixel with soundings, island names and the boat. Navigation marks arrive with ticket 66, so none are on the chart yet."

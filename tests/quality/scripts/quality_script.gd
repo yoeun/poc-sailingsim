@@ -35,6 +35,12 @@ func tick(_t: float) -> void:
 	pass
 
 
+## Render run, after the last still: images the script renders itself into dir (saved as
+## <name>.png). Returns render.json "saved" entries: { name, camera, ... } (ticket 20).
+func render_extras(_host: Node, _dir: String) -> Array:
+	return []
+
+
 ## Extra fields for the telemetry JSON (phase speeds and the like).
 func result() -> Dictionary:
 	return {}

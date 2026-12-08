@@ -84,7 +84,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 18 | [Island scene kit and docks](18-island-kit.md) | M3 Islands and navigation | 01 | done |
 | 54 | [World data: region file, depth and bottom maps, real Seabed](54-world-data.md) | M3 Islands and navigation | 18 | done |
 | 19 | [Grounding on sand, coral, rock and land](19-grounding.md) | M3 Islands and navigation | 04, 12, 54 | done |
-| 20 | [Chart renderer, round depth chart and shallow alarms](20-depth-chart.md) | M3 Islands and navigation | 07, 09, 11, 54 | doing |
+| 20 | [Chart renderer, round depth chart and shallow alarms](20-depth-chart.md) | M3 Islands and navigation | 07, 09, 11, 54 | done |
 | 21 | [Full chart, destinations, wind lines and objective pill](21-full-chart.md) | M3 Islands and navigation | 08, 10, 20 | todo |
 | 22 | [Wind shadows, acceleration and eddies around islands](22-wind-shadows.md) | M3 Islands and navigation | 03, 54 | todo |
 | 55 | [Passage mode](55-passage-mode.md) | M3 Islands and navigation | 08, 13, 14, 17, 21, 54 | todo |

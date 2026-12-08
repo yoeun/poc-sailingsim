@@ -19,6 +19,7 @@ const FPS_LAYER: int = 11  # above the HUD (10), below the pause menu and debug 
 const SKIP_STEP_S: float = 600.0  # skip time runs in 10 game-minute steps
 const SKIP_FADE_S: float = 0.3
 const ORDER_SKIP: int = 50  # pause menu order
+const ALARM_EVERY: int = 15  # sim steps between shallow alarm checks (4 a second)
 
 ## The region to sail in; empty = open water with no islands (headless course tests).
 @export_file("*.tres") var region_path: String = RegionLoader.DEFAULT_PATH
@@ -45,6 +46,9 @@ var fps_counter: FpsCounter  # ticket 77: always on, every build; null in clean 
 var debug_root: CanvasLayer  # F2-F5 panels (ticket 67); null unless Game.debug_build
 var sim_step_usec: int = 0  # wall-clock time of the last sim_step in play (F3 overlay only)
 var physics_ticks: int = 0  # sim_step calls from _physics_process so far (F3 overlay)
+var track := TrackRecorder.new()  # ticket 20: the boat's track for the charts
+var shallow_alarm := ShallowAlarm.new()  # ticket 20: ticked every ALARM_EVERY sim steps
+var _alarm_ticks: int = 0
 
 var _skip_start_kind: WeatherKind
 var _fade: ColorRect
@@ -89,6 +93,9 @@ func _ready() -> void:
 	_ocean.set("follow_target", _rig.look_target)
 	_hud.boat = _boat
 	_hud.rig = _rig
+	shallow_alarm.anchor = _boat.anchor
+	_hud.shallow_alarm = shallow_alarm
+	_hud.track = track
 	_pause_menu.autopilot = _boat.autopilot
 	_birds.boat = _boat
 	_birds.stormy_source = func() -> bool: return weather.is_stormy()
@@ -197,6 +204,11 @@ func sim_step(dt: float) -> void:
 	Waves.phase_anchor = _boat.physics.pos
 	Waves.update_sea_state(dt, sf.x, sf.y)
 	_boat.sim_step(dt)
+	track.update(_boat.physics.pos)
+	_alarm_ticks += 1
+	if _alarm_ticks >= ALARM_EVERY:
+		_alarm_ticks = 0
+		shallow_alarm.tick(_boat.physics)
 
 
 # --- skip time (ticket 14) ---

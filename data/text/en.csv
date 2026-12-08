@@ -213,3 +213,7 @@ SKIP_NIGHTFALL,Nightfall (%s)
 SKIP_DAWN,Dawn (%s)
 SKIP_STOP_STORMY,Skip stopped: the weather is turning stormy
 SKIP_STOP_SQUALL,Skip stopped: a squall is close
+SHALLOW_UNDER_KEEL,Shallow! %.1f m under the keel
+SHALLOW_AHEAD,Shallow water ahead
+CHART_NORTH,N
+CHART_DEPTH_M,%s m

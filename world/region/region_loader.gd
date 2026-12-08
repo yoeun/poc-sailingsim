@@ -35,6 +35,8 @@ static func load_region(path: String) -> RegionData:
 ## Open water: no region maps, no shelter.
 static func clear() -> void:
 	Seabed.unload()
+	ChartData.clear_cache()  # ticket 20: the charts rebuild for the next region load
+	ChartBaseBaker.clear_cache()
 	Waves.shelter_fn = Callable()
 
 

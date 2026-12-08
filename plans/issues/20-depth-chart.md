@@ -133,6 +133,13 @@ New render scenario `charts` (add to `tests/quality/scenarios/`): tropical regio
 
 ## 10. Done when
 
-- [ ] Tests pass; the quality gate passes.
-- [ ] In the game, the round chart turns with the boat in boat-up view, stays north-up in north-up view, zooms to the anchorage when anchoring, and the depth number goes amber, then red, when sailing toward a reef.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#20 Chart renderer, round depth chart and shallow alarms".
+- [x] Tests pass; the quality gate passes.
+- [x] In the game, the round chart turns with the boat in boat-up view, stays north-up in north-up view, zooms to the anchorage when anchoring, and the depth number goes amber, then red, when sailing toward a reef.
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#20 Chart renderer, round depth chart and shallow alarms".
+
+## Build notes (2026-12-07)
+
+- Interface deviations: `BoatPhysics` has `heading`, not `psi`. `ShallowAlarm` also has `anchor` (silent while SET), `docked` (set from `Events.docked` / `cast_off`, ticket 23) and `depth_m` (the depth under the keel at the last tick, shown by the depth chart). `ChartView` draws on an inner canvas: overlays (`func(view: ChartView)`) draw on `view.canvas()`; `circular` masks it with `clip_children`. `ChartView` also takes `physics`, `anchor` and `track` for the live layers, and `base_transform()` (atlas px -> view) is what the same-place test checks. Caches: `ChartBaseBaker.atlas_for(region, host)` and `ChartData.for_region(region)`, cleared by `RegionLoader.clear()`; `ChartBaseBaker.save_png()` (F2 debug menu "Save chart base PNG").
+- Soundings: a 60 m cell that holds any land gives no sounding (otherwise every shore is ringed with "0.3"); text never overlaps (labels, symbols and the boat reserve space, soundings placed shallowest first). Island names go just below the island. The ahead alarm counts its 3 s re-arm in 0.25 s ticks.
+- Headless runs have no atlas (no rendering device): the charts then draw the live layers on the over-20 m band colour.
+- Quality: new scenario `charts` (no baseline yet: Yoeun's `--accept`), rubric lines Chart and HUD (`tests/quality/reference/HUD/`), atlas colour and bake-time checks in `tools/quality/image_checks.py`, `QualityScript.render_extras()` and the still option `north_up`. Gate passed with judge Chart 3, HUD 4; bake 220-260 ms on the Mac (one run after a shader change took 1.9 s: the first compile; reruns pass). The judge's main Chart complaint is the octagonal contours, which come from the island generator's depth falloff in the baked region (ticket 54 data), not the renderer.

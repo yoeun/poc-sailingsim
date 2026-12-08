@@ -5,6 +5,8 @@
   band for the camera (chase y 120-420, chase_low 250-500; other cameras: not checked);
 - z-fighting: a still and one more frame rendered with Clock.paused must not differ by more
   than 8/255 on over 0.5% of the pixels.
+- chart atlas (ticket 20): the baked chart base layer has every depth-band colour and both land
+  colours, each on at least 0.5% of its pixels; its bake time is under 500 ms.
 """
 
 from __future__ import annotations
@@ -21,6 +23,15 @@ HORIZON_SEARCH = (60, 700)
 STEP_ROWS = 30
 ZFIGHT_DELTA = 8.0 / 255.0
 ZFIGHT_SHARE = 0.005
+# ui/chart/chart_style.gd: depth bands (under 2, 2-5, 5-10, 10-20, over 20 m), sand, vegetation.
+CHART_COLOURS = {
+    "band_0_2m": "#8cc6dc", "band_2_5m": "#a1d1e3", "band_5_10m": "#b5dbe8",
+    "band_10_20m": "#c2e0eb", "band_20m": "#cfe6ee", "land_sand": "#f1e2b8",
+    "land_vegetation": "#7fb27a",
+}
+CHART_COLOUR_TOL = 6.0 / 255.0  # the atlas is BC1 compressed in the game
+CHART_MIN_SHARE = 0.005
+CHART_BAKE_MAX_MS = 500.0
 
 
 def load(path: str) -> np.ndarray:
@@ -91,3 +102,23 @@ def check_image(path: str, camera: str, paused_path: str | None = None) -> list:
     if paused_path is not None:
         out.append(check_zfight(img, load(paused_path)))
     return out
+
+
+def check_chart_atlas(img: np.ndarray) -> list:
+    """Each chart colour on at least CHART_MIN_SHARE of the atlas pixels."""
+    out = []
+    for name, hexc in CHART_COLOURS.items():
+        want = np.array([int(hexc[i:i + 2], 16) for i in (1, 3, 5)], dtype=np.float32) / 255.0
+        share = float((np.abs(img - want).max(axis=2) <= CHART_COLOUR_TOL).mean())
+        ok = share >= CHART_MIN_SHARE
+        out.append({"check": "colour_" + name, "value": round(share, 4), "passed": ok,
+                    "detail": "" if ok else f"{hexc} on {share * 100:.2f}% of pixels "
+                                            f"(needs {CHART_MIN_SHARE * 100:g}%)"})
+    return out
+
+
+def check_bake_ms(ms: float) -> dict:
+    ok = 0.0 < ms < CHART_BAKE_MAX_MS
+    return {"check": "bake_ms", "value": round(ms, 1), "passed": ok,
+            "detail": "" if ok else f"chart base bake took {ms:.0f} ms "
+                                    f"(budget {CHART_BAKE_MAX_MS:g} ms)"}
