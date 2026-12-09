@@ -108,6 +108,7 @@ func _set_look() -> void:
 		m.set_shader_parameter("shadow_strength", c.shadow_strength)
 		m.set_shader_parameter("sheen_strength", c.sheen_strength)
 		m.set_shader_parameter("sheen_power", c.sheen_power)
+		m.set_shader_parameter("sheen_ripple", c.sheen_ripple)
 		m.set_shader_parameter("haze_start_m", c.haze_start_m)
 		m.set_shader_parameter("haze_end_m", c.haze_end_m)
 		m.set_shader_parameter("haze_max", c.haze_max)

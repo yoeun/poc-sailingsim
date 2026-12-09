@@ -31,6 +31,7 @@ crest_full_m = 0.6
 shadow_strength = 0.6
 sheen_strength = 0.25
 sheen_power = 90.0
+sheen_ripple = 3.5
 haze_start_m = 200.0
 haze_end_m = 4000.0
 haze_max = 0.6

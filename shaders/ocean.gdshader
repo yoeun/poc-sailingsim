@@ -54,6 +54,7 @@ uniform float crest_full_m = 0.6; // ... and above which they are fully
 uniform float shadow_strength = 0.6; // share of a shadow the opaque sea shows
 uniform float sheen_strength = 0.35;
 uniform float sheen_power = 60.0;
+uniform float sheen_ripple = 0.5; // share of the ripple detail in the sheen's normal (WaterConfig)
 uniform bool fog_enabled = false;
 uniform float fog_density = 0.0; // Environment.fog_density (exponential)
 uniform vec3 haze_color : source_color = vec3(0.624, 0.718, 0.776);
@@ -361,7 +362,7 @@ void fragment() {
 		n = -n;
 	}
 	NORMAL = n;
-	v_sheen_n = normalize((VIEW_MATRIX * vec4(smooth_w, 0.0)).xyz + ripple_v * 0.5);
+	v_sheen_n = normalize((VIEW_MATRIX * vec4(smooth_w, 0.0)).xyz + ripple_v * sheen_ripple);
 	float depth = dep;
 	vec3 col = depth_color(depth);
 	float fresnel = pow(1.0 - clamp(dot(n, VIEW), 0.0, 1.0), 5.0);

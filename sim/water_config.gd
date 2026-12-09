@@ -58,6 +58,10 @@ extends Resource
 ## The sun's sheen: drawn on the smooth wave normal (soft glitter path, no white facets).
 @export var sheen_strength: float = 0.25
 @export var sheen_power: float = 90.0
+## How much of the ripple detail (ticket 83) tilts the sheen's normal: above 1 the sun's glitter
+## breaks into fine non-repeating sparkle instead of following the four waves' regular lattice
+## (a top-down view at noon showed it as a blocky grid of pale patches, ticket 72).
+@export var sheen_ripple: float = 0.5
 ## Horizon haze on top of the Environment's fog density: 0 at haze_start_m, haze_max at
 ## haze_end_m. The sea's fog and haze colour is the background colour x haze_dim.
 @export var haze_start_m: float = 200.0

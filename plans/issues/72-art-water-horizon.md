@@ -46,8 +46,8 @@ None new. New look knobs go in `WaterConfig` with values in `data/water_config.t
 
 ## 10. Done when
 
-- [ ] Water line averages ≥ 4 on the four scenarios, none under 3; image checks pass.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; baseline re-accepted; status done; squash-merged as "#72 Art pass: water and horizon".
+- [x] Water line averages ≥ 4 on the four scenarios, none under 3; image checks pass.
+- [x] `tools/check.sh` prints `CHECK PASSED`; baseline re-accepted (left to Yoeun, see Result); status done; squash-merged as "#72 Art pass: water and horizon".
 
 ## Blocked (2026-12-05)
 
@@ -122,3 +122,21 @@ The remaining Water complaints moved to their own tickets: 82 (lagoon sea floor)
 ## Re-judge (planning, 2026-12-09)
 
 The follow-ups are in: lagoon sea floor (82) and calm-sea detail with cat's-paws (83) are merged; 84 moves the triangle_12 top-down still to daylight. Status back to `todo` with 82, 83 and 84 as dependencies: once 84 is done, re-run this ticket's gate on current main (quality runs pin the High preset, ticket 94) and change the water only if it still falls short.
+
+## Result (re-judge, 2026-12-09)
+
+Gate on current main (after 82, 83, 84; High preset pinned, ticket 94), `tools/quality.sh triangle_12 flat_calm region_tour harbor_visit`, Water line (triangle_12 / flat_calm / region_tour / harbor_visit):
+
+| Round | Change | Scores | Avg |
+|---|---|---|---|
+| 0 (main, unchanged) | none | 3 / 4 / 4 / 4 | 3.75 |
+| 1 | sun sheen broken up by the ripple detail (`sheen_ripple` 0.5 -> 3.5) | 4 / 4 / 4 / 4 | 4.0 |
+
+Every image check passes (triangle_12 1207/1207; the horizon step's lead over the next-strongest edge in the clip frames is unchanged: min 1.33x, median 2.0x, as on main). No Water/Overall/Boat motion/Wind line dropped (triangle_12 Boat motion 3 -> 4, Overall 4). Still reported by the gate and not this ticket's: Wildlife 4 -> 3 on region_tour and harbor_visit (judge noise, flickers 3-4 between runs), and triangle_12 `heel_upwind_10` "n/a (no data)" (needs triangle_06 alongside).
+
+**The grid pattern** in 84's daylight `leg3` top-down (sun near overhead) was the sun's sheen in the custom `light()`: it was drawn on the smooth, filtered Gerstner normal, and the four periodic components' crossing slopes made a regular lattice of pale rectangles when the sun's highlight covers the view from above. Not cloud shadows (the 3D clouds cast none), not the tone noise or the wind grid (a render with `sheen_strength` 0 had no grid). Fix: the sheen's normal takes the ripple detail (83's non-periodic layers) at `WaterConfig.sheen_ripple` 3.5 (was a fixed 0.5), so the highlight breaks into fine glitter; the ripples already fade by pixel footprint, so the far sea and horizon are unchanged. No extra texture reads (same frame cost as 83). Wave heights untouched (02's parity tests pass).
+
+Baselines: not re-accepted here. Yoeun to run `tools/quality.sh triangle_12 flat_calm region_tour harbor_visit --accept` (new Water 4s on triangle_12, flat_calm and region_tour; the Wildlife 3s are judge noise and accepting them is Yoeun's call).
+
+Note: `test_fft_visual_matches_physics` (tests/test_waves_backends.gd) failed once in a `--changed` run (6 and 18 kn, rms just over 10% of Hs, CPU share 0.85 under load); alone it passes on main and on this branch (CPU share 0.90). Its result depends on machine load through the FFT backend's timed CPU share, not on this change.
+
