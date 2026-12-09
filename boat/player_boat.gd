@@ -11,6 +11,8 @@ extends Node3D
 ## and dock lines; `docking` (ticket 23, World sets it) drives the boat kinematically around the
 ## physics step while it docks, casts off or lies at a berth. Its BoatSystems (ticket 60:
 ## battery, breakers, VHF, pumps, seacocks, tiller, extinguishers) ticks first each step.
+## Ticket 61: its Emergencies (World wires the hull, tow and docking and ticks it after the
+## docking) and RigVisuals (the dismasted look).
 
 const CONFIG_PATH := "res://data/boat_config.tres"
 const DEBUG_DEST_M: float = 1852.0  # F8 (debug builds): destination 1 nm upwind
@@ -22,6 +24,8 @@ var anchor: Anchor
 var autopilot: Autopilot
 var nav_lights: NavLights
 var systems: BoatSystems  # ticket 60
+var emergencies: Emergencies  # ticket 61
+var rig_visuals: RigVisuals  # ticket 61: the dismasted look
 var props: BoatProps  # ticket 23: fenders and dock lines
 var docking: DockingSequence  # ticket 23; null = no docking (open water tests)
 var heading: float = 0.0  # interpolated visual heading, rad (compass); read by CameraRig
@@ -88,6 +92,15 @@ func _ready() -> void:
 	flag.name = "Flag"
 	flag.physics = physics
 	add_child(flag)
+	rig_visuals = RigVisuals.new()
+	rig_visuals.physics = physics
+	rig_visuals.mast = parts["mast"]
+	rig_visuals.rigging = parts["rigging"]
+	rig_visuals.hide_on_down.assign([_boom, _rig, flag])
+	add_child(rig_visuals)
+	emergencies = Emergencies.new()
+	emergencies.boat = self
+	add_child(emergencies)
 	var cockpit := CockpitDetail.new()
 	cockpit.name = "CockpitDetail"
 	add_child(cockpit)
@@ -145,6 +158,8 @@ func snap_visual() -> void:
 	_cur = _snapshot()
 	_prev = _cur
 	_place(1.0)
+	if rig_visuals != null:
+		rig_visuals.snap()
 
 
 ## Ticket 57 (a lesson's replay): puts the visual on a recorded pose; the physics is untouched

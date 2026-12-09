@@ -1030,3 +1030,35 @@ SYS_EXPL_TILLER,"Emergency tiller: fits the rudder stock directly if the wheel s
 SYS_EXPL_EXTINGUISHER_B,"Cabin extinguisher, class B: for burning fuel and oil. One use, recharged at a dock."
 SYS_EXPL_EXTINGUISHER_ABC,"Companionway extinguisher, class A/B/C: for wood and cloth, fuel and electrical fires. One use, recharged at a dock."
 SKILL_BOAT_CHECKS_STEP,"Shut down at the dock, then switch on the battery, nav lights, VHF and instruments, get a radio check and leave at night"
+MSG_EMERG_WATER,Bilge alarm: water rising
+MSG_LEAK_AT_HEAD,Water is coming in near the head
+MSG_LEAK_AT_GALLEY,Water under the galley sink
+MSG_LEAK_AT_ENGINE,Water in the engine compartment
+MSG_EMERG_STEERING,Steering failure: the wheel turns but the rudder doesn't!
+MSG_EMERG_FOULED,Engine labouring: line round the propeller! Stop the engine
+MSG_EMERG_ENGINE,Engine stopped and won't restart
+MSG_ENGINE_WONT_START,Engine won't start
+MSG_ENGINE_STALLED,Engine stalled: the propeller is fouled
+MSG_EMERG_SHROUD,Shroud parted! Tack now to take the load off it
+MSG_FIRE_ENGINE,Fire in the engine compartment!
+MSG_FIRE_ELECTRICAL,Electrical fire behind the panel!
+MSG_FIRE_OUT,Fire out
+MSG_FIRE_BACK,The fire is back: cut its source
+MSG_FIRE_WRONG_CLASS,That extinguisher can't put this fire out
+MSG_EMERG_SINKING,The boat is sinking!
+MSG_EMERG_DISMASTED,Dismasted! The mast has gone over the side
+MSG_EMERG_FIRE_LOST,The fire is out of control: abandon the cabin!
+MSG_EMERG_ENGINE_DAMAGED,Engine damaged: it ran with a fouled propeller
+MSG_EMERG_FAILED,The emergency got out of hand
+MSG_EMERG_RESOLVED,Emergency handled: %s
+MSG_AUTO_OFF_EMERGENCY,Auto-sail off: emergency
+EMERG_TAKING_ON_WATER,taking on water
+EMERG_STEERING_FAILURE,steering failure
+EMERG_FOULED_PROP,fouled propeller
+EMERG_ENGINE_FAILURE,engine failure
+EMERG_RIGGING_FAILURE,parted shroud
+EMERG_DRAGGING_ANCHOR,dragging anchor
+EMERG_FIRE,fire
+TRADE_BREAKDOWN_REPAIR,Breakdown repairs %s
+ECON_NOTHING_BROKEN,Nothing is broken
+SKILL_EMERGENCIES_STEP,Handle a breakdown at sea: take the right first actions

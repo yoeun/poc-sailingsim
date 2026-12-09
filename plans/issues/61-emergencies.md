@@ -123,5 +123,20 @@ Render stills `dismasted` (boat-up view, broken stump and no sails) and `engine_
 
 ## 10. Done when
 
-- [ ] Every test above passes; the quality stills pass.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#61 Emergencies and breakdowns".
+- [x] Every test above passes; the quality stills pass.
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#61 Emergencies and breakdowns".
+
+## Notes from the build (61)
+
+Where the ticket and the code base differ, the code follows the code base:
+
+- Paths: `BoatPhysics` is `sim/boat_physics.gd`, the config class is `sim/emergency_config.gd` (with the other configs), the Services tab is `ui/trade/services_tab.gd`. The Settings > Gameplay "Breakdowns: Off / Rare" row already existed (ticket 52), so `ui/menus/settings_gameplay.gd` was not needed.
+- Extra knobs in `EmergencyConfig` (`data/emergency_config.tres`): `water_resolved_l` (200), `fouled_astern_s` (1), `fouled_clear_m` (200), `fouled_gear_min_s` / `fouled_gear_max_s` (Cruise: the line wraps after 5–120 s in gear), `reanchor_scope` (7), `min_depth_m` (20), `min_land_m` (500), `labour_pitch` / `labour_gain`. `MotorConfig` gained `failed_crank_s` (2) and `fouled_stall_s` (1).
+- New hooks: `Events.emergency(kind, phase, reason)` (Logbook and LessonRunner forward it as the `emergency` event), `Anchor.holding_scale` (the dragging anchor's × 0.3, back to 1 when raised), `Motor.labouring` (the first wrap: the engine labours on in gear; the "any gear stalls in 1 s" rule applies to restarts), `Tow` trigger `dismasted` (the prompt pops up on dismasting), `Economy.repair_breakdowns()`, `World.emergencies` / `PlayerBoat.emergencies`, `PlayerBoat.rig_visuals`, `HullMesh.build` returns the mast and rigging.
+- `started` for taking on water and the dragging anchor fires when the symptom shows (the bilge alarm at 50 L; the anchor starting to drag, whose own alarm is the message), and for the fouled propeller when the line wraps; before that the emergency is armed (`is_active` true).
+- A dismasted boat in Cruise: `Tow.dismasted` is set and the tow offered; the repair brings the rig back (main down, the player hoists).
+- Breakdown repairs are offered at every dock (not only docks with the hull repair service), so a towed boat can always be fixed. The session timer is saved and restored with the RNG (the 30 min grace counts from the game's start, not each load).
+- The fire's crackle reuses `audio/sfx/rain_deck.ogg` at pitch 0.55 (cue `fire`, AudioDirector layer `fire` at the companionway): `tools/audio/synth.py` could not be run here (no venv). A dedicated `fire_crackle` loop can be synthesised later.
+- Quality: two scenarios, `dismasted` (chase, boat-up, zoom 0.6) and `engine_fire` (first person, 22 s after the fire starts), rubric "Boat and props"; both passed (judge 4 and 3). The smoke comes out of the companionway hatch at the aft end of the cabin top (`FireSmoke.HATCH`; ticket 60's `BoatSystems.COMPANIONWAY` sits in the cockpit, too close to the helm eye) and leans to leeward with the apparent wind. No baseline needed.
+
+For lesson content (64): start each scenario with `world.emergencies.start(kind, params)` (fire `{"variant": &"engine" | &"electrical"}`, water `{"seacock": ...}`, steering `{"angle_deg": ...}`); a dragging anchor is refused unless the anchor is SET. Learn failures (sinking, dismasted, fire out of control, engine damaged) are only the `emergency` event with phase `failed`: the C13 checker must fail the lesson on it. The C13 timing rules (class B and fuel off within 30 s, re-anchor within 5 min) are the checker's, from the `systems` and `emergency` events. Grounding needs no code here.

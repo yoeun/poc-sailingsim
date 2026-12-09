@@ -36,9 +36,13 @@ const FLOG_GAP_S := Vector2(0.2, 0.6)
 const WINCH_CLICK_S: float = 0.15
 const FURLER_GAP_S: float = 1.1
 const ACTIVE_HOLD_S: float = 0.25  # a sheet, the rode or the windlass counts as moving this long
-## Engine: pitch 0.8-1.4 over idle..max rpm, volume by throttle.
+## Engine: pitch 0.8-1.4 over idle..max rpm, volume by throttle. Ticket 61: a fouled propeller
+## labours (EmergencyConfig labour_pitch and labour_gain).
 const ENGINE_PITCH := Vector2(0.8, 1.4)
 const ENGINE_IDLE_GAIN: float = 0.55
+## Ticket 61: the fire's crackle from the companionway, louder as the smoke thickens.
+const FIRE_GAIN := Vector2(0.45, 1.0)
+const FIRE_PITCH: float = 0.55
 const GULL_RANGE_M: float = 80.0
 const GULL_GAP_S: float = 4.0
 const GULL_CHANCE: float = 0.5  # per check, once the gap has passed
@@ -70,6 +74,7 @@ const LAYERS: Dictionary = {
 	&"sail_luff_main": &"main",
 	&"sail_luff_jib": &"jib",
 	&"engine": &"stern",
+	&"fire": &"cabin",
 	&"rain_deck": &"2d",
 	&"rain_sea": &"2d",
 	&"chain_run": &"bow",
@@ -81,6 +86,7 @@ const POINTS: Dictionary = {
 	&"bow": Vector3(0.0, 0.6, -4.6),
 	&"mid": Vector3(0.0, 0.3, 0.0),
 	&"stern": Vector3(0.0, 0.6, 4.4),
+	&"cabin": Vector3(0.0, 1.45, 1.7),  # the companionway (BoatSystems.COMPANIONWAY)
 	&"main": Vector3(0.0, 5.0, 0.8),
 	&"jib": Vector3(0.0, 4.0, -2.8),
 }
@@ -186,6 +192,7 @@ func update_targets() -> void:
 		_water_targets(a)
 		_sail_targets(a)
 	_engine_target(a)
+	_fire_target(a)
 	if weather != null:
 		a[&"rain_deck"] = clampf(weather.rain, 0.0, 1.0)
 		a[&"rain_sea"] = clampf(weather.rain, 0.0, 1.0)
@@ -259,6 +266,23 @@ func _engine_target(a: Dictionary) -> void:
 	var span: float = maxf(motor.cfg.max_rpm - motor.cfg.idle_rpm, 1.0)
 	var r: float = clampf((motor.rpm() - motor.cfg.idle_rpm) / span, 0.0, 1.0)
 	_pitch[&"engine"] = lerpf(ENGINE_PITCH.x, ENGINE_PITCH.y, r)
+	if motor.prop_fouled:
+		var ec: EmergencyConfig = _emergency_cfg()
+		if ec != null:
+			_pitch[&"engine"] *= ec.labour_pitch
+			a[&"engine"] = float(a[&"engine"]) * ec.labour_gain
+
+
+func _emergency_cfg() -> EmergencyConfig:
+	var e: Emergencies = boat.emergencies if boat != null else null
+	return e.cfg if e != null else load(Emergencies.CONFIG_PATH) as EmergencyConfig
+
+
+func _fire_target(a: Dictionary) -> void:
+	_pitch[&"fire"] = FIRE_PITCH
+	var e: Emergencies = boat.emergencies if boat != null else null
+	if e != null and e.fire_burning():
+		a[&"fire"] = lerpf(FIRE_GAIN.x, FIRE_GAIN.y, e.fire_density())
 
 
 func _surf_target(a: Dictionary) -> void:

@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="EmergencyConfig" format=3]
+
+[ext_resource type="Script" path="res://sim/emergency_config.gd" id="1_ec"]
+
+[resource]
+script = ExtResource("1_ec")
+hose_leak_lps = 3.0
+bilge_alarm_l = 50.0
+water_resolved_l = 200.0
+fire_out_of_control_s = 60.0
+fire_reignite_s = 15.0
+fouled_damage_s = 10.0
+fouled_astern_s = 1.0
+fouled_clear_m = 200.0
+fouled_gear_min_s = 5.0
+fouled_gear_max_s = 120.0
+shroud_grace_s = 30.0
+shroud_heel_deg = 15.0
+shroud_back_s = 10.0
+drag_holding_factor = 0.3
+reanchor_scope = 7.0
+rare_mean_interval_s = 10800.0
+min_session_s = 1800.0
+min_depth_m = 20.0
+min_land_m = 500.0
+repair_costs = {
+&"engine_failure": 200,
+&"fouled_prop": 60,
+&"rigging_failure": 300,
+&"steering_failure": 150,
+&"taking_on_water": 40
+}
+labour_pitch = 0.8
+labour_gain = 1.4

@@ -152,7 +152,7 @@ func test_rows_cover_the_spec_table() -> void:
 	for id: StringName in [&"points_of_sail", &"heave_to", &"fix", &"emergencies"]:
 		assert_has(ids, id)
 	assert_true(d.row(&"boat_checks").available, "boat checks: ticket 60")
-	assert_false(d.row(&"emergencies").available, "emergencies: ticket 61")
+	assert_true(d.row(&"emergencies").available, "emergencies: ticket 61")
 
 
 func test_logbook_runs_a_checker_per_available_row() -> void:
@@ -578,6 +578,7 @@ func test_screen_lists_the_rows_and_the_count() -> void:
 	LearnProgress.tick_skill(&"heave_to")
 	LearnProgress.tick_skill(&"fix")
 	var rows: Array[Dictionary] = Logbook.rows_of(LogbookData.load_default())
+	rows[14]["available"] = false  # every row is available since ticket 61: a stand-in
 	var s: LogbookScreen = _screen(rows)
 	assert_eq(s.count_text(), "2 of 15 skills")
 	assert_not_null(s.row_button(&"emergencies"))
@@ -587,7 +588,9 @@ func test_screen_lists_the_rows_and_the_count() -> void:
 
 
 func test_practise_in_learn_opens_the_rows_lesson() -> void:
-	var s: LogbookScreen = _screen(Logbook.rows_of(LogbookData.load_default()))
+	var rows: Array[Dictionary] = Logbook.rows_of(LogbookData.load_default())
+	rows[14]["available"] = false  # every row is available since ticket 61: a stand-in
+	var s: LogbookScreen = _screen(rows)
 	var opened: Array[StringName] = []
 	var left: Array[int] = [0]
 	s.lesson_ready = func(_id: StringName) -> bool: return true

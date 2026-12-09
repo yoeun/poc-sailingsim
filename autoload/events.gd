@@ -40,3 +40,6 @@ signal boat_released(id: StringName)
 signal systems_changed(what: StringName, value: Variant)
 signal radio_check(channel: int, answered: bool)
 signal engine_start_refused(reason: StringName)
+## Ticket 61: an emergency started, was resolved or failed (phase &"started" / &"resolved" /
+## &"failed"; reason: the failure, &"" otherwise). Logbook and LessonRunner forward it.
+signal emergency(kind: StringName, phase: StringName, reason: StringName)

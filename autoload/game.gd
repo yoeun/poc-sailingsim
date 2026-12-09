@@ -9,6 +9,7 @@ const RNG_TRAFFIC: int = 505
 const RNG_WILDLIFE: int = 606
 const RNG_SQUALLS: int = 707
 const RNG_PLOT: int = 808  # ticket 38: hand-bearing compass errors
+const RNG_BREAKDOWNS: int = 909  # ticket 61: Cruise random breakdowns
 
 var seed_text: String = "1234"
 var seed: int = 1234

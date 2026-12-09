@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://learn/checkers/squall_reef_checker.gd" id="13_squall_reef"]
 [ext_resource type="Script" path="res://learn/checkers/fix_checker.gd" id="14_fix"]
 [ext_resource type="Script" path="res://learn/checkers/boat_checks_checker.gd" id="15_boat_checks"]
+[ext_resource type="Script" path="res://learn/checkers/emergency_checker.gd" id="16_emergencies"]
 
 [sub_resource type="Resource" id="Row_points_of_sail"]
 script = ExtResource("2_row")
@@ -146,8 +147,9 @@ script = ExtResource("2_row")
 id = &"emergencies"
 title_key = "LOGBOOK_EMERGENCIES"
 description_key = "LOGBOOK_EMERGENCIES_DESC"
+checker = ExtResource("16_emergencies")
 lesson_id = &"C13"
-available = false
+available = true
 
 [resource]
 script = ExtResource("1_data")

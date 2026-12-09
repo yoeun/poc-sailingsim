@@ -38,6 +38,7 @@ var physics: BoatPhysics
 var motor: Motor
 var hull: HullState
 var docking: DockingSequence
+var emergencies: Emergencies  # ticket 61: breakdown repairs (World sets it)
 
 var _last_t: float = -1.0
 var _last_day: int = 0
@@ -321,6 +322,15 @@ func repair_hull() -> String:
 		return tr("ECON_NO_DAMAGE")
 	charge(hull.repair_cost(), &"repair")
 	hull.repair()
+	return ""
+
+
+## Ticket 61: fixes every breakdown for the sum of their repair costs (through Events.charge).
+func repair_breakdowns() -> String:
+	if emergencies == null or emergencies.repair_cost() <= 0:
+		return tr("ECON_NOTHING_BROKEN")
+	Events.charge.emit(float(emergencies.repair_cost()), &"breakdown_repair")
+	emergencies.repair_all()
 	return ""
 
 

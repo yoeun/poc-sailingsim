@@ -283,6 +283,11 @@ func _connect_events() -> void:
 		Events.engine_start_refused,
 		func(r: StringName) -> void: _event(&"engine_refused", {"reason": r})
 	)
+	_listen(  # ticket 61
+		Events.emergency,
+		func(k: StringName, ph: StringName, r: StringName) -> void:
+			_event(&"emergency", {"kind": k, "phase": ph, "reason": r})
+	)
 	var p: BoatPhysics = _physics()
 	if p != null:
 		_listen(p.boom_crossed, _on_boom_crossed)

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"engine_fire"
+course = &"script"
+script_path = "res://tests/quality/scripts/engine_fire.gd"
+requires_ticket = 61
+tickets = Array[int]([61])
+weather = &"sunny"
+time_of_day_h = 15.0
+wind_kn = 12.0
+wind_from_deg = 75.0
+duration_s = 30.0
+rubric = Array[String](["Boat and props"])
+stills = Array[Dictionary]([{"name": "engine_fire", "camera": &"first_person", "at": "fire", "offset": 22.0, "settle_s": 6.0}])
+judge_notes = "Ticket 61, an engine fire seen from the helm (first person, looking forward over the cockpit and the cabin top toward the bow), a beam reach in afternoon sun. About 22 s after the fire started, grey smoke pours up out of the companionway (the hatch at the aft end of the cabin top, a few metres ahead of the helmsman) in a rising, spreading column of soft grey puffs, darker near its source and lighter as it spreads, leaning away to leeward (left) in the wind; it partly hides the cabin top and the mainsail behind it. There are no flames. The sails, mast and deck are otherwise normal. The HUD may show the 'Fire in the engine compartment!' alarm. Score Boat and props on whether the smoke clearly reads as smoke coming out of the companionway (not a white cloud floating in the air, not a solid grey blob), and on whether it looks attached to the boat."

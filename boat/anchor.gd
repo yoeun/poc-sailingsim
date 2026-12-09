@@ -26,6 +26,8 @@ var rode_out: float = 0.0
 var rode_target: float = 0.0
 var input_enabled: bool = true  # false while an automated sequence owns the boat
 var hint: String = ""  # message key for the anchor panel hint line, "" = none
+## Ticket 61 (dragging anchor): the holding force × this; back to 1 when the anchor is raised.
+var holding_scale: float = 1.0
 
 var _depth: float = 0.0  # cached depth at the anchor
 var _drop_t: float = 0.0  # s since the drop
@@ -130,7 +132,7 @@ func holding_force() -> float:
 		(scope() - 1.0) / maxf(cfg.target_scope - 1.0, 1e-3), 0.15, 1.0
 	)
 	var bottom_factor: float = Seabed.holding_factor(Seabed.bottom(anchor_pos))
-	return cfg.base_holding_n * bottom_factor * scope_factor
+	return cfg.base_holding_n * bottom_factor * scope_factor * holding_scale
 
 
 ## Rode tension, N (mean over the last physics step).

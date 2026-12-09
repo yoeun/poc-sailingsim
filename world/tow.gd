@@ -24,7 +24,9 @@ const FAST_PCT: float = 70.0
 const FADE_S: float = 0.5
 const MENU_ORDER: int = 40
 ## Auto-offer triggers (each pops the prompt once per episode).
-const TRIGGERS: Array[StringName] = [&"aground", &"damage", &"bilge_full", &"no_fuel_calm"]
+const TRIGGERS: Array[StringName] = [
+	&"aground", &"damage", &"bilge_full", &"no_fuel_calm", &"dismasted"
+]
 
 var boat: PlayerBoat
 var grounding: Grounding
@@ -35,7 +37,7 @@ var prompt: TowPrompt
 var fade: ColorRect  # World's fade rect; null = tow at once (tests)
 var docks: Array[DockData] = []  # empty: Seabed.region's docks
 var docking: DockingSequence  # ticket 23: owns the docked state; null = Events only (tests)
-var dismasted: bool = false  # ticket 60's rigging failure sets it
+var dismasted: bool = false  # ticket 61's rigging failure sets it (Emergencies)
 var docked_id: StringName = &""  # the dock the boat is held at, &"" = not docked
 var towing: bool = false
 
@@ -329,6 +331,8 @@ func _trigger_on(t: StringName) -> bool:
 			return hull != null and hull.is_full()
 		&"no_fuel_calm":
 			return _no_fuel_calm()
+		&"dismasted":  # ticket 61's rigging failure
+			return dismasted
 	return false
 
 

@@ -334,6 +334,7 @@ func test_registry_order() -> void:
 		&"grounding",
 		&"hull",
 		&"systems",
+		&"emergencies",
 		&"docking",
 		&"track",
 		&"plot",

@@ -44,7 +44,8 @@ static var _material: StandardMaterial3D
 static var _hull_material: StandardMaterial3D
 
 
-## Builds the boat under `root`; returns {"boom": Node3D pivot, "rudder": Node3D pivot}.
+## Builds the boat under `root`; returns {"boom": Node3D pivot, "rudder": Node3D pivot, "mast":
+## MeshInstance3D, "rigging": MeshInstance3D} (ticket 61's RigVisuals drops the mast).
 static func build(root: Node3D) -> Dictionary:
 	root.add_child(_hull())
 	var cabin := BoxMesh.new()
@@ -74,7 +75,11 @@ static func build(root: Node3D) -> Dictionary:
 	mast.height = MAST_TOP_Y - DECK_Y
 	mast.radial_segments = 6
 	mast.rings = 1
-	root.add_child(_instance(mast, SPAR, Vector3(0.0, DECK_Y + mast.height * 0.5, MAST_Z)))
+	var mast_mi: MeshInstance3D = _instance(
+		mast, SPAR, Vector3(0.0, DECK_Y + mast.height * 0.5, MAST_Z)
+	)
+	mast_mi.name = "Mast"
+	root.add_child(mast_mi)
 	var boom := Node3D.new()
 	boom.name = "Boom"
 	boom.position = Vector3(0.0, DECK_Y + BOOM_ABOVE_DECK, MAST_Z)
@@ -82,8 +87,9 @@ static func build(root: Node3D) -> Dictionary:
 	var boom_mesh := BoxMesh.new()
 	boom_mesh.size = Vector3(0.1, 0.14, BOOM_LENGTH + 0.15)
 	boom.add_child(_instance(boom_mesh, SPAR, Vector3(0.0, 0.0, BOOM_LENGTH * 0.5)))
-	root.add_child(_rigging())
-	return {"boom": boom, "rudder": rudder}
+	var rigging: MeshInstance3D = _rigging()
+	root.add_child(rigging)
+	return {"boom": boom, "rudder": rudder, "mast": mast_mi, "rigging": rigging}
 
 
 static func _hull() -> MeshInstance3D:

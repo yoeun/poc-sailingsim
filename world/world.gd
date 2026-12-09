@@ -27,6 +27,8 @@ extends Node3D
 ## Ticket 58: Learn's manual docking (ManualDocking, ticked after DockingSequence; Learn only).
 ## Ticket 60: the boat's systems (boat_systems, the PlayerBoat's BoatSystems, saved after the
 ## hull) and their Systems overlay over the HUD (Cruise and Learn).
+## Ticket 61: emergencies and breakdowns (emergencies, the PlayerBoat's Emergencies, ticked after
+## the docking and before the hull; saved after the systems).
 
 const KN: float = 0.514444
 const START_WIND_FROM_DEG: float = 75.0  # open water (no region): trade wind from 075°
@@ -92,6 +94,7 @@ var audio: AudioDirector  # ticket 26: continuous layers, mix rules, one-shots o
 var marine_life: MarineLife  # ticket 29: fish schools, dolphins, turtles, mantas, sharks, whales
 var hull_state: HullState  # ticket 56: leak, bilge water, pumps
 var boat_systems: BoatSystems  # ticket 60: the boat's BoatSystems (the command wheel calls it)
+var emergencies: Emergencies  # ticket 61: the boat's Emergencies (lesson C13 starts them)
 var systems_overlay: SystemsOverlay  # ticket 60: null in the attract scene
 var tow: Tow  # ticket 56: tow offers, the tow, the hurricane rescue
 var heavy_weather: HeavyWeather  # ticket 41: heel warnings, squall reef, shelter run
@@ -322,6 +325,7 @@ func _build_systems() -> void:
 	_add_audio()
 	if not attract:
 		_add_passage()
+	_add_emergencies()
 	_add_mob()
 	_add_traffic()
 	_add_logbook()
@@ -486,6 +490,7 @@ func _inner_step(dt: float) -> void:
 		autosave.tick(dt)
 	if hints != null:
 		hints.tick(dt)
+	emergencies.tick(dt)
 	hull_state.tick(dt, docking.state == DockingSequence.State.DOCKED)
 	tow.tick(dt)
 	heavy_weather.tick(dt)
@@ -777,6 +782,7 @@ func _register_saves() -> void:
 	SaveGame.register(&"grounding", grounding, true)
 	SaveGame.register(&"hull", hull_state, true)
 	SaveGame.register(&"systems", boat_systems)
+	SaveGame.register(&"emergencies", emergencies)
 	SaveGame.register(&"docking", docking)
 	SaveGame.register(&"track", track)
 	SaveGame.register(&"plot", plot)
@@ -884,6 +890,18 @@ func _add_tow() -> void:
 	heavy_weather.tow = tow
 	heavy_weather.weather = weather
 	add_child(heavy_weather)
+
+
+## Ticket 61: the boat's emergencies, wired to the hull, the tow, the docking and passage mode;
+## the Services tab repairs its breakdowns through the economy.
+func _add_emergencies() -> void:
+	emergencies = _boat.emergencies
+	emergencies.hull = hull_state
+	emergencies.tow = tow
+	emergencies.docking = docking
+	emergencies.manual_docking = manual_docking
+	emergencies.passage = passage
+	economy.emergencies = emergencies
 
 
 ## Ticket 35: the crew-overboard practice, its HUD pill and its chart symbols.

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CueTable" load_steps=88 format=3]
+[gd_resource type="Resource" script_class="CueTable" load_steps=89 format=3]
 
 [ext_resource type="Script" path="res://audio/cue_def.gd" id="1_cue"]
 [ext_resource type="Script" path="res://audio/cue_table.gd" id="1_table"]
@@ -140,6 +140,15 @@ bus = &"Boat"
 volume_db = -1.0
 positional = true
 unit_size = 8.0
+
+[sub_resource type="Resource" id="Cue_fire"]
+script = ExtResource("1_cue")
+name = &"fire"
+streams = Array[AudioStream]([ExtResource("24_rain_deck")])
+bus = &"Boat"
+volume_db = -2.0
+positional = true
+unit_size = 6.0
 
 [sub_resource type="Resource" id="Cue_rain_deck"]
 script = ExtResource("1_cue")
@@ -417,4 +426,4 @@ volume_db = -16.0
 
 [resource]
 script = ExtResource("1_table")
-cues = Array[ExtResource("1_cue")]([SubResource("Cue_wind_light"), SubResource("Cue_wind_strong"), SubResource("Cue_rigging_whistle"), SubResource("Cue_bow_wave"), SubResource("Cue_hull_rush"), SubResource("Cue_water_slap"), SubResource("Cue_wake_fizz"), SubResource("Cue_surf"), SubResource("Cue_sail_luff_main"), SubResource("Cue_sail_luff_jib"), SubResource("Cue_engine"), SubResource("Cue_rain_deck"), SubResource("Cue_rain_sea"), SubResource("Cue_chain_run"), SubResource("Cue_windlass"), SubResource("Cue_music_calm"), SubResource("Cue_music_tense"), SubResource("Cue_boom_bang"), SubResource("Cue_winch_click"), SubResource("Cue_furler_run"), SubResource("Cue_engine_start"), SubResource("Cue_engine_stop"), SubResource("Cue_anchor_splash"), SubResource("Cue_thunder"), SubResource("Cue_hull_bump_soft"), SubResource("Cue_hull_bump_hard"), SubResource("Cue_ground_scrape"), SubResource("Cue_ground_crunch"), SubResource("Cue_ui_click"), SubResource("Cue_ui_back"), SubResource("Cue_coin"), SubResource("Cue_alarm_shallow"), SubResource("Cue_alarm_drag"), SubResource("Cue_alarm_grounding"), SubResource("Cue_squall_bell"), SubResource("Cue_sail_flog"), SubResource("Cue_gull"), SubResource("Cue_whale_blow"), SubResource("Cue_marine_splash"), SubResource("Cue_crew_call"), SubResource("Cue_vhf_squelch")])
+cues = Array[ExtResource("1_cue")]([SubResource("Cue_wind_light"), SubResource("Cue_wind_strong"), SubResource("Cue_rigging_whistle"), SubResource("Cue_bow_wave"), SubResource("Cue_hull_rush"), SubResource("Cue_water_slap"), SubResource("Cue_wake_fizz"), SubResource("Cue_surf"), SubResource("Cue_sail_luff_main"), SubResource("Cue_sail_luff_jib"), SubResource("Cue_engine"), SubResource("Cue_fire"), SubResource("Cue_rain_deck"), SubResource("Cue_rain_sea"), SubResource("Cue_chain_run"), SubResource("Cue_windlass"), SubResource("Cue_music_calm"), SubResource("Cue_music_tense"), SubResource("Cue_boom_bang"), SubResource("Cue_winch_click"), SubResource("Cue_furler_run"), SubResource("Cue_engine_start"), SubResource("Cue_engine_stop"), SubResource("Cue_anchor_splash"), SubResource("Cue_thunder"), SubResource("Cue_hull_bump_soft"), SubResource("Cue_hull_bump_hard"), SubResource("Cue_ground_scrape"), SubResource("Cue_ground_crunch"), SubResource("Cue_ui_click"), SubResource("Cue_ui_back"), SubResource("Cue_coin"), SubResource("Cue_alarm_shallow"), SubResource("Cue_alarm_drag"), SubResource("Cue_alarm_grounding"), SubResource("Cue_squall_bell"), SubResource("Cue_sail_flog"), SubResource("Cue_gull"), SubResource("Cue_whale_blow"), SubResource("Cue_marine_splash"), SubResource("Cue_crew_call"), SubResource("Cue_vhf_squelch")])

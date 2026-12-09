@@ -19,3 +19,7 @@ extends Resource
 @export var burn_full_lph: float = 3.0
 @export var idle_rpm: float = 800.0
 @export var max_rpm: float = 3000.0
+## Ticket 61: a failed engine cranks this long on every start attempt, then gives up.
+@export var failed_crank_s: float = 2.0
+## Ticket 61: with a fouled propeller any gear stalls the engine after this long.
+@export var fouled_stall_s: float = 1.0

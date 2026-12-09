@@ -28,6 +28,8 @@ const REPAIR_PER_PCT := 3.0  # dollars per percent of damage
 var water_l: float = 0.0
 var electric_pump_on: bool = true  # the battery switch (ticket 60 drives it); true until 60 exists
 var manual_pumping: bool = false  # set while the player holds the manual pump (ticket 60)
+## Ticket 61: a failed hose behind an open seacock (Emergencies sets it each step), L/s.
+var extra_leak_lps: float = 0.0
 
 var _physics: BoatPhysics
 var _prev_damage: float = 0.0
@@ -42,7 +44,8 @@ func _init(physics: BoatPhysics) -> void:
 
 func leak_rate_lps() -> float:
 	var d: float = _physics.hull_damage
-	return (d - LEAK_START_PCT) * LEAK_LPS_PER_PCT if d > LEAK_START_PCT else 0.0
+	var hull: float = (d - LEAK_START_PCT) * LEAK_LPS_PER_PCT if d > LEAK_START_PCT else 0.0
+	return hull + maxf(extra_leak_lps, 0.0)
 
 
 func pump_rate_lps() -> float:

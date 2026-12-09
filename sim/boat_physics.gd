@@ -81,6 +81,8 @@ var rudder_authority: float = 1.0
 ## turns on screen). BoatSystems saves both; the rigged emergency tiller clears the jam.
 var rudder_jammed: bool = false
 var rudder_jam_angle: float = 0.0
+## Ticket 61: the mast is gone (rigging failure): no sail area at all.
+var dismasted: bool = false
 ## Ground contact (ticket 19). Each func(h: float) -> Vector2(F_max N, N_max N·m), called once
 ## per sub-step before integration: Coulomb friction against the ground that can only slow the
 ## boat, never push it.
@@ -341,6 +343,9 @@ func _sails(h: float, beta: float, va: float) -> void:
 		cfg.main_area_m2 * cfg.reef_area_factor[reef_i] * clampf(main_hoist, 0.0, 1.0)
 	)
 	var jib_area: float = cfg.jib_area_m2 * clampf(jib_furl, 0.0, 1.0)
+	if dismasted:
+		main_area = 0.0
+		jib_area = 0.0
 	var blanket_start: float = deg_to_rad(cfg.blanket_start_deg)
 	if b > blanket_start and not jib_poled:
 		var t: float = (b - blanket_start) / (PI - blanket_start)
@@ -526,6 +531,7 @@ func to_dict() -> Dictionary:
 		"main_lift_enabled": main_lift_enabled,
 		"jib_side_mode": jib_side_mode,
 		"jib_poled": jib_poled,
+		"dismasted": dismasted,
 	}
 	for key: String in _SAVE_FLOATS:
 		d[key] = get(key)
@@ -538,6 +544,7 @@ func from_dict(d: Dictionary) -> void:
 	main_lift_enabled = bool(d.get("main_lift_enabled", main_lift_enabled))
 	jib_side_mode = int(d.get("jib_side_mode", jib_side_mode))
 	jib_poled = bool(d.get("jib_poled", jib_poled))
+	dismasted = bool(d.get("dismasted", dismasted))
 	for key: String in _SAVE_FLOATS:
 		if d.has(key):
 			set(key, float(d[key]))

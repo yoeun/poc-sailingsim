@@ -5,6 +5,8 @@ extends Node
 ## Child of PlayerBoat, ticked before physics.step. Numbers come from MotorConfig.
 ## Ticket 60: a start needs the battery on and the fuel shut-off open (BoatSystems, `systems`);
 ## the raw-water and fuel stops call stop_now().
+## Ticket 61: a fouled propeller (`prop_fouled`: no thrust, any gear stalls a restarted engine)
+## and a failed engine (`failed`: every start cranks, then gives up). Emergencies sets them.
 
 signal state_changed(state: State)
 signal throttle_changed(step_index: int, throttle: float)
@@ -23,6 +25,12 @@ var fuel_l: float = 80.0
 var engine_hours: float = 0.0  # sim seconds / 3600
 var input_enabled: bool = true  # false while an automated sequence owns the boat
 var systems: BoatSystems  # ticket 60 (PlayerBoat sets it); null = no interlocks
+var prop_fouled: bool = false  # ticket 61: a line round the propeller: no thrust
+var failed: bool = false  # ticket 61: the engine won't start
+## Ticket 61: the line has just wrapped and the engine labours on in gear (the stall rule waits
+## until the engine has stopped once); the sound reads it.
+var labouring: bool = false
+var stall_s: float = 0.0  # ticket 61: seconds in gear with the propeller fouled
 
 var _state_t: float = 0.0
 var _thrust: Callable
@@ -124,7 +132,10 @@ func tick(dt: float) -> void:
 	_state_t += dt
 	match state:
 		State.STARTING:
-			if _state_t >= cfg.start_time_s - 1e-6:
+			if failed and _state_t >= cfg.failed_crank_s - 1e-6:
+				_set_state(State.OFF)
+				_msg("MSG_ENGINE_WONT_START", &"warning")
+			elif not failed and _state_t >= cfg.start_time_s - 1e-6:
 				_set_state(State.RUNNING)
 				_msg("MSG_ENGINE_ON", &"info")
 		State.STOPPING:
@@ -137,6 +148,19 @@ func tick(dt: float) -> void:
 			if fuel_l <= 0.0:
 				_msg("MSG_OUT_OF_FUEL", &"alarm")
 				_set_state(State.STOPPING)
+			else:
+				_stall_tick(dt)
+
+
+## Ticket 61: a fouled propeller stalls a (re)started engine in any gear.
+func _stall_tick(dt: float) -> void:
+	if not prop_fouled or labouring or absf(lever()) < 1e-6:
+		stall_s = 0.0
+		return
+	stall_s += dt
+	if stall_s >= cfg.fouled_stall_s - 1e-6:
+		stall_s = 0.0
+		stop_now("MSG_ENGINE_STALLED")
 
 
 ## Ticket 60: the engine stops at once (overheated, fuel starved), with message key.
@@ -150,12 +174,15 @@ func stop_now(key: String) -> void:
 func _set_state(s: State) -> void:
 	state = s
 	_state_t = 0.0
+	if s != State.RUNNING:
+		labouring = false
+		stall_s = 0.0
 	state_changed.emit(state)
 
 
 ## BoatPhysics external force: thrust along the boat axis at the prop, and prop walk astern.
 func _thrust_force(bp: BoatPhysics, water_boat: Vector2) -> Vector4:
-	var t: float = effective_throttle()
+	var t: float = 0.0 if prop_fouled else effective_throttle()
 	var u_w: float = bp.u - water_boat.x
 	bp.rudder_inflow_extra = prop_wash(t, u_w)
 	if t > 0.0:
@@ -221,6 +248,7 @@ func from_dict(d: Dictionary) -> void:
 	state = int(d.get("state", State.OFF)) as State
 	if state != State.RUNNING:
 		state = State.OFF
+		labouring = false
 	_state_t = 0.0
 	step_index = clampi(int(d.get("step_index", step_index)), 0, cfg.steps.size() - 1)
 	throttle = float(d.get("throttle", throttle))

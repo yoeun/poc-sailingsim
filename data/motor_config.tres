@@ -19,3 +19,5 @@ tank_l = 80.0
 burn_full_lph = 3.0
 idle_rpm = 800.0
 max_rpm = 3000.0
+failed_crank_s = 2.0
+fouled_stall_s = 1.0

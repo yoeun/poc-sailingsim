@@ -186,6 +186,10 @@ func tick(dt: float) -> void:
 		return
 	_read_player(dt)
 	_tick_helm(dt)
+	if physics.dismasted:  # ticket 61: no mast, no sails; the sail controls do nothing
+		_dismasted()
+		_tick_events(dt)
+		return
 	_tick_sheets(dt)
 	_tick_furl(dt)
 	_tick_main(dt)
@@ -311,6 +315,23 @@ func _push_main() -> void:
 		return
 	physics.main_hoist = main_hoist
 	physics.main_lift_enabled = main_state != MainState.REEFING
+
+
+## Ticket 61: the rig is gone: main down (no reef change), jib rolled away, nothing moves.
+func _dismasted() -> void:
+	_main_rate = 0.0
+	_jib_rate = 0.0
+	_furl_pressed = false
+	_furl_target = 0.0
+	physics.jib_furl = 0.0
+	reef_queue = 0
+	_sheet_eased = false
+	_sheet_return_rate = 0.0
+	main_hoist = 0.0
+	if main_state != MainState.DOWN:
+		_set_state(MainState.DOWN)
+	_push_main()
+	physics.main_lift_enabled = false
 
 
 ## Fraction (0..1) of the running reef change; 0 when none.
