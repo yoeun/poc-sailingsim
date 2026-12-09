@@ -121,7 +121,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 39 | [Tides and tidal currents](39-tides.md) | M8 ASA 103 skills | 02, 54 | done |
 | 40 | [Weather forecasts](40-forecasts.md) | M8 ASA 103 skills | 13, 23 | done |
 | 41 | [Heavy weather and hurricane rules](41-heavy-weather.md) | M8 ASA 103 skills | 05, 13, 56 | done |
-| 42 | [Cruise skills logbook rules](42-skills-logbook.md) | M8 ASA 103 skills | 34–41, 57 | todo |
+| 42 | [Cruise skills logbook rules](42-skills-logbook.md) | M8 ASA 103 skills | 34–41, 57 | doing |
 | 43 | [Region data format for more regions](43-region-format.md) | M9 Other locations | 14, 54 | done |
 | 44 | [Second region: cold-water archipelago](44-second-region.md) | M9 Other locations | 43, 39 | done |
 | 45 | [Ocean upgrade evaluation](45-ocean-upgrade.md) | M10 Ocean upgrade | 02, 32, 54, 68 | blocked |
