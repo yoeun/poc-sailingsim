@@ -49,5 +49,33 @@ None new. Look knobs as exports or in the region / water config.
 
 ## 10. Done when
 
-- [ ] Water ≥ 4 in region_tour and harbor_visit; image checks pass.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#82 Art pass: lagoon sea floor".
+- [x] Water ≥ 4 in region_tour and harbor_visit; image checks pass.
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#82 Art pass: lagoon sea floor".
+
+## Result (2026-12-09)
+
+- **How:** the mesh is unchanged (same vertices, so the build is not slower); `SeabedMesh` hands
+  the floor shader the region's depth and bottom maps as textures (one material per region and
+  one per seabed patch, images made on the worker thread from local copies). The vertex shader
+  takes smooth normals from the depth map; the fragment shader blends the four nearest bottom
+  pixels along noise-warped, softened edges, so no 10 m triangle, 1 m cell or 5 m pixel shows.
+  Visual-only detail on top: seagrass meadows on sand (1.2-8 m deep, 16 m patches), coral heads
+  with rubble between them (region maps) or solid mottled coral (dive patch maps, turning into
+  heads over the last 25 m to its edge: no seam), mottled rock with an algae film, kelp, mud.
+  `bottom.png` and the gameplay types are unchanged (grounding and anchoring tests pass).
+- **Build time:** unchanged mesh work; `test_seabed_real` builds in 1454 ms (region) and 1637 ms
+  (with the dive patch) in the full check, under the 2 s limit (not relaxed).
+- **Knobs:** shader uniforms; `RegionData.seabed_look` overrides them by name. The cold-water
+  region sets greyer sand, sparse dark eelgrass and little algae on rock (no tropical look).
+- **Gate** (`tools/quality.sh region_tour harbor_visit`, plus dive_patch and islands_tour):
+  Water 4 in region_tour and harbor_visit (baseline run: 4 and 4), dive_patch Water 3 -> 4,
+  islands_tour Islands 3, Marks 3, Overall 3 (baseline 3, 2, 3); every image check passes. The
+  run still reports `FAIL` for the Wildlife 4 -> 3 regression in region_tour and harbor_visit:
+  the same score as the baseline run before any change (judge noise, no sea floor in that line).
+  No baseline was accepted; Yoeun may `--accept` the new runs.
+- **northwest_tour** (cold water, checked for the look): images pass; the judge gave Water 3
+  (baseline run 4) for port_harlow's "faint repeating facet pattern", a 58 m deep frame whose
+  pixels are unchanged by this ticket (132 of 1,024,000 differ): judge noise, not the floor.
+- **Left for later:** the islands_tour judge now calls the atoll's coral "blotchy multicoloured"
+  (the coral colours are `coral_a`..`coral_d` in the shader); 72's caustics read as a faint
+  "tiled" net to the dive_patch judge (kept as the ticket asks).

@@ -3,9 +3,12 @@ extends Node3D
 ## The visible sea floor (ticket 54), built from Seabed's depth and bottom images at load so it
 ## matches Seabed exactly: 500 m chunks, each a grid at 10 m with LOD grids at 20 m and 40 m
 ## (switched at 400 m and 1,200 m from the camera). Chunks deeper than 30 m everywhere are
-## skipped (never seen through the water). Flat shaded, coloured by bottom type, no shadows.
+## skipped (never seen through the water). Coloured by bottom type, no shadows.
 ## Later diving and fishing build on this mesh and on Seabed. Ticket 43: each seabed patch is
 ## its own grid at PATCH_SPACING_M (with a skirt); the region grids leave out the cells inside it.
+## Ticket 82: the shader gets the region's (and each patch's) depth and bottom maps as textures,
+## for smooth normals and per-pixel bottom blending (no 10 m grid shows); the vertex colours stay
+## as the fallback without maps. RegionData.seabed_look overrides the shader's look knobs.
 
 signal built
 
@@ -33,6 +36,9 @@ var patch_count: int = 0  # seabed patches drawn (ticket 43)
 var _task: int = -1
 var _arrays: Array = []  # per chunk: [centre: Vector3, lod arrays: Array[Array]]
 var _patches: Array[Rect2] = []
+var _maps: Array[Dictionary] = []  # [0]: the region's map, then one per patch (_map_images)
+var _look: Dictionary = {}  # RegionData.seabed_look of the region built
+var _datum: float = 0.0
 var _t0: int = 0
 
 
@@ -97,10 +103,37 @@ static func bottom_color(code: int) -> Color:
 
 func _compute() -> void:
 	_arrays = []
+	_maps = []
 	if not Seabed.has_region():
 		return
 	var r: Rect2 = Seabed.rect()
 	_patches = Seabed.patch_rects()
+	# Local copies (another World may clear the Seabed while this thread runs).
+	var region: RegionData = Seabed.region
+	_look = region.seabed_look if region != null else {}
+	_datum = Seabed.datum_m()
+	var gs: Vector2i = Seabed.grid_size()
+	_maps = [
+		_map_images(
+			r.position,
+			Seabed.grid_px_m(),
+			gs,
+			SPACING_M[0],
+			Seabed.depth_lat_grid(),
+			Seabed.bottom_grid()
+		)
+	]
+	for pm: Dictionary in Seabed.patch_maps():
+		_maps.append(
+			_map_images(
+				(pm["rect"] as Rect2).position,
+				pm["px"],
+				Vector2i(pm["w"], pm["h"]),
+				PATCH_SPACING_M,
+				pm["depth"],
+				pm["bottom"]
+			)
+		)
 	var nx: int = ceili(r.size.x / CHUNK_M)
 	var ny: int = ceili(r.size.y / CHUNK_M)
 	var n0: int = roundi(CHUNK_M / SPACING_M[0]) + 1
@@ -125,6 +158,53 @@ func _compute() -> void:
 			_arrays.append([centre, lods])
 	for k: int in _patches.size():
 		_arrays.append(_patch_entry(_patches[k], 100000 + k))
+
+
+## A map for the shader: depth below LAT (FORMAT_RF) and bottom codes (FORMAT_L8) as images,
+## {} when the arrays do not match the size (cleared while this thread ran).
+static func _map_images(
+	o: Vector2,
+	px: float,
+	size: Vector2i,
+	normal_step: float,
+	depth: PackedFloat32Array,
+	bottom: PackedByteArray
+) -> Dictionary:
+	var n: int = size.x * size.y
+	if n <= 0 or depth.size() < n or bottom.size() < n:
+		return {}
+	return {
+		"origin": o,
+		"px": px,
+		"normal_step": normal_step,
+		"depth":
+		Image.create_from_data(
+			size.x, size.y, false, Image.FORMAT_RF, depth.slice(0, n).to_byte_array()
+		),
+		"bottom":
+		Image.create_from_data(size.x, size.y, false, Image.FORMAT_L8, bottom.slice(0, n)),
+	}
+
+
+## The floor material for one map ({} : vertex colours and flat normals, as ticket 54).
+func _material(m: Dictionary, fine: bool) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = SHADER
+	for key: Variant in _look:
+		mat.set_shader_parameter(StringName(str(key)), _look[key])
+	if m.is_empty():
+		return mat
+	mat.set_shader_parameter(&"has_map", true)
+	mat.set_shader_parameter(&"map_depth", ImageTexture.create_from_image(m["depth"]))
+	mat.set_shader_parameter(&"map_bottom", ImageTexture.create_from_image(m["bottom"]))
+	mat.set_shader_parameter(&"map_origin", m["origin"])
+	mat.set_shader_parameter(&"map_px", m["px"])
+	mat.set_shader_parameter(&"normal_step_m", m["normal_step"])
+	mat.set_shader_parameter(&"datum_m", _datum)
+	mat.set_shader_parameter(&"land_y", LAND_Y)
+	if fine:  # a dive site's map draws its coral heads itself
+		mat.set_shader_parameter(&"coral_head_mix", 0.0)
+	return mat
 
 
 ## One patch at PATCH_SPACING_M (a single LOD, drawn at every distance).
@@ -305,8 +385,7 @@ func _finish() -> void:
 	for c: Node in get_children():
 		remove_child(c)
 		c.queue_free()
-	var mat := ShaderMaterial.new()
-	mat.shader = SHADER
+	var mat: ShaderMaterial = _material(_maps[0] if not _maps.is_empty() else {}, false)
 	chunk_count = 0
 	patch_count = 0
 	for entry: Array in _arrays:
@@ -320,6 +399,9 @@ func _finish() -> void:
 			mi.name = ("Patch%d" % patch_count) if patch else ("Chunk%d_LOD%d" % [chunk_count, k])
 			mi.mesh = mesh
 			mi.material_override = mat
+			if patch:
+				var m: int = patch_count + 1  # _maps[0] is the region's
+				mi.material_override = _material(_maps[m] if m < _maps.size() else {}, true)
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			mi.position = centre
 			if not patch:
@@ -331,5 +413,6 @@ func _finish() -> void:
 		else:
 			chunk_count += 1
 	_arrays = []
+	_maps = []
 	build_ms = Time.get_ticks_msec() - _t0
 	built.emit()

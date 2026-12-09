@@ -252,6 +252,54 @@ func test_seabed_mesh_builds_the_patch_at_1_m() -> void:
 	assert_eq(holed, 1)
 
 
+## Ticket 82: the patch's floor shader reads the patch's own maps and draws its coral as solid
+## heads (the map holds them); the region's chunks draw heads with rubble between.
+func test_seabed_patch_material_reads_the_patch_maps() -> void:
+	var mesh := SeabedMesh.new()
+	add_child_autofree(mesh)
+	mesh.build_now()
+	var patch_mi: MeshInstance3D = mesh.get_node_or_null(^"Patch0") as MeshInstance3D
+	var chunk_mi: MeshInstance3D = mesh.get_node_or_null(^"Chunk0_LOD0") as MeshInstance3D
+	assert_not_null(patch_mi)
+	assert_not_null(chunk_mi)
+	if patch_mi == null or chunk_mi == null:
+		return
+	var mat: ShaderMaterial = patch_mi.material_override as ShaderMaterial
+	var sp: SeabedPatch = _patch()
+	assert_true(bool(mat.get_shader_parameter(&"has_map")))
+	assert_eq(mat.get_shader_parameter(&"map_origin"), sp.rect.position)
+	assert_almost_eq(float(mat.get_shader_parameter(&"map_px")), sp.px_m, 1e-6)
+	assert_eq(float(mat.get_shader_parameter(&"coral_head_mix")), 0.0)
+	var bottom_img: Image = (mat.get_shader_parameter(&"map_bottom") as Texture2D).get_image()
+	var coral: int = 0
+	for y: int in bottom_img.get_height():
+		for x: int in bottom_img.get_width():
+			var p: Vector2 = sp.rect.position + (Vector2(x, y) + Vector2(0.5, 0.5)) * sp.px_m
+			var code: int = roundi(bottom_img.get_pixel(x, y).r * 255.0)
+			if code != Seabed.bottom_code(p):
+				assert_eq(code, Seabed.bottom_code(p), "patch bottom pixel %d, %d" % [x, y])
+				return
+			if code == Seabed.CODE_CORAL:
+				coral += 1
+	assert_gt(coral, 10)
+	var chunk_mat: ShaderMaterial = chunk_mi.material_override as ShaderMaterial
+	assert_ne(chunk_mat, mat)
+	assert_almost_eq(float(chunk_mat.get_shader_parameter(&"map_px")), _r.px_m, 1e-6)
+
+
+## Ticket 82: every seabed_look key names a sea floor shader knob.
+func test_seabed_look_keys_are_shader_uniforms() -> void:
+	var names: Array[String] = []
+	for u: Dictionary in SeabedMesh.SHADER.get_shader_uniform_list():
+		names.append(str(u["name"]))
+	assert_gt(RegionIndex.main().ids().size(), 1)
+	for id: StringName in RegionIndex.main().ids():
+		var path: String = RegionIndex.path_for(id)
+		var r: RegionData = load(path) as RegionData
+		for key: Variant in r.seabed_look:
+			assert_has(names, str(key), "%s: seabed_look key %s" % [path, key])
+
+
 # ---------------------------------------------------------------- the sun from the latitude
 
 

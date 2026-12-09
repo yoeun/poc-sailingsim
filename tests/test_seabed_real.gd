@@ -187,3 +187,30 @@ func test_seabed_mesh_matches_seabed() -> void:
 				assert_almost_eq(w.y, expect, 0.01)
 				checked += 1
 	assert_gt(checked, 1000)
+
+
+## Ticket 82: the floor shader gets the region's depth and bottom maps (smooth normals, bottom
+## blended per pixel), holding the same values Seabed reads.
+func test_seabed_mesh_hands_the_shader_the_maps() -> void:
+	var mesh := SeabedMesh.new()
+	add_child_autofree(mesh)
+	mesh.build_now()
+	var mi: MeshInstance3D = mesh.get_node_or_null(^"Chunk0_LOD0") as MeshInstance3D
+	assert_not_null(mi)
+	if mi == null:
+		return
+	var mat: ShaderMaterial = mi.material_override as ShaderMaterial
+	assert_true(bool(mat.get_shader_parameter(&"has_map")))
+	var depth_img: Image = (mat.get_shader_parameter(&"map_depth") as Texture2D).get_image()
+	var bottom_img: Image = (mat.get_shader_parameter(&"map_bottom") as Texture2D).get_image()
+	assert_eq(depth_img.get_size(), Seabed.grid_size())
+	assert_eq(bottom_img.get_size(), Seabed.grid_size())
+	var origin: Vector2 = mat.get_shader_parameter(&"map_origin")
+	var px: float = mat.get_shader_parameter(&"map_px")
+	assert_almost_eq(float(mat.get_shader_parameter(&"datum_m")), Seabed.datum_m(), 1e-4)
+	for k: int in 200:
+		var x: int = _rng.randi_range(0, _w - 1)
+		var y: int = _rng.randi_range(0, _h - 1)
+		var p: Vector2 = origin + (Vector2(x, y) + Vector2(0.5, 0.5)) * px
+		assert_almost_eq(depth_img.get_pixel(x, y).r, Seabed.depth_below_lat(p), 0.01)
+		assert_eq(roundi(bottom_img.get_pixel(x, y).r * 255.0), Seabed.bottom_code(p))

@@ -112,6 +112,12 @@ static func patch_rects() -> Array[Rect2]:
 	return out
 
 
+## The loaded patches' maps ({ "rect", "w", "h", "px", "depth" (below LAT), "bottom" }; the
+## sea floor shader, ticket 82). A copy of the list: a reload may replace it meanwhile.
+static func patch_maps() -> Array[Dictionary]:
+	return _patches.duplicate()
+
+
 ## The loaded patch holding p, or {} (outside every patch).
 static func _patch_at(p: Vector2) -> Dictionary:
 	if _patches.is_empty() or not _patch_bounds.has_point(p):

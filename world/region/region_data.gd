@@ -78,6 +78,9 @@ extends Resource
 ## overcast greys, so a northern sky and its fog read cooler and greyer; "fog_scale" multiplies
 ## the weather's fog density (clear northern air over a wide sound); {} = ticket 15's.
 @export var sky_palette: Dictionary = {}
+## Ticket 82: sea floor shader knobs (shaders/seabed.gdshader uniform name -> value), e.g. a
+## greyer sand and no seagrass for cold water; {} = the shader's (warm-water) defaults.
+@export var seabed_look: Dictionary = {}
 ## Finer seabed for dive sites, wrecks and harbour detail (SeabedPatch).
 @export var patches: Array[SeabedPatch] = []
 

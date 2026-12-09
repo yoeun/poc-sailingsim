@@ -512,3 +512,10 @@ sky_palette = {
 "fog_scale": 0.45,
 "grey": 0.3
 }
+seabed_look = {
+"rock_algae": 0.15,
+"rock_algae_color": Color(0.33, 0.35, 0.27, 1),
+"sand_color": Color(0.66, 0.63, 0.53, 1),
+"seagrass_color": Color(0.24, 0.3, 0.18, 1),
+"seagrass_threshold": 0.7
+}
