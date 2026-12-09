@@ -21,6 +21,8 @@ ACT_PAUSE,Pause (hold: systems)
 ACT_HELP,Controls help
 ACT_CHART_PAN,Move chart
 ACT_CHART_ZOOM,Zoom chart
+ACT_CHART_FINE,Fine-tune bearing
+ACT_CHART_TOOL_STICK,Pick tool / turn line
 ACT_UI_ACCEPT,Accept
 ACT_UI_CANCEL,Back
 ACT_UI_TABS,Previous / next tab
@@ -31,7 +33,7 @@ CMD_CANCEL_SEQUENCE,Cancel
 CMD_CHART_SELECT,Select
 CMD_PASSAGE,Passage
 CMD_CHART_TOOLS,Chart tools
-CMD_CHART_FORECAST,Forecast
+CMD_CHART_BACK,Back
 CMD_PASSAGE_FACTOR_UP,Faster passage
 CMD_PASSAGE_FACTOR_DOWN,Slower passage
 CMD_CHART_CLOSE,Close chart
@@ -743,3 +745,49 @@ LIGHT_COLOR_W,white
 LIGHT_COLOR_R,red
 LIGHT_COLOR_G,green
 LIGHT_COLOR_Y,yellow
+PLOT_TOOL_BEARING,Bearing
+PLOT_TOOL_FIX,Fix
+PLOT_TOOL_DR,DR
+PLOT_TOOL_DIVIDERS,Dividers
+PLOT_TOOL_PLOTTER,Plotter
+PLOT_TOOL_WIND_LINES,Wind lines
+PLOT_TOOL_FORECAST,Forecast
+PLOT_TOOL_TIDE_TABLE,Tide table
+PLOT_TOOL_CLEAR,Clear plot
+PLOT_ON,On
+PLOT_OFF,Off
+PLOT_HINT_CHOOSE,Choose
+PLOT_HINT_CLOSE,Close
+PLOT_HINT_A,Use
+PLOT_HINT_DONE,Done
+PLOT_HINT_TAKE,Take bearing
+PLOT_HINT_LOP,Draw line
+PLOT_HINT_DR,Start DR
+PLOT_HINT_DR_AGAIN,Restart from the last fix
+PLOT_HINT_POINT1,Point 1
+PLOT_HINT_POINT2,Point 2
+PLOT_HINT_POINT,Place point
+PLOT_HINT_TURN,Turn
+PLOT_HINT_FINE,1°
+PLOT_HINT_COURSE,Draw course
+PLOT_HINT_CLEAR,Clear
+PLOT_HINT_KEEP,Keep
+PLOT_CLEAR_ASK,"Erase every line, fix and the DR track?"
+PLOT_CLEARED,Plot cleared
+PLOT_BEARING,Bearing %s
+PLOT_BEARING_HELP,"Put the cursor on a mark, lighthouse or peak"
+PLOT_PICK_LANDMARK,"Pick a mark, lighthouse or peak"
+PLOT_FURTHER_APART,Pick landmarks further apart
+PLOT_FIX,Fix %s
+PLOT_FIX_N,Bearing %d
+PLOT_NEED_FIX,Take a fix first (Fix tool)
+PLOT_DR_NOW,Heading %s · %.1f kn
+PLOT_DR_RUNNING,"DR %s at %.1f kn, from the %s fix"
+PLOT_DR_LABEL,DR %s %.1f kn
+PLOT_DIVIDERS_HELP,Place the dividers' first point
+PLOT_PLOTTER_HELP,Place a point for the course line
+PLOT_COURSE,Course %s
+PLOT_NM2,%s nm
+PLOT_PEAK,%s summit
+SKILL_FIX_STEP,Plot a two-bearing fix within %d m of the boat
+SKILL_FIX_OFF,"That fix is well off: take bearings on closer landmarks, wider apart"

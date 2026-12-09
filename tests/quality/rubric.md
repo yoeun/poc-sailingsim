@@ -60,6 +60,7 @@ Knobs: AiLights lamp positions, AiBoatMeshes sail trim, TrafficConfig harbour_kn
 ## Chart (20)
 - (-) Reads like a real nautical chart: clean, continuous contour lines, readable soundings, land, reefs and depth bands clearly told apart, no clutter, island names legible.
 - (22) Where wind lines are drawn over an island, the arrows visibly shorten and swirl in its lee (downwind of it) and stay long and parallel in open water.
+- (38) Plotted work (lines of position, course lines, fixes, the dashed DR track with its time ticks) reads like a navigator's pencil on a paper chart: thin dark grey lines, small readable labels along the lines, a clear fix symbol, nothing hiding the chart beneath; the tool panel is readable and clear of the other panels.
 
 ## HUD (20, 23, 57)
 - (57) Learn lesson card stills (only those): the card top left under the mode chip is readable at a glance (lesson id and title, the timer, the checklist with a green tick for a done step and an empty box for the active one, later steps greyed), sits in the HUD's style, and does not cover the boat's bow or the jib and its telltales in the first-person view.

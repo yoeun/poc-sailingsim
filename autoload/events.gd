@@ -27,3 +27,6 @@ signal sound_signal(kind: StringName)  # prolonged, short, five_short, one_prolo
 signal boat_contact(other_id: StringName, speed_mps: float)
 signal lesson_started(id: StringName)
 signal lesson_finished(id: StringName, passed: bool, reason_key: String)
+## Ticket 38: a two-bearing fix was plotted at fix_p; the boat was really at true_p when the
+## second bearing was taken (FixChecker: the logbook's "fix" skill).
+signal fix_plotted(fix_p: Vector2, true_p: Vector2)

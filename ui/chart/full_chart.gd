@@ -5,10 +5,13 @@ extends CanvasLayer
 ## mouse wheel) zoom, the left stick (or the mouse) moves a cursor that snaps to docks,
 ## anchorages and marks, pushing against an edge (or right-dragging) pans. A (left click) sets
 ## or clears the destination on the boat's Autopilot, the one owner of the destination. The info
-## panel (bottom left) gives bearing (magnetic), distance and ETA; Y toggles the wind lines (and
-## ticket 39's tidal current arrows). Ticket 39: the tide table bottom right. Ticket 40: D-pad
-## right (L) shows or hides the forecast board on the right side (ticket 38 moves it into the
-## chart tool wheel as "Forecast").
+## panel (bottom left) gives bearing (magnetic), distance and ETA. Ticket 39: the tide table
+## bottom right. Ticket 40: the forecast board on the right side.
+## Ticket 38: Y opens the tool wheel (ToolWheel): the plotting tools (PlotTool: bearing, fix, DR,
+## dividers, plotter; the chosen one stays active until B, gets A and draws in its panel at the
+## bottom centre), the wind lines (with 39's current arrows), forecast and tide table toggles, and
+## Clear plot (confirmed with A). The plot (PlotLayer) is World's, saved with the game; HIGH
+## islands' summits are drawn as charted landmarks and the bearing tools snap to them.
 ## The layer sits just under the HUD, which hides everything but its top strip while the chart
 ## is open, so the objective pill, the clock and the weather pills stay on top; the chart keeps
 ## the top TOP_PX clear for them. Both clocks keep running and the boat keeps its last controls
@@ -43,8 +46,18 @@ const INFO_MARK_GAP: float = 6.0  # ticket 37: before the mark's light and meani
 const INFO_MARK := Color("#9fd8ff")
 const MARGIN: float = 24.0
 const LABEL_PX: int = 14
+const WHEEL_SCENE := preload("res://ui/chart/tool_wheel.tscn")
 const BAND := Color(0.063, 0.125, 0.173, 0.85)  # the top strip behind the HUD pills
 const KN: float = 0.514444
+const TOOL_W: float = 380.0  # ticket 38: the tool panel, bottom centre
+const TOOL_PAD: float = 12.0
+const TOOL_TITLE_PX: int = 16
+const TOOL_PX: int = 15
+const TOOL_LINE: float = 20.0
+const TOOL_GLYPH_PX: float = 22.0
+const PEAK := Color("#3a3020")
+const PEAK_PX: int = 11
+const LANDMARK_SKIP: Array[StringName] = [&"dock", &"anchorage", &"mooring"]
 
 var is_open: bool = false
 var locked: bool = false  # ticket 55: a passage runs; A (select) and Y (tools) are ignored
@@ -59,10 +72,18 @@ var current_arrows := CurrentArrows.new()  # ticket 39: shown with the wind line
 var tide_table: TideTable  # ticket 39: bottom right
 var forecast: ForecastBoard  # ticket 40: right side, under the top strip
 var course_line := CourseLine.new()
+var plot := PlotLayer.new()  # ticket 38: World sets its own (saved)
+var tool: PlotTool  # the active plotting tool; null = none (A sets destinations)
+var wheel: ToolWheel
+var tide_shown: bool = true  # the tide table's wheel toggle (shown only with a tide)
+var confirm_clear: bool = false  # "Clear plot" waits for A (B keeps the plot)
 
 var _cursor_px: Vector2 = Vector2.ZERO
 var _snap_off: Vector2 = Vector2.ZERO  # stick / mouse offset from the snapped symbol
 var _shake_t: float = 0.0
+var _bumpers: int = 0  # last frame's bumper state (InputRouter.chart_bumpers), for edges
+var _landmarks: Array[Dictionary] = []
+var _landmarks_data: ChartData
 
 @onready var root: Control = $Root
 @onready var chart: ChartView = $Root/Chart
@@ -86,6 +107,11 @@ func _ready() -> void:
 	forecast.visible = false
 	root.add_child(forecast)
 	chart.overlays.append(course_line.draw)
+	chart.overlays.append(_draw_peaks)
+	chart.overlays.append(_draw_plot)
+	wheel = WHEEL_SCENE.instantiate() as ToolWheel
+	root.add_child(wheel)
+	wheel.chosen.connect(_on_wheel_chosen)
 	chart.set_process(false)  # refreshed from here while open
 	_overlay.draw.connect(_draw_overlay)
 	info.draw.connect(_draw_info)
@@ -106,16 +132,17 @@ func _on_command(name: StringName) -> void:
 			open()
 		&"chart_close":
 			close()
+		&"chart_back":
+			back()
 		&"chart_select":
 			if is_open and not locked:
-				select()
+				press_a()
 		&"chart_tools":
 			if is_open and not locked:
-				wind_lines.enabled = not wind_lines.enabled
-				current_arrows.enabled = wind_lines.enabled
-		&"chart_forecast":
-			if is_open:
-				toggle_forecast()
+				if wheel.visible:
+					wheel.close_wheel()
+				else:
+					open_wheel()
 
 
 func open() -> void:
@@ -149,6 +176,9 @@ func close() -> void:
 	if not is_open:
 		return
 	is_open = false
+	wheel.close_wheel()
+	set_tool(null)
+	confirm_clear = false
 	root.visible = false
 	InputRouter.request_context(InputRouter.Context.CHART, false)
 	if hud != null:
@@ -165,7 +195,7 @@ func _layout() -> void:
 	_overlay.size = vs
 	info.size = Vector2(INFO_W, _info_h())
 	info.position = Vector2(MARGIN, vs.y - MARGIN - info.size.y)
-	tide_table.visible = TideTable.wanted()
+	tide_table.visible = TideTable.wanted() and tide_shown
 	tide_table.size = tide_table.panel_size()
 	tide_table.position = vs - Vector2(MARGIN, MARGIN) - tide_table.size
 	forecast.position = Vector2(vs.x - MARGIN - forecast.size.x, TOP_PX + 8.0)
@@ -178,12 +208,26 @@ func _layout() -> void:
 func _process(delta: float) -> void:
 	if not is_open:
 		return
+	if locked and (wheel.visible or tool != null or confirm_clear):
+		wheel.close_wheel()
+		set_tool(null)
+		confirm_clear = false
 	var z: float = InputRouter.chart_zoom()
 	if absf(z) > 0.0:
 		zoom_at(_cursor_px, pow(ZOOM_RATE, -z * delta))
 	var s: Vector2 = InputRouter.chart_stick()
-	if s != Vector2.ZERO:
-		stick_move(s, delta)
+	var look: Vector2 = InputRouter.chart_look()
+	if wheel.visible:
+		wheel.pick(look if look.length() >= s.length() else s)
+	else:
+		if s != Vector2.ZERO:
+			stick_move(s, delta)
+		if tool != null:
+			tool.turn(look.x, delta)
+	var bump: int = InputRouter.chart_bumpers()
+	if bump != 0 and bump != _bumpers and tool != null and not wheel.visible:
+		tool.fine(bump)
+	_bumpers = bump
 	_refresh(delta)
 
 
@@ -312,7 +356,10 @@ func _try_snap(q: Vector2) -> void:
 		return
 	var best: Dictionary = {}
 	var best_d: float = SNAP_PX
-	for e: Dictionary in chart.data.symbols:
+	var list: Array[Dictionary] = chart.data.symbols
+	if tool != null and tool.landmarks_only():
+		list = landmarks()
+	for e: Dictionary in list:
 		var d: float = chart.world_to_view(e["p"]).distance_to(q)
 		if d <= best_d:
 			best_d = d
@@ -333,6 +380,8 @@ func target() -> Dictionary:
 	var k: StringName = StringName(hovered["kind"])
 	var id: StringName = StringName(hovered.get("id", &""))
 	var r: RegionData = Seabed.region
+	if k == &"peak":
+		return {"kind": &"point", "id": &"", "p": hovered["p"], "name": ""}
 	if k == &"dock":
 		return {"kind": &"dock", "id": id, "p": dock_target(id, hovered["p"])}
 	if k == &"anchorage" and r != null and r.anchorage(id) != null:
@@ -402,8 +451,12 @@ func _on_gui_input(event: InputEvent) -> void:
 	if mm != null:
 		if mm.button_mask & MOUSE_BUTTON_MASK_RIGHT:
 			pan_px(-mm.relative)
+		elif wheel.visible:
+			wheel.pick_at(mm.position)
 		else:
 			set_cursor_px(mm.position)
+			if tool != null:
+				tool.aim(cursor_world)
 		root.accept_event()
 		return
 	var mb := event as InputEventMouseButton
@@ -411,9 +464,12 @@ func _on_gui_input(event: InputEvent) -> void:
 		return
 	match mb.button_index:
 		MOUSE_BUTTON_LEFT:
-			set_cursor_px(mb.position)
+			if wheel.visible:
+				wheel.pick_at(mb.position)
+			else:
+				set_cursor_px(mb.position)
 			if not locked:
-				select()
+				press_a()
 		MOUSE_BUTTON_WHEEL_UP:
 			zoom_at(mb.position, 1.0 / WHEEL_STEP)
 		MOUSE_BUTTON_WHEEL_DOWN:
@@ -441,12 +497,15 @@ func _draw_overlay() -> void:
 	o.draw_circle(c, 2.0, ChartStyle.CURSOR, true, -1.0, true)
 	if not hovered.is_empty():
 		_draw_cursor_label(o, c, hover_name())
+	_draw_tool_panel(o)
 
 
 ## The snapped symbol's name: "Palm Cay dock", "Blue Lagoon", "Red nun 4".
 func hover_name() -> String:
 	if hovered.is_empty():
 		return ""
+	if StringName(hovered["kind"]) == &"peak":
+		return tr("PLOT_PEAK") % String(hovered["label"])
 	var t: Dictionary = target()
 	return NavUtil.place_name(t["kind"], t["id"], true)
 
@@ -463,11 +522,12 @@ func _draw_cursor_label(o: Control, c: Vector2, s: String) -> void:
 		c + Vector2(-sz.x * 0.5, off),
 	]
 	var avoid := Rect2(info.position, info.size).grow(6.0)
+	var panel: Rect2 = tool_panel_rect().grow(6.0)
 	var screen := Rect2(Vector2(0.0, TOP_PX), o.size - Vector2(0.0, TOP_PX))
 	var at: Vector2 = cands[0]
 	for q: Vector2 in cands:
 		var rr := Rect2(q, sz).grow(3.0)
-		if not rr.intersects(avoid) and screen.encloses(rr):
+		if not rr.intersects(avoid) and not rr.intersects(panel) and screen.encloses(rr):
 			at = q
 			break
 	var base: Vector2 = at + Vector2(0.0, sz.y * 0.8)
@@ -522,7 +582,7 @@ func mark_lines() -> Array[String]:
 
 ## The mark the cursor is snapped to, or null.
 func hovered_mark() -> MarkData:
-	if hovered.is_empty() or StringName(hovered["kind"]) == &"dock":
+	if hovered.is_empty() or StringName(hovered["kind"]) in [&"dock", &"peak"]:
 		return null
 	return MarkInfo.find(StringName(hovered.get("id", &"")))
 
@@ -556,3 +616,217 @@ func _draw_info() -> void:
 		for s: String in ml:
 			ci.draw_string(reg, Vector2(x, y), s, HORIZONTAL_ALIGNMENT_LEFT, w, INFO_PX, INFO_MARK)
 			y += INFO_LINE
+
+
+# --- ticket 38: tool wheel, tools, plot ---
+
+
+func open_wheel() -> void:
+	confirm_clear = false
+	wheel.toggles = {
+		&"wind_lines": wind_lines.enabled,
+		&"forecast": forecast.visible,
+		&"tide_table": tide_shown,
+	}
+	wheel.disabled = {}
+	if not TideTable.wanted():
+		wheel.disabled[&"tide_table"] = true
+	if plot.is_empty():
+		wheel.disabled[&"clear"] = true
+	var a: Rect2 = Rect2(Vector2(0.0, TOP_PX), chart.size - Vector2(0.0, TOP_PX))
+	wheel.open_wheel(a.get_center() - Vector2(0.0, ToolWheel.HINT_GAP * 0.5))
+
+
+## B: closes the wheel, else drops a pending Clear plot, else ends the active tool, else closes
+## the chart.
+func back() -> void:
+	if not is_open:
+		return
+	if wheel.visible:
+		wheel.close_wheel()
+	elif confirm_clear:
+		confirm_clear = false
+	elif tool != null:
+		set_tool(null)
+	else:
+		close()
+
+
+## A: chooses in the wheel, confirms Clear plot, goes to the active tool, or sets the
+## destination.
+func press_a() -> void:
+	if wheel.visible:
+		wheel.choose()
+	elif confirm_clear:
+		confirm_clear = false
+		plot.clear()
+		Events.message.emit(tr("PLOT_CLEARED"), &"info")
+	elif tool != null:
+		tool.press()
+	else:
+		select()
+
+
+func _on_wheel_chosen(id: StringName) -> void:
+	wheel.close_wheel()
+	match id:
+		&"wind_lines":
+			wind_lines.enabled = not wind_lines.enabled
+			current_arrows.enabled = wind_lines.enabled
+		&"forecast":
+			toggle_forecast()
+		&"tide_table":
+			tide_shown = not tide_shown
+			_layout()
+		&"clear":
+			set_tool(null)
+			confirm_clear = true
+		_:
+			set_tool(make_tool(id))
+
+
+static func make_tool(id: StringName) -> PlotTool:
+	match id:
+		&"bearing":
+			return BearingTool.new()
+		&"fix":
+			return FixTool.new()
+		&"dr":
+			return DrTool.new()
+		&"dividers":
+			return DividersTool.new()
+		&"plotter":
+			return PlotterTool.new()
+	return null
+
+
+## Makes t the active tool (null: none); the cursor lets go of its symbol.
+func set_tool(t: PlotTool) -> void:
+	tool = t
+	if t != null:
+		t.fc = self
+		t.plot = plot
+	hovered = {}
+	if is_open and t != null and t.landmarks_only():
+		_try_snap(_cursor_px)
+
+
+## What the bearing tools snap to: every charted mark but moorings (buoys, beacons,
+## lighthouses) and the summits of HIGH islands ({ kind: &"peak", p, label, id, height }).
+func landmarks() -> Array[Dictionary]:
+	if chart.data == null:
+		return []
+	if _landmarks_data != chart.data:
+		_landmarks_data = chart.data
+		_landmarks = []
+		for e: Dictionary in chart.data.symbols:
+			if not StringName(e["kind"]) in LANDMARK_SKIP:
+				_landmarks.append(e)
+		_landmarks.append_array(peaks())
+	return _landmarks
+
+
+## The summits of the loaded region's HIGH islands.
+static func peaks() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var r: RegionData = Seabed.region
+	if r == null:
+		return out
+	for isl: IslandData in r.islands:
+		if isl.type != IslandData.Type.HIGH:
+			continue
+		var sh: IslandShapes.HarborShape = IslandShapes.shape(isl) as IslandShapes.HarborShape
+		if sh == null:
+			continue
+		var top: Vector3 = sh.world * Vector3(sh.hill_center.x, 0.0, sh.hill_center.y)
+		(
+			out
+			. append(
+				{
+					"kind": &"peak",
+					"p": Vector2(top.x, top.z),
+					"label": isl.display_name,
+					"id": isl.id,
+					"height": sh.peak,
+				}
+			)
+		)
+	return out
+
+
+## The landmark the cursor is snapped to ({} = none).
+func landmark() -> Dictionary:
+	if hovered.is_empty() or StringName(hovered["kind"]) in LANDMARK_SKIP:
+		return {}
+	return hovered
+
+
+func _draw_plot(v: ChartView) -> void:
+	plot.draw(v)
+	if tool != null:
+		tool.draw(v)
+
+
+## Summits as charted: a small triangle with the height in metres.
+func _draw_peaks(v: ChartView) -> void:
+	var ci: Control = v.canvas()
+	var f: Font = ChartStyle.font(&"medium")
+	for e: Dictionary in landmarks():
+		if StringName(e["kind"]) != &"peak":
+			continue
+		var q: Vector2 = v.world_to_view(e["p"])
+		if not Rect2(Vector2.ZERO, v.size).grow(20.0).has_point(q):
+			continue
+		var pts := PackedVector2Array([q + Vector2(0, -5), q + Vector2(5, 4), q + Vector2(-5, 4)])
+		ci.draw_colored_polygon(pts, PEAK)
+		var t: String = str(roundi(float(e["height"])))
+		ci.draw_string(f, q + Vector2(7.0, 4.0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, PEAK_PX, PEAK)
+
+
+## The tool panel's rect (bottom centre); empty without a tool or a pending Clear plot.
+func tool_panel_rect() -> Rect2:
+	var n: int = 0
+	if tool != null:
+		n = tool.lines().size() + (1 if tool.status != "" else 0)
+	elif confirm_clear:
+		n = 1
+	else:
+		return Rect2()
+	var h: float = TOOL_PAD * 2.0 + TOOL_TITLE_PX + 6.0 + TOOL_LINE * n + TOOL_GLYPH_PX + 8.0
+	var vs: Vector2 = chart.size
+	var bottom: float = vs.y - MARGIN
+	if chips_row.visible and chips_row.get_child_count() > 0:
+		bottom = chips_row.position.y - 10.0  # above ticket 55's passage chips
+	return Rect2(roundf((vs.x - TOOL_W) * 0.5), bottom - h, TOOL_W, h)
+
+
+func _draw_tool_panel(o: Control) -> void:
+	var r: Rect2 = tool_panel_rect()
+	if not r.has_area():
+		return
+	o.draw_style_box(HudStyle.box_panel(INFO_BG, HudStyle.RADIUS), r)
+	var title: String = tool.title() if tool != null else tr("PLOT_TOOL_CLEAR")
+	var ls: Array[String] = tool.lines() if tool != null else [tr("PLOT_CLEAR_ASK")]
+	var hints: Array = (
+		tool.hints()
+		if tool != null
+		else [[&"engine", tr("PLOT_HINT_CLEAR")], [&"reef_out", tr("PLOT_HINT_KEEP")]]
+	)
+	var w: float = r.size.x - TOOL_PAD * 2.0
+	var x: float = r.position.x + TOOL_PAD
+	var y: float = r.position.y + TOOL_PAD + TOOL_TITLE_PX * 0.85
+	var bold: Font = HudStyle.font(&"bold")
+	var reg: Font = HudStyle.font(&"medium")
+	o.draw_string(
+		bold, Vector2(x, y), title, HORIZONTAL_ALIGNMENT_LEFT, w, TOOL_TITLE_PX, Color.WHITE
+	)
+	y += TOOL_TITLE_PX + 6.0
+	for s: String in ls:
+		o.draw_string(reg, Vector2(x, y), s, HORIZONTAL_ALIGNMENT_LEFT, w, TOOL_PX, Color.WHITE)
+		y += TOOL_LINE
+	if tool != null and tool.status != "":
+		o.draw_string(
+			reg, Vector2(x, y), tool.status, HORIZONTAL_ALIGNMENT_LEFT, w, TOOL_PX, HudStyle.AMBER
+		)
+		y += TOOL_LINE
+	ToolWheel.draw_hint_row(o, Vector2(x, y - TOOL_PX * 0.6), hints, TOOL_PX - 1, TOOL_GLYPH_PX)

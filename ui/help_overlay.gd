@@ -72,9 +72,9 @@ static func _label_for(ctx: int, r: Dictionary) -> String:
 		&"main_trim", &"jib_trim":
 			return "ACT_CHART_ZOOM" if chart else (label if boat else "")
 		&"main_ease", &"jib_ease":
-			return label if boat else ""
+			return "ACT_CHART_FINE" if chart else (label if boat else "")
 		&"cam_left", &"cam_right", &"cam_up", &"cam_down":
-			return label
+			return "ACT_CHART_TOOL_STICK" if chart else label
 		&"cam_reset":
 			if ctx == InputRouter.Context.FIRST_PERSON:
 				return "ACT_LOOK_AHEAD"

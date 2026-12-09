@@ -89,11 +89,10 @@ const CONTEXT_ROUTES: Dictionary = {
 	{
 		&"engine": [&"chart_select"],
 		&"reef_in": [&"passage"],
-		&"jib_furl": [&"chart_tools"],
-		&"helm_lock": [&"chart_forecast"],  # ticket 40 (ticket 38 moves it into the tool wheel)
+		&"jib_furl": [&"chart_tools"],  # ticket 38: the tool wheel
 		&"throttle_up": [&"passage_factor_up"],
 		&"throttle_down": [&"passage_factor_down"],
-		&"reef_out": [&"chart_close"],
+		&"reef_out": [&"chart_back"],  # ticket 38: wheel, Clear plot, tool, then the chart
 		&"view": [&"chart_close"],
 		&"chart": [&"chart_close"],
 	},
@@ -281,7 +280,7 @@ func held_time(action: StringName) -> float:
 func look_stick() -> Vector2:
 	if playback != null:
 		return playback.value(&"look_stick") as Vector2
-	if _context == Context.MENUS:
+	if _context == Context.MENUS or _context == Context.CHART:  # 38: the chart's right stick
 		return Vector2.ZERO
 	return Input.get_vector(
 		&"cam_left", &"cam_right", &"cam_up", &"cam_down", InputMapTable.STICK_DEADZONE
@@ -290,7 +289,7 @@ func look_stick() -> Vector2:
 
 ## The right stick without the action dead zone (first-person head look applies its own).
 func look_stick_raw() -> Vector2:
-	if _context == Context.MENUS:
+	if _context == Context.MENUS or _context == Context.CHART:
 		return Vector2.ZERO
 	return Input.get_vector(&"cam_left", &"cam_right", &"cam_up", &"cam_down", 0.0)
 
@@ -301,6 +300,25 @@ func chart_stick() -> Vector2:
 	return Input.get_vector(
 		&"steer_left", &"steer_right", &"chart_up", &"chart_down", InputMapTable.STICK_DEADZONE
 	)
+
+
+## Ticket 38: the right stick in the chart (the tool wheel, the plotter's line).
+func chart_look() -> Vector2:
+	if _context != Context.CHART:
+		return Vector2.ZERO
+	return Input.get_vector(
+		&"cam_left", &"cam_right", &"cam_up", &"cam_down", InputMapTable.STICK_DEADZONE
+	)
+
+
+## Ticket 38: the bumpers in the chart (fine-tune by 1 degree): +1 right (main ease), -1 left
+## (jib ease), 0 for none or both.
+func chart_bumpers() -> int:
+	if _context != Context.CHART:
+		return 0
+	var r: int = 1 if Input.is_action_pressed(&"main_ease") else 0
+	var l: int = 1 if Input.is_action_pressed(&"jib_ease") else 0
+	return r - l
 
 
 func chart_zoom() -> float:

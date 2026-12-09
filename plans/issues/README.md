@@ -117,7 +117,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 35 | [Crew overboard practice](35-crew-overboard.md) | M8 ASA 103 skills | 08, 57 | done |
 | 36 | [AI traffic and rules of the road](36-ai-traffic.md) | M8 ASA 103 skills | 04, 65, 57 | done |
 | 37 | [Aids to navigation logbook](37-aids-to-navigation.md) | M8 ASA 103 skills | 21, 66, 57 | done |
-| 38 | [Chart plotting tools](38-chart-plotting.md) | M8 ASA 103 skills | 21, 57 | doing |
+| 38 | [Chart plotting tools](38-chart-plotting.md) | M8 ASA 103 skills | 21, 57 | done |
 | 39 | [Tides and tidal currents](39-tides.md) | M8 ASA 103 skills | 02, 54 | done |
 | 40 | [Weather forecasts](40-forecasts.md) | M8 ASA 103 skills | 13, 23 | done |
 | 41 | [Heavy weather and hurricane rules](41-heavy-weather.md) | M8 ASA 103 skills | 05, 13, 56 | done |

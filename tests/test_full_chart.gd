@@ -194,10 +194,43 @@ func test_objective_pill_text() -> void:
 	assert_eq(ObjectivePill.distance_text(300.0), "300 m")
 
 
-func test_chart_forecast_toggles_the_forecast_board() -> void:
+func test_wheel_forecast_toggles_the_forecast_board() -> void:
 	assert_false(_chart.forecast.visible)
-	InputRouter.command.emit(&"chart_forecast")
-	assert_true(_chart.forecast.visible, "ticket 40: D-pad right shows the forecast")
+	_wheel_choose(&"forecast")
+	assert_true(_chart.forecast.visible, "ticket 38: the wheel's Forecast shows the board")
 	assert_eq(_chart.forecast.layout, ForecastBoard.Layout.LIST)
-	InputRouter.command.emit(&"chart_forecast")
+	_wheel_choose(&"forecast")
 	assert_false(_chart.forecast.visible)
+
+
+## Ticket 38: Y opens the wheel, A chooses the picked entry.
+func _wheel_choose(id: StringName) -> void:
+	InputRouter.command.emit(&"chart_tools")
+	assert_true(_chart.wheel.visible, "Y opens the tool wheel")
+	_chart.wheel.selected = ToolWheel.ENTRIES.find(id)
+	InputRouter.command.emit(&"chart_select")
+	assert_false(_chart.wheel.visible, "choosing closes the wheel")
+
+
+func test_wheel_wind_lines_toggle_and_b_backs_out() -> void:
+	assert_true(_chart.wind_lines.enabled)
+	_wheel_choose(&"wind_lines")
+	assert_false(_chart.wind_lines.enabled)
+	assert_false(_chart.current_arrows.enabled)
+	_wheel_choose(&"dividers")
+	assert_true(_chart.tool is DividersTool, "the chosen tool is active")
+	InputRouter.command.emit(&"chart_back")
+	assert_null(_chart.tool, "B ends the tool")
+	assert_true(_chart.is_open, "... and keeps the chart open")
+	InputRouter.command.emit(&"chart_tools")
+	InputRouter.command.emit(&"chart_back")
+	assert_false(_chart.wheel.visible, "B closes the wheel")
+	assert_true(_chart.is_open)
+	InputRouter.command.emit(&"chart_back")
+	assert_false(_chart.is_open, "B with nothing active closes the chart")
+
+
+func test_wheel_sectors_follow_the_stick() -> void:
+	assert_eq(ToolWheel.index_for(Vector2(0, -1)), 0, "up: the first entry")
+	assert_eq(ToolWheel.index_for(Vector2(1, 0)), 2, "right: 90 deg (40 deg sectors)")
+	assert_eq(ToolWheel.index_for(Vector2(0.2, 0.1)), -1, "a small push picks nothing")

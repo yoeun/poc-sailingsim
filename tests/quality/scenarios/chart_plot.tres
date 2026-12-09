@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"chart_plot"
+course = &"script"
+script_path = "res://tests/quality/scripts/chart_plot.gd"
+requires_ticket = 38
+tickets = Array[int]([38])
+wind_kn = 15.0
+wind_from_deg = 75.0
+weather = &"sunny"
+time_of_day_h = 10.0
+duration_s = 1500.0
+rubric = Array[String](["Chart"])
+stills = Array[Dictionary]([{"name": "chart_plot", "camera": &"chart", "at": "chart_plot", "offset": 3.0, "settle_s": 1.0}])
+judge_notes = "Ticket 38: chart plotting. The full-screen chart of the Calder Islands region at 5 m per pixel, south and south-west of Mount Ashby (the 110 m volcanic island, its summit marked with a small triangle and its height). Plotted in dark grey 'pencil': two straight lines of position, each 3 nm long, one from Mount Ashby's summit and one from Isla Verde's red nun (west), each labelled along the line with its bearing in degrees magnetic and the time it was taken (e.g. '047°M 10:00'); where they cross, a fix symbol (a small circle with a dot) labelled 'Fix 10:00'. From the fix a dashed dead-reckoning track runs south-south-west with a short cross tick and a game-clock time label every 5 real minutes (two ticks), ending in a half-circle DR symbol labelled with the course and speed. No wind arrows (turned off in the tool wheel). The boat icon is near the end of the DR track (the boat's real track as small orange dots). Bottom centre: the DR tool's dark panel (title 'DR', the heading and speed, the running DR) with button hints; the info panel bottom left; the tide table bottom right. The pencil lines and labels should be readable and look like a navigator's pencil work on a paper chart, and must not hide the chart beneath."

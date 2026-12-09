@@ -79,6 +79,7 @@ var debug_root: CanvasLayer  # F2-F5 panels (ticket 67); null unless Game.debug_
 var sim_step_usec: int = 0  # wall-clock time of the last sim_step in play (F3 overlay only)
 var physics_ticks: int = 0  # sim_step calls from _physics_process so far (F3 overlay)
 var track := TrackRecorder.new()  # ticket 20: the boat's track for the charts
+var plot := PlotLayer.new()  # ticket 38: chart plotting (saved after the track)
 var shallow_alarm := ShallowAlarm.new()  # ticket 20: ticked every ALARM_EVERY sim steps
 var full_chart: FullChart  # ticket 21: View hold / G
 var audio: AudioDirector  # ticket 26: continuous layers, mix rules, one-shots on events
@@ -89,6 +90,7 @@ var heavy_weather: HeavyWeather  # ticket 41: heel warnings, squall reef, shelte
 var mob: MobPractice  # ticket 35: pause menu > Throw a dummy overboard
 var traffic: Traffic  # ticket 36: AI boats, the rules of the road, the collision warning
 var channels: ChannelChecker  # ticket 37: lateral marks passed (Cruise only; null otherwise)
+var fixes: FixChecker  # ticket 38: the logbook's "fix" skill (Cruise only; null otherwise)
 ## Ticket 36: put the region's fleet on the water even when this is not the player's game
 ## (tests, quality scenarios); set before the World enters the tree.
 var ai_traffic: bool = false
@@ -333,6 +335,8 @@ func _exit_tree() -> void:
 		SaveGame.clear_registry()
 	if Events.towed.is_connected(_on_towed):
 		Events.towed.disconnect(_on_towed)
+	if Events.fix_plotted.is_connected(_on_fix_plotted):
+		Events.fix_plotted.disconnect(_on_fix_plotted)
 	if region != null:
 		RegionLoader.clear()  # the next World (or test) starts from a clean Seabed
 
@@ -716,6 +720,7 @@ func _register_saves() -> void:
 	SaveGame.register(&"hull", hull_state, true)
 	SaveGame.register(&"docking", docking)
 	SaveGame.register(&"track", track)
+	SaveGame.register(&"plot", plot)
 	SaveGame.register(&"tow", tow)
 	SaveGame.register(&"contact", hull_contact, true)
 	SaveGame.register(&"ai_boats", traffic)
@@ -861,6 +866,14 @@ func _add_channels() -> void:
 	channels.physics = _boat.physics
 	channels.autopilot = _boat.autopilot
 	channels.setup(self, {}, &"logbook")
+	fixes = FixChecker.new()  # ticket 38: a fix within 100 m ticks "fix"
+	fixes.setup(self, {}, &"logbook")
+	Events.fix_plotted.connect(_on_fix_plotted)
+
+
+func _on_fix_plotted(fix_p: Vector2, true_p: Vector2) -> void:
+	if fixes != null:
+		fixes.on_event(&"fix_plotted", {"fix_p": fix_p, "true_p": true_p})
 
 
 func _add_full_chart() -> void:
@@ -868,6 +881,7 @@ func _add_full_chart() -> void:
 	full_chart.physics = _boat.physics
 	full_chart.autopilot = _boat.autopilot
 	full_chart.track = track
+	full_chart.plot = plot
 	full_chart.hud = _hud
 	add_child(full_chart)
 

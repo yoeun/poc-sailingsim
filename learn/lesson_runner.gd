@@ -260,6 +260,10 @@ func _connect_events() -> void:
 	)
 	_listen(Events.grounded, func(sev: float) -> void: _event(&"grounded", {"severity": sev}))
 	_listen(
+		Events.fix_plotted,
+		func(fp: Vector2, tp: Vector2) -> void: _event(&"fix_plotted", {"fix_p": fp, "true_p": tp})
+	)
+	_listen(
 		Events.anchor_state_changed, func(st: int) -> void: _event(&"anchor_state", {"state": st})
 	)
 	var p: BoatPhysics = _physics()

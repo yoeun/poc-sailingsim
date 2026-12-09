@@ -197,7 +197,7 @@ static func _fires_in(action: StringName, ctx: int) -> bool:
 		&"steer_left", &"steer_right", &"main_trim", &"jib_trim":
 			return boat or chart
 		&"main_ease", &"jib_ease":
-			return boat
+			return boat or chart  # ticket 38: fine-tune in the chart tools
 		&"cam_left", &"cam_right", &"cam_up", &"cam_down":
 			return not menus
 	if action in InputRouter.BUTTONS:

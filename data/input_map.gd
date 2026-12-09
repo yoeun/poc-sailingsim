@@ -17,7 +17,6 @@ const SHARED_OK: Array = [
 	[&"engine", &"dock"],
 	[&"anchor", &"prev_berth"],
 	[&"helm_lock", &"next_berth"],
-	[&"helm_lock", &"chart_forecast"],
 	[&"reef_in", &"passage"],
 	[&"jib_furl", &"chart_tools"],
 	[&"throttle_up", &"passage_factor_up"],
