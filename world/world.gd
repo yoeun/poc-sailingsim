@@ -23,7 +23,7 @@ extends Node3D
 ## input recordings and their playback) and the crew-overboard practice (ticket 35: MobPractice,
 ## ticked after HeavyWeather; its MOB pill and chart symbols) and the AI traffic (ticket 36:
 ## Traffic, stepped before the boat; its fleet in Cruise, the attract scene and Learn lessons
-## with ai_traffic).
+## with ai_traffic) and the Cruise skills logbook (ticket 42: Logbook, ticked after HeavyWeather).
 
 const KN: float = 0.514444
 const START_WIND_FROM_DEG: float = 75.0  # open water (no region): trade wind from 075°
@@ -89,8 +89,9 @@ var tow: Tow  # ticket 56: tow offers, the tow, the hurricane rescue
 var heavy_weather: HeavyWeather  # ticket 41: heel warnings, squall reef, shelter run
 var mob: MobPractice  # ticket 35: pause menu > Throw a dummy overboard
 var traffic: Traffic  # ticket 36: AI boats, the rules of the road, the collision warning
-var channels: ChannelChecker  # ticket 37: lateral marks passed (Cruise only; null otherwise)
-var fixes: FixChecker  # ticket 38: the logbook's "fix" skill (Cruise only; null otherwise)
+## Ticket 42: the Cruise skills logbook and its checkers (ticket 37's channels, 38's fixes and
+## the other rules); null in Learn, the attract scene and other modes.
+var logbook: Logbook
 ## Ticket 36: put the region's fleet on the water even when this is not the player's game
 ## (tests, quality scenarios); set before the World enters the tree.
 var ai_traffic: bool = false
@@ -308,7 +309,7 @@ func _build_systems() -> void:
 		_add_passage()
 	_add_mob()
 	_add_traffic()
-	_add_channels()
+	_add_logbook()
 	if not FpsCounter.clean_render and not attract:
 		_add_fps_counter()
 	if Game.debug_build and not attract:
@@ -335,8 +336,6 @@ func _exit_tree() -> void:
 		SaveGame.clear_registry()
 	if Events.towed.is_connected(_on_towed):
 		Events.towed.disconnect(_on_towed)
-	if Events.fix_plotted.is_connected(_on_fix_plotted):
-		Events.fix_plotted.disconnect(_on_fix_plotted)
 	if region != null:
 		RegionLoader.clear()  # the next World (or test) starts from a clean Seabed
 
@@ -473,8 +472,8 @@ func _inner_step(dt: float) -> void:
 	hull_state.tick(dt, docking.state == DockingSequence.State.DOCKED)
 	tow.tick(dt)
 	heavy_weather.tick(dt)
-	if channels != null:
-		channels.tick(self, dt)
+	if logbook != null:
+		logbook.tick(dt)
 	mob.tick(dt)
 	marine_life.step(dt)
 	track.update(_boat.physics.pos)
@@ -857,23 +856,16 @@ func _add_traffic() -> void:
 		traffic.spawn_fleet()
 
 
-## Ticket 37: red right returning in Cruise (warnings while hand sailing, the logbook's
-## "channel" skill); Learn lessons make their own ChannelChecker.
-func _add_channels() -> void:
+## Ticket 42: the skills logbook in Cruise (red right returning's warnings, ticket 37, run in
+## it); Learn lessons make their own checkers.
+func _add_logbook() -> void:
 	if lesson != null or attract or Game.mode != &"cruise":
 		return
-	channels = ChannelChecker.new()
-	channels.physics = _boat.physics
-	channels.autopilot = _boat.autopilot
-	channels.setup(self, {}, &"logbook")
-	fixes = FixChecker.new()  # ticket 38: a fix within 100 m ticks "fix"
-	fixes.setup(self, {}, &"logbook")
-	Events.fix_plotted.connect(_on_fix_plotted)
-
-
-func _on_fix_plotted(fix_p: Vector2, true_p: Vector2) -> void:
-	if fixes != null:
-		fixes.on_event(&"fix_plotted", {"fix_p": fix_p, "true_p": true_p})
+	logbook = Logbook.new()
+	logbook.world = self
+	logbook.boat = _boat
+	logbook.traffic = traffic
+	add_child(logbook)
 
 
 func _add_full_chart() -> void:

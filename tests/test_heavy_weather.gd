@@ -193,6 +193,7 @@ func _squall_run(reef_at_s: float) -> bool:
 	var cell: SquallCell = sq.spawn_now(2000.0)
 	var b := _stub_boat()
 	var checker := SquallReefChecker.new()
+	checker.setup(null, {}, &"logbook")
 	var old_path: String = LearnProgress.path
 	LearnProgress.path = "user://test_learn/heavy_weather_learn.json"  # never the player's file
 	DirAccess.make_dir_recursive_absolute("user://test_learn")
@@ -210,7 +211,7 @@ func _squall_run(reef_at_s: float) -> bool:
 			asked = true
 			b.controls.cmd_reef_in()
 		b.controls.tick(dt)
-		checker.tick(sq, Vector2.ZERO, b.controls, true)
+		checker.judge(sq, Vector2.ZERO, b.controls, true)
 		if entered_at < 0.0 and Vector2.ZERO.distance_to(cell.center) <= cell.radius:
 			entered_at = t
 		t += dt
@@ -237,10 +238,11 @@ func test_squall_reef_after_the_front_does_not() -> void:
 func test_auto_reef_does_not_tick() -> void:
 	var b := _stub_boat()
 	var checker := SquallReefChecker.new()
+	checker.setup(null, {}, &"logbook")
 	b.controls.cmd_reef_in()
 	for i in 80:
 		b.controls.tick(0.1)
-		checker.tick(null, Vector2.ZERO, b.controls, false)
+		checker.judge(null, Vector2.ZERO, b.controls, false)
 	assert_eq(b.controls.reef, 1)
 	var sq := Squalls.new()
 	sq.visuals_on = false
@@ -249,7 +251,7 @@ func test_auto_reef_does_not_tick() -> void:
 	c.center = Vector2.ZERO
 	c.warned = true
 	sq.cells.append(c)
-	checker.tick(sq, Vector2.ZERO, b.controls, false)
+	checker.judge(sq, Vector2.ZERO, b.controls, false)
 	assert_false(checker.passed, "a reef auto-sail made does not count")
 
 

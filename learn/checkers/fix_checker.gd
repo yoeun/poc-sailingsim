@@ -3,9 +3,10 @@ extends SkillChecker
 ## Logbook rule "fix" (ticket 38; spec section 25 lists chart plotting as a skill, the proposed
 ## rule): plot a two-bearing fix within MAX_ERROR_M (params "max_error_m", default 100 m) of the
 ## boat's true position at the time of the second bearing. Hears Events.fix_plotted (FixTool,
-## through PlotLayer.add_fix) as the event fix_plotted { fix_p, true_p }; World forwards it in
-## Cruise (mode logbook: the pass ticks LearnProgress "fix"), LessonRunner in Learn (C3/C4,
-## ticket 64: fix_step completes). A fix further out shows a hint and the checker keeps waiting.
+## through PlotLayer.add_fix) as the event fix_plotted { fix_p, true_p }; the Logbook (ticket
+## 42) forwards it in Cruise (mode logbook: the pass ticks LearnProgress "fix"), LessonRunner in
+## Learn (C3/C4, ticket 64: fix_step completes). A fix further out shows a hint and the checker
+## keeps waiting.
 
 const SKILL_ID: StringName = &"fix"
 const MAX_ERROR_M: float = 100.0

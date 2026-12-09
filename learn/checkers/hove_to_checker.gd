@@ -4,7 +4,7 @@ extends SkillChecker
 ## backed, the helm locked 10 degrees or more to windward, under 2 kn) continuously for hold_s
 ## (params, default 120 s), by hand: auto-sail off, or the helm handed over to the player. Any
 ## break starts the 2 minutes again. In logbook mode (Cruise) the pass ticks the skill
-## (LearnProgress.tick_skill); HeavyWeather runs it there until ticket 42's Logbook takes it over.
+## (LearnProgress.tick_skill); the Logbook (ticket 42) runs it there.
 ## Learn C7 (ticket 64) uses the same checker: it adds its own steps around hove_step (any order
 ## or in sequence) and the 2 minutes run while that step is current. The boat comes from `world`
 ## (World.boat() or a PlayerBoat), or from controls / physics / autopilot when those are set.

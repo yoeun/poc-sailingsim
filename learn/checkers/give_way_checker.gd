@@ -4,8 +4,8 @@ extends SkillChecker
 ## had the GIVE_WAY role (or both gave way, head-on), steered by hand (auto-sail off for the
 ## whole encounter) and passed with a CPA of at least min_cpa_m (params, default 100 m). The
 ## count persists across sessions (LearnProgress counter "rules_of_road"); the third ticks the
-## skill. Traffic makes one in Cruise (logbook mode) and feeds it encounter_resolved; a lesson
-## may set `traffic` itself.
+## skill. The Logbook (ticket 42) makes one in Cruise (logbook mode) with the World's Traffic,
+## whose encounter_resolved feeds it; a lesson may set `traffic` itself.
 
 const SKILL_ID: StringName = &"rules_of_road"
 const DEFAULT_NEEDED: int = 3

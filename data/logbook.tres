@@ -1,0 +1,152 @@
+[gd_resource type="Resource" script_class="LogbookData" format=3]
+
+[ext_resource type="Script" path="res://learn/logbook_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://learn/logbook_row.gd" id="2_row"]
+[ext_resource type="Script" path="res://learn/checkers/points_of_sail_checker.gd" id="3_points_of_sail"]
+[ext_resource type="Script" path="res://learn/checkers/tack_jibe_checker.gd" id="4_tack_jibe"]
+[ext_resource type="Script" path="res://learn/checkers/irons_checker.gd" id="5_irons"]
+[ext_resource type="Script" path="res://learn/checkers/give_way_checker.gd" id="6_rules_of_road"]
+[ext_resource type="Script" path="res://learn/checkers/channel_checker.gd" id="7_channel"]
+[ext_resource type="Script" path="res://learn/checkers/compass_course_checker.gd" id="8_compass_course"]
+[ext_resource type="Script" path="res://learn/checkers/reef_checker.gd" id="9_reefing"]
+[ext_resource type="Script" path="res://learn/checkers/wing_on_wing_checker.gd" id="10_wing_on_wing"]
+[ext_resource type="Script" path="res://learn/checkers/hove_to_checker.gd" id="11_heave_to"]
+[ext_resource type="Script" path="res://learn/checkers/hand_anchor_checker.gd" id="12_anchoring"]
+[ext_resource type="Script" path="res://learn/checkers/squall_reef_checker.gd" id="13_squall_reef"]
+[ext_resource type="Script" path="res://learn/checkers/fix_checker.gd" id="14_fix"]
+
+[sub_resource type="Resource" id="Row_points_of_sail"]
+script = ExtResource("2_row")
+id = &"points_of_sail"
+title_key = "LOGBOOK_POINTS_OF_SAIL"
+description_key = "LOGBOOK_POINTS_OF_SAIL_DESC"
+checker = ExtResource("3_points_of_sail")
+lesson_id = &"K2"
+available = true
+
+[sub_resource type="Resource" id="Row_tack_jibe"]
+script = ExtResource("2_row")
+id = &"tack_jibe"
+title_key = "LOGBOOK_TACK_JIBE"
+description_key = "LOGBOOK_TACK_JIBE_DESC"
+checker = ExtResource("4_tack_jibe")
+lesson_id = &"K3"
+available = true
+
+[sub_resource type="Resource" id="Row_irons"]
+script = ExtResource("2_row")
+id = &"irons"
+title_key = "LOGBOOK_IRONS"
+description_key = "LOGBOOK_IRONS_DESC"
+checker = ExtResource("5_irons")
+lesson_id = &"K4"
+available = true
+
+[sub_resource type="Resource" id="Row_rules_of_road"]
+script = ExtResource("2_row")
+id = &"rules_of_road"
+title_key = "LOGBOOK_RULES_OF_ROAD"
+description_key = "LOGBOOK_RULES_OF_ROAD_DESC"
+checker = ExtResource("6_rules_of_road")
+lesson_id = &"K5"
+available = true
+
+[sub_resource type="Resource" id="Row_channel"]
+script = ExtResource("2_row")
+id = &"channel"
+title_key = "LOGBOOK_CHANNEL"
+description_key = "LOGBOOK_CHANNEL_DESC"
+checker = ExtResource("7_channel")
+lesson_id = &"K6"
+available = true
+
+[sub_resource type="Resource" id="Row_mob"]
+script = ExtResource("2_row")
+id = &"mob"
+title_key = "LOGBOOK_MOB"
+description_key = "LOGBOOK_MOB_DESC"
+lesson_id = &"K7"
+available = true
+
+[sub_resource type="Resource" id="Row_boat_checks"]
+script = ExtResource("2_row")
+id = &"boat_checks"
+title_key = "LOGBOOK_BOAT_CHECKS"
+description_key = "LOGBOOK_BOAT_CHECKS_DESC"
+lesson_id = &"C1"
+available = false
+
+[sub_resource type="Resource" id="Row_compass_course"]
+script = ExtResource("2_row")
+id = &"compass_course"
+title_key = "LOGBOOK_COMPASS_COURSE"
+description_key = "LOGBOOK_COMPASS_COURSE_DESC"
+checker = ExtResource("8_compass_course")
+lesson_id = &"C4"
+available = true
+
+[sub_resource type="Resource" id="Row_reefing"]
+script = ExtResource("2_row")
+id = &"reefing"
+title_key = "LOGBOOK_REEFING"
+description_key = "LOGBOOK_REEFING_DESC"
+checker = ExtResource("9_reefing")
+lesson_id = &"C5"
+available = true
+
+[sub_resource type="Resource" id="Row_wing_on_wing"]
+script = ExtResource("2_row")
+id = &"wing_on_wing"
+title_key = "LOGBOOK_WING_ON_WING"
+description_key = "LOGBOOK_WING_ON_WING_DESC"
+checker = ExtResource("10_wing_on_wing")
+lesson_id = &"C6"
+available = true
+
+[sub_resource type="Resource" id="Row_heave_to"]
+script = ExtResource("2_row")
+id = &"heave_to"
+title_key = "LOGBOOK_HEAVE_TO"
+description_key = "LOGBOOK_HEAVE_TO_DESC"
+checker = ExtResource("11_heave_to")
+lesson_id = &"C7"
+available = true
+
+[sub_resource type="Resource" id="Row_anchoring"]
+script = ExtResource("2_row")
+id = &"anchoring"
+title_key = "LOGBOOK_ANCHORING"
+description_key = "LOGBOOK_ANCHORING_DESC"
+checker = ExtResource("12_anchoring")
+lesson_id = &"C8"
+available = true
+
+[sub_resource type="Resource" id="Row_squall_reef"]
+script = ExtResource("2_row")
+id = &"squall_reef"
+title_key = "LOGBOOK_SQUALL_REEF"
+description_key = "LOGBOOK_SQUALL_REEF_DESC"
+checker = ExtResource("13_squall_reef")
+lesson_id = &"C11"
+available = true
+
+[sub_resource type="Resource" id="Row_fix"]
+script = ExtResource("2_row")
+id = &"fix"
+title_key = "LOGBOOK_FIX"
+description_key = "LOGBOOK_FIX_DESC"
+checker = ExtResource("14_fix")
+lesson_id = &"C3"
+available = true
+
+[sub_resource type="Resource" id="Row_emergencies"]
+script = ExtResource("2_row")
+id = &"emergencies"
+title_key = "LOGBOOK_EMERGENCIES"
+description_key = "LOGBOOK_EMERGENCIES_DESC"
+lesson_id = &"C13"
+available = false
+
+[resource]
+script = ExtResource("1_data")
+rows = Array[ExtResource("2_row")]([SubResource("Row_points_of_sail"), SubResource("Row_tack_jibe"), SubResource("Row_irons"), SubResource("Row_rules_of_road"), SubResource("Row_channel"), SubResource("Row_mob"), SubResource("Row_boat_checks"), SubResource("Row_compass_course"), SubResource("Row_reefing"), SubResource("Row_wing_on_wing"), SubResource("Row_heave_to"), SubResource("Row_anchoring"), SubResource("Row_squall_reef"), SubResource("Row_fix"), SubResource("Row_emergencies")])

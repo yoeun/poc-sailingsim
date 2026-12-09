@@ -791,3 +791,52 @@ PLOT_NM2,%s nm
 PLOT_PEAK,%s summit
 SKILL_FIX_STEP,Plot a two-bearing fix within %d m of the boat
 SKILL_FIX_OFF,"That fix is well off: take bearings on closer landmarks, wider apart"
+PAUSE_LOGBOOK,Logbook
+LOGBOOK_TITLE,Logbook
+LOGBOOK_COUNT,%d of %d skills
+LOGBOOK_MSG_TICKED,Logbook: %s ✓
+LOGBOOK_PRACTISE,Practise in Learn (%s)
+LOGBOOK_LESSON_LATER,Lesson %s coming later
+LOGBOOK_PRACTISE_TITLE,Practise %s in Learn (%s)
+LOGBOOK_LEAVE_CONFIRM,Leave this game? Unsaved progress will be lost
+HINT_LOGBOOK,{accept} Practise in Learn   ·   {cancel} Back
+LOGBOOK_POINTS_OF_SAIL,Points of sail
+LOGBOOK_POINTS_OF_SAIL_DESC,"Hold all five points of sail, close-hauled to a run, for 30 s each, trimmed"
+LOGBOOK_TACK_JIBE,Tacking and jibing
+LOGBOOK_TACK_JIBE_DESC,4 tacks and 4 jibes by hand in one session without a crash jibe
+LOGBOOK_IRONS,Getting out of irons
+LOGBOOK_IRONS_DESC,"Stuck head to wind, get going again: 2 kn within a minute"
+LOGBOOK_RULES_OF_ROAD,Rules of the road
+LOGBOOK_RULES_OF_ROAD_DESC,Give way clearly (100 m or more) in 3 encounters
+LOGBOOK_CHANNEL,Aids to navigation
+LOGBOOK_CHANNEL_DESC,Run a marked channel with every mark on its correct side
+LOGBOOK_MOB,Crew overboard
+LOGBOOK_MOB_DESC,Pass the dummy practice: stop alongside it within 4 minutes
+LOGBOOK_BOAT_CHECKS,Boat checks
+LOGBOOK_BOAT_CHECKS_DESC,"Shut down at the dock, then do a full boat check before a night departure"
+LOGBOOK_COMPASS_COURSE,Steering a compass course
+LOGBOOK_COMPASS_COURSE_DESC,Hold a steady heading within 5° by hand for 5 minutes
+LOGBOOK_REEFING,Reefing
+LOGBOOK_REEFING_DESC,Tuck in a reef and shake it out by hand
+LOGBOOK_WING_ON_WING,Wing-on-wing
+LOGBOOK_WING_ON_WING_DESC,"Run for a minute with the jib poled out on the windward side"
+LOGBOOK_HEAVE_TO,Heaving to
+LOGBOOK_HEAVE_TO_DESC,Lie hove to for 2 minutes by hand
+LOGBOOK_ANCHORING,Anchoring
+LOGBOOK_ANCHORING_DESC,"Anchor by hand with 5:1 scope or more, and hold 10 minutes without dragging"
+LOGBOOK_SQUALL_REEF,Weather and squalls
+LOGBOOK_SQUALL_REEF_DESC,Reef before a squall's gust front reaches you
+LOGBOOK_FIX,Chart plotting
+LOGBOOK_FIX_DESC,Plot a two-bearing fix within 100 m of the boat
+LOGBOOK_EMERGENCIES,Emergencies
+LOGBOOK_EMERGENCIES_DESC,Handle an emergency at sea
+SKILL_POINT_STEP,Hold %s for %d s with the sails trimmed
+SKILL_TACKS_STEP,Tack %d times by hand
+SKILL_JIBES_STEP,Jibe %d times without a crash jibe
+SKILL_IRONS_STEP,Get out of irons: %.0f kn within %d s
+SKILL_COMPASS_STEP,Hold a steady heading for %d minutes within %d°
+SKILL_REEF_IN_STEP,Tuck in a reef
+SKILL_REEF_OUT_STEP,Shake the reef out
+SKILL_WING_STEP,Sail wing-on-wing for %d s
+SKILL_ANCHOR_STEP,"Anchor with %d:1 scope and hold %d minutes"
+SKILL_SQUALL_REEF_STEP,Reef before the squall's gust front reaches you

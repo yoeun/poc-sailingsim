@@ -5,10 +5,11 @@ extends SkillChecker
 ## crosses the beam from forward to abaft; the side is Channels.pass_side at that moment and the
 ## direction (returning or leaving) the boat's velocity along the channel line. Every pass emits
 ## mark_passed.
-## - Cruise (mode logbook; World makes one): a wrong side while the player steers (auto-sail off,
-##   or its helm handed over: HoveToChecker.by_hand) shows a warning; a whole channel run by hand
-##   (every lateral mark of it passed in order, in one direction, each on its correct side) ticks
-##   the logbook's "channel" skill. The checker keeps running after the tick (the warnings go on).
+## - Cruise (mode logbook; the Logbook, ticket 42, runs one): a wrong side while the player
+##   steers (auto-sail off, or its helm handed over: HoveToChecker.by_hand) shows a warning; a
+##   whole channel run by hand (every lateral mark of it passed in order, in one direction, each
+##   on its correct side) ticks the logbook's "channel" skill. The checker keeps running after
+##   the tick (the warnings go on).
 ## - Learn (K6, C3, ticket 64): channel_id names the channel; the first wrong side on it fails the
 ##   lesson, a correct run by hand completes channel_step.
 ## The boat comes from `physics` / `autopilot` when set, else from `world` (World.boat() or a

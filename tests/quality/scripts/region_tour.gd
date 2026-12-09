@@ -48,7 +48,8 @@ func tick(_t: float) -> void:
 
 
 func result() -> Dictionary:
-	var ch: ChannelChecker = world.get("channels") as ChannelChecker
+	var lb: Logbook = world.get("logbook") as Logbook
+	var ch: ChannelChecker = lb.checker(&"channel") as ChannelChecker if lb != null else null
 	if ch == null:
 		return {}
 	var list: Array = []

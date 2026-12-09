@@ -448,7 +448,7 @@ func _sail_channel(id: StringName, wind_from_deg: float, inbound: bool) -> void:
 		w.call("sim_step", 1.0 / 60.0)
 		t += 1.0 / 60.0
 	Events.grounded.disconnect(on_ground)
-	var ch: ChannelChecker = w.get("channels")
+	var ch := (w.get("logbook") as Logbook).checker(&"channel") as ChannelChecker
 	var label: String = "%s, wind from %d, %s" % [id, wind_from_deg, "in" if inbound else "out"]
 	assert_eq(b.autopilot.destination_kind, &"", "%s: arrived" % label)
 	assert_eq(grounds[0], 0, "%s: no grounding" % label)

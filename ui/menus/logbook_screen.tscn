@@ -1,0 +1,104 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/menus/logbook_screen.gd" id="1_lb"]
+[ext_resource type="Theme" path="res://ui/menus/menu_theme.tres" id="2_theme"]
+
+[node name="LogbookScreen" type="Control"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_lb")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.45)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(900, 0)
+layout_mode = 2
+theme_type_variation = &"MenuPanel"
+
+[node name="Box" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="Center/Panel/Box"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Center/Panel/Box/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"MenuTitle"
+text = "LOGBOOK_TITLE"
+
+[node name="Count" type="Label" parent="Center/Panel/Box/Header"]
+layout_mode = 2
+size_flags_vertical = 8
+theme_type_variation = &"MenuText"
+theme_override_font_sizes/font_size = 20
+text = "LOGBOOK_COUNT"
+horizontal_alignment = 2
+
+[node name="Scroll" type="ScrollContainer" parent="Center/Panel/Box"]
+custom_minimum_size = Vector2(0, 560)
+layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="List" type="VBoxContainer" parent="Center/Panel/Box/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="Confirm" type="VBoxContainer" parent="Center/Panel/Box"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Heading" type="Label" parent="Center/Panel/Box/Confirm"]
+layout_mode = 2
+theme_type_variation = &"MenuText"
+theme_override_font_sizes/font_size = 22
+text = "LOGBOOK_PRACTISE_TITLE"
+
+[node name="Text" type="Label" parent="Center/Panel/Box/Confirm"]
+layout_mode = 2
+theme_type_variation = &"MenuReason"
+theme_override_font_sizes/font_size = 17
+text = "LOGBOOK_LEAVE_CONFIRM"
+
+[node name="Yes" type="Button" parent="Center/Panel/Box/Confirm"]
+layout_mode = 2
+theme_type_variation = &"MenuItem"
+text = "UI_YES"
+
+[node name="No" type="Button" parent="Center/Panel/Box/Confirm"]
+layout_mode = 2
+theme_type_variation = &"MenuItem"
+text = "UI_NO"
+
+[node name="Hint" type="RichTextLabel" parent="Center/Panel/Box"]
+layout_mode = 2
+bbcode_enabled = false
+fit_content = true
+scroll_active = false
+theme_override_font_sizes/normal_font_size = 16

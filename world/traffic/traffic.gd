@@ -57,7 +57,6 @@ var _islands: Array[Island] = []
 var _spawned: int = 0
 var _touching: Dictionary = {}  # "a|b" -> true while two AI hulls overlap
 var _aground: Dictionary = {}  # id -> true while aground
-var _checker: GiveWayChecker
 
 
 func _init() -> void:
@@ -84,10 +83,6 @@ func setup(region_fleet: TrafficFleet, islands: Array[Island]) -> void:
 		var ms := IslandShapes.shape(isl.data) as IslandShapes.MarinaShape if isl.data else null
 		if ms != null:  # the basin centre: between the slips and the gap
 			harbours.append(ms.world_ab(HARBOUR_CENTRE_AB.x, HARBOUR_CENTRE_AB.y))
-	if Game.mode == &"cruise":
-		_checker = GiveWayChecker.new()
-		_checker.traffic = self
-		_checker.setup(get_parent(), {}, &"logbook")
 
 
 ## Puts the fleet in its home berths (Cruise, the attract scene, Learn lessons with
