@@ -52,3 +52,7 @@ None new. Tunables in the configs.
 
 - [ ] triangle_23 passes without a known issue; sternway is believable; other races unchanged.
 - [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#91 Fix: the boat cannot hold a beat in a storm".
+
+## Note from the horizon check fix (94), added by planning 2026-12-09
+
+The tack_jibe scenario shows a small recovery-time regression (20 -> 21.2 s) of unknown origin. While tuning the physics and auto-sail here, find its cause and bring it back, or say why 21.2 s is right.
