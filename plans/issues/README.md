@@ -73,7 +73,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 80 | [Fix: game starts at midnight (highest priority)](80-start-time-fix.md) | M2 Weather and sky | 01, 14, 15 | done |
 | 81 | [Faster check: parallel runs and a changed-files mode](81-faster-check.md) | M1 Core sailing | 01, 12, 68 | done |
 | 82 | [Art pass: lagoon sea floor](82-art-lagoon-floor.md) | M3 Islands and navigation | 54 | done |
-| 83 | [Art pass: non-repeating detail on a calm sea](83-calm-sea-detail.md) | M1 Core sailing | 02 | todo |
+| 83 | [Art pass: non-repeating detail on a calm sea](83-calm-sea-detail.md) | M1 Core sailing | 02 | doing |
 | 84 | [Fix: triangle race top-down still in daylight](84-triangle-still-daylight.md) | M1 Core sailing | 12, 14, 68 | todo |
 | 85 | [Fix: auto-sail hoists into moored boats after cast off](85-autosail-after-cast-off.md) | M4 Cargo loop | 08, 23, 65, 66 | todo |
 | 86 | [Boat types: one data file per boat (Sloop 32 first)](86-boat-types-data.md) | M13 Boats and liveries | 04, 05, 06, 07, 08, 12, 23, 25, 30, 33, 65, 79 | todo |
