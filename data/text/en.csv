@@ -684,3 +684,15 @@ LESSON_T1_CONTROLS_2,{main_trim} Trim the main   {jib_trim} Trim the jib
 LESSON_T1_STEP_SPEED,Sail at %.0f kn or more for %.0f s
 LESSON_T1_STEP_TACK,Tack
 LESSON_T1_FAIL_SPEED,Lost all speed in the tack
+PAUSE_MOB,Throw a dummy overboard
+MOB_ONLY_WHEN,"Only when sailing with the main up and the engine off, away from docks and anchor"
+MSG_MOB_AUTO_OFF,Auto-sail off: get back to the dummy!
+MSG_MOB_DROPPED,Dummy overboard!
+MSG_MOB_RECOVERED,Dummy recovered in %s
+HUD_MOB_PILL,MOB %s · %03d°M · %s
+MOB_FAIL_TOO_FAST,Too fast: you'd hit them
+MOB_FAIL_ENGINE,Engine used: this practice is under sail
+MOB_FAIL_TIME,Time's up: not stopped alongside within 4 minutes
+MOB_FAIL_NO_CALL,"No ""Man overboard"" call within 5 seconds"
+MOB_STEP_CALL,Call 'Man overboard' within 5 s
+MOB_STEP_RECOVER,Stop with the bow within 3 m of the dummy below 1 kn

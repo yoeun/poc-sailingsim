@@ -20,7 +20,8 @@ extends Node3D
 ## screen) and passage mode (ticket 55: Passage; sim_step repeats its inner step) and Learn
 ## (ticket 57: in Learn mode with Game.pending_lesson, LearnSetup sets the lesson's start state
 ## and adds a LessonRunner, ticked at the end of every step; InputRouter.sim_tick first, for
-## input recordings and their playback).
+## input recordings and their playback) and the crew-overboard practice (ticket 35: MobPractice,
+## ticked after HeavyWeather; its MOB pill and chart symbols).
 
 const KN: float = 0.514444
 const START_WIND_FROM_DEG: float = 75.0  # open water (no region): trade wind from 075°
@@ -83,6 +84,7 @@ var marine_life: MarineLife  # ticket 29: fish schools, dolphins, turtles, manta
 var hull_state: HullState  # ticket 56: leak, bilge water, pumps
 var tow: Tow  # ticket 56: tow offers, the tow, the hurricane rescue
 var heavy_weather: HeavyWeather  # ticket 41: heel warnings, squall reef, shelter run
+var mob: MobPractice  # ticket 35: pause menu > Throw a dummy overboard
 var docking: DockingSequence  # ticket 23: docking, the docked state, moorings
 var trade_screen: TradeScreen  # ticket 23: opens when docked
 var economy: Economy  # ticket 24: money, hold, markets, contracts; also Economy.main
@@ -295,6 +297,7 @@ func _build_systems() -> void:
 	_add_audio()
 	if not attract:
 		_add_passage()
+	_add_mob()
 	if not FpsCounter.clean_render and not attract:
 		_add_fps_counter()
 	if Game.debug_build and not attract:
@@ -456,6 +459,7 @@ func _inner_step(dt: float) -> void:
 	hull_state.tick(dt, docking.state == DockingSequence.State.DOCKED)
 	tow.tick(dt)
 	heavy_weather.tick(dt)
+	mob.tick(dt)
 	marine_life.step(dt)
 	track.update(_boat.physics.pos)
 	_alarm_ticks += 1
@@ -800,6 +804,20 @@ func _add_tow() -> void:
 	heavy_weather.tow = tow
 	heavy_weather.weather = weather
 	add_child(heavy_weather)
+
+
+## Ticket 35: the crew-overboard practice, its HUD pill and its chart symbols.
+func _add_mob() -> void:
+	mob = MobPractice.new()
+	mob.boat = _boat
+	mob.docking = docking
+	mob.passage = passage
+	mob.tow = tow
+	mob.pause_menu = _pause_menu
+	add_child(mob)
+	_hud.mob_pill.source = mob.pill_text
+	full_chart.chart.overlays.append(mob.draw_chart)
+	_hud.depth_chart.chart.overlays.append(mob.draw_chart)
 
 
 func _add_full_chart() -> void:

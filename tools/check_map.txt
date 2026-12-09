@@ -50,3 +50,4 @@ tests/test_input_recording.gd   ^(learn/|data/lessons/|tests/recordings/|autoloa
 tests/test_learn_screens.gd     ^(learn/|ui/learn/|data/lessons/|data/courses/|ui/menus/(main_menu|pause_menu)\.gd$)
 tests/test_learn_progress.gd    ^(learn/|data/courses/|autoload/learn_progress\.gd$)
 tests/test_heave_to.gd          ^(boat/(boat_controls|helm_lock|auto_heave_to|autopilot|heavy_weather)\.gd$|learn/checkers/hove_to_checker\.gd$|data/boat_config\.tres$|ui/hud/(sail_dial_box|mode_chip)\.gd$)
+tests/test_mob.gd            ^(world/mob/|learn/checkers/mob_checker\.gd$|ui/hud/(mob_pill|hud)\.gd$|ui/chart/chart_symbols\.gd$|shaders/min_px_marker|data/mob_config\.tres$|boat/(motor|autopilot|boat_controls)\.gd$)

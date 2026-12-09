@@ -47,9 +47,10 @@ Knobs: FirstPersonRig.HELM_X (eye offset to windward, line of sight past the mas
 ## Wake and spray (27)
 - (27) Wake length and spray visibly scale with speed and sea state; foam reads as foam in the low-poly style; no hard edges popping.
 
-## Boat details (27, 30, 41)
+## Boat details (27, 30, 35, 41)
 - (27) The wheel, Windex, telltales and flag behave plausibly (they turn and stream with the rudder and the wind).
 - (30) At night the navigation lights show the right colours from each side (red to port, green to starboard, white astern, a white steaming light on the mast when motoring, only the white masthead light at anchor); the lamps are small and crisp, not blobs.
+- (35) The crew-overboard dummy reads at distance as an orange horseshoe life ring tied to a dan buoy (an orange float, a tall pole, a small orange flag streaming downwind), floating low in the water, not a floating box or a blob; at night its strobe on the pole top is a small, crisp white point in a flash and dark between flashes.
 - (41) In heavy weather the storm jib and a double-reefed main read clearly. The storm jib is the roller-furling genoa rolled to a quarter: a narrow white sliver along the forestay (a furled genoa keeps its full luff height; only its foot and area shrink) beside the navy UV strip of the rolled sail; the double-reefed main has its head well below the masthead and the reef bundle tied along the boom.
 
 ## Chart (20)

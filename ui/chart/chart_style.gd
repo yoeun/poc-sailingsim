@@ -31,6 +31,7 @@ const LIGHT_TEXT_MAX_M_PER_PX: float = 6.0
 const TRACK := Color(0xe0 / 255.0, 0x5a / 255.0, 0x2a / 255.0, 0.6)
 const TRACK_DOT_PX: float = 1.5
 const ANCHOR := Color("#6a3fa0")
+const MOB := Color("#e8401c")  # ticket 35: the crew-overboard symbol
 const SWING_PX: float = 1.5
 const SWING_DASH_PX: float = 6.0
 const BOAT := Color("#1f2d3d")

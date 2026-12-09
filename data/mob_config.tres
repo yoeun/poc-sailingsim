@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="MobConfig" format=3]
+
+[ext_resource type="Script" path="res://world/mob/mob_config.gd" id="1_mob"]
+
+[resource]
+script = ExtResource("1_mob")
+transom_m = 4.85
+drop_behind_m = 0.5
+drop_velocity_factor = 0.3
+velocity_ease_s = 4.0
+leeway_share = 0.03
+bob_amp_m = 0.04
+bob_period_s = 2.6
+bob_roll_deg = 6.0
+ring_d_m = 0.7
+pole_h_m = 2.0
+flag_size_m = Vector2(0.45, 0.32)
+flash_period_s = 2.0
+flash_on_s = 0.35
+flash_sun_deg = 0.0
+light_glow_m = 0.35
+light_energy = 2.0
+min_px = 3.0
+visible_m = 1852.0
+delay_min_s = 5.0
+delay_max_s = 30.0
+fail_linger_s = 3.0

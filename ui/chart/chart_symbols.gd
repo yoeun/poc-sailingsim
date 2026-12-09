@@ -194,3 +194,12 @@ static func dest_badge(ci: CanvasItem, c: Vector2, r: float, col: Color = HudSty
 		]
 	)
 	ci.draw_colored_polygon(pts, Color.WHITE)
+
+
+## Crew overboard (ticket 35): a red-orange disc with a white rim and a white cross, radius r.
+static func mob(ci: CanvasItem, c: Vector2, r: float) -> void:
+	ci.draw_circle(c, r + 1.5, Color.WHITE, true, -1.0, true)
+	ci.draw_circle(c, r, ChartStyle.MOB, true, -1.0, true)
+	var k: float = r * 0.6
+	ci.draw_line(c + Vector2(-k, -k), c + Vector2(k, k), Color.WHITE, 2.0, true)
+	ci.draw_line(c + Vector2(-k, k), c + Vector2(k, -k), Color.WHITE, 2.0, true)
