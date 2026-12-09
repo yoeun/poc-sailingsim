@@ -1014,6 +1014,7 @@ func _add_fps_counter() -> void:
 	add_child(layer)
 	fps_counter = FpsCounter.new()
 	fps_counter.hud = _hud
+	_hud.fps_counter = fps_counter
 	layer.add_child(fps_counter)
 
 

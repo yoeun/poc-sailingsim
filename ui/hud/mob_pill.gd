@@ -17,13 +17,19 @@ var source: Callable = Callable()
 var label: String = ""
 
 
+## The label shortened to fit max_w (ticket 93).
+func _shown() -> String:
+	var room: float = max_w - (PAD_L + BADGE_R * 2.0 + GAP + PAD_R) if max_w != INF else INF
+	return fit(label, &"bold", TEXT_PX, room)
+
+
 ## Whether the pill shows now (a dummy is in the water).
 func wanted() -> bool:
 	return source.is_valid() and String(source.call()) != ""
 
 
 func box_size() -> Vector2:
-	var w: float = PAD_L + BADGE_R * 2.0 + GAP + text_w(label, &"bold", TEXT_PX) + PAD_R
+	var w: float = PAD_L + BADGE_R * 2.0 + GAP + text_w(_shown(), &"bold", TEXT_PX) + PAD_R
 	return Vector2(roundf(w), maxf(H, px(TEXT_PX) + 16.0))
 
 
@@ -41,5 +47,9 @@ func _draw() -> void:
 	ChartSymbols.mob(self, Vector2(PAD_L + BADGE_R, size.y * 0.5), BADGE_R)
 	var x: float = PAD_L + BADGE_R * 2.0 + GAP
 	text(
-		label, Vector2(x, baseline(0.0, size.y, &"bold", TEXT_PX)), &"bold", TEXT_PX, HudStyle.TEXT
+		_shown(),
+		Vector2(x, baseline(0.0, size.y, &"bold", TEXT_PX)),
+		&"bold",
+		TEXT_PX,
+		HudStyle.TEXT
 	)

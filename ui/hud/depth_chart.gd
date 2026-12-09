@@ -72,7 +72,27 @@ func update_view(delta: float) -> void:
 		_depth = alarm.depth_m
 	elif p != null:
 		_depth = Seabed.depth(p.pos) - p.cfg.draft_m
+	chart.reserved = overlay_rects()
 	_overlay.queue_redraw()
+
+
+## Ticket 93: where the overlay prints (the N badge and the depth number); chart labels keep
+## clear of them.
+func overlay_rects() -> Array[Rect2]:
+	var c: Vector2 = size * 0.5
+	var r: float = minf(size.x, size.y) * 0.5
+	var n: Vector2 = c + Vector2(0.0, -1.0).rotated(chart.rotation_rad) * (r - 1.0)
+	var br: float = ChartStyle.BADGE_PX * 0.5 + 1.0
+	var out: Array[Rect2] = [Rect2(n - Vector2(br, br), Vector2(br, br) * 2.0)]
+	var d: String = depth_text()
+	if d != "":
+		var dp: int = ChartStyle.DEPTH_TEXT_PX
+		var dw: float = (
+			HudStyle.font(&"num").get_string_size(d, HORIZONTAL_ALIGNMENT_LEFT, -1, dp).x
+		)
+		var cy: float = size.y - ChartStyle.DEPTH_TEXT_UP_PX
+		out.append(Rect2(c.x - dw * 0.5 - 6.0, cy - dp * 0.75, dw + 12.0, dp * 1.5))
+	return out
 
 
 ## The depth number's colour: red (under-keel alarm), amber (ahead alarm) or white.

@@ -68,8 +68,13 @@ func refresh() -> void:
 	queue_redraw()
 
 
+## The label shortened to fit max_w (ticket 93).
+func _shown() -> String:
+	return fit(_label, &"semibold", TEXT_PX, max_w - PAD * 2.0 if max_w != INF else INF)
+
+
 func box_size() -> Vector2:
-	var w: float = PAD * 2.0 + text_w(_label, &"semibold", TEXT_PX)
+	var w: float = PAD * 2.0 + text_w(_shown(), &"semibold", TEXT_PX)
 	return Vector2(roundf(w), maxf(PILL_H, px(TEXT_PX) + 14.0))
 
 
@@ -88,7 +93,7 @@ func _draw() -> void:
 	draw_style_box(_outline, Rect2(Vector2.ZERO, size))
 	var bl: float = baseline(0.0, size.y, &"semibold", TEXT_PX)
 	text(
-		_label,
+		_shown(),
 		Vector2(0.0, bl),
 		&"semibold",
 		TEXT_PX,

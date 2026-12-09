@@ -10,6 +10,15 @@ extends Control
 
 ## Inside a Control "Anchor" names Control.Anchor, so the boat's Anchor class goes by this.
 const BoatAnchor := preload("res://boat/anchor.gd")
+## Label priorities (ticket 93): a lower number is placed first and wins a collision.
+const PRIO_ISLAND: int = 0
+const PRIO_HARBOUR: int = 1
+const PRIO_LIGHTHOUSE: int = 2
+const PRIO_NUMBER: int = 3
+const PRIO_BUOY: int = 4
+const NUMBER_PX: int = 11  # mark numbers, legible on the 200 px round chart
+const BOAT_HALF := Vector2(12.0, 12.0)
+const SYMBOL_HALF := Vector2(9.0, 9.0)
 var center: Vector2  # world x, z at the view centre
 var m_per_px: float = 4.0  # metres per screen pixel
 var rotation_rad: float = 0.0  # 0 = north up; boat-up uses -psi so the bow points up
@@ -25,6 +34,11 @@ var physics: BoatPhysics  # boat position and heading; null = no boat icon
 var anchor: BoatAnchor  # drop spot and swing circle while not UP; null = none
 var track: TrackRecorder  # null = no track
 var show_base: bool = true
+
+## Ticket 93: view rects labels keep clear of (the depth chart's depth number and N badge).
+var reserved: Array[Rect2] = []
+## The labels the last draw placed (place_labels()); the layout test reads their rects.
+var placed_labels: Array[Dictionary] = []
 
 var data: ChartData
 var base: ImageTexture
@@ -107,17 +121,18 @@ func _draw_chart() -> void:
 		ci.draw_rect(Rect2(Vector2.ZERO, size), ChartStyle.BANDS[-1])
 	if show_base and base != null:
 		_draw_base(ci)
+	placed_labels = []
 	if data != null:
-		# Text and symbols never overlap: labels, symbols and the boat take their space first,
-		# then soundings, shallowest first, only where they fit.
-		var taken: Array[Rect2] = []
-		if physics != null:
-			var bq: Vector2 = world_to_view(physics.pos)
-			taken.append(Rect2(bq - Vector2(12, 12), Vector2(24, 24)))
-		taken.append_array(_label_rects())
-		_draw_symbols(ci, taken)
+		# Text and symbols never overlap (ticket 93): the boat, the symbols and `reserved` take
+		# their space first, then the labels by priority (a label that fits nowhere is hidden),
+		# then the soundings, shallowest first, only where they fit.
+		placed_labels = place_labels()
+		var taken: Array[Rect2] = _symbol_space()
+		for l: Dictionary in placed_labels:
+			taken.append(l["rect"])
+		_draw_symbols(ci)
 		_draw_soundings(ci, taken)
-		_draw_labels(ci, taken)
+		_draw_labels(ci, placed_labels)
 	_draw_track(ci)
 	_draw_anchor(ci)
 	if physics != null:
@@ -190,64 +205,208 @@ static func _overlaps(r: Rect2, taken: Array[Rect2]) -> bool:
 	return false
 
 
-func _draw_symbols(ci: Control, taken: Array[Rect2]) -> void:
+func _draw_symbols(ci: Control) -> void:
+	for e: Dictionary in data.symbols:
+		var q: Vector2 = world_to_view(e["p"])
+		if _visible(q, 12.0):
+			ChartSymbols.draw_symbol(ci, e, q, rotation_rad, false)
+
+
+## The boat icon, the visible symbols and `reserved`: the space labels keep clear of.
+func _symbol_space() -> Array[Rect2]:
+	var out: Array[Rect2] = reserved.duplicate()
+	if physics != null:
+		var bq: Vector2 = world_to_view(physics.pos)
+		out.append(Rect2(bq - BOAT_HALF, BOAT_HALF * 2.0))
+	if data == null:
+		return out
+	for e: Dictionary in data.symbols:
+		var q: Vector2 = world_to_view(e["p"])
+		if _visible(q, 12.0):
+			out.append(Rect2(q - SYMBOL_HALF, SYMBOL_HALF * 2.0))
+	return out
+
+
+## Every label this view would print, in priority order (ticket 93): island names, harbour
+## names, lighthouse lights, mark numbers, then the other marks' lights. Each is
+## { "text", "font", "px", "color", "outline", "prio", "rects": candidate rects, first preferred,
+## "island": bool }.
+func label_candidates() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if data == null:
+		return out
+	var bold: Font = ChartStyle.font(&"bold")
+	for e: Dictionary in data.labels:
+		var px: int = int(e["size"])
+		var t: String = String(e["text"])
+		var w: float = bold.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 4.0
+		var sz := Vector2(w, px * 1.2)
+		var q: Vector2 = world_to_view(e["p"])
+		var gap: float = float(e.get("radius", 0.0)) / m_per_px + 3.0
+		var rects: Array[Rect2] = [
+			Rect2(Vector2(q.x - w * 0.5, q.y + gap), sz),  # below the island (the usual place)
+			Rect2(Vector2(q.x - w * 0.5, q.y - gap - sz.y), sz),
+			Rect2(Vector2(q.x + gap, q.y - sz.y * 0.5), sz),
+			Rect2(Vector2(q.x - gap - w, q.y - sz.y * 0.5), sz),
+		]
+		var keep: Array[Rect2] = []
+		for r: Rect2 in rects:
+			keep.append(_clamp_rect(r))
+		var prio: int = PRIO_HARBOUR if bool(e.get("harbour", false)) else PRIO_ISLAND
+		out.append(_candidate(t, bold, px, ChartStyle.LABEL, prio, keep, true))
 	var lights: bool = m_per_px < ChartStyle.LIGHT_TEXT_MAX_M_PER_PX
-	var f: Font = ChartStyle.font(&"medium")
+	var medium: Font = ChartStyle.font(&"medium")
+	var num: Font = ChartStyle.font(&"num_semibold")
 	for e: Dictionary in data.symbols:
 		var q: Vector2 = world_to_view(e["p"])
 		if not _visible(q, 12.0):
 			continue
-		ChartSymbols.draw_symbol(ci, e, q, rotation_rad)
-		taken.append(Rect2(q - Vector2(9, 9), Vector2(18, 18)))
-		var light: String = String(e.get("light", ""))
-		if lights and light != "":
-			var lp: int = ChartStyle.LIGHT_TEXT_PX
-			var at: Vector2 = q + Vector2(10.0, 14.0)
-			var w: float = f.get_string_size(light, HORIZONTAL_ALIGNMENT_LEFT, -1, lp).x
-			taken.append(Rect2(at - Vector2(0, lp), Vector2(w, lp + 2)))
-			ci.draw_string(
-				f, at, light, HORIZONTAL_ALIGNMENT_LEFT, -1, lp, ChartStyle.MAGENTA.darkened(0.25)
+		var kind: StringName = StringName(e["kind"])
+		var number: String = ChartSymbols.number_text(e)
+		if number != "":
+			out.append(
+				_candidate(
+					number,
+					num,
+					NUMBER_PX,
+					ChartSymbols.number_color(kind),
+					PRIO_NUMBER,
+					_around(q, num, number, NUMBER_PX),
+					false
+				)
 			)
-
-
-## Island names (drawn last, on top); their space is reserved before the soundings.
-func _draw_labels(ci: Control, _taken: Array[Rect2]) -> void:
-	var f: Font = ChartStyle.font(&"bold")
-	for e: Dictionary in data.labels:
-		var r: Rect2 = _label_rect(e, f)
-		if not _visible(r.get_center(), r.size.x * 0.5):
+		var light: String = String(e.get("light", ""))
+		if not lights or light == "":
 			continue
-		var px: int = int(e["size"])
-		var at: Vector2 = r.position + Vector2(2.0, px * 0.95)
-		var t: String = String(e["text"])
-		ci.draw_string_outline(
-			f, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, px, 3, Color(1.0, 1.0, 1.0, 0.55)
+		var lighthouse: bool = kind in [&"lighthouse", &"breakwater_light"]
+		# The round chart prints a numbered mark's number only; its light is for the full chart.
+		if circular and number != "":
+			continue
+		out.append(
+			_candidate(
+				light,
+				medium,
+				ChartStyle.LIGHT_TEXT_PX,
+				ChartStyle.MAGENTA.darkened(0.25),
+				PRIO_LIGHTHOUSE if lighthouse else PRIO_BUOY,
+				_around(q, medium, light, ChartStyle.LIGHT_TEXT_PX),
+				false
+			)
 		)
-		ci.draw_string(f, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, px, ChartStyle.LABEL)
+	# stable sort by priority (sort_custom is not stable): data order breaks ties
+	for i: int in out.size():
+		out[i]["order"] = i
+	out.sort_custom(
+		func(a: Dictionary, b: Dictionary) -> bool:
+			if int(a["prio"]) != int(b["prio"]):
+				return int(a["prio"]) < int(b["prio"])
+			return int(a["order"]) < int(b["order"])
+	)
+	return out
 
 
-## Where an island's name goes: centred just below the island (screen down, whatever the
-## rotation), kept inside a rectangular view.
-func _label_rect(e: Dictionary, f: Font) -> Rect2:
-	var px: int = int(e["size"])
-	var w: float = f.get_string_size(String(e["text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 4.0
-	var q: Vector2 = world_to_view(e["p"])
-	var below: float = float(e.get("radius", 0.0)) / m_per_px + 3.0
-	var r := Rect2(Vector2(q.x - w * 0.5, q.y + below), Vector2(w, px * 1.2))
-	if not circular and r.position.x < 2.0:
+static func _candidate(
+	t: String, f: Font, px: int, col: Color, prio: int, rects: Array[Rect2], island: bool
+) -> Dictionary:
+	return {
+		"text": t,
+		"font": f,
+		"px": px,
+		"color": col,
+		"prio": prio,
+		"rects": rects,
+		"island": island,
+	}
+
+
+## A mark label's places beside its symbol: right (the usual place), left, below, above.
+func _around(q: Vector2, f: Font, t: String, px: int) -> Array[Rect2]:
+	var w: float = f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + 2.0
+	var sz := Vector2(w, px + 2.0)
+	var h: Vector2 = SYMBOL_HALF
+	return [
+		Rect2(Vector2(q.x + h.x, q.y - sz.y * 0.5), sz),
+		Rect2(Vector2(q.x - h.x - w, q.y - sz.y * 0.5), sz),
+		Rect2(Vector2(q.x - w * 0.5, q.y + h.y), sz),
+		Rect2(Vector2(q.x - w * 0.5, q.y - h.y - sz.y), sz),
+	]
+
+
+## A rectangular view keeps island names inside its sides.
+func _clamp_rect(r: Rect2) -> Rect2:
+	if circular:
+		return r
+	if r.position.x < 2.0:
 		r.position.x = 2.0
-	elif not circular and r.end.x > size.x - 2.0:
-		r.position.x = size.x - 2.0 - w
+	elif r.end.x > size.x - 2.0:
+		r.position.x = size.x - 2.0 - r.size.x
 	return r
 
 
-## View rectangles of the island names (reserved before soundings are placed).
-func _label_rects() -> Array[Rect2]:
-	var out: Array[Rect2] = []
-	var f: Font = ChartStyle.font(&"bold")
-	for e: Dictionary in data.labels:
-		out.append(_label_rect(e, f))
-	return out
+## Places the labels (ticket 93): in priority order, each at its first candidate place that
+## is on the chart and clear of the labels placed before it, the boat icon and `reserved`
+## (mark labels also keep clear of the symbols); a label with no such place is hidden. Returns
+## the placed ones: the candidate entries plus "rect".
+func place_labels() -> Array[Dictionary]:
+	var placed: Array[Dictionary] = []
+	var hard: Array[Rect2] = reserved.duplicate()
+	if physics != null:
+		var bq: Vector2 = world_to_view(physics.pos)
+		hard.append(Rect2(bq - BOAT_HALF, BOAT_HALF * 2.0))
+	var syms: Array[Rect2] = _symbol_space().slice(hard.size())
+	var used: Array[Rect2] = []
+	for c: Dictionary in label_candidates():
+		var island: bool = bool(c["island"])
+		for r: Rect2 in c["rects"] as Array[Rect2]:
+			if not _label_on_view(r, island):
+				continue
+			if _overlaps(r, hard) or _overlaps(r, used):
+				continue
+			if not island and _overlaps(r, syms):
+				continue
+			used.append(r)
+			var p: Dictionary = c.duplicate()
+			p["rect"] = r
+			placed.append(p)
+			break
+	return placed
+
+
+## Labels show only when wholly inside a round chart; on a rectangular one island names may run
+## past the edge while their middle is on it.
+func _label_on_view(r: Rect2, island: bool) -> bool:
+	if island and not circular:
+		return _visible(r.get_center(), r.size.x * 0.5)
+	if circular:  # inside the circle (an island name cut by the rim reads badly)
+		var c: Vector2 = size * 0.5
+		var rr: float = view_radius_px() - 2.0
+		for p: Vector2 in [
+			r.position, r.end, Vector2(r.position.x, r.end.y), Vector2(r.end.x, r.position.y)
+		]:
+			if p.distance_to(c) > rr:
+				return false
+		return true
+	return Rect2(Vector2.ZERO, size).encloses(r)
+
+
+## Draws the placed labels (on top of the symbols and soundings).
+func _draw_labels(ci: Control, placed: Array[Dictionary]) -> void:
+	for l: Dictionary in placed:
+		var r: Rect2 = l["rect"]
+		var f: Font = l["font"]
+		var px: int = int(l["px"])
+		var t: String = String(l["text"])
+		var at: Vector2
+		var outline: int = 3
+		if bool(l["island"]):
+			at = r.position + Vector2(2.0, px * 0.95)
+		else:
+			at = r.position + Vector2(1.0, (r.size.y + f.get_ascent(px) - f.get_descent(px)) * 0.5)
+			outline = 2
+		ci.draw_string_outline(
+			f, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, px, outline, Color(1.0, 1.0, 1.0, 0.55)
+		)
+		ci.draw_string(f, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, px, l["color"])
 
 
 func _draw_track(ci: Control) -> void:

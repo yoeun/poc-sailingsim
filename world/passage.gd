@@ -356,12 +356,12 @@ func _process(_delta: float) -> void:
 	if top_chip != null and full_chart != null:
 		var vs: Vector2 = full_chart.root.get_viewport_rect().size
 		top_chip.position = Vector2(roundf((vs.x - top_chip.size.x) * 0.5), FACTOR_TOP)
-		var slot: Control = hud.slot_objective if hud != null else null
-		if slot != null and slot.is_visible_in_tree() and slot.size.x > 0.0:
-			top_chip.position = Vector2(
-				slot.position.x + slot.size.x + FACTOR_GAP,
-				roundf(slot.position.y + (slot.size.y - top_chip.size.y) * 0.5)
-			)
+		if hud != null:  # ticket 93: the HUD keeps room for it right of the objective
+			hud.objective_side_w = (top_chip.size.x + FACTOR_GAP) if top_chip.visible else 0.0
+			if hud.slot_objective.is_visible_in_tree():
+				top_chip.position = hud.objective_side_position(
+					top_chip.size, FACTOR_GAP, FACTOR_TOP
+				)
 	if not active or full_chart == null or not full_chart.is_open:
 		return
 	var view: ChartView = full_chart.chart

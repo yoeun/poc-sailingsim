@@ -32,10 +32,19 @@ func _contract_objective() -> Dictionary:
 
 
 func box_size() -> Vector2:
-	var w: float = maxf(text_w(title, &"bold", TITLE_PX), text_w(sub, &"medium", SUB_PX))
+	var tw: float = _text_max()
+	var w: float = maxf(
+		text_w(fit(title, &"bold", TITLE_PX, tw), &"bold", TITLE_PX),
+		text_w(fit(sub, &"medium", SUB_PX, tw), &"medium", SUB_PX)
+	)
 	return Vector2(
 		roundf(PAD_L + BADGE_R * 2.0 + GAP + w + PAD_R), maxf(H, px(TITLE_PX) + px(SUB_PX) + 16.0)
 	)
+
+
+## The widest the text may be inside max_w (ticket 93).
+func _text_max() -> float:
+	return max_w - (PAD_L + BADGE_R * 2.0 + GAP + PAD_R) if max_w != INF else INF
 
 
 func refresh() -> void:
@@ -90,6 +99,7 @@ func _draw() -> void:
 	var x: float = PAD_L + BADGE_R * 2.0 + GAP
 	var top: float = (size.y - px(TITLE_PX) - px(SUB_PX) - 4.0) * 0.5
 	var b1: float = baseline(top, px(TITLE_PX), &"bold", TITLE_PX)
-	text(title, Vector2(x, b1), &"bold", TITLE_PX, HudStyle.TEXT)
+	var tw: float = _text_max()
+	text(fit(title, &"bold", TITLE_PX, tw), Vector2(x, b1), &"bold", TITLE_PX, HudStyle.TEXT)
 	var b2: float = baseline(top + px(TITLE_PX) + 4.0, px(SUB_PX), &"medium", SUB_PX)
-	text(sub, Vector2(x, b2), &"medium", SUB_PX, HudStyle.MUTED)
+	text(fit(sub, &"medium", SUB_PX, tw), Vector2(x, b2), &"medium", SUB_PX, HudStyle.MUTED)

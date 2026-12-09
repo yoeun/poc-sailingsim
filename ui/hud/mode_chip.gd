@@ -52,10 +52,36 @@ func plain_text() -> String:
 
 
 func box_size() -> Vector2:
-	var w: float = PAD_X * 2.0
-	for p: Array in parts:
+	return Vector2(PAD_X * 2.0 + _parts_w(_fitted()), px(TEXT_PX) + 18.0)
+
+
+func _parts_w(list: Array) -> float:
+	var w: float = 0.0
+	for p: Array in list:
 		w += text_w(p[0], p[1], TEXT_PX) + (TAG_PAD * 2.0 if p[3] else 0.0)
-	return Vector2(w, px(TEXT_PX) + 18.0)
+	return w
+
+
+## Ticket 93: the parts shortened to fit max_w: the last plain parts lose their end (with an
+## ellipsis) or drop out, the mode and the AUTO tag stay.
+func _fitted() -> Array:
+	var room: float = max_w - PAD_X * 2.0 if max_w != INF else INF
+	if room == INF or _parts_w(parts) <= room:
+		return parts
+	var out: Array = parts.duplicate(true)
+	for i: int in range(out.size() - 1, 0, -1):
+		var p: Array = out[i]
+		if p[3]:
+			continue
+		var rest: float = _parts_w(out.slice(0, i))
+		var cut: String = fit(p[0], p[1], TEXT_PX, room - rest)
+		if cut.length() > 4:  # keep a meaningful start; else drop the part
+			p[0] = cut
+			return out
+		out.remove_at(i)
+		if _parts_w(out) <= room:
+			return out
+	return out
 
 
 func refresh() -> void:
@@ -76,7 +102,7 @@ func refresh() -> void:
 func _draw() -> void:
 	draw_style_box(HudStyle.box_panel(HudStyle.PANEL, int(size.y * 0.5)), Rect2(Vector2.ZERO, size))
 	var x: float = PAD_X
-	for p: Array in parts:
+	for p: Array in _fitted():
 		var bl: float = baseline(0.0, size.y, p[1], TEXT_PX)
 		if p[3]:
 			var tw: float = text_w(p[0], p[1], TEXT_PX)

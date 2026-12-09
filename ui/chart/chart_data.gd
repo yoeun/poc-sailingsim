@@ -16,7 +16,8 @@ var soundings_960m: Array[Dictionary] = []
 ## { "kind": StringName, "p": Vector2, "label": String, "id": StringName, "light": String
 ## (marks), "heading": float (docks, rad) }
 var symbols: Array[Dictionary] = []
-## Island names: { "text": String, "p": Vector2, "size": int, "radius": float }
+## Island names: { "text": String, "p": Vector2, "size": int, "radius": float, "harbour": bool }
+## (harbour: a HARBOR or MARINA island; its name gives way to the other islands' names, ticket 93)
 var labels: Array[Dictionary] = []
 var build_ms: float = 0.0
 ## Per sounding level: { "origin": Vector2, "cell_m": float, "w": int, "h": int,
@@ -89,6 +90,7 @@ func build(region: RegionData) -> void:
 					"p": isl.position,
 					"size": ChartStyle.LABEL_BIG_PX if big else ChartStyle.LABEL_PX,
 					"radius": isl.radius_m,  # the name goes just below the island
+					"harbour": isl.type in [IslandData.Type.HARBOR, IslandData.Type.MARINA],
 				}
 			)
 		)

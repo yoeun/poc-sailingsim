@@ -5,6 +5,17 @@ extends Control
 
 var hud: Hud
 var text_scale: float = 1.0
+## Ticket 93: the widest the frame lets this box be (INF = no limit); boxes with free text
+## shorten it with an ellipsis to stay inside.
+var max_w: float = INF
+## Ticket 93: how much the box leaves out to fit a short column (0 = nothing; see
+## compact_levels()).
+var compact: int = 0
+
+
+## How many compact levels the box has (0: it cannot shrink).
+func compact_levels() -> int:
+	return 0
 
 
 func _init() -> void:
@@ -32,6 +43,24 @@ func fsize(v: float) -> int:
 
 func text_w(s: String, kind: StringName, size_px: float) -> float:
 	return HudStyle.font(kind).get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize(size_px)).x
+
+
+## s shortened with an ellipsis to at most w px wide ("" when not even "…" fits).
+func fit(s: String, kind: StringName, size_px: float, w: float) -> String:
+	if w == INF or text_w(s, kind, size_px) <= w:
+		return s
+	var ell: String = "…"
+	var lo: int = 0
+	var hi: int = s.length()
+	while lo < hi:  # the longest prefix that fits with the ellipsis
+		var mid: int = (lo + hi + 1) / 2
+		if text_w(s.substr(0, mid).strip_edges(false, true) + ell, kind, size_px) <= w:
+			lo = mid
+		else:
+			hi = mid - 1
+	if lo == 0 and text_w(ell, kind, size_px) > w:
+		return ""
+	return s.substr(0, lo).strip_edges(false, true) + ell
 
 
 ## Draws text with its baseline at pos; returns the end x.

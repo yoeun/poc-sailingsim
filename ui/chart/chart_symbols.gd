@@ -7,14 +7,16 @@ const S := 14.0  # nominal symbol size, px
 
 
 ## Draws a ChartData symbol entry. rot: the view's rotation (docks turn with the chart).
-static func draw_symbol(ci: CanvasItem, e: Dictionary, c: Vector2, rot: float) -> void:
-	var label: String = String(e.get("label", ""))
-	var cb: bool = bool(Settings.get_value("accessibility", "colour_blind_marks", false))
+## numbers = false leaves the lateral marks' numbers out (ChartView places them, ticket 93).
+static func draw_symbol(
+	ci: CanvasItem, e: Dictionary, c: Vector2, rot: float, numbers: bool = true
+) -> void:
+	var label: String = number_text(e) if numbers else ""
 	match StringName(e["kind"]):
 		&"red_nun":
-			nun(ci, c, ("R" + label) if cb else label)
+			nun(ci, c, label)
 		&"green_can":
-			can(ci, c, ("G" + label) if cb else label)
+			can(ci, c, label)
 		&"safe_water":
 			safe_water(ci, c)
 		&"isolated_danger":
@@ -34,6 +36,23 @@ static func draw_symbol(ci: CanvasItem, e: Dictionary, c: Vector2, rot: float) -
 			flare(ci, c, 0.7)
 		&"dock":
 			dock(ci, c, float(e.get("heading", 0.0)) + rot)
+
+
+## The number printed beside a lateral mark ("4"; "R4" / "G3" with colour-blind marks on), or
+## "" for other symbols.
+static func number_text(e: Dictionary) -> String:
+	var label: String = String(e.get("label", ""))
+	var kind: StringName = StringName(e["kind"])
+	if label == "" or not kind in [&"red_nun", &"green_can"]:
+		return ""
+	if bool(Settings.get_value("accessibility", "colour_blind_marks", false)):
+		return ("R" if kind == &"red_nun" else "G") + label
+	return label
+
+
+## The colour of a lateral mark's number.
+static func number_color(kind: StringName) -> Color:
+	return ChartStyle.RED if kind == &"red_nun" else ChartStyle.GREEN.darkened(0.3)
 
 
 static func _number(ci: CanvasItem, c: Vector2, text: String, col: Color) -> void:

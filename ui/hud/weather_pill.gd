@@ -27,7 +27,7 @@ var label: String = ""
 
 
 func box_size() -> Vector2:
-	var w: float = PAD * 2.0 + px(ICON_PX) + ICON_GAP + text_w(label, &"semibold", TEXT_PX)
+	var w: float = PAD * 2.0 + px(ICON_PX) + ICON_GAP + text_w(_shown(), &"semibold", TEXT_PX)
 	return Vector2(roundf(w), maxf(PILL_H, px(TEXT_PX) + 14.0))
 
 
@@ -51,7 +51,13 @@ func _draw() -> void:
 	var ip: float = px(ICON_PX)
 	draw_icon(self, shown_icon(), Vector2(PAD + ip * 0.5, size.y * 0.5), ip)
 	var bl: float = baseline(0.0, size.y, &"semibold", TEXT_PX)
-	text(label, Vector2(PAD + ip + ICON_GAP, bl), &"semibold", TEXT_PX, HudStyle.TEXT)
+	text(_shown(), Vector2(PAD + ip + ICON_GAP, bl), &"semibold", TEXT_PX, HudStyle.TEXT)
+
+
+## The label shortened to fit max_w (ticket 93).
+func _shown() -> String:
+	var room: float = max_w - (PAD * 2.0 + px(ICON_PX) + ICON_GAP) if max_w != INF else INF
+	return fit(label, &"semibold", TEXT_PX, room)
 
 
 ## The fog's visibility as the pill shows it: rounded down to 100 m (261 m: "200 m").

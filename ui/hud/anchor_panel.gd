@@ -25,11 +25,19 @@ var hint_text: String = ""
 var _sample_t: float = 0.0
 
 
+## Ticket 93: 1 leaves the depth trend out, 2 also cuts the hint to one line (larger HUD text
+## with the tide line, when the left column would otherwise run into the mode chip).
+func compact_levels() -> int:
+	return 2
+
+
 func box_size() -> Vector2:
 	var w: float = clampf(px(W), W, MAX_W)
-	var h: float = PAD * 2.0 + _line_h(TITLE_PX) + _line_h(TEXT_PX) + BAR_H + 8.0 + GRAPH.y + 6.0
+	var h: float = PAD * 2.0 + _line_h(TITLE_PX) + _line_h(TEXT_PX) + BAR_H + 8.0
+	if compact < 1:
+		h += GRAPH.y + 6.0
 	if hint_text != "":
-		h += _hint_lines(w) * _line_h(TEXT_PX)
+		h += (_hint_lines(w) if compact < 2 else 1) * _line_h(TEXT_PX)
 	return Vector2(w, h)
 
 
@@ -129,9 +137,14 @@ func _draw() -> void:
 	var tx: float = bar.position.x + bar.size.x / 1.2  # the target mark sits at 1/1.2
 	draw_line(Vector2(tx, y - 2.0), Vector2(tx, y + BAR_H + 2.0), Color.WHITE, 2.0)
 	y += BAR_H + 8.0
-	_draw_graph(Rect2(Vector2(roundf((size.x - GRAPH.x) * 0.5), y), GRAPH))
-	y += GRAPH.y + 6.0
-	if hint_text != "":
+	if compact < 1:
+		_draw_graph(Rect2(Vector2(roundf((size.x - GRAPH.x) * 0.5), y), GRAPH))
+		y += GRAPH.y + 6.0
+	if hint_text != "" and compact >= 2:
+		var one: String = fit(hint_text, &"regular", TEXT_PX, x1 - x0)
+		var hb: float = y + HudStyle.font(&"regular").get_ascent(fsize(TEXT_PX))
+		text(one, Vector2(x0, hb), &"regular", TEXT_PX, HudStyle.AMBER)
+	elif hint_text != "":
 		draw_multiline_string(
 			HudStyle.font(&"regular"),
 			Vector2(x0, y + HudStyle.font(&"regular").get_ascent(fsize(TEXT_PX))),

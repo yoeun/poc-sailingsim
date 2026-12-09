@@ -32,13 +32,18 @@ func label() -> String:
 	return t + " · " + tr("BANNER_HURRICANE_IN") % h
 
 
+## The label shortened to fit max_w (ticket 93).
+func _shown() -> String:
+	return fit(label(), &"bold", TEXT_PX, max_w - PAD * 2.0 if max_w != INF else INF)
+
+
 ## Whether the banner should show now.
 func wanted() -> bool:
 	return Weather.main != null and Weather.main.warning_active() and not docked
 
 
 func box_size() -> Vector2:
-	var w: float = PAD * 2.0 + text_w(label(), &"bold", TEXT_PX)
+	var w: float = PAD * 2.0 + text_w(_shown(), &"bold", TEXT_PX)
 	return Vector2(roundf(w), maxf(BANNER_H, px(TEXT_PX) + 14.0))
 
 
@@ -54,7 +59,7 @@ func _draw() -> void:
 	draw_panel(Rect2(Vector2.ZERO, size), HudStyle.RED)
 	var bl: float = baseline(0.0, size.y, &"bold", TEXT_PX)
 	text(
-		label(),
+		_shown(),
 		Vector2(0.0, bl),
 		&"bold",
 		TEXT_PX,

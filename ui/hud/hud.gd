@@ -65,6 +65,12 @@ var chart_open: bool = false  # the full chart is open (ticket 21): only the top
 var systems_open: bool = false  # ticket 60: the Systems overlay covers the left column
 ## Ticket 57: "K3 Getting out of irons" in a Learn lesson (the mode chip shows it); "" otherwise.
 var lesson_text: String = ""
+## Ticket 93: room kept right of the objective slot for a chip beside it (passage mode's factor
+## chip and its gap); 0 = none.
+var objective_side_w: float = 0.0
+## Ticket 77's frame rate counter under the mode chip (World sets it; null = none): the top
+## strip keeps clear of it.
+var fps_counter: Control
 
 var speed_box: SpeedBox
 var heel_box: HeelBox
@@ -405,9 +411,35 @@ func _layout() -> void:
 	var vs: Vector2 = screen_size()
 	var e: float = HudStyle.EDGE
 	var g: float = HudStyle.GAP
-	# top strip
+	# top strip (ticket 93: every box fits between its neighbours; free text shortens)
 	_size(compass)
 	compass.position = Vector2(roundf((vs.x - compass.size.x) * 0.5), HudStyle.COMPASS_TOP)
+	var cx: float = vs.x * 0.5
+	var mid_l: float = compass.position.x if compass.visible else cx
+	var mid_r: float = compass.position.x + compass.size.x if compass.visible else cx
+	mode_chip.max_w = maxf(mid_l - g - e, HudStyle.MIN_PILL_W)
+	_size(mode_chip)
+	mode_chip.position = Vector2(e, e)
+	slot_lesson_card.position = Vector2(e, e + mode_chip.size.y + g)
+	_layout_top_right(vs, mid_r + g)
+	var tr_h: float = maxf(slot_top_right.size.y, 40.0)
+	gust_pill.max_w = maxf(vs.x - e - (mid_r + g), HudStyle.MIN_PILL_W)
+	_fit_child(gust_pill)
+	# a plain Control's minimum ignores its children: size it to the pill (ticket 93: the pill
+	# hung half off the right edge)
+	slot_gust.size = _children_size(slot_gust)
+	slot_gust.position = Vector2(vs.x - e - slot_gust.size.x, e + tr_h + 8.0)
+	# objective slot: centred under the compass, clear of the top-left and top-right pills and
+	# of the passage factor chip on its right (objective_side_w)
+	var row := Rect2(0.0, HudStyle.OBJECTIVE_TOP, vs.x, HudStyle.OBJECTIVE_MAX_H)
+	var lim: Vector2 = _free_span(row, vs)
+	var half: float = minf(cx - lim.x, lim.y - cx - objective_side_w)
+	var obj_max: float = maxf(roundf(half * 2.0), HudStyle.MIN_PILL_W)
+	for c: Node in slot_objective.get_children():
+		if c is HudBox:
+			(c as HudBox).max_w = obj_max
+			if (c as HudBox).visible:
+				_fit_child(c as HudBox)
 	slot_objective.size = _children_size(slot_objective)
 	for c: Node in slot_objective.get_children():
 		if c is Control:
@@ -417,24 +449,14 @@ func _layout() -> void:
 	slot_objective.position = Vector2(
 		roundf((vs.x - slot_objective.size.x) * 0.5), HudStyle.OBJECTIVE_TOP
 	)
-	_size(mode_chip)
-	mode_chip.position = Vector2(e, e)
-	slot_lesson_card.position = Vector2(e, e + mode_chip.size.y + g)
-	slot_top_right.size = slot_top_right.get_combined_minimum_size()
-	slot_top_right.position = Vector2(vs.x - e - slot_top_right.size.x, e)
-	slot_gust.size = slot_gust.get_combined_minimum_size()
-	var tr_h: float = maxf(slot_top_right.size.y, 40.0)
-	slot_gust.position = Vector2(vs.x - e - slot_gust.size.x, e + tr_h + 8.0)
-	_size(event_bar)
-	event_bar.position = Vector2(roundf((vs.x - event_bar.size.x) * 0.5), HudStyle.EVENTS_TOP)
 	# left column, bottom up
 	var lcx: float = e + HudStyle.COL_W * 0.5
 	var y: float = vs.y - HudStyle.LEFT_BOTTOM
 	var dc: float = HudStyle.DEPTH_CHART_PX
 	if tide_widget.visible:  # ticket 39: the tide line sits under the depth chart
 		_size(tide_widget)
-		var th: float = tide_widget.reserved_h() + TIDE_GAP
-		y = minf(y, vs.y - HudStyle.EDGE * 0.5 - th)
+		var th: float = maxf(tide_widget.reserved_h(), tide_widget.size.y) + TIDE_GAP
+		y = minf(y, vs.y - HudStyle.SAFE - th)
 		tide_widget.position = Vector2(roundf(lcx - tide_widget.size.x * 0.5), y + TIDE_GAP)
 	slot_depth_chart.size = Vector2(dc, dc)
 	slot_depth_chart.position = Vector2(lcx - dc * 0.5, y - dc)
@@ -442,6 +464,7 @@ func _layout() -> void:
 	y = _stack(heel_box, lcx, y, vs) - g
 	y = _stack(speed_box, lcx, y, vs) - g
 	_layout_left_panel(lcx, y, vs)
+	_layout_events(vs)
 	# right column, bottom up
 	var rcx: float = vs.x - e - HudStyle.COL_W * 0.5
 	y = vs.y - HudStyle.RIGHT_BOTTOM
@@ -461,6 +484,106 @@ func _layout() -> void:
 		roundf((vs.x - captions.size.x) * 0.5), engine_pill.position.y - g - captions.size.y
 	)
 	_place_ring()
+
+
+## Event messages under the objective slot (lower when a tall objective needs the room), as
+## wide as the space between the left and right pieces they pass allows (ticket 93).
+func _layout_events(vs: Vector2) -> void:
+	var ev_top: float = HudStyle.EVENTS_TOP
+	if _slot_showing(slot_objective):
+		ev_top = maxf(ev_top, slot_objective.position.y + slot_objective.size.y + 8.0)
+	var ev_row := Rect2(0.0, ev_top, vs.x, HudStyle.EVENTS_MAX_H)
+	var lim: Vector2 = _free_span(ev_row, vs)
+	var cx: float = vs.x * 0.5
+	event_bar.max_w = maxf(roundf(minf(cx - lim.x, lim.y - cx) * 2.0), HudStyle.MIN_PILL_W)
+	_size(event_bar)
+	event_bar.position = Vector2(roundf((vs.x - event_bar.size.x) * 0.5), ev_top)
+
+
+## The top-right row (clock, weather, look indicator): the weather pill shortens its text so the
+## row stays right of `left` (the compass tape's end).
+func _layout_top_right(vs: Vector2, left: float) -> void:
+	var e: float = HudStyle.EDGE
+	var others: float = 0.0
+	var n: int = 0
+	for c: Node in slot_top_right.get_children():
+		var k := c as Control
+		if k == null or not k.visible:
+			continue
+		n += 1
+		if k != weather_pill:
+			others += k.get_combined_minimum_size().x
+	var sep: float = float(slot_top_right.get_theme_constant(&"separation")) * maxf(n - 1, 0)
+	weather_pill.max_w = maxf(vs.x - e - left - others - sep, HudStyle.MIN_PILL_W)
+	_fit_child(weather_pill)
+	slot_top_right.size = slot_top_right.get_combined_minimum_size()
+	slot_top_right.position = Vector2(maxf(vs.x - e - slot_top_right.size.x, HudStyle.SAFE), e)
+	# place the pills now, not at the container's deferred sort (the frame reads their rects)
+	slot_top_right.notification(Container.NOTIFICATION_SORT_CHILDREN)
+
+
+## Ticket 93: the free x span (left, right) for a box centred in `row`: right of the top-left
+## pieces (mode chip, lesson and hint cards) and left of the top-right ones (clock and weather
+## pills, gust pill) that reach into the row, with a gap; the screen edges otherwise.
+func _free_span(row: Rect2, vs: Vector2) -> Vector2:
+	var g: float = HudStyle.GAP
+	var l: float = HudStyle.EDGE
+	var r: float = vs.x - HudStyle.EDGE
+	var left: Array[Control] = [mode_chip, slot_lesson_card, slot_left_panel, speed_box]
+	if fps_counter != null and fps_counter.is_visible_in_tree():
+		left.append(fps_counter)
+	for c: Control in left:
+		var rr: Rect2 = _shown_rect(c) if c != fps_counter else Rect2(c.position, c.size)
+		if rr.has_area() and rr.intersects(row):
+			l = maxf(l, rr.end.x + g)
+	for c: Control in [slot_top_right, slot_gust]:
+		var rr: Rect2 = _shown_rect(c)
+		if rr.has_area() and rr.intersects(row):
+			r = minf(r, rr.position.x - g)
+	return Vector2(l, r)
+
+
+## A Control's rect when it shows something: a slot's visible children's bounds, a box's own.
+func _shown_rect(c: Control) -> Rect2:
+	if not c.visible:
+		return Rect2()
+	if c is HudBox:
+		return Rect2(c.position, c.size)
+	var out := Rect2()
+	for k: Node in c.get_children():
+		var kc := k as Control
+		if kc == null or not kc.visible or not kc.size.x > 0.0:
+			continue
+		var r := Rect2(c.position + kc.position, kc.size)
+		out = r if not out.has_area() else out.merge(r)
+	return out
+
+
+func _slot_showing(slot: Control) -> bool:
+	return _shown_rect(slot).has_area()
+
+
+## Sizes a box in a container slot to its box_size (its minimum size too, for the container).
+func _fit_child(b: HudBox) -> void:
+	var s: Vector2 = b.box_size()
+	if b.custom_minimum_size != s:
+		b.custom_minimum_size = s
+	if b.size != s:
+		b.size = s
+		b.queue_redraw()
+
+
+## Ticket 93: where a chip right of the objective slot goes (passage mode's factor chip): beside
+## the slot when it shows, else centred at `top`. Set objective_side_w to its width plus the
+## gap so the objective pill leaves room for it.
+func objective_side_position(chip: Vector2, gap: float, top: float) -> Vector2:
+	var vs: Vector2 = screen_size()
+	if not _slot_showing(slot_objective):
+		return Vector2(roundf((vs.x - chip.x) * 0.5), top)
+	return Vector2(
+		slot_objective.position.x + slot_objective.size.x + gap,
+		roundf(slot_objective.position.y + (slot_objective.size.y - chip.y) * 0.5)
+	)
 
 
 ## A plain Control slot's size: its own minimum, or the largest visible child (the objective
@@ -493,8 +616,28 @@ func _stack(b: HudBox, cx: float, bottom: float, vs: Vector2) -> float:
 	return b.position.y
 
 
-## Stacks the left panel slot's visible children bottom up above the speed box.
+## Stacks the left panel slot's visible children bottom up above the speed box. Ticket 93: when
+## they would reach the mode chip (or the FPS counter under it), boxes that can leave parts out
+## do so, one level at a time.
 func _layout_left_panel(cx: float, bottom: float, vs: Vector2) -> void:
+	var limit: float = mode_chip.position.y + mode_chip.size.y + HudStyle.GAP
+	if fps_counter != null and fps_counter.is_visible_in_tree():
+		limit = maxf(limit, fps_counter.position.y + fps_counter.size.y + HudStyle.GAP)
+	var kids: Array[HudBox] = []
+	for k: Node in slot_left_panel.get_children():
+		if k is HudBox:
+			(k as HudBox).compact = 0
+			kids.append(k as HudBox)
+	_stack_left_panel(cx, bottom, vs)
+	for level: int in range(1, 3):
+		if left_column_top >= limit:
+			return
+		for b: HudBox in kids:
+			b.compact = mini(level, b.compact_levels())
+		_stack_left_panel(cx, bottom, vs)
+
+
+func _stack_left_panel(cx: float, bottom: float, vs: Vector2) -> void:
 	var y: float = bottom
 	var top: float = bottom
 	var w: float = 0.0

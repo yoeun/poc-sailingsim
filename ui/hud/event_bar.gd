@@ -89,8 +89,13 @@ func box_size() -> Vector2:
 		return Vector2.ZERO
 	var w: float = 0.0
 	for l: Dictionary in lines:
-		w = maxf(w, text_w(l["text"], &"semibold", TEXT_PX) + PAD_X * 2.0)
+		w = maxf(w, text_w(_shown(l["text"]), &"semibold", TEXT_PX) + PAD_X * 2.0)
 	return Vector2(w, lines.size() * (_line_h() + LINE_GAP) - LINE_GAP)
+
+
+## A line shortened to fit max_w (ticket 93).
+func _shown(t: String) -> String:
+	return fit(t, &"semibold", TEXT_PX, max_w - PAD_X * 2.0 if max_w != INF else INF)
 
 
 static func kind_color(kind: StringName) -> Color:
@@ -108,7 +113,7 @@ func _draw() -> void:
 	for l: Dictionary in lines:
 		var age: float = l["age"]
 		var alpha: float = 1.0 - clampf((age - SHOW_S) / FADE_S, 0.0, 1.0)
-		var t: String = l["text"]
+		var t: String = _shown(l["text"])
 		var w: float = text_w(t, &"semibold", TEXT_PX) + PAD_X * 2.0
 		var r := Rect2(roundf((size.x - w) * 0.5), y, w, h)
 		var bg: Color = HudStyle.PANEL

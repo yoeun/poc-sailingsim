@@ -83,7 +83,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 90 | [Boatyard: buy boats, repaint and rename at a marina](90-boatyard.md) | M13 Boats and liveries | 23, 24, 25, 86, 87, 88, 89 | todo |
 | 91 | [Fix: the boat cannot hold a beat in a storm](91-storm-beat-stall.md) | M1 Core sailing | 04, 05, 08, 12, 41 | todo |
 | 92 | [Northern Sound traffic: ferry and fishing boats](92-northern-sound-traffic.md) | M9 Other locations | 36, 39, 44, 66 | todo |
-| 93 | [Fix: overlapping chart labels and a pill off the screen edge](93-hud-overlaps.md) | M3 Islands and navigation | 20, 21, 37, 52, 66 | doing |
+| 93 | [Fix: overlapping chart labels and a pill off the screen edge](93-hud-overlaps.md) | M3 Islands and navigation | 20, 21, 37, 52, 66 | done |
 | 94 | [Fix: docking scenario fails the horizon image check](94-docking-horizon-check.md) | M4 Cargo loop | 23, 52, 58, 66, 68 | done |
 | 95 | [Fix: blocky light on the water and missing pass lights at night](95-night-light-glitches.md) | M3 Islands and navigation | 30, 52, 62, 66, 94 | todo |
 | 13 | [Weather kinds and weather plan](13-weather.md) | M2 Weather and sky | 02, 03, 68 | done |
