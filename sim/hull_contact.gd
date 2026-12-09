@@ -52,6 +52,9 @@ var _fu: float = 0.0
 var _fw: float = 0.0
 var _n: float = 0.0
 var _closing_max: float = 0.0
+## Ticket 36: the moving boat touched this sub-step, and the one the episode is with.
+var _touch_boat: Object = null
+var _episode_boat: Object = null
 
 
 func _init(physics: BoatPhysics, hull: PackedVector2Array = PackedVector2Array()) -> void:
@@ -108,6 +111,7 @@ func _force(bp: BoatPhysics, _water_boat: Vector2) -> Vector4:
 	in_contact = false
 	penetration = 0.0
 	last_boat_force = Vector2.ZERO
+	_touch_boat = null
 	_held_next = {}
 	var r: float = _radius + QUERY_MARGIN_M
 	var shapes: Array[ContactShape] = ContactWorld.query(
@@ -267,6 +271,8 @@ func _boat(bp: BoatPhysics, other: Object) -> void:
 		total += fo
 		if push:
 			other.call("add_contact_force", -fo, q)
+	if total != Vector2.ZERO:
+		_touch_boat = other
 	last_boat_force += total
 
 
@@ -322,7 +328,10 @@ func _episode(h: float) -> void:
 			_episode_t = 0.0
 			_impact = 0.0
 			_reported = false
+			_episode_boat = null
 		_quiet_t = 0.0
+		if _episode_boat == null:
+			_episode_boat = _touch_boat
 	elif episode_active:
 		_quiet_t += h
 	if not episode_active:
@@ -339,6 +348,9 @@ func _episode(h: float) -> void:
 
 func _report(speed: float) -> void:
 	last_impact_mps = speed
+	var boat: Object = _episode_boat if is_instance_valid(_episode_boat) else null
+	if boat != null:  # ticket 36: Learn fails any contact with an AI boat
+		Events.boat_contact.emit(StringName(str(boat.get("id"))), speed)
 	if speed <= HARD_MPS:
 		Events.hull_contact.emit(speed, false, 0.0)
 		return
@@ -352,7 +364,12 @@ func _report(speed: float) -> void:
 	Events.hull_contact.emit(speed, true, dmg)
 	if Game.mode == &"learn":
 		return  # the lesson fails on the event (tickets 57, 58)
-	if dmg > 0.0:
+	if boat != null:  # ticket 36: a hard touch with another boat
+		if dmg > 0.0:
+			Events.message.emit(tr("MSG_COLLISION_DAMAGE") % roundi(_physics.hull_damage), &"alarm")
+		else:
+			Events.message.emit(tr("MSG_COLLISION"), &"alarm")
+	elif dmg > 0.0:
 		Events.message.emit(tr("MSG_BUMP_HARD") % roundi(_physics.hull_damage), &"alarm")
 	else:
 		Events.message.emit(tr("MSG_BUMP"), &"warning")

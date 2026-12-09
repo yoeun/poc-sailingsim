@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"traffic_night"
+course = &"script"
+script_path = "res://tests/quality/scripts/traffic_night.gd"
+requires_ticket = 36
+tickets = Array[int]([36])
+weather = &"sunny"
+wind_kn = 10.0
+wind_from_deg = 75.0
+time_of_day_h = 21.5
+duration_s = 330.0
+rubric = Array[String](["Boats", "Overall"])
+stills = Array[Dictionary]([{"name": "night_ships", "camera": &"look", "hud": false, "back_m": -10.0, "at": "abeam", "settle_s": 8.0, "bearing_deg": 222.0, "fov_deg": 40.0}, {"name": "night_sloop", "camera": &"look", "hud": false, "back_m": -10.0, "at": "sloop", "offset": 18.0, "settle_s": 8.0, "bearing_deg": 198.0, "fov_deg": 45.0}])
+judge_notes = "Ticket 36, AI boats' navigation lights at night (21:30, clear sky). The camera stands just ahead of the player's boat (out of view, stopped 220 m beside the freighter's track outside Port Calder). 'night_ships' (telephoto, looking south-west to open sea): a 34 m cargo ship passes from left to right, so its port side faces the camera: two white masthead lights (the forward one on the derrick, lower; the aft one on the mast over the bridge, higher), the red port sidelight on the bridge wing, no green; a motorboat may follow far behind (red port sidelight, a white steaming light on its mast). 'night_sloop': a sloop under sail about 150 m away crosses toward the camera and turns away to keep clear: under sail it shows only sidelights (red to port, green to starboard, whichever side faces the camera, both from dead ahead) and a white stern light from astern, no white light on its mast. Lights are small, crisp points at this range. Score Boats on whether each boat's lights are the right colours on the right sides for the way it is seen."

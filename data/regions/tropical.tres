@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://world/region/region_data.gd" id="5_1igfg"]
 [ext_resource type="Script" path="res://world/region/seabed_patch.gd" id="6_sp"]
 [ext_resource type="Script" path="res://sim/economy/economy_config.gd" id="9_econ"]
+[ext_resource type="Resource" path="res://data/traffic/tropical.tres" id="10_traffic"]
 
 [sub_resource type="Resource" id="Resource_o3vgp"]
 script = ExtResource("1_iv525")
@@ -701,6 +702,7 @@ start_position = Vector2(-846, 308)
 start_heading_deg = 340.0
 start_dock_id = &"port_calder_visitor"
 economy = SubResource("Econ_tropical")
+traffic = ExtResource("10_traffic")
 species_ids = PackedStringArray("dolphin", "sea_turtle", "manta", "reef_shark", "humpback", "fish_school", "gull", "booby")
 water_palette = {
 "deep": Color(0.043, 0.31, 0.478, 1),

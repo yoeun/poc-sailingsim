@@ -130,6 +130,7 @@ var _hoist_sent: bool = false
 var _probe_t: float = 0.0
 var _avoiding: bool = false
 var _avoid_heading: float = 0.0
+var _override := PackedFloat64Array([0.0, 1.0, -1.0])  # ticket 36: course, speed factor, until
 # anchoring
 var _a_step: AnchorStep = AnchorStep.PREP
 var _spot: Vector2 = Vector2.ZERO
@@ -221,6 +222,12 @@ func cancel_sequence() -> void:
 	assist_trim = false
 	assist_reef = false
 	_msg("AUTO_OFF", &"info")
+
+
+## Ticket 36 (AutoTraffic): steer course c (rad) until Clock.sim_time `until`; speed_factor is kept
+## for the engine (auto-sail does not use it under sail).
+func avoid_override(c: float, speed_factor: float, until: float) -> void:
+	_override = PackedFloat64Array([c, speed_factor, until])
 
 
 func is_hand(task: StringName) -> bool:
@@ -912,6 +919,8 @@ func _set_automated(on: bool) -> void:
 ## Every PROBE_S: when the desired heading meets water under depth_min_m within depth_ahead_m,
 ## the nearest heading (or the other tack / gybe) that stays deep for avoid_clear_m.
 func _avoid(desired: float, dt: float) -> float:
+	if Clock.sim_time < _override[2]:  # ticket 36: AutoTraffic's give-way or stand-on course
+		return _override[0]
 	_probe_t -= dt
 	if _probe_t > 0.0:
 		return _avoid_heading if _avoiding else desired
@@ -1172,26 +1181,19 @@ func from_dict(d: Dictionary) -> void:
 	hand_tasks.clear()
 	for k: Variant in d.get("hand_tasks", []):
 		hand_tasks[StringName(str(k))] = true
-	destination = _vec(d.get("destination", [0.0, 0.0]))
-	_spot = _vec(d.get("spot", [0.0, 0.0]))
-	_wind_vec = _vec(d.get("wind_vec", [0.0, 1.0]))
+	destination = AutoNav.vec(d.get("destination", [0.0, 0.0]))
+	_spot = AutoNav.vec(d.get("spot", [0.0, 0.0]))
+	_wind_vec = AutoNav.vec(d.get("wind_vec", [0.0, 1.0]))
 	_wind_from = wrapf(atan2(_wind_vec.x, _wind_vec.y), 0.0, TAU)
 	route.clear()
 	for p: Variant in d.get("route", []):
-		route.append(_vec(p))
+		route.append(AutoNav.vec(p))
 	_tried.clear()
 	for p: Variant in d.get("tried", []):
-		_tried.append(_vec(p))
+		_tried.append(AutoNav.vec(p))
 	_tws_buf = PackedFloat32Array(d.get("tws_buf", []))
 	_heel_buf = PackedFloat32Array(d.get("heel_buf", []))
 	_gust.from_dict(d.get("gust", {}))
 	_probe_t = 0.0
 	_avoiding = false
 	_set_automated(enabled and phase == Phase.ANCHORING)
-
-
-static func _vec(v: Variant) -> Vector2:
-	var a: Array = v as Array
-	if a == null or a.size() < 2:
-		return Vector2.ZERO
-	return Vector2(float(a[0]), float(a[1]))

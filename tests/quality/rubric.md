@@ -53,6 +53,10 @@ Knobs: FirstPersonRig.HELM_X (eye offset to windward, line of sight past the mas
 - (35) The crew-overboard dummy reads at distance as an orange horseshoe life ring tied to a dan buoy (an orange float, a tall pole, a small orange flag streaming downwind), floating low in the water, not a floating box or a blob; at night its strobe on the pole top is a small, crisp white point in a flash and dark between flashes.
 - (41) In heavy weather the storm jib and a double-reefed main read clearly. The storm jib is the roller-furling genoa rolled to a quarter: a narrow white sliver along the forestay (a furled genoa keeps its full luff height; only its foot and area shrink) beside the navy UV strip of the rolled sail; the double-reefed main has its head well below the masthead and the reef bundle tied along the boom.
 
+## Boats (36)
+- (36) The AI boats look like their types in the low-poly style (a sloop with its sails set to leeward or furled under power, a motorboat, a small cargo ship), sit in the water at a believable size and move believably (bow first, sensible speeds, turning in arcs, no sliding sideways); at night their navigation lights are correct for their type and the side they are seen from (sidelights red to port and green to starboard, a white stern light, white masthead or steaming lights on power-driven vessels, the ship's aft masthead light higher than the forward one).
+Knobs: AiLights lamp positions, AiBoatMeshes sail trim, TrafficConfig harbour_kn and turn rates.
+
 ## Chart (20)
 - (-) Reads like a real nautical chart: clean, continuous contour lines, readable soundings, land, reefs and depth bands clearly told apart, no clutter, island names legible.
 - (22) Where wind lines are drawn over an island, the arrows visibly shorten and swirl in its lee (downwind of it) and stay long and parallel in open water.

@@ -21,7 +21,9 @@ extends Node3D
 ## (ticket 57: in Learn mode with Game.pending_lesson, LearnSetup sets the lesson's start state
 ## and adds a LessonRunner, ticked at the end of every step; InputRouter.sim_tick first, for
 ## input recordings and their playback) and the crew-overboard practice (ticket 35: MobPractice,
-## ticked after HeavyWeather; its MOB pill and chart symbols).
+## ticked after HeavyWeather; its MOB pill and chart symbols) and the AI traffic (ticket 36:
+## Traffic, stepped before the boat; its fleet in Cruise, the attract scene and Learn lessons
+## with ai_traffic).
 
 const KN: float = 0.514444
 const START_WIND_FROM_DEG: float = 75.0  # open water (no region): trade wind from 075°
@@ -85,6 +87,10 @@ var hull_state: HullState  # ticket 56: leak, bilge water, pumps
 var tow: Tow  # ticket 56: tow offers, the tow, the hurricane rescue
 var heavy_weather: HeavyWeather  # ticket 41: heel warnings, squall reef, shelter run
 var mob: MobPractice  # ticket 35: pause menu > Throw a dummy overboard
+var traffic: Traffic  # ticket 36: AI boats, the rules of the road, the collision warning
+## Ticket 36: put the region's fleet on the water even when this is not the player's game
+## (tests, quality scenarios); set before the World enters the tree.
+var ai_traffic: bool = false
 var docking: DockingSequence  # ticket 23: docking, the docked state, moorings
 var trade_screen: TradeScreen  # ticket 23: opens when docked
 var economy: Economy  # ticket 24: money, hold, markets, contracts; also Economy.main
@@ -298,6 +304,7 @@ func _build_systems() -> void:
 	if not attract:
 		_add_passage()
 	_add_mob()
+	_add_traffic()
 	if not FpsCounter.clean_render and not attract:
 		_add_fps_counter()
 	if Game.debug_build and not attract:
@@ -450,6 +457,7 @@ func _inner_step(dt: float) -> void:
 	var sf: Vector2 = Wind.main.speed_from_at(_boat.physics.pos)
 	Waves.phase_anchor = _boat.physics.pos
 	Waves.update_sea_state(dt, sf.x, sf.y)
+	traffic.tick(dt)
 	_boat.sim_step(dt)
 	docking.tick(dt)
 	if autosave != null:
@@ -536,6 +544,7 @@ func skip_to(target: float) -> String:
 		Wind.main.finish_ramp()
 		if skip_hook.is_valid():
 			skip_hook.call(step)
+		traffic.on_skip(step)
 		economy.tick()
 		for c: Callable in skip_checks:
 			var msg: String = str(c.call())
@@ -705,6 +714,7 @@ func _register_saves() -> void:
 	SaveGame.register(&"track", track)
 	SaveGame.register(&"tow", tow)
 	SaveGame.register(&"contact", hull_contact, true)
+	SaveGame.register(&"ai_boats", traffic)
 	if attract:
 		return  # the menu's background is never saved
 	save_items = SaveItems.new()
@@ -818,6 +828,24 @@ func _add_mob() -> void:
 	_hud.mob_pill.source = mob.pill_text
 	full_chart.chart.overlays.append(mob.draw_chart)
 	_hud.depth_chart.chart.overlays.append(mob.draw_chart)
+
+
+## Ticket 36: the AI traffic; the fleet sails in Cruise (the player's game), behind the main
+## menu, in Learn lessons with ai_traffic, and wherever ai_traffic asks for it.
+func _add_traffic() -> void:
+	traffic = Traffic.new()
+	traffic.name = "Traffic"
+	traffic.player = _boat
+	traffic.docking = docking
+	traffic.passage = passage
+	add_child(traffic)
+	var fleet: TrafficFleet = region.traffic as TrafficFleet if region != null else null
+	traffic.setup(fleet, islands)
+	if passage != null:
+		passage.traffic = traffic
+	var cruise: bool = lesson == null and Game.mode == &"cruise" and is_game_world()
+	if ai_traffic or attract or cruise or (lesson != null and lesson.ai_traffic):
+		traffic.spawn_fleet()
 
 
 func _add_full_chart() -> void:

@@ -337,6 +337,7 @@ func test_registry_order() -> void:
 		&"track",
 		&"tow",
 		&"contact",
+		&"ai_boats",
 	]
 	assert_eq(SaveGame.registered(), want)
 

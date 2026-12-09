@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"traffic_day"
+course = &"script"
+script_path = "res://tests/quality/scripts/traffic_day.gd"
+requires_ticket = 36
+tickets = Array[int]([36])
+weather = &"sunny"
+wind_kn = 12.0
+wind_from_deg = 75.0
+time_of_day_h = 7.9166667
+duration_s = 600.0
+judge_notes = "Ticket 36, behaviour only (no stills): the Calder Islands' 8 AI boats (a freighter, 3 motorboats, 4 sloops) for 2 game hours from 07:55, the player docked. Gates: no AI-AI hull contact, no AI grounding, every finished encounter with roles that fit together (encounter_list in the JSON: role_a and role_b, the closest distance)."

@@ -696,3 +696,24 @@ MOB_FAIL_TIME,Time's up: not stopped alongside within 4 minutes
 MOB_FAIL_NO_CALL,"No ""Man overboard"" call within 5 seconds"
 MOB_STEP_CALL,Call 'Man overboard' within 5 s
 MOB_STEP_RECOVER,Stop with the bow within 3 m of the dummy below 1 kn
+COLREG_GIVE_WAY,Give way: %s on your %s
+COLREG_STAND_ON,Stand on: hold your course and speed
+COLREG_HEAD_ON,Head-on: both alter course to starboard
+COLREG_KIND_SAIL,sailboat
+COLREG_KIND_POWER,power-driven vessel
+COLREG_KIND_SHIP,ship in a channel
+COLREG_SIDE_AHEAD,ahead
+COLREG_SIDE_ASTERN,astern
+COLREG_SIDE_BOW_STBD,starboard bow
+COLREG_SIDE_BOW_PORT,port bow
+COLREG_SIDE_BEAM_STBD,starboard beam
+COLREG_SIDE_BEAM_PORT,port beam
+COLREG_SIDE_QUARTER_STBD,starboard quarter
+COLREG_SIDE_QUARTER_PORT,port quarter
+TRAFFIC_COLLISION_COURSE,"Collision course: %s %d° to %s, %.1f min"
+TRAFFIC_COLLISION_COURSE_AHEAD,"Collision course: %s ahead, %.1f min"
+TRAFFIC_TO_STBD,starboard
+TRAFFIC_TO_PORT,port
+MSG_COLLISION,Collision!
+MSG_COLLISION_DAMAGE,Collision! Hull damage %d%%
+SKILL_GIVE_WAY_STEP,Give way clearly in %d encounters (CPA 100 m or more)

@@ -40,6 +40,7 @@ var grounding: Grounding
 var weather: Weather
 var squalls: Squalls
 var shallow_alarm: ShallowAlarm
+var traffic: Traffic  # ticket 36: its collision warning stops a passage
 var full_chart: FullChart
 var audio: AudioDirector
 var birds: Birds
@@ -293,7 +294,7 @@ func check_step() -> void:
 
 
 ## The text of an alarm that ends the passage, "" for none: GROUNDED, the anchor down or
-## dragging, the shallow alarms (ticket 20). Ticket 36 adds its collision warning here.
+## dragging, the shallow alarms (ticket 20), ticket 36's collision warning.
 func _alarm_text() -> String:
 	if grounding != null and grounding.state == Grounding.State.GROUNDED:
 		return tr("PASSAGE_ALARM_AGROUND")
@@ -301,11 +302,14 @@ func _alarm_text() -> String:
 		return tr("HUD_ANCHOR_DRAGGING")
 	if anchor != null and anchor.state != Anchor.State.UP:
 		return tr("PASSAGE_ALARM_ANCHOR")
+	var t: String = ""
 	if shallow_alarm != null and shallow_alarm.under_keel_active:
-		return tr("SHALLOW_UNDER_KEEL") % shallow_alarm.depth_m
-	if shallow_alarm != null and shallow_alarm.ahead_active:
-		return tr("SHALLOW_AHEAD")
-	return ""
+		t = tr("SHALLOW_UNDER_KEEL") % shallow_alarm.depth_m
+	elif shallow_alarm != null and shallow_alarm.ahead_active:
+		t = tr("SHALLOW_AHEAD")
+	elif traffic != null:  # ticket 36: a collision course with an AI boat
+		t = traffic.alarm_text()
+	return t
 
 
 ## Water under SHOAL_DEPTH_M within passage_stop_shoal_m ahead along the course to the

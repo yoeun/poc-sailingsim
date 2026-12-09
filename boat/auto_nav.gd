@@ -68,3 +68,11 @@ static func _near_any(p: Vector2, points: Array[Vector2], dist: float) -> bool:
 		if t.distance_to(p) < dist:
 			return true
 	return false
+
+
+## [x, z] (a save file's array) as a Vector2; zero when malformed (Autopilot.from_dict).
+static func vec(v: Variant) -> Vector2:
+	var a: Array = v as Array
+	if a == null or a.size() < 2:
+		return Vector2.ZERO
+	return Vector2(float(a[0]), float(a[1]))

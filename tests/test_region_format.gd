@@ -315,7 +315,7 @@ func test_new_fields_have_their_defaults() -> void:
 	assert_true(_r.docks.any(func(d: DockData) -> bool: return d.id == _r.start_dock_id))
 	assert_true(_r.economy is EconomyConfig, "ticket 24: the region's markets")
 	assert_false((_r.economy as EconomyConfig).markets.is_empty())
-	assert_null(_r.traffic, "ticket 36")
+	assert_true(_r.traffic is TrafficFleet, "ticket 36: the fleet")
 	assert_almost_eq(_r.origin_lat_deg, 15.0, 1e-6)
 
 

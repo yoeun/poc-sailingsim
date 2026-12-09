@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"traffic_harbor"
+course = &"script"
+script_path = "res://tests/quality/scripts/traffic_harbor.gd"
+requires_ticket = 36
+tickets = Array[int]([36])
+weather = &"sunny"
+wind_kn = 10.0
+wind_from_deg = 75.0
+time_of_day_h = 10.0
+duration_s = 330.0
+rubric = Array[String](["Boats", "Overall"])
+stills = Array[Dictionary]([{"name": "harbor_out", "camera": &"look", "hud": false, "back_m": -10.0, "at": "abeam", "settle_s": 8.0, "bearing_deg": 222.0, "fov_deg": 42.0}, {"name": "harbor_wide", "camera": &"look", "hud": false, "back_m": -10.0, "at": "abeam", "offset": 15.0, "settle_s": 8.0, "bearing_deg": 232.0, "fov_deg": 60.0}])
+judge_notes = "Ticket 36, AI traffic outside Port Calder (10:00, sunny). The camera stands just ahead of the player's boat (out of view), stopped 130 m beside the freighter's track about 400 m out of the harbour, looking south-west toward open sea. A small red coastal cargo ship (34 m: white bridge and funnel aft, green hatch covers, a yellow derrick, a white signal mast over the bridge) passes from left to right on its way to Isla Verde at about 8 kn; a white motorboat (8 m, navy stripe, flybridge) follows it out later and may be in view far behind it. 'harbor_out' is a telephoto view as the ship comes abeam, 'harbor_wide' a wider one 15 s later. In this clear tropical water the hull below the waterline shows through the surface as a paler shape (the same for every boat in the game). Score Boats on whether each AI boat reads as its type in the game's low-poly style, sits in the water at a believable size, and moves bow first along its way."

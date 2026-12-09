@@ -962,6 +962,10 @@ METRICS = {
     "heave_to_twa": _info_metric("heave_to_twa_deg"),
     "heave_to_heading": _info_metric("heave_to_heading_dev_deg"),
     "heave_to_share": _info_metric("heave_to_share"),
+    "traffic_ai_contacts": _info_metric("ai_contacts"),
+    "traffic_ai_groundings": _info_metric("ai_groundings"),
+    "traffic_roles_wrong": _info_metric("encounters_wrong"),
+    "traffic_trips": _info_metric("trips"),
     **{k: _sky_metric(k) for k in SKY_STILLS},
 }
 

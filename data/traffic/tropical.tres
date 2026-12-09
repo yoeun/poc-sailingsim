@@ -1,0 +1,165 @@
+[gd_resource type="Resource" script_class="TrafficFleet" format=3]
+
+[ext_resource type="Script" path="res://world/traffic/ai_boat_data.gd" id="1_vsl18"]
+[ext_resource type="Script" path="res://world/traffic/traffic_fleet.gd" id="2_homip"]
+
+[sub_resource type="Resource" id="Resource_vsl18"]
+script = ExtResource("1_vsl18")
+id = &"freighter"
+type = 2
+length_m = 34.0
+beam_m = 8.0
+draft_m = 2.5
+mass_kg = 0.0
+speed_kn = 8.0
+hull_color = Color(0.62, 0.16, 0.13, 1)
+trim_color = Color(0.95, 0.95, 0.93, 1)
+home_island = &"port_calder"
+home_pos = Vector2(-273.62228, 180.14862)
+home_heading_deg = 249.99999934060685
+reverse_out = false
+routes = Array[PackedVector2Array]([PackedVector2Array(-273.62228, 180.14862, -311.29984, 178.96362, -395.9587, 148.10783, -426.88562, 150.8509, -483.26718, 171.37212, -2841.1528, -1812.1859), PackedVector2Array(-273.62228, 180.14862, -311.29984, 178.96362, -395.9587, 148.10783, -426.88562, 150.8509, -483.26718, 171.37212, -2735, 2395, -2740.9167, 2424.0835)])
+route_names = PackedStringArray("isla_verde_dock", "coral_bay_dock")
+round_h = 6.0
+stop_h_min = 0.4
+stop_h_max = 0.6
+alternate = true
+
+[sub_resource type="Resource" id="Resource_homip"]
+script = ExtResource("1_vsl18")
+id = &"motor_1"
+type = 1
+length_m = 8.0
+beam_m = 2.9
+draft_m = 0.9
+mass_kg = 4000.0
+speed_kn = 14.0
+home_island = &"port_calder"
+home_slip = 1
+home_pos = Vector2(-282.17395, 132.53181)
+home_heading_deg = 159.99999934060688
+routes = Array[PackedVector2Array]([PackedVector2Array(-282.17395, 132.53181, -286.6202, 120.31581, -314.1062, 130.3199, -392.01813, 144.31537, -426.88562, 150.8509, -483.26718, 171.37212, -495, -35, -385, -305, 1185, -1075, 2430.0444, -1627.5021), PackedVector2Array(-282.17395, 132.53181, -286.6202, 120.31581, -314.1062, 130.3199, -392.01813, 144.31537, -426.88562, 150.8509, -483.26718, 171.37212, -405, 335, 2527.6235, 2487.599), PackedVector2Array(-282.17395, 132.53181, -286.6202, 120.31581, -314.1062, 130.3199, -392.01813, 144.31537, -426.88562, 150.8509, -483.26718, 171.37212, -2747.1318, -1953.5544), PackedVector2Array(-282.17395, 132.53181, -286.6202, 120.31581, -314.1062, 130.3199, -392.01813, 144.31537, -426.88562, 150.8509, -483.26718, 171.37212, -2595, 2285, -2572.1865, 2405.2378)])
+route_names = PackedStringArray("palm_cay_dock", "saltwind_dock", "isla_verde_dock", "coral_bay_dock")
+first_depart_h = 8.3
+stop_h_min = 0.25
+
+[sub_resource type="Resource" id="Resource_m472o"]
+script = ExtResource("1_vsl18")
+id = &"motor_2"
+type = 1
+length_m = 9.0
+beam_m = 3.1
+draft_m = 1.0
+mass_kg = 4000.0
+speed_kn = 16.0
+trim_color = Color(0.2, 0.5, 0.75, 1)
+home_island = &"port_calder"
+home_slip = 9
+home_pos = Vector2(-295.85477, 94.94411)
+home_heading_deg = 159.99999934060688
+routes = Array[PackedVector2Array]([PackedVector2Array(-295.85477, 94.94411, -300.30103, 82.7281, -327.78702, 92.732185, -396.12238, 133.03906, -426.88562, 150.8509, -483.26718, 171.37212, -495, -35, -435, -185, -335, -355, 2384.5078, -1693.2775), PackedVector2Array(-295.85477, 94.94411, -300.30103, 82.7281, -327.78702, 92.732185, -396.12238, 133.03906, -426.88562, 150.8509, -483.26718, 171.37212, -405, 335, 2506.918, 2410.3252), PackedVector2Array(-295.85477, 94.94411, -300.30103, 82.7281, -327.78702, 92.732185, -396.12238, 133.03906, -426.88562, 150.8509, -483.26718, 171.37212, -2849.9595, -1955.5862), PackedVector2Array(-295.85477, 94.94411, -300.30103, 82.7281, -327.78702, 92.732185, -396.12238, 133.03906, -426.88562, 150.8509, -483.26718, 171.37212, -2595, 2285, -2599.5483, 2330.0625)])
+route_names = PackedStringArray("palm_cay_dock", "saltwind_dock", "isla_verde_dock", "coral_bay_dock")
+first_depart_h = 9.0
+stop_h_min = 0.25
+
+[sub_resource type="Resource" id="Resource_r2cbg"]
+script = ExtResource("1_vsl18")
+id = &"motor_3"
+type = 1
+beam_m = 3.4
+draft_m = 1.0
+mass_kg = 4000.0
+speed_kn = 18.0
+hull_color = Color(0.86, 0.88, 0.9, 1)
+trim_color = Color(0.62, 0.16, 0.13, 1)
+home_island = &"port_calder"
+home_slip = 17
+home_pos = Vector2(-309.53555, 57.356403)
+home_heading_deg = 159.99999934060688
+routes = Array[PackedVector2Array]([PackedVector2Array(-309.53555, 57.356403, -313.9818, 45.1404, -341.4678, 55.14449, -400.22662, 121.76276, -426.88562, 150.8509, -483.26718, 171.37212, -495, -35, -435, -185, -335, -355, 2389.3916, -1751.495), PackedVector2Array(-309.53555, 57.356403, -313.9818, 45.1404, -341.4678, 55.14449, -400.22662, 121.76276, -426.88562, 150.8509, -483.26718, 171.37212, -405, 335, 2496.5652, 2371.688), PackedVector2Array(-309.53555, 57.356403, -313.9818, 45.1404, -341.4678, 55.14449, -400.22662, 121.76276, -426.88562, 150.8509, -483.26718, 171.37212, -2859.8948, -1994.5968), PackedVector2Array(-309.53555, 57.356403, -313.9818, 45.1404, -341.4678, 55.14449, -400.22662, 121.76276, -426.88562, 150.8509, -483.26718, 171.37212, -2613.229, 2292.4749)])
+route_names = PackedStringArray("palm_cay_dock", "saltwind_dock", "isla_verde_dock", "coral_bay_dock")
+first_depart_h = 9.5
+stop_h_min = 0.25
+
+[sub_resource type="Resource" id="Resource_b0r3k"]
+script = ExtResource("1_vsl18")
+id = &"sloop_1"
+length_m = 9.0
+beam_m = 3.0
+draft_m = 1.6
+trim_color = Color(0.2, 0.35, 0.55, 1)
+home_island = &"port_calder"
+home_slip = 2
+home_pos = Vector2(-282.5745, 147.51224)
+home_heading_deg = 339.99999934060685
+routes = Array[PackedVector2Array]([PackedVector2Array(-282.5745, 147.51224, -278.12823, 159.72824, -300.44592, 167.85121, -387.92004, 155.57477, -426.88562, 150.8509, -483.26718, 171.37212, -405, 335, -261, 459), PackedVector2Array(-282.5745, 147.51224, -278.12823, 159.72824, -300.44592, 167.85121, -387.92004, 155.57477, -426.88562, 150.8509, -483.26718, 171.37212, -1472, -3100)])
+route_names = PackedStringArray("calder_roads", "ashby_bay")
+anchor_at_stop = true
+first_depart_h = 8.6
+wait_h_min = 6.0
+wait_h_max = 14.0
+stop_h_min = 4.0
+stop_h_max = 10.0
+
+[sub_resource type="Resource" id="Resource_oam65"]
+script = ExtResource("1_vsl18")
+id = &"sloop_2"
+hull_color = Color(0.12, 0.18, 0.36, 1)
+trim_color = Color(0.85, 0.85, 0.8, 1)
+home_island = &"port_calder"
+home_slip = 6
+home_pos = Vector2(-292.9111, 151.27446)
+home_heading_deg = 339.99999934060685
+routes = Array[PackedVector2Array]([PackedVector2Array(-292.9111, 151.27446, -288.46484, 163.49046, -300.44592, 167.85123, -387.92004, 155.57477, -426.88562, 150.8509, -483.26718, 171.37212, -495, -15, -455, -185, -345, -355, 2146, -1618), PackedVector2Array(-292.9111, 151.27446, -288.46484, 163.49046, -300.44592, 167.85123, -387.92004, 155.57477, -426.88562, 150.8509, -483.26718, 171.37212, -405, 335, 2265, 2576)])
+route_names = PackedStringArray("palm_cay_lee", "saltwind_lee")
+anchor_at_stop = true
+first_depart_h = 9.2
+wait_h_min = 6.0
+wait_h_max = 14.0
+stop_h_min = 4.0
+stop_h_max = 10.0
+
+[sub_resource type="Resource" id="Resource_c8iw6"]
+script = ExtResource("1_vsl18")
+id = &"sloop_3"
+length_m = 10.5
+beam_m = 3.4
+trim_color = Color(0.15, 0.45, 0.3, 1)
+home_island = &"port_calder"
+home_slip = 14
+home_pos = Vector2(-306.59192, 113.68676)
+home_heading_deg = 339.99999934060685
+routes = Array[PackedVector2Array]([PackedVector2Array(-306.59192, 113.68676, -302.14566, 125.90276, -314.1267, 130.26352, -392.0243, 144.29846, -426.88562, 150.8509, -483.26718, 171.37212, -2904, 2419), PackedVector2Array(-306.59192, 113.68676, -302.14566, 125.90276, -314.1267, 130.26352, -392.0243, 144.29846, -426.88562, 150.8509, -483.26718, 171.37212, -3243, -2071)])
+route_names = PackedStringArray("coral_bay_lee", "isla_verde_lee")
+anchor_at_stop = true
+first_depart_h = 9.75
+wait_h_min = 6.0
+wait_h_max = 14.0
+stop_h_min = 4.0
+stop_h_max = 10.0
+
+[sub_resource type="Resource" id="Resource_sdg7o"]
+script = ExtResource("1_vsl18")
+id = &"sloop_4"
+length_m = 11.0
+beam_m = 3.6
+draft_m = 1.9
+hull_color = Color(0.62, 0.16, 0.13, 1)
+trim_color = Color(0.85, 0.85, 0.8, 1)
+home_island = &"port_calder"
+home_slip = 18
+home_pos = Vector2(-309.9361, 72.33684)
+home_heading_deg = 339.99999934060685
+routes = Array[PackedVector2Array]([PackedVector2Array(-309.9361, 72.33684, -305.48984, 84.55284, -327.80753, 92.67582, -396.1285, 133.02216, -426.88562, 150.8509, -483.26718, 171.37212, -405, 335, 2265, 2456), PackedVector2Array(-309.9361, 72.33684, -305.48984, 84.55284, -327.80753, 92.67582, -396.1285, 133.02216, -426.88562, 150.8509, -483.26718, 171.37212, -405, 335, -321, 399)])
+route_names = PackedStringArray("saltwind_lee", "calder_roads")
+anchor_at_stop = true
+first_depart_h = 10.2
+wait_h_min = 6.0
+wait_h_max = 14.0
+stop_h_min = 4.0
+stop_h_max = 10.0
+
+[resource]
+script = ExtResource("2_homip")
+boats = Array[ExtResource("1_vsl18")]([SubResource("Resource_vsl18"), SubResource("Resource_homip"), SubResource("Resource_m472o"), SubResource("Resource_r2cbg"), SubResource("Resource_b0r3k"), SubResource("Resource_oam65"), SubResource("Resource_c8iw6"), SubResource("Resource_sdg7o")])
+channels = Array[PackedVector2Array]([PackedVector2Array(-260.2802, 170.02483, -824.09576, 375.2369, -875.3988, 234.28302, -311.58325, 29.07093)])
