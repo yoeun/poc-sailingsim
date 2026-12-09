@@ -43,5 +43,12 @@ None new.
 
 ## 10. Done when
 
-- [ ] `leg3` still is in daylight; looked at; image checks pass.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#84 Fix: triangle race top-down still in daylight".
+- [x] `leg3` still is in daylight; looked at; image checks pass.
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#84 Fix: triangle race top-down still in daylight".
+
+## Result (2026-12-09)
+
+- Game time at each still before the fix: `beat` 11:00, `reach` 14:54, `leg3` 17:13. Only `leg3` fell after 16:30; it now has `game_time_h` 12.0 and renders at 12:04. `beat` and `reach` are unchanged. The runner needed no change.
+- `tools/quality.sh triangle_12`: images 1207/1207, targets 7/8 (the one failure is `heel_upwind_10` with no data, the known problem when triangle_06 does not run alongside). Judge: Water 3, Wind 3, Boat motion 3, Overall 3, all equal to the baseline, so nothing dropped.
+- Looked at the new `leg3`: a bright blue sea in daylight, a white hull and a clear wake. Daylight reveals a blocky, grid-like pattern of pale patches on the water (it looks like cloud shadow or lighting tiles). The judge names it in its Water reason. It is water look work for the art pass (72), not this ticket.
+- The baseline for the `leg3` still differs (a new picture) and needs Yoeun's `tools/quality.sh triangle_12 --accept`. It was not run here.
