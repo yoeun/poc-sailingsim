@@ -82,6 +82,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 89 | [Boat type: Cruiser 40](89-cruiser-40.md) | M13 Boats and liveries | 86, 87, 12, 24, 68, 71 | todo |
 | 90 | [Boatyard: buy boats, repaint and rename at a marina](90-boatyard.md) | M13 Boats and liveries | 23, 24, 25, 86, 87, 88, 89 | todo |
 | 91 | [Fix: the boat cannot hold a beat in a storm](91-storm-beat-stall.md) | M1 Core sailing | 04, 05, 08, 12, 41 | todo |
+| 92 | [Northern Sound traffic: ferry and fishing boats](92-northern-sound-traffic.md) | M9 Other locations | 36, 39, 44, 66 | todo |
 | 13 | [Weather kinds and weather plan](13-weather.md) | M2 Weather and sky | 02, 03, 68 | done |
 | 14 | [Day/night, sun, moon, skip time](14-day-night.md) | M2 Weather and sky | 01, 13 | done |
 | 15 | [Sky shader and clouds](15-sky.md) | M2 Weather and sky | 14 | done |
@@ -114,7 +115,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 34 | [Heaving to and helm lock](34-heaving-to.md) | M8 ASA 103 skills | 08, 57 | done |
 | 35 | [Crew overboard practice](35-crew-overboard.md) | M8 ASA 103 skills | 08, 57 | done |
 | 36 | [AI traffic and rules of the road](36-ai-traffic.md) | M8 ASA 103 skills | 04, 65, 57 | done |
-| 37 | [Aids to navigation logbook](37-aids-to-navigation.md) | M8 ASA 103 skills | 21, 66, 57 | todo |
+| 37 | [Aids to navigation logbook](37-aids-to-navigation.md) | M8 ASA 103 skills | 21, 66, 57 | doing |
 | 38 | [Chart plotting tools](38-chart-plotting.md) | M8 ASA 103 skills | 21, 57 | todo |
 | 39 | [Tides and tidal currents](39-tides.md) | M8 ASA 103 skills | 02, 54 | done |
 | 40 | [Weather forecasts](40-forecasts.md) | M8 ASA 103 skills | 13, 23 | done |
