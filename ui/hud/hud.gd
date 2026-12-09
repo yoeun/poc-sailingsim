@@ -8,6 +8,7 @@ extends CanvasLayer
 ## Ticket 21 adds the objective pill (objective slot) and, while the full chart is open
 ## (chart_open), hides everything but the top strip and the top-right pills.
 ## Ticket 35 adds the MOB pill (objective slot), which replaces the pill and banners there.
+## Ticket 58 adds the alongside prompt (objective slot, Learn): Secure, pick up, cast off.
 ## Nothing but the top strip and the engine pill enters the middle third of the screen. Boxes
 ## draw themselves; this script reads settings, refreshes them and lays them out every frame.
 
@@ -21,9 +22,10 @@ const HOLD_TARGETS: Dictionary = {
 	&"chart_open": &"compass",
 	&"systems_overlay": &"mode_chip",
 	&"dock_hold": &"docking",
+	&"secure": &"alongside",
 }
 const TOP_STRIP: Array[StringName] = [
-	&"compass", &"mode_chip", &"events", &"shelter", &"objective", &"docking", &"mob"
+	&"compass", &"mode_chip", &"events", &"shelter", &"objective", &"docking", &"alongside", &"mob"
 ]
 ## Boxes that stay over the full chart (ticket 21): the top strip and the top-right pills.
 const CHART_KEEP: Array[StringName] = [
@@ -33,6 +35,7 @@ const CHART_KEEP: Array[StringName] = [
 	&"shelter",
 	&"objective",
 	&"docking",
+	&"alongside",
 	&"mob",
 	&"clock",
 	&"weather",
@@ -42,6 +45,7 @@ const LOOK_INDICATOR := preload("res://ui/hud/look_indicator.tscn")
 const DEPTH_CHART := preload("res://ui/hud/depth_chart.tscn")
 const OBJECTIVE_PILL := preload("res://ui/hud/objective_pill.tscn")
 const DOCKING_BANNER := preload("res://ui/hud/docking_banner.tscn")
+const ALONGSIDE_PROMPT := preload("res://ui/hud/alongside_prompt.tscn")
 
 var boat: Node  # PlayerBoat (physics, controls, motor, anchor, autopilot)
 var rig: CameraRig  # for boat-up / north-up; null = boat-up
@@ -79,8 +83,10 @@ var depth_chart: DepthChart  # ticket 20, in slot_depth_chart
 var tide_widget: TideWidget  # ticket 39, under the depth chart (not in _boxes)
 var objective_pill: ObjectivePill  # ticket 21, in slot_objective
 var docking_banner: DockingBanner  # ticket 23, in slot_objective
+var alongside_prompt: AlongsidePrompt  # ticket 58 (Learn), in slot_objective
 var mob_pill: MobPill  # ticket 35, in slot_objective; World sets its source
 var docking: DockingSequence  # ticket 23 (World sets it); null = no docking banner
+var manual_docking: ManualDocking  # ticket 58 (World sets it in Learn); null = no prompt
 ## Ticket 20: World's shallow-water alarms and track (the depth chart shows them).
 var shallow_alarm: ShallowAlarm:
 	set(v):
@@ -129,6 +135,9 @@ func _ready() -> void:
 	)
 	shelter_banner = _add(&"shelter", ShelterBanner.new(), slot_objective)
 	docking_banner = _add(&"docking", DOCKING_BANNER.instantiate() as DockingBanner, slot_objective)
+	alongside_prompt = _add(
+		&"alongside", ALONGSIDE_PROMPT.instantiate() as AlongsidePrompt, slot_objective
+	)
 	mob_pill = _add(&"mob", MobPill.new(), slot_objective)
 	gust_pill = _add(&"gust", GustPill.new(), slot_gust)
 	look_indicator = LOOK_INDICATOR.instantiate() as LookIndicator
@@ -354,11 +363,13 @@ func _update() -> void:
 	docking_banner.visible = (
 		has_boat and docking_banner.wanted() and not shelter_banner.visible and not mob_pill.visible
 	)
+	alongside_prompt.visible = has_boat and alongside_prompt.showing() and not mob_pill.visible
 	objective_pill.visible = (
 		has_boat
 		and objective_pill.wanted()
 		and not shelter_banner.visible
 		and not docking_banner.visible
+		and not alongside_prompt.visible
 		and not mob_pill.visible
 	)
 	gust_pill.visible = has_boat and gust_pill.shown

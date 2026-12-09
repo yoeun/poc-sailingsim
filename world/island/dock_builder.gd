@@ -100,24 +100,32 @@ func approach_point() -> Vector3:
 
 ## Hull contact shapes (ticket 65), island-local at sea level: one box under the pier deck
 ## (reaching 0.5 m into the T-head so its inner end face is never the nearest), one under the
-## T-head, and a circle for every piling.
-func contact_shapes() -> Array[ContactShape]:
+## T-head, and a circle for every piling. The two boxes are secure edges of dock_id (ticket 58).
+func contact_shapes(dock_id: StringName = &"") -> Array[ContactShape]:
 	var b: Basis = basis()
 	var out: Array[ContactShape] = []
 	var length: float = start.distance_to(end)
 	var pier_mid: Vector3 = start.lerp(end + dir * PIER_OVERLAP_M, 0.5)
 	out.append(
-		ContactShape.box(
-			Transform3D(b, Vector3(pier_mid.x, 0.0, pier_mid.z)),
-			Vector2((length + PIER_OVERLAP_M) * 0.5, PIER_W * 0.5),
-			deck_y
+		(
+			ContactShape
+			. box(
+				Transform3D(b, Vector3(pier_mid.x, 0.0, pier_mid.z)),
+				Vector2((length + PIER_OVERLAP_M) * 0.5, PIER_W * 0.5),
+				deck_y
+			)
+			. as_edge(dock_id)
 		)
 	)
 	out.append(
-		ContactShape.box(
-			Transform3D(b, Vector3(head_center.x, 0.0, head_center.z)),
-			Vector2(HEAD_D * 0.5, HEAD_LEN * 0.5),
-			deck_y
+		(
+			ContactShape
+			. box(
+				Transform3D(b, Vector3(head_center.x, 0.0, head_center.z)),
+				Vector2(HEAD_D * 0.5, HEAD_LEN * 0.5),
+				deck_y
+			)
+			. as_edge(dock_id)
 		)
 	)
 	for p: Vector4 in piling_spots():

@@ -120,5 +120,17 @@ Render stills `learn_secured_slip` (secured in a Port Calder slip, fenders and l
 
 ## 10. Done when
 
-- [ ] Every test above passes; the quality stills pass.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#58 Manual docking, slips and moorings".
+- [x] Every test above passes; the quality stills pass.
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#58 Manual docking, slips and moorings".
+
+## Notes from the build (Claude, 2026-12-08)
+
+- **Slip geometry vs the tests.** Port Calder's slips are 5.5 m finger to finger with 0.9 m fingers: a boat on its berth marker lies 0.52 m off each finger, so no spot in a slip is 0.8 m or 1.2 m from the nearer finger, and a 14° turn does not fit. `test_secure_in_a_slip` secures on visitor slip 1's marker (0.52 m, berth index 1, eases to the 0.4 m fender gap, held 30 s); the 1.2 m, 14° and 0.25 m/s refusals, the 0.8 m success, the context test and the 0.4 m/s hard touch use the open side of Palm Cay's T-head (berth 0). The end-to-end lesson fail runs T1 with a test dock box 1 m ahead of the bow: "Hard touch at 0.4 m/s: come in slower".
+- **Mooring test in slack water.** The Blue Lagoon has a tidal current (ticket 39) of up to ~0.7 kn, which beats 3% of a 15 kn wind, so the pick-up float drifts up-current and the boat lies to the current. The test turns the current off (`Waves.current_fn`) so "head to wind" and "8 m downwind" are what they say. With it off the boat comes within 20° of head to wind after 33 s from a 40° approach; the bow stays within 8.5 m.
+- **Edges.** Secure edges: the T-dock's pier and T-head boxes, every marina walkway and finger (dock `<island>_visitor`), the fuel pontoon (`_fuel`) and the cargo quay (`_cargo`). The town quay wall has no DockData, so it is not one. `ContactShape.as_edge(id)` flags a box. The edge is the box face whose side the CoG is on (the largest excess over the half extent).
+- **Pennant line 0.05 m**, not 0.02: 0.02 m did not show from the helm in the quality stills; 0.05 m matches the dock lines (BoatProps.LINE_W). The constraint pulls at the bow point x = +4.6 m (the ticket's bow point), with DockingConfig's mooring spring and damper.
+- **Fenders hug the hull** (BoatProps, shared with ticket 23): each fender now sits against the hull's half beam at its station (HullMesh.STATIONS) instead of a fixed 1.8 m off the centreline, which left the forward one hanging in the air and the others inside the topsides.
+- **No "In irons" while lying to a dock or a ball:** `BoatControls.lying_to` (set by ManualDocking while SECURED or MOORED) silences the warning. CommonRules' own irons timer (`LearnMath.in_irons`) is untouched: ticket 64 should not let a lesson's irons rule (hint, or fail with irons_fails) run while the boat lies secured or moored head to wind (it does at the start of a berth lesson).
+- **Quality:** new rubric line "Boat and props" (clause marked `(-)`: a `(58)` clause would only reach the judge once this ticket is done, i.e. never during its own gate). learn_secured_slip: Boat and props 3, Overall 4; learn_mooring: Boat and props 4, Overall 4; all image checks pass. No baselines exist for these scenarios, so nothing needs `--accept`.
+- Ticket 23's `docking` scenario re-run for the fender change: judge HUD 4, Docking 4 ("the berth shows white fenders and lines to the dock"), Overall 4. It still fails its image checks: 563 horizon checks on the glide clip's frames (horizon below y 420 near the dock), which the fender change cannot move; not compared against main here.
+

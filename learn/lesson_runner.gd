@@ -266,6 +266,11 @@ func _connect_events() -> void:
 	_listen(
 		Events.anchor_state_changed, func(st: int) -> void: _event(&"anchor_state", {"state": st})
 	)
+	_listen(  # ticket 58
+		Events.boat_secured,
+		func(id: StringName, berth: int) -> void: _event(&"secured", {"id": id, "berth": berth})
+	)
+	_listen(Events.boat_released, func(id: StringName) -> void: _event(&"cast_off", {"id": id}))
 	var p: BoatPhysics = _physics()
 	if p != null:
 		_listen(p.boom_crossed, _on_boom_crossed)

@@ -38,6 +38,9 @@ static func apply(world: Node, lesson: LessonData, show_ui: bool = true) -> Less
 	_apply_weather(world, lesson)
 	var boat: PlayerBoat = world.call(&"boat") as PlayerBoat
 	_apply_boat(boat, lesson)
+	var md: ManualDocking = world.get(&"manual_docking") as ManualDocking
+	if lesson.start_berth != &"" and md != null:  # ticket 58
+		md.place_at_berth(lesson.start_berth)
 	var rig: CameraRig = world.get_node_or_null(^"CameraRig") as CameraRig
 	if rig != null:
 		var mode: CameraRig.ViewMode = CameraRig.ViewMode.FIRST_PERSON

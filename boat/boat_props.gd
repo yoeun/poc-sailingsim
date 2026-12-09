@@ -9,7 +9,8 @@ const FENDER_X: Array[float] = [-2.4, 0.0, 2.2]  # along the hull (+Z aft), metr
 const FENDER_R: float = 0.16
 const FENDER_LEN: float = 0.75
 const FENDER_Y: float = 0.35  # centre above the waterline
-const HULL_SIDE_M: float = 1.8  # fender centre off the centreline
+## Fender centre off the hull side (ticket 58: they hug the topsides; the hull narrows forward).
+const HULL_SIDE_GAP_M: float = 0.02
 const BOW_CLEAT := Vector3(0.0, 1.05, -4.5)
 const STERN_CLEAT_X: float = 1.2  # stern cleats on the quarters
 const STERN_CLEAT := Vector3(0.0, 0.95, 4.2)
@@ -40,7 +41,7 @@ func show_docked(side: float, bow_end: Vector3, stern_end: Vector3) -> void:
 		cyl.rings = 1
 		cyl.material = white
 		m.mesh = cyl
-		m.position = Vector3(side * HULL_SIDE_M, FENDER_Y, x)
+		m.position = Vector3(side * (half_beam(x) + FENDER_R + HULL_SIDE_GAP_M), FENDER_Y, x)
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_add(m)
 	var inv: Transform3D = global_transform.affine_inverse() if is_inside_tree() else Transform3D()
@@ -64,6 +65,17 @@ func show_pendant(ball: Vector3) -> void:
 	_pendant.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_add(_pendant)
 	_place_pendant()
+
+
+## The hull's half beam at boat-local z (+ aft), from HullMesh's stations.
+static func half_beam(z: float) -> float:
+	var st: Array[Vector4] = HullMesh.STATIONS
+	if z <= st[0].x:
+		return st[0].y
+	for i: int in range(1, st.size()):
+		if z <= st[i].x:
+			return lerpf(st[i - 1].y, st[i].y, (z - st[i - 1].x) / (st[i].x - st[i - 1].x))
+	return st[st.size() - 1].y
 
 
 func hide_props() -> void:

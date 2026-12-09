@@ -30,3 +30,7 @@ signal lesson_finished(id: StringName, passed: bool, reason_key: String)
 ## Ticket 38: a two-bearing fix was plotted at fix_p; the boat was really at true_p when the
 ## second bearing was taken (FixChecker: the logbook's "fix" skill).
 signal fix_plotted(fix_p: Vector2, true_p: Vector2)
+## Ticket 58 (Learn manual docking): the boat was secured to a dock (berth: index into its
+## DockData.berths, −1 = none near) or moored to a ball (its mark id, berth −1), and let go.
+signal boat_secured(id: StringName, berth: int)
+signal boat_released(id: StringName)

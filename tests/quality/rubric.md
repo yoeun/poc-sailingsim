@@ -71,6 +71,10 @@ Knobs: AiLights lamp positions, AiBoatMeshes sail trim, TrafficConfig harbour_kn
 - (23) The docking glide looks smooth and boat-like (a steady motoring approach that slows onto the berth, no pops, jumps or spins); once docked the fenders hang on the berth side and the bow and stern lines run to the dock; the dock zone ring reads clearly on the water as a dashed gold circle with white floats (green while docking), and the marina gate is a dashed line across the breakwater gap.
 Knobs: data/docking_config.tres (glide_kn, slow_m, slow_kn, yaw_max_deg_s, ring_width_m, ring_dashes, path_width_m), BoatProps FENDER_* and LINE_W, shaders/dock_ring.gdshader edge softness.
 
+## Boat and props (58)
+- (-) Learn manual docking stills: the fenders hang between the hull and the dock or finger pier on the berth side, the bow and stern lines run from the boat's cleats to the dock edge, a mooring pennant runs from the bow to its ball; nothing floats in the air or sinks into the dock or the hull.
+Knobs: BoatProps FENDER_X, FENDER_Y, HULL_SIDE_M, LINE_W; ManualDocking FENDER_GAP_M; MooringPennant BALL_Y and LINE_W.
+
 ## Islands (44, 66)
 - (66) A tropical atoll reads as an atoll: a ring of reef with white surf on its ocean side, a calm clear lagoon with coral showing through, sandy motus with palms and a deep pass; the marina town is busy and town-like (breakwater, pontoons full of boats, a freighter at the quay, colourful townhouses climbing from the waterfront, a church tower), in the approved PoC low-poly style.
 - (44) Cold-water islands read as a rocky, fir-covered archipelago in the low-poly style (granite shores, pebble beaches, dark firs, golden meadows); the fjord reads as steep forested walls under snowy ridges with a glacier tongue ending in a blue-white ice cliff at the water, small ice floating off it.

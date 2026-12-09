@@ -607,7 +607,7 @@ func _build_dock(rng: RandomNumberGenerator, simple: SurfaceTool) -> void:
 	am.position = _dock.approach_point()
 	_adopt(am, "Approach")
 	_docks.append(dd)
-	var shapes: Array[ContactShape] = _dock.contact_shapes()
+	var shapes: Array[ContactShape] = _dock.contact_shapes(dd.id)
 	for i: int in shapes.size():
 		_adopt(shapes[i], "DockContact%d" % i)
 

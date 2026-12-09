@@ -840,3 +840,14 @@ SKILL_REEF_OUT_STEP,Shake the reef out
 SKILL_WING_STEP,Sail wing-on-wing for %d s
 SKILL_ANCHOR_STEP,"Anchor with %d:1 scope and hold %d minutes"
 SKILL_SQUALL_REEF_STEP,Reef before the squall's gust front reaches you
+ALONGSIDE_SECURE,Secure
+ALONGSIDE_PICK_UP_MOORING,Pick up mooring
+ALONGSIDE_CAST_OFF,Cast off
+MSG_SECURE_TOO_FAR,Too far from the dock: get within 1 m
+MSG_SECURE_NOT_LINED_UP,Not lined up: %d° off the dock
+MSG_SECURE_MOVING,Still moving: stop first
+MSG_MOOR_TOO_FAR,Too far: bring the bow within 2 m
+MSG_SECURED,Secured
+MSG_LINES_OFF,Lines off
+MSG_MOORING_PICKED_UP,Mooring picked up
+MSG_MOORING_DROPPED,Mooring dropped

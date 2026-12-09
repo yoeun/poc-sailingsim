@@ -597,6 +597,7 @@ static func _floating(
 	var st: SurfaceTool = LowPoly.new_st()
 	var top: float = s.FLOAT_TOP_M
 	var shapes: Array[ContactShape] = []
+	var visitor := StringName(str(s.data.id) + "_visitor")  # ticket 58: secure edges
 	for w: Vector3 in s.WALKWAYS:
 		var len_a: float = w.z - w.y
 		var c: Vector3 = s.at((w.y + w.z) * 0.5, w.x, top - 0.2)
@@ -608,7 +609,10 @@ static func _floating(
 			C_FLOAT_EDGE
 		)
 		shapes.append(
-			_box(s, hb, (w.y + w.z) * 0.5, w.x, Vector2(len_a * 0.5, s.WALKWAY_W * 0.5), top)
+			(
+				_box(s, hb, (w.y + w.z) * 0.5, w.x, Vector2(len_a * 0.5, s.WALKWAY_W * 0.5), top)
+				. as_edge(visitor)
+			)
 		)
 		var q: Vector3 = s.at(s.QUAY_A + 0.2, w.x, s.quay_y)
 		var f: Vector3 = s.at(w.y + 0.8, w.x, top)
@@ -630,7 +634,8 @@ static func _floating(
 	for fg: Vector2 in s.fingers():
 		var c: Vector3 = s.at(fg.x, fg.y, top - 0.2)
 		LowPoly.box(st, Transform3D(hb, c), Vector3(s.FINGER_W, 0.4, s.FINGER_LEN), C_FLOAT)
-		shapes.append(_box(s, hb, fg.x, fg.y, Vector2(s.FINGER_W * 0.5, s.FINGER_LEN * 0.5), top))
+		var half := Vector2(s.FINGER_W * 0.5, s.FINGER_LEN * 0.5)
+		shapes.append(_box(s, hb, fg.x, fg.y, half, top).as_edge(visitor))
 		var tip_b: float = fg.y + signf(fg.y - _walkway_b(s, fg.y)) * (s.FINGER_LEN * 0.5 - 0.3)
 		var cleat: Vector3 = s.at(fg.x, tip_b, top + 0.05)
 		LowPoly.box(st, Transform3D(hb, cleat), Vector3(0.18, 0.1, 0.4), C_METAL)
@@ -638,7 +643,10 @@ static func _floating(
 	var fd: Rect2 = s.FUEL_DOCK
 	var fc: Vector3 = s.at(fd.get_center().x, fd.get_center().y, top - 0.2)
 	LowPoly.box(st, Transform3D(hb, fc), Vector3(fd.size.x, 0.4, fd.size.y), C_FLOAT)
-	shapes.append(_box(s, hb, fd.get_center().x, fd.get_center().y, fd.size * 0.5, top))
+	var fuel_id := StringName(str(s.data.id) + "_fuel")
+	shapes.append(
+		_box(s, hb, fd.get_center().x, fd.get_center().y, fd.size * 0.5, top).as_edge(fuel_id)
+	)
 	var ph: Vector3 = s.at(fd.end.x - 2.5, fd.get_center().y, top + 1.25)
 	LowPoly.box(st, Transform3D(hb, ph), Vector3(3.0, 2.5, 2.4), C_TRIM)
 	for sgn: float in [-1.0, 1.0]:
@@ -751,7 +759,12 @@ static func _fixed_contacts(isl: Island, s: IslandShapes.MarinaShape, hb: Basis)
 	var out: Array[ContactShape] = []
 	var cq: Rect2 = s.CARGO_QUAY
 	var cc: Vector2 = cq.get_center()
-	out.append(ContactShape.box(Transform3D(hb, s.at(cc.x, cc.y)), cq.size * 0.5, s.quay_y))
+	var cargo_id := StringName(str(s.data.id) + "_cargo")  # ticket 58: a secure edge
+	out.append(
+		ContactShape.box(Transform3D(hb, s.at(cc.x, cc.y)), cq.size * 0.5, s.quay_y).as_edge(
+			cargo_id
+		)
+	)
 	var wb := Vector2(cq.end.y, 108.0)
 	var wall_c: Vector3 = s.at(s.QUAY_A - 1.0, (wb.x + wb.y) * 0.5)
 	out.append(

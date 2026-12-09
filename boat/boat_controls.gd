@@ -20,6 +20,9 @@ var reef_queue: int = 0  # -1, 0 or +1: one queued press
 var main_hoist: float = 1.0
 var input_enabled: bool = true  # false while an automated sequence or the chart owns the boat
 var auto_helm: bool = false  # auto-sail steers: the stick only nudges its course (ticket 08)
+## Ticket 58: lying secured to a dock or to a mooring pennant (head to wind on purpose): no
+## "In irons" warning.
+var lying_to: bool = false
 var helm_lock: HelmLock = HelmLock.new()  # ticket 34: D-pad right / L holds the rudder
 
 # helm
@@ -532,7 +535,10 @@ func _tick_events(dt: float) -> void:
 				_msg("MSG_CRASH_JIBE", &"alarm")
 
 	var irons: bool = (
-		absf(p.twa) < deg_to_rad(cfg.irons_twa_deg) and p.stw < cfg.irons_stw_mps and p.tws > 0.0
+		absf(p.twa) < deg_to_rad(cfg.irons_twa_deg)
+		and p.stw < cfg.irons_stw_mps
+		and p.tws > 0.0
+		and not lying_to
 	)
 	_irons_t = _irons_t + dt if irons else 0.0
 	if not irons:

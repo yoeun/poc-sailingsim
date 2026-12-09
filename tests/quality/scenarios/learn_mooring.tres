@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"learn_mooring"
+course = &"script"
+script_path = "res://tests/quality/scripts/learn_mooring.gd"
+requires_ticket = 58
+tickets = Array[int]([58])
+wind_kn = 10.0
+wind_from_deg = 75.0
+weather = &"sunny"
+duration_s = 40.0
+rubric = Array[String](["Boat and props", "Overall"])
+stills = Array[Dictionary]([{"name": "mooring_helm", "camera": &"first_person", "at": "held", "offset": 2.0, "settle_s": 4.0}, {"name": "mooring_boat_up", "camera": &"chase", "at": "held", "offset": 8.0, "settle_s": 4.0, "yaw_deg": 140.0, "zoom": 1.2}])
+judge_notes = "Ticket 58, Learn mode at 1280 x 800, 10:00, sunny, 10 kn: the player's boat (a 32 ft sloop, sails down, engine off) moored by its pennant to a mooring ball in the Blue Lagoon (an atoll lagoon, other balls of the mooring field 40 m apart around it). The boat lies head to wind about 8 m downwind of the ball; a thin white pennant line runs from the bow cleat forward and down to the ball (a white ball with a blue band), and its small white pick-up float hangs at the bow. Still mooring_helm is from the helm (first person, looking forward over the bow: the line and the ball ahead), mooring_boat_up from the chase camera off the starboard bow, looking back across the ball, the pennant and the bow. The top-centre pill under the compass reads 'Hold [A] Cast off'. Judge the Boat and props line on the pennant: it reaches from the bow to the ball, nothing floats in the air."

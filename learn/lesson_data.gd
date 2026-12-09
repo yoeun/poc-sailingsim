@@ -24,8 +24,8 @@ extends Resource
 @export var start_pos: Vector2  # world x, z; ignored when start_berth is set
 @export var start_heading_deg: float = 0.0
 @export var start_stw_kn: float = 0.0
-## DockData berth or mooring id: the boat starts secured there (ticket 58; until then "Coming
-## later").
+## "<dock_id>#<berth index>" or a mooring mark id: the boat starts secured there (ticket 58,
+## ManualDocking.place_at_berth).
 @export var start_berth: StringName = &""
 @export var time_of_day_h: float = 10.0
 @export var weather_kind: StringName = &"sunny"
@@ -58,6 +58,6 @@ func playable() -> bool:
 	return start_berth == &"" or LessonData.berths_supported()
 
 
-## Ticket 58 sets this true once a boat can start secured at a berth.
+## True since ticket 58: a boat can start secured at a berth or on a mooring (ManualDocking).
 static func berths_supported() -> bool:
-	return false
+	return true

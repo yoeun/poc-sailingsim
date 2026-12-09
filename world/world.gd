@@ -24,6 +24,7 @@ extends Node3D
 ## ticked after HeavyWeather; its MOB pill and chart symbols) and the AI traffic (ticket 36:
 ## Traffic, stepped before the boat; its fleet in Cruise, the attract scene and Learn lessons
 ## with ai_traffic) and the Cruise skills logbook (ticket 42: Logbook, ticked after HeavyWeather).
+## Ticket 58: Learn's manual docking (ManualDocking, ticked after DockingSequence; Learn only).
 
 const KN: float = 0.514444
 const START_WIND_FROM_DEG: float = 75.0  # open water (no region): trade wind from 075°
@@ -96,6 +97,7 @@ var logbook: Logbook
 ## (tests, quality scenarios); set before the World enters the tree.
 var ai_traffic: bool = false
 var docking: DockingSequence  # ticket 23: docking, the docked state, moorings
+var manual_docking: ManualDocking  # ticket 58: Learn only (secure by hand, moorings); else null
 var trade_screen: TradeScreen  # ticket 23: opens when docked
 var economy: Economy  # ticket 24: money, hold, markets, contracts; also Economy.main
 ## Ticket 55: passage mode (SaveRules reads `active`); null in the attract scene.
@@ -302,6 +304,8 @@ func _build_systems() -> void:
 	)
 	_add_fade()
 	_add_docking()
+	if Game.mode == &"learn" and not attract:
+		_add_manual_docking()
 	_add_tow()
 	_add_economy()
 	_add_audio()
@@ -465,6 +469,8 @@ func _inner_step(dt: float) -> void:
 	traffic.tick(dt)
 	_boat.sim_step(dt)
 	docking.tick(dt)
+	if manual_docking != null:
+		manual_docking.tick(dt)
 	if autosave != null:
 		autosave.tick(dt)
 	if hints != null:
@@ -482,8 +488,11 @@ func _inner_step(dt: float) -> void:
 		_alarm_ticks = 0
 		# Ticket 23: silent while the crew docks, casts off or the boat lies docked.
 		shallow_alarm.docked = (
-			docking.state != DockingSequence.State.NONE
-			and (docking.state != DockingSequence.State.MOORED)
+			(
+				docking.state != DockingSequence.State.NONE
+				and docking.state != DockingSequence.State.MOORED
+			)
+			or (manual_docking != null and manual_docking.state == ManualDocking.State.SECURED)
 		)
 		shallow_alarm.tick(_boat.physics)
 	if lesson_runner != null:
@@ -676,6 +685,20 @@ func _add_docking() -> void:
 			if cast:
 				docking.cast_off()
 	)
+
+
+## Ticket 58 (Learn): manual docking at the region's docks and the moorings' pennants.
+func _add_manual_docking() -> void:
+	manual_docking = ManualDocking.new()
+	manual_docking.name = "ManualDocking"
+	var dl: Array[DockData] = []
+	var ml: Array[MarkData] = []
+	if region != null:
+		dl.assign(region.docks)
+		ml.assign(region.marks)
+	manual_docking.setup(_boat, dl, ml)
+	add_child(manual_docking)
+	_hud.manual_docking = manual_docking
 
 
 ## Ticket 24: the economy (after the docking and the hull, which its services use); its tabs

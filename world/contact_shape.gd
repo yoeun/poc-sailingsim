@@ -15,6 +15,10 @@ enum Kind { BOX, CIRCLE }
 ## its top is above the water.
 @export var top_height_m: float = 1.3
 @export var floats: bool = false  # pontoons and boats: always at the waterline, any tide
+## Ticket 58 (Learn manual docking): a box whose long faces a boat can secure to (dock decks,
+## T-heads, quays, the fuel dock, walkways, finger piers), and the DockData id it belongs to.
+@export var secure_edge: bool = false
+@export var dock_id: StringName = &""
 
 # Cached world placement (horizontal x, z), set by update_cache().
 var center: Vector2 = Vector2.ZERO
@@ -92,6 +96,13 @@ static func box(
 	s.top_height_m = top_m
 	s.floats = floating
 	return s
+
+
+## Marks a box as a secure edge of dock `id` (ticket 58); returns it (builders chain it).
+func as_edge(id: StringName) -> ContactShape:
+	secure_edge = kind == Kind.BOX
+	dock_id = id
+	return self
 
 
 ## A circle shape (helper for builders): a piling of radius r at p.
