@@ -76,6 +76,7 @@ var _since_reef: float = 1e9
 var _below_t: float = 0.0
 var _jib_storm: bool = false  # fully furled above jib_furl_kn until below jib_unfurl_kn
 var _gust: AutoGust = AutoGust.new()  # gust ease and reef (ticket 71)
+var _clear := AutoClear.new()  # ticket 85: motor clear of harbours before the hoisting turn
 # furl driver
 var _furl_held: bool = false
 var _furl_held_t: float = 0.0
@@ -195,6 +196,11 @@ func cancel_sequence() -> void:
 ## for the engine (auto-sail does not use it under sail).
 func avoid_override(c: float, speed_factor: float, until: float) -> void:
 	_override = PackedFloat64Array([c, speed_factor, until])
+
+
+## Ticket 85: motoring clear of a harbour to hoist (dock zones and balls do not pick it up).
+func leaving() -> bool:
+	return enabled and (phase == Phase.HOIST or phase == Phase.NO_WIND)
 
 
 func is_hand(task: StringName) -> bool:
@@ -697,6 +703,9 @@ func _tick_irons(dt: float) -> void:
 
 
 func _begin_hoist() -> void:
+	_clear.begin(physics.heading)  # ticket 85
+	if _tws_buf.is_empty():
+		_sample(0.0)  # no sample yet (paused while docked since the start): the wind now
 	if tws_avg_kn() < cfg.no_wind_kn:
 		phase = Phase.NO_WIND
 		_retry_t = 0.0
@@ -708,12 +717,21 @@ func _begin_hoist() -> void:
 
 
 func _tick_hoist(dt: float) -> void:
+	var clearing: bool = _clear.tick(physics, _wind_from, cfg, dt)  # ticket 85
+	var turning: bool = absf(angle_difference(physics.heading, _clear.heading)) > PI / 3.0
+	_set_lever(cfg.hoist_throttle if clearing and not turning else cfg.irons_throttle)  # ticket 85
+	if clearing:
+		_steer(_clear.heading)
+		_trim(dt)
+		return
 	_steer(_wind_from)
 	if controls.main_state == BoatControls.MainState.DOWN and not _hoist_sent:
 		controls.cmd_hoist_or_drop()
 		_hoist_sent = true
 	if controls.main_state == BoatControls.MainState.UP:
 		phase = Phase.SAIL
+		if destination_kind == &"":  # ticket 85: hold a course out into open water
+			course = AutoClear.open_course(physics, _wind_from, course, cfg)
 		_engine_off_when_sailing = true
 		_turn = Turn.NONE
 		mode = Mode.REACH
@@ -724,16 +742,17 @@ func _tick_no_wind(dt: float) -> void:
 	_update_destination()
 	if phase != Phase.NO_WIND:
 		return
-	_steer(_avoid(course - _leeway, dt))
+	var clearing: bool = _clear.tick(physics, _wind_from, cfg, dt)  # ticket 85
+	_steer(_clear.heading if clearing else _avoid(course - _leeway, dt))
 	_retry_t += dt
 	if _retry_t >= cfg.no_wind_retry_s:
 		_retry_t = 0.0
 		if tws_avg_kn() >= cfg.no_wind_kn:
-			phase = Phase.HOIST
-			_hoist_sent = false
+			_begin_hoist()
 
 
 func _on_cast_off() -> void:
+	_engine_ours = _engine_ours or motor.state == Motor.State.RUNNING  # the crew's, for the cast off
 	if enabled and _reef_assist() and controls.main_state == BoatControls.MainState.DOWN:
 		_begin_hoist()
 
@@ -1138,6 +1157,7 @@ func to_dict() -> Dictionary:
 	d["tws_buf"] = Array(_tws_buf)
 	d["heel_buf"] = Array(_heel_buf)
 	d["gust"] = _gust.to_dict()
+	d["clear"] = _clear.to_dict()
 	return d
 
 
@@ -1172,6 +1192,7 @@ func from_dict(d: Dictionary) -> void:
 	_tws_buf = PackedFloat32Array(d.get("tws_buf", []))
 	_heel_buf = PackedFloat32Array(d.get("heel_buf", []))
 	_gust.from_dict(d.get("gust", {}))
+	_clear.from_dict(d.get("clear", {}))
 	_probe_t = 0.0
 	_avoiding = false
 	_set_automated(enabled and phase == Phase.ANCHORING)

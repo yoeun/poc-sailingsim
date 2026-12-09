@@ -86,3 +86,18 @@ extends Resource
 @export var anchor_payout_mps: float = 0.5  # sternway kept under this while paying out
 @export var anchor_check_throttle: float = -0.5
 @export var anchor_check_s: float = 10.0
+## Ticket 85 (boat/auto_clear.gd): before the hoisting turn auto-sail motors until it is this far
+## from every contact shape, over water deeper than the shallow alarm out to clear_deep_m all
+## round, with the turn's swept
+## circle (radius clear_turn_radius_m) free; a motoring path keeps clear_path_half_m off shapes
+## for clear_ahead_m. After clear_max_s only the turn circle and the run head to wind count;
+## after twice that it hoists anyway. Tests: sails up within hoist_limit_s.
+@export var clear_water_m: float = 80.0
+@export var clear_deep_m: float = 15.0
+@export var clear_keel_m: float = 1.0  # water under the keel on motoring paths and the turn
+@export var clear_turn_radius_m: float = 20.0
+@export var clear_path_half_m: float = 8.0
+@export var clear_ahead_m: float = 40.0
+@export var clear_hoist_run_m: float = 60.0  # head to wind under engine while the main goes up
+@export var clear_max_s: float = 60.0
+@export var hoist_limit_s: float = 180.0

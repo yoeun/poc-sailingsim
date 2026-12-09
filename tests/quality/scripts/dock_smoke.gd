@@ -4,9 +4,8 @@ extends QualityScript
 ## zone_palm, docked_palm, cast_off_palm, gate_calder, docked_calder, cast_off_calder.
 ## Result: docks_completed, dock_time_s (Palm Cay zone entry to DOCKED), marina_dock_time_s
 ## (Port Calder: start of the docking to DOCKED), hull_contact_events.
-## After the Palm Cay cast off the script motors MOTOR_OUT_M off the dock before auto-sail takes
-## over again: auto-sail hoists head to wind at once, and from 60 m off Palm Cay that turn can
-## reach the island's moored boats (an auto-sail limit, ticket 23 notes; not docking).
+## Auto-sail stays on through each cast off and sails on from there (ticket 85: it motors clear of
+## the moored boats before it turns head to wind to hoist).
 ## Ticket 24: docked at Palm Cay the script accepts a mail contract to Port Calder's cargo quay
 ## (one of the day's offers, else one made the same way) and checks that docking there pays it:
 ## contract_delivered (1 = delivered), contract_pay_gap ($ between the money's rise and the
@@ -21,8 +20,6 @@ const PALM: StringName = &"palm_cay_dock"
 const CALDER: StringName = &"port_calder_cargo"
 const START_M: float = 1852.0
 const DOCKED_WAIT_S: float = 5.0
-const MOTOR_OUT_M: float = 220.0
-const HALF_AHEAD: int = 4  # MotorConfig.steps index (0.66)
 const SLOT_DIR: String = "user://quality/dock_smoke_slots/"
 const SLOT: StringName = &"slot1"
 
@@ -80,25 +77,15 @@ func tick(t: float) -> void:
 				_docked(t, "palm", _zone_t)
 		1, 4:
 			if t - _t0 >= DOCKED_WAIT_S:
-				if _step == 1 and boat.autopilot.enabled:
-					boat.autopilot.toggle()  # the script motors out first
 				_seq.cast_off()
 				_step += 1
 		2:
 			if _seq.state == DockingSequence.State.NONE:
 				mark("cast_off_palm")
-				target_heading = p.heading
-				helm_on = true
-				_step = 7
+				_step = 3
 				if save_load:
 					_save_and_load()
-		7:
-			if boat.motor.state == Motor.State.RUNNING and boat.motor.step_index != HALF_AHEAD:
-				boat.motor.cmd_set_step(HALF_AHEAD)
-			if p.pos.distance_to(_seq.dock_by_id(PALM).position) > MOTOR_OUT_M:
-				helm_on = false
 				_go(CALDER)
-				_step = 3
 		3:
 			if _gate_t < 0.0 and _seq.is_busy():
 				_gate_t = t

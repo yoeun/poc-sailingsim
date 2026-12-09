@@ -7,7 +7,8 @@ extends Node3D
 ## Inside below 3 kn the prompt "A: Dock" shows for 2 s, then docking starts (A at once). After
 ## B cancels, it is not offered again until the boat leaves the zone or goes over 3 kn and back
 ## below; after a cast off, until the boat leaves. With auto-sail bound for this dock, docking
-## starts on entering. DockingSequence ticks it after the boat step.
+## starts on entering. While auto-sail motors clear to hoist (ticket 85) the prompt does not run
+## out on its own. DockingSequence ticks it after the boat step.
 
 const RADIUS: float = 40.0  # DockingConfig.zone_radius_m; ticket 08 reads this
 const KN: float = 0.514444
@@ -86,7 +87,7 @@ func tick(dt: float) -> void:
 	if inside and slow and not _suppressed and not anchored:
 		if sequence.offer_prompt(self, &"dock"):
 			_prompt_t += dt
-			if _prompt_t >= c.prompt_s - 1e-6:
+			if _prompt_t >= c.prompt_s - 1e-6 and not sequence.boat.autopilot.leaving():
 				accept()
 		return
 	_drop_prompt()

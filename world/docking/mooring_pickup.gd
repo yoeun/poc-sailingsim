@@ -4,7 +4,8 @@ extends Node3D
 ## mark has a pickup zone (no ring; the ball shows a small gold halo within 150 m). Entering it
 ## below 2 kn shows "A: Pick up mooring" for 2 s (A at once), then DockingSequence glides the
 ## boat to its bow 3 m downwind of the ball and moors it. After a cast off from a ball it is not
-## offered again until the boat has left that ball's zone. DockingSequence ticks it.
+## offered again until the boat has left that ball's zone. While auto-sail motors clear to hoist
+## (ticket 85) the prompt does not run out on its own (A still picks up). DockingSequence ticks it.
 
 const KN: float = 0.514444
 const GOLD := Color("#e2b33c")
@@ -49,7 +50,7 @@ func tick(dt: float) -> void:
 		if sequence.offer_prompt(self, &"mooring"):
 			candidate = near
 			_prompt_t += dt
-			if _prompt_t >= c.prompt_s - 1e-6:
+			if _prompt_t >= c.prompt_s - 1e-6 and not sequence.boat.autopilot.leaving():
 				accept()
 		return
 	_drop()
