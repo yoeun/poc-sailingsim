@@ -18,7 +18,7 @@ The knowledge parts of the courses are multiple-choice quizzes, like the real wr
 - `learn/quiz/generators/point_of_sail_gen.gd`, `forecast_gen.gd`, `chart_gen.gd` (generated questions)
 - `ui/learn/quiz_card.tscn/.gd`
 - `ui/learn/quiz_image.gd` (class `QuizImage`: builds the picture for a question)
-- `learn/menu_stage/lesson_menu_stage.tscn/.gd` (fill 57's stand: the boat on a stand, slow orbit, part highlights)
+- `learn/lesson_menu_stage.tscn/.gd` (57 put it there; fill 57's stand: the boat on a stand, slow orbit, part highlights)
 - `boat/part_tags.gd` (class `PartTags`: part id → mesh nodes or marker points on the boat model)
 - `tools/quiz/render_lights.tscn/.gd` (bakes the night-light pictures) → `assets/quiz/lights/*.png`
 - `assets/quiz/knots/*.svg` (8 drawn knots)
@@ -132,5 +132,18 @@ Render stills: `quiz_boat_part` (K1 card with the boom vang glowing), `quiz_ligh
 
 ## 10. Done when
 
-- [ ] Every test above passes; the quality stills pass.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#63 Quiz system and question banks".
+- [x] Every test above passes; the quality stills pass.
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#63 Quiz system and question banks".
+
+## Notes from building 63
+
+- **Interface as built.** `QuizHost.ask(runner, bank, count, pass_mark, filter, ctx = {})` (57's runner calls it without ctx) answers with `runner.on_quiz_done(correct, total)`; `QuizHost.run(bank, count, pass_mark, filter, ctx)` for anything else (signal `finished`). The seed is `hash(lesson id + attempt)` with the attempt from `LearnProgress.add_to_counter("attempt_<lesson id>")`; ctx `"lesson_id"` overrides (ask fills it from `runner.lesson.id`). `start_bank(bank, ...)` takes a made-up bank (tests, quality). The filter is merged into the generators' ctx, so K2's `{ "point": p }` works as a filter.
+- **Headless.** `ask` copies `runner.show_ui`; without UI answer with `QuizHost.choose(shown_index)` / `next()` / `right_position()`, or fill `QuizHost.auto_answers` (`true` = right) before the quiz: each question takes one and the quiz finishes by itself (ticket 64's "quiz 7/10" bad runs).
+- **Generators.** `points_of_sail`: ctx `"point"` (a `PointsOfSailChecker.POINTS` id). `forecast`: ctx `"forecast"` = `ForecastBoard.blocks(...)` (else `Weather.main` at `Clock.game_time`); odd questions ask the wind for a block, even ones the worst weather in the next 12 h. `chart`: ctx `"spot"` = a `data/quiz/chart_spots.tres` id (`calder_entrance`, `calder_green`, `blue_lagoon_light`, `blue_lagoon_pass`) for bearing (magnetic) and distance questions; without a spot it makes none and the 14 fixed questions are drawn (C3's `chart, 1, 0` gets fixed ones unless 64 passes a spot).
+- **Banks (fixed questions):** boat_parts 39, safety_rules 59, marks 26, chart 14, night_lights 14, emergencies 32, knots_gear 48. Text lives in `tools/quiz/bank_text.py`; `python3 tools/quiz/build_banks.py` writes `data/quiz/*.tres` and `data/text/quiz_en.csv` (then Godot's import). Tags let a lesson filter: e.g. safety_rules `rules`, `pfd`, `fuel`, `mob`; knots_gear `knot`, `anchor`, `vhf`; emergencies `hypothermia`, `fire`, `radio`.
+- **Pictures.** `QuizImage.make(q, ctx)`; `has_image(kind, arg)`. Mark args: `red_nun`, `green_can`, `safe_water`, `isolated_danger`, `day_beacon`, `lighthouse`, each with an optional `_night`. Day shapes: `ball`, `two_balls`, `ball_diamond_ball`, `two_cones`, `cone_down`, `diamond`. The boat part picture renders the display boat (`PartTags.build_boat`, the menu stage's model with spreaders, stanchions, lifelines, pulpits, cleats, vang, topping lift, traveler and companionway the sailing model lacks) in its own small world, in any lesson. Night-lights PNGs: `godot --path . tools/quiz/render_lights.tscn` (windowed; it rewrites `default_bus_layout.tres` on exit, restore it). Knot SVGs: `python3 tools/quiz/knots.py`.
+- **Menu stage** (`learn/lesson_menu_stage.tscn`, not `learn/menu_stage/`): studio, cradle, 20 s orbit, and now its own pause menu (`pause_menu()`), so Retry / Brief / Quit lesson work in K1, K9, C15 and C13_quiz.
+- **Sounds:** cues `quiz_right` (soft chime) and `quiz_wrong` (low blip) on the UI bus (tools/audio/synth.py).
+- **Quality:** scenario `quiz` (stills quiz_boat_part, quiz_lights, quiz_knot, quiz_knots_sheet). New Scenario field `classify_labels` (labels offered to the judge when they are not simply the classify values): the sheet still is classified among the 8 knot names.
+- **Quality result (build):** `quiz` passed: images 8/8, judge Menus 4, Overall 4, the sheet's picture 1 classified as the bowline. The scenario is new and has no baseline yet: Yoeun runs `tools/quality.sh quiz --accept` to record one.
+- **Knot drawings, weaker ones:** the rolling hitch (its hitch reads mostly as an X) and the cleat hitch (a subtle locking hitch) are the least clear of the eight; the round turn's half hitches are drawn loose. Knobs in `tools/quiz/knots.py`.

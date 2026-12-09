@@ -47,6 +47,9 @@ extends Resource
 ## Stills the judge must classify without seeing their labels: still name -> right label
 ## (first_person: the three jib trims). Every one must be right for the gate.
 @export var classify: Dictionary = {}
+## Labels offered for the classification (ticket 63: the 8 knots for one sheet); empty = the
+## values of `classify`, each used once.
+@export var classify_labels: Array[String] = []
 ## Environment variables for both runs, e.g. SAILSIM_WAVES=fft (ticket 45's ocean_fft).
 @export var env: Dictionary = {}
 ## Ticket 26: > 0 = the audio check records the Master bus for this many real seconds, from

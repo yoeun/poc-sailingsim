@@ -1,0 +1,296 @@
+[gd_resource type="Resource" script_class="QuizBank" load_steps=29 format=3]
+
+[ext_resource type="Script" path="res://learn/quiz/quiz_bank.gd" id="1_bank"]
+[ext_resource type="Script" path="res://learn/quiz/quiz_question.gd" id="2_q"]
+
+[sub_resource type="Resource" id="Q_1"]
+script = ExtResource("2_q")
+id = &"red_nun_side"
+tags = Array[StringName]([&"marks", &"lateral"])
+stem_key = "QZ_MARKS_RED_NUN_SIDE_STEM"
+option_keys = Array[String](["QZ_OPT_ON_YOUR_STARBOARD_SIDE", "QZ_OPT_ON_YOUR_PORT_SIDE", "QZ_OPT_EITHER_SIDE", "QZ_OPT_KEEP_WELL_AWAY_ON_BOTH_SIDES"])
+explain_key = "QZ_MARKS_RED_NUN_SIDE_EXPLAIN"
+image_kind = &"mark"
+image_arg = &"red_nun"
+source = "IALA Region B"
+
+[sub_resource type="Resource" id="Q_2"]
+script = ExtResource("2_q")
+id = &"green_can_side"
+tags = Array[StringName]([&"marks", &"lateral"])
+stem_key = "QZ_MARKS_GREEN_CAN_SIDE_STEM"
+option_keys = Array[String](["QZ_OPT_ON_YOUR_PORT_SIDE", "QZ_OPT_ON_YOUR_STARBOARD_SIDE", "QZ_OPT_EITHER_SIDE", "QZ_OPT_KEEP_WELL_AWAY_ON_BOTH_SIDES"])
+explain_key = "QZ_MARKS_GREEN_CAN_SIDE_EXPLAIN"
+image_kind = &"mark"
+image_arg = &"green_can"
+source = "IALA Region B"
+
+[sub_resource type="Resource" id="Q_3"]
+script = ExtResource("2_q")
+id = &"red_nun_night"
+tags = Array[StringName]([&"marks", &"lateral", &"light_char"])
+stem_key = "QZ_MARKS_RED_NUN_NIGHT_STEM"
+option_keys = Array[String](["QZ_OPT_ON_YOUR_STARBOARD_SIDE", "QZ_OPT_ON_YOUR_PORT_SIDE", "QZ_OPT_EITHER_SIDE", "QZ_OPT_DIRECTLY_AHEAD"])
+explain_key = "QZ_MARKS_RED_NUN_NIGHT_EXPLAIN"
+image_kind = &"mark"
+image_arg = &"red_nun_night"
+source = "IALA Region B"
+
+[sub_resource type="Resource" id="Q_4"]
+script = ExtResource("2_q")
+id = &"red_numbers"
+tags = Array[StringName]([&"marks", &"lateral"])
+stem_key = "QZ_MARKS_RED_NUMBERS_STEM"
+option_keys = Array[String](["QZ_OPT_EVEN_NUMBERS", "QZ_OPT_ODD_NUMBERS", "QZ_OPT_LETTERS_ONLY", "QZ_OPT_NO_NUMBERS"])
+explain_key = "QZ_MARKS_RED_NUMBERS_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "IALA Region B"
+
+[sub_resource type="Resource" id="Q_5"]
+script = ExtResource("2_q")
+id = &"green_numbers"
+tags = Array[StringName]([&"marks", &"lateral"])
+stem_key = "QZ_MARKS_GREEN_NUMBERS_STEM"
+option_keys = Array[String](["QZ_OPT_AN_ODD_NUMBER", "QZ_OPT_AN_EVEN_NUMBER", "QZ_OPT_A_LETTER_ONLY", "QZ_OPT_NO_NUMBER_AT_ALL"])
+explain_key = "QZ_MARKS_GREEN_NUMBERS_EXPLAIN"
+image_kind = &"mark"
+image_arg = &"green_can"
+source = "IALA Region B"
+
+[sub_resource type="Resource" id="Q_6"]
+script = ExtResource("2_q")
+id = &"numbering_direction"
+tags = Array[StringName]([&"marks", &"lateral"])
+stem_key = "QZ_MARKS_NUMBERING_DIRECTION_STEM"
+option_keys = Array[String](["QZ_OPT_FROM_SEAWARD_TOWARD_THE_HARBOUR", "QZ_OPT_FROM_THE_HARBOUR_OUT_TO_SEA", "QZ_OPT_FROM_NORTH_TO_SOUTH", "QZ_OPT_FROM_EAST_TO_WEST"])
+explain_key = "QZ_MARKS_NUMBERING_DIRECTION_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "IALA Region B"
+
+[sub_resource type="Resource" id="Q_7"]
+script = ExtResource("2_q")
+id = &"red_right_returning"
+tags = Array[StringName]([&"marks", &"lateral"])
+stem_key = "QZ_MARKS_RED_RIGHT_RETURNING_STEM"
+option_keys = Array[String](["QZ_OPT_RED_MARKS_TO_STARBOARD_WHEN_INBOUND", "QZ_OPT_RED_MARKS_TO_PORT_WHEN_INBOUND", "QZ_OPT_TURN_RIGHT_AT_EVERY_RED_MARK", "QZ_OPT_RED_MARKS_SHOW_THE_DEEP_WATER"])
+explain_key = "QZ_MARKS_RED_RIGHT_RETURNING_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "IALA Region B"
+
+[sub_resource type="Resource" id="Q_8"]
+script = ExtResource("2_q")
+id = &"leaving_harbour"
+tags = Array[StringName]([&"marks", &"lateral"])
+stem_key = "QZ_MARKS_LEAVING_HARBOUR_STEM"
+option_keys = Array[String](["QZ_OPT_ON_YOUR_PORT_SIDE", "QZ_OPT_ON_YOUR_STARBOARD_SIDE", "QZ_OPT_EITHER_SIDE", "QZ_OPT_STRAIGHT_AHEAD"])
+explain_key = "QZ_MARKS_LEAVING_HARBOUR_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "IALA Region B"
+
+[sub_resource type="Resource" id="Q_9"]
+script = ExtResource("2_q")
+id = &"nun_shape"
+tags = Array[StringName]([&"marks", &"lateral"])
+stem_key = "QZ_MARKS_NUN_SHAPE_STEM"
+option_keys = Array[String](["QZ_OPT_CONE_SHAPED_TOP", "QZ_OPT_FLAT_TOPPED_CYLINDER", "QZ_OPT_ROUND_SPHERE", "QZ_OPT_TALL_THIN_SPAR"])
+explain_key = "QZ_MARKS_NUN_SHAPE_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "IALA Region B"
+
+[sub_resource type="Resource" id="Q_10"]
+script = ExtResource("2_q")
+id = &"safe_water_meaning"
+tags = Array[StringName]([&"marks", &"safe_water"])
+stem_key = "QZ_MARKS_SAFE_WATER_MEANING_STEM"
+option_keys = Array[String](["QZ_OPT_THERE_IS_SAFE_WATER_ALL_AROUND_IT", "QZ_OPT_A_DANGER_LIES_RIGHT_BELOW_IT", "QZ_OPT_KEEP_IT_ON_YOUR_STARBOARD_SIDE", "QZ_OPT_THE_CHANNEL_SPLITS_HERE"])
+explain_key = "QZ_MARKS_SAFE_WATER_MEANING_EXPLAIN"
+image_kind = &"mark"
+image_arg = &"safe_water"
+source = "IALA Region B"
+
+[sub_resource type="Resource" id="Q_11"]
+script = ExtResource("2_q")
+id = &"safe_water_pass"
+tags = Array[StringName]([&"marks", &"safe_water"])
+stem_key = "QZ_MARKS_SAFE_WATER_PASS_STEM"
+option_keys = Array[String](["QZ_OPT_ON_EITHER_SIDE", "QZ_OPT_ONLY_KEEPING_IT_TO_STARBOARD", "QZ_OPT_ONLY_KEEPING_IT_TO_PORT", "QZ_OPT_NOT_WITHIN_HALF_A_MILE"])
+explain_key = "QZ_MARKS_SAFE_WATER_PASS_EXPLAIN"
+image_kind = &"mark"
+image_arg = &"safe_water"
+source = "IALA Region B"
+
+[sub_resource type="Resource" id="Q_12"]
+script = ExtResource("2_q")
+id = &"safe_water_night"
+tags = Array[StringName]([&"marks", &"safe_water", &"light_char"])
+stem_key = "QZ_MARKS_SAFE_WATER_NIGHT_STEM"
+option_keys = Array[String](["QZ_OPT_A_SHORT_FLASH_THEN_A_LONG_FLASH", "QZ_OPT_TWO_SHORT_FLASHES_TOGETHER", "QZ_OPT_A_LONG_FLASH_THEN_A_SHORT_FLASH", "QZ_OPT_A_STEADY_LIGHT"])
+explain_key = "QZ_MARKS_SAFE_WATER_NIGHT_EXPLAIN"
+image_kind = &"mark"
+image_arg = &"safe_water_night"
+source = "NOAA Chart No. 1"
+
+[sub_resource type="Resource" id="Q_13"]
+script = ExtResource("2_q")
+id = &"safe_water_topmark"
+tags = Array[StringName]([&"marks", &"safe_water"])
+stem_key = "QZ_MARKS_SAFE_WATER_TOPMARK_STEM"
+option_keys = Array[String](["QZ_OPT_A_SINGLE_RED_SPHERE", "QZ_OPT_TWO_BLACK_SPHERES", "QZ_OPT_A_RED_CONE", "QZ_OPT_A_YELLOW_X"])
+explain_key = "QZ_MARKS_SAFE_WATER_TOPMARK_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "IALA Region B"
+
+[sub_resource type="Resource" id="Q_14"]
+script = ExtResource("2_q")
+id = &"isolated_danger_meaning"
+tags = Array[StringName]([&"marks", &"isolated_danger"])
+stem_key = "QZ_MARKS_ISOLATED_DANGER_MEANING_STEM"
+option_keys = Array[String](["QZ_OPT_A_DANGER_LIES_RIGHT_BELOW_IT", "QZ_OPT_THERE_IS_SAFE_WATER_ALL_AROUND", "QZ_OPT_KEEP_IT_ON_YOUR_PORT_SIDE", "QZ_OPT_AN_ANCHORAGE_AREA_BEGINS"])
+explain_key = "QZ_MARKS_ISOLATED_DANGER_MEANING_EXPLAIN"
+image_kind = &"mark"
+image_arg = &"isolated_danger"
+source = "IALA Region B"
+
+[sub_resource type="Resource" id="Q_15"]
+script = ExtResource("2_q")
+id = &"isolated_danger_topmark"
+tags = Array[StringName]([&"marks", &"isolated_danger"])
+stem_key = "QZ_MARKS_ISOLATED_DANGER_TOPMARK_STEM"
+option_keys = Array[String](["QZ_OPT_TWO_BLACK_BALLS_ONE_ABOVE_THE_OTHER", "QZ_OPT_A_SINGLE_RED_BALL", "QZ_OPT_TWO_CONES_POINTING_UP", "QZ_OPT_A_YELLOW_X"])
+explain_key = "QZ_MARKS_ISOLATED_DANGER_TOPMARK_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "IALA Region B"
+
+[sub_resource type="Resource" id="Q_16"]
+script = ExtResource("2_q")
+id = &"isolated_danger_night"
+tags = Array[StringName]([&"marks", &"isolated_danger", &"light_char"])
+stem_key = "QZ_MARKS_ISOLATED_DANGER_NIGHT_STEM"
+option_keys = Array[String](["QZ_OPT_WHITE_FLASHES_IN_GROUPS_OF_TWO", "QZ_OPT_A_SINGLE_GREEN_FLASH", "QZ_OPT_MORSE_A_IN_WHITE", "QZ_OPT_A_STEADY_RED_LIGHT"])
+explain_key = "QZ_MARKS_ISOLATED_DANGER_NIGHT_EXPLAIN"
+image_kind = &"mark"
+image_arg = &"isolated_danger_night"
+source = "IALA Region B"
+
+[sub_resource type="Resource" id="Q_17"]
+script = ExtResource("2_q")
+id = &"day_beacon_side"
+tags = Array[StringName]([&"marks", &"daymark"])
+stem_key = "QZ_MARKS_DAY_BEACON_SIDE_STEM"
+option_keys = Array[String](["QZ_OPT_ON_YOUR_STARBOARD_SIDE", "QZ_OPT_ON_YOUR_PORT_SIDE", "QZ_OPT_EITHER_SIDE", "QZ_OPT_KEEP_WELL_CLEAR_OF_BOTH_SIDES"])
+explain_key = "QZ_MARKS_DAY_BEACON_SIDE_EXPLAIN"
+image_kind = &"mark"
+image_arg = &"day_beacon"
+source = "IALA Region B"
+
+[sub_resource type="Resource" id="Q_18"]
+script = ExtResource("2_q")
+id = &"green_daymark"
+tags = Array[StringName]([&"marks", &"daymark"])
+stem_key = "QZ_MARKS_GREEN_DAYMARK_STEM"
+option_keys = Array[String](["QZ_OPT_SQUARE", "QZ_OPT_TRIANGLE", "QZ_OPT_CIRCLE", "QZ_OPT_DIAMOND"])
+explain_key = "QZ_MARKS_GREEN_DAYMARK_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "IALA Region B"
+
+[sub_resource type="Resource" id="Q_19"]
+script = ExtResource("2_q")
+id = &"light_fl_r_4s"
+tags = Array[StringName]([&"marks", &"light_char"])
+stem_key = "QZ_MARKS_LIGHT_FL_R_4S_STEM"
+option_keys = Array[String](["QZ_OPT_ONE_RED_FLASH_EVERY_4_SECONDS", "QZ_OPT_STEADY_RED_FOR_4_SECONDS", "QZ_OPT_FOUR_RED_FLASHES_IN_A_ROW", "QZ_OPT_A_RED_FLASH_LASTING_4_SECONDS"])
+explain_key = "QZ_MARKS_LIGHT_FL_R_4S_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "NOAA Chart No. 1"
+
+[sub_resource type="Resource" id="Q_20"]
+script = ExtResource("2_q")
+id = &"light_period"
+tags = Array[StringName]([&"marks", &"light_char"])
+stem_key = "QZ_MARKS_LIGHT_PERIOD_STEM"
+option_keys = Array[String](["QZ_OPT_TIME_FOR_ONE_FULL_CYCLE_OF_ITS_PATTERN", "QZ_OPT_HOW_LONG_EACH_FLASH_LASTS", "QZ_OPT_HOW_FAR_AWAY_IT_CAN_BE_SEEN", "QZ_OPT_HOW_HIGH_ABOVE_THE_SEA_IT_IS"])
+explain_key = "QZ_MARKS_LIGHT_PERIOD_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "NOAA Chart No. 1"
+
+[sub_resource type="Resource" id="Q_21"]
+script = ExtResource("2_q")
+id = &"light_oc"
+tags = Array[StringName]([&"marks", &"light_char"])
+stem_key = "QZ_MARKS_LIGHT_OC_STEM"
+option_keys = Array[String](["QZ_OPT_STAYS_LIT_LONGER_THAN_IT_IS_DARK", "QZ_OPT_FLASHES_BRIEFLY_DARK_FOR_LONGER", "QZ_OPT_EQUAL_PERIODS_OF_LIGHT_AND_DARK", "QZ_OPT_FLASHES_MORSE_CODE_A"])
+explain_key = "QZ_MARKS_LIGHT_OC_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "NOAA Chart No. 1"
+
+[sub_resource type="Resource" id="Q_22"]
+script = ExtResource("2_q")
+id = &"light_iso"
+tags = Array[StringName]([&"marks", &"light_char"])
+stem_key = "QZ_MARKS_LIGHT_ISO_STEM"
+option_keys = Array[String](["QZ_OPT_EQUAL_PERIODS_OF_LIGHT_AND_DARK", "QZ_OPT_STAYS_LIT_LONGER_THAN_IT_IS_DARK", "QZ_OPT_FLASHES_IN_GROUPS_OF_TWO", "QZ_OPT_SHOWS_A_STEADY_LIGHT"])
+explain_key = "QZ_MARKS_LIGHT_ISO_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "NOAA Chart No. 1"
+
+[sub_resource type="Resource" id="Q_23"]
+script = ExtResource("2_q")
+id = &"lighthouse_night"
+tags = Array[StringName]([&"marks", &"light_char"])
+stem_key = "QZ_MARKS_LIGHTHOUSE_NIGHT_STEM"
+option_keys = Array[String](["QZ_OPT_ONE_WHITE_FLASH_EVERY_10_SECONDS", "QZ_OPT_TEN_WHITE_FLASHES_IN_A_ROW", "QZ_OPT_STEADY_WHITE_FOR_10_SECONDS", "QZ_OPT_A_WHITE_FLASH_LASTING_10_SECONDS"])
+explain_key = "QZ_MARKS_LIGHTHOUSE_NIGHT_EXPLAIN"
+image_kind = &"mark"
+image_arg = &"lighthouse_night"
+source = "NOAA Chart No. 1"
+
+[sub_resource type="Resource" id="Q_24"]
+script = ExtResource("2_q")
+id = &"lighthouse_identify"
+tags = Array[StringName]([&"marks", &"light_char"])
+stem_key = "QZ_MARKS_LIGHTHOUSE_IDENTIFY_STEM"
+option_keys = Array[String](["QZ_OPT_BY_ITS_LIGHT_CHARACTERISTIC", "QZ_OPT_BY_THE_HEIGHT_OF_ITS_TOWER", "QZ_OPT_BY_THE_COLOUR_OF_ITS_TOWER", "QZ_OPT_BY_COUNTING_ITS_WINDOWS"])
+explain_key = "QZ_MARKS_LIGHTHOUSE_IDENTIFY_EXPLAIN"
+image_kind = &"mark"
+image_arg = &"lighthouse"
+source = "NOAA Chart No. 1"
+
+[sub_resource type="Resource" id="Q_25"]
+script = ExtResource("2_q")
+id = &"preferred_red_top"
+tags = Array[StringName]([&"marks", &"preferred_channel"])
+stem_key = "QZ_MARKS_PREFERRED_RED_TOP_STEM"
+option_keys = Array[String](["QZ_OPT_A_RED_LATERAL_MARK", "QZ_OPT_A_GREEN_LATERAL_MARK", "QZ_OPT_A_SAFE_WATER_MARK", "QZ_OPT_AN_ISOLATED_DANGER_MARK"])
+explain_key = "QZ_MARKS_PREFERRED_RED_TOP_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "IALA Region B"
+
+[sub_resource type="Resource" id="Q_26"]
+script = ExtResource("2_q")
+id = &"preferred_green_top"
+tags = Array[StringName]([&"marks", &"preferred_channel"])
+stem_key = "QZ_MARKS_PREFERRED_GREEN_TOP_STEM"
+option_keys = Array[String](["QZ_OPT_ON_YOUR_PORT_SIDE", "QZ_OPT_ON_YOUR_STARBOARD_SIDE", "QZ_OPT_EITHER_SIDE", "QZ_OPT_KEEP_WELL_CLEAR_OF_IT"])
+explain_key = "QZ_MARKS_PREFERRED_GREEN_TOP_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "IALA Region B"
+
+[resource]
+script = ExtResource("1_bank")
+id = &"marks"
+title_key = "QZ_MARKS_TITLE"
+questions = Array[ExtResource("2_q")]([SubResource("Q_1"), SubResource("Q_2"), SubResource("Q_3"), SubResource("Q_4"), SubResource("Q_5"), SubResource("Q_6"), SubResource("Q_7"), SubResource("Q_8"), SubResource("Q_9"), SubResource("Q_10"), SubResource("Q_11"), SubResource("Q_12"), SubResource("Q_13"), SubResource("Q_14"), SubResource("Q_15"), SubResource("Q_16"), SubResource("Q_17"), SubResource("Q_18"), SubResource("Q_19"), SubResource("Q_20"), SubResource("Q_21"), SubResource("Q_22"), SubResource("Q_23"), SubResource("Q_24"), SubResource("Q_25"), SubResource("Q_26")])

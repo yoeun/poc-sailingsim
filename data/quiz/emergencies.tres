@@ -1,0 +1,362 @@
+[gd_resource type="Resource" script_class="QuizBank" load_steps=35 format=3]
+
+[ext_resource type="Script" path="res://learn/quiz/quiz_bank.gd" id="1_bank"]
+[ext_resource type="Script" path="res://learn/quiz/quiz_question.gd" id="2_q"]
+
+[sub_resource type="Resource" id="Q_1"]
+script = ExtResource("2_q")
+id = &"hypo_early_sign"
+tags = Array[StringName]([&"hypothermia"])
+stem_key = "QZ_EMERGENCIES_HYPO_EARLY_SIGN_STEM"
+option_keys = Array[String](["QZ_OPT_UNCONTROLLED_SHIVERING", "QZ_OPT_FLUSHED_SWEATY_SKIN", "QZ_OPT_STRONG_THIRST", "QZ_OPT_RINGING_IN_THE_EARS"])
+explain_key = "QZ_EMERGENCIES_HYPO_EARLY_SIGN_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "first aid"
+
+[sub_resource type="Resource" id="Q_2"]
+script = ExtResource("2_q")
+id = &"hypo_worsening"
+tags = Array[StringName]([&"hypothermia"])
+stem_key = "QZ_EMERGENCIES_HYPO_WORSENING_STEM"
+option_keys = Array[String](["QZ_OPT_HYPOTHERMIA_IS_GETTING_WORSE", "QZ_OPT_MILD_SEASICKNESS", "QZ_OPT_SLIGHT_DEHYDRATION", "QZ_OPT_NORMAL_TIREDNESS"])
+explain_key = "QZ_EMERGENCIES_HYPO_WORSENING_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "first aid"
+
+[sub_resource type="Resource" id="Q_3"]
+script = ExtResource("2_q")
+id = &"rule_1_minute"
+tags = Array[StringName]([&"hypothermia", &"cold_water"])
+stem_key = "QZ_EMERGENCIES_RULE_1_MINUTE_STEM"
+option_keys = Array[String](["QZ_OPT_GETTING_YOUR_BREATHING_UNDER_CONTROL", "QZ_OPT_SWIMMING_HARD_BACK_TO_THE_BOAT", "QZ_OPT_TAKING_OFF_HEAVY_CLOTHES", "QZ_OPT_CALLING_FOR_HELP_ON_THE_VHF"])
+explain_key = "QZ_EMERGENCIES_RULE_1_MINUTE_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "first aid"
+
+[sub_resource type="Resource" id="Q_4"]
+script = ExtResource("2_q")
+id = &"rule_10_minutes"
+tags = Array[StringName]([&"hypothermia", &"cold_water"])
+stem_key = "QZ_EMERGENCIES_RULE_10_MINUTES_STEM"
+option_keys = Array[String](["QZ_OPT_USEFUL_MOVEMENT_BEFORE_MUSCLES_FAIL", "QZ_OPT_TIME_UNTIL_HYPOTHERMIA_SETS_IN", "QZ_OPT_TIME_A_PFD_STAYS_INFLATED", "QZ_OPT_TIME_BEFORE_HELP_USUALLY_ARRIVES"])
+explain_key = "QZ_EMERGENCIES_RULE_10_MINUTES_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "first aid"
+
+[sub_resource type="Resource" id="Q_5"]
+script = ExtResource("2_q")
+id = &"rule_1_hour"
+tags = Array[StringName]([&"hypothermia", &"cold_water"])
+stem_key = "QZ_EMERGENCIES_RULE_1_HOUR_STEM"
+option_keys = Array[String](["QZ_OPT_ROUGH_TIME_BEFORE_PASSING_OUT", "QZ_OPT_TIME_TO_SWIM_A_MILE_TO_SHORE", "QZ_OPT_TIME_COLD_SHOCK_LASTS", "QZ_OPT_TIME_TO_REWARM_AFTERWARDS"])
+explain_key = "QZ_EMERGENCIES_RULE_1_HOUR_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "first aid"
+
+[sub_resource type="Resource" id="Q_6"]
+script = ExtResource("2_q")
+id = &"hypo_rewarm"
+tags = Array[StringName]([&"hypothermia"])
+stem_key = "QZ_EMERGENCIES_HYPO_REWARM_STEM"
+option_keys = Array[String](["QZ_OPT_SLOWLY_DRY_INSULATE_AND_SHELTER", "QZ_OPT_FAST_IN_A_VERY_HOT_SHOWER", "QZ_OPT_BY_RUBBING_THEIR_ARMS_AND_LEGS", "QZ_OPT_WITH_A_TOT_OF_RUM"])
+explain_key = "QZ_EMERGENCIES_HYPO_REWARM_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "first aid"
+
+[sub_resource type="Resource" id="Q_7"]
+script = ExtResource("2_q")
+id = &"hypo_drink"
+tags = Array[StringName]([&"hypothermia"])
+stem_key = "QZ_EMERGENCIES_HYPO_DRINK_STEM"
+option_keys = Array[String](["QZ_OPT_ONLY_IF_FULLY_ALERT", "QZ_OPT_EVEN_IF_DROWSY_AND_CONFUSED", "QZ_OPT_ONLY_IF_MIXED_WITH_ALCOHOL", "QZ_OPT_ONLY_ONCE_SHIVERING_STOPS"])
+explain_key = "QZ_EMERGENCIES_HYPO_DRINK_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "first aid"
+
+[sub_resource type="Resource" id="Q_8"]
+script = ExtResource("2_q")
+id = &"hypo_gentle"
+tags = Array[StringName]([&"hypothermia"])
+stem_key = "QZ_EMERGENCIES_HYPO_GENTLE_STEM"
+option_keys = Array[String](["QZ_OPT_ROUGH_HANDLING_CAN_UPSET_THE_HEART", "QZ_OPT_THEIR_SKIN_BRUISES_EASILY", "QZ_OPT_THEY_MAY_BE_SEASICK", "QZ_OPT_IT_KEEPS_THEM_AWAKE"])
+explain_key = "QZ_EMERGENCIES_HYPO_GENTLE_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "first aid"
+
+[sub_resource type="Resource" id="Q_9"]
+script = ExtResource("2_q")
+id = &"cold_shock"
+tags = Array[StringName]([&"cold_water"])
+stem_key = "QZ_EMERGENCIES_COLD_SHOCK_STEM"
+option_keys = Array[String](["QZ_OPT_COLD_SHOCK_GASPING", "QZ_OPT_INSTANT_HYPOTHERMIA", "QZ_OPT_FROSTBITE", "QZ_OPT_CRAMP_IN_THE_FEET"])
+explain_key = "QZ_EMERGENCIES_COLD_SHOCK_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "first aid"
+
+[sub_resource type="Resource" id="Q_10"]
+script = ExtResource("2_q")
+id = &"help_position"
+tags = Array[StringName]([&"cold_water"])
+stem_key = "QZ_EMERGENCIES_HELP_POSITION_STEM"
+option_keys = Array[String](["QZ_OPT_KNEES_TO_CHEST_ARMS_HUGGED_IN", "QZ_OPT_FLOATING_FLAT_ARMS_SPREAD", "QZ_OPT_TREADING_WATER_HARD", "QZ_OPT_SWIMMING_TOWARD_THE_SHORE"])
+explain_key = "QZ_EMERGENCIES_HELP_POSITION_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "first aid"
+
+[sub_resource type="Resource" id="Q_11"]
+script = ExtResource("2_q")
+id = &"huddle"
+tags = Array[StringName]([&"cold_water"])
+stem_key = "QZ_EMERGENCIES_HUDDLE_STEM"
+option_keys = Array[String](["QZ_OPT_HUDDLE_CLOSE_TOGETHER", "QZ_OPT_SPREAD_OUT_TO_BE_SEEN", "QZ_OPT_SWIM_AROUND_TO_KEEP_WARM", "QZ_OPT_TAKE_TURNS_TREADING_WATER"])
+explain_key = "QZ_EMERGENCIES_HUDDLE_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "first aid"
+
+[sub_resource type="Resource" id="Q_12"]
+script = ExtResource("2_q")
+id = &"fire_class_b"
+tags = Array[StringName]([&"fire"])
+stem_key = "QZ_EMERGENCIES_FIRE_CLASS_B_STEM"
+option_keys = Array[String](["QZ_OPT_CLASS_B", "QZ_OPT_CLASS_A", "QZ_OPT_CLASS_C", "QZ_OPT_CLASS_D"])
+explain_key = "QZ_EMERGENCIES_FIRE_CLASS_B_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "46 CFR 25.30"
+
+[sub_resource type="Resource" id="Q_13"]
+script = ExtResource("2_q")
+id = &"fire_class_a"
+tags = Array[StringName]([&"fire"])
+stem_key = "QZ_EMERGENCIES_FIRE_CLASS_A_STEM"
+option_keys = Array[String](["QZ_OPT_CLASS_A", "QZ_OPT_CLASS_B", "QZ_OPT_CLASS_C", "QZ_OPT_CLASS_D"])
+explain_key = "QZ_EMERGENCIES_FIRE_CLASS_A_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "46 CFR 25.30"
+
+[sub_resource type="Resource" id="Q_14"]
+script = ExtResource("2_q")
+id = &"fire_class_c"
+tags = Array[StringName]([&"fire"])
+stem_key = "QZ_EMERGENCIES_FIRE_CLASS_C_STEM"
+option_keys = Array[String](["QZ_OPT_LIVE_ELECTRICAL_EQUIPMENT", "QZ_OPT_FLAMMABLE_LIQUIDS", "QZ_OPT_WOOD_AND_PAPER", "QZ_OPT_BURNING_METALS"])
+explain_key = "QZ_EMERGENCIES_FIRE_CLASS_C_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "46 CFR 25.30"
+
+[sub_resource type="Resource" id="Q_15"]
+script = ExtResource("2_q")
+id = &"boat_extinguisher"
+tags = Array[StringName]([&"fire"])
+stem_key = "QZ_EMERGENCIES_BOAT_EXTINGUISHER_STEM"
+option_keys = Array[String](["QZ_OPT_A_USCG_APPROVED_MARINE_B_TYPE", "QZ_OPT_A_PLAIN_WATER_EXTINGUISHER", "QZ_OPT_A_CLASS_D_METAL_FIRE_UNIT", "QZ_OPT_A_GARDEN_HOSE_ON_A_REEL"])
+explain_key = "QZ_EMERGENCIES_BOAT_EXTINGUISHER_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "46 CFR 25.30"
+
+[sub_resource type="Resource" id="Q_16"]
+script = ExtResource("2_q")
+id = &"pass"
+tags = Array[StringName]([&"fire"])
+stem_key = "QZ_EMERGENCIES_PASS_STEM"
+option_keys = Array[String](["QZ_OPT_PULL_AIM_SQUEEZE_SWEEP", "QZ_OPT_POINT_AIM_SPRAY_STOP", "QZ_OPT_PULL_ACTIVATE_SPRAY_SHUT", "QZ_OPT_PUSH_AIM_SHAKE_SPRAY"])
+explain_key = "QZ_EMERGENCIES_PASS_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "USCG boating safety"
+
+[sub_resource type="Resource" id="Q_17"]
+script = ExtResource("2_q")
+id = &"aim_base"
+tags = Array[StringName]([&"fire"])
+stem_key = "QZ_EMERGENCIES_AIM_BASE_STEM"
+option_keys = Array[String](["QZ_OPT_AT_THE_BASE_OF_THE_FLAMES", "QZ_OPT_AT_THE_TOP_OF_THE_FLAMES", "QZ_OPT_INTO_THE_SMOKE", "QZ_OPT_JUST_ABOVE_THE_FIRE"])
+explain_key = "QZ_EMERGENCIES_AIM_BASE_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "USCG boating safety"
+
+[sub_resource type="Resource" id="Q_18"]
+script = ExtResource("2_q")
+id = &"engine_fire"
+tags = Array[StringName]([&"fire"])
+stem_key = "QZ_EMERGENCIES_ENGINE_FIRE_STEM"
+option_keys = Array[String](["QZ_OPT_SHUT_OFF_THE_FUEL_AND_STOP_THE_ENGINE", "QZ_OPT_OPEN_THE_HATCH_TO_SEE_IT", "QZ_OPT_POUR_SEAWATER_ON_IT", "QZ_OPT_SPEED_UP_TO_BLOW_IT_OUT"])
+explain_key = "QZ_EMERGENCIES_ENGINE_FIRE_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_19"]
+script = ExtResource("2_q")
+id = &"engine_hatch_closed"
+tags = Array[StringName]([&"fire"])
+stem_key = "QZ_EMERGENCIES_ENGINE_HATCH_CLOSED_STEM"
+option_keys = Array[String](["QZ_OPT_TO_STARVE_THE_FIRE_OF_AIR", "QZ_OPT_TO_KEEP_THE_SMOKE_OUT_OF_SIGHT", "QZ_OPT_TO_PROTECT_THE_ENGINE_PAINT", "QZ_OPT_TO_KEEP_THE_BILGE_PUMP_DRY"])
+explain_key = "QZ_EMERGENCIES_ENGINE_HATCH_CLOSED_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_20"]
+script = ExtResource("2_q")
+id = &"electrical_fire"
+tags = Array[StringName]([&"fire"])
+stem_key = "QZ_EMERGENCIES_ELECTRICAL_FIRE_STEM"
+option_keys = Array[String](["QZ_OPT_TURN_OFF_POWER_AT_THE_BATTERY_SWITCH", "QZ_OPT_THROW_A_BUCKET_OF_WATER_ON_IT", "QZ_OPT_OPEN_ALL_THE_HATCHES", "QZ_OPT_RESTART_THE_ENGINE"])
+explain_key = "QZ_EMERGENCIES_ELECTRICAL_FIRE_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_21"]
+script = ExtResource("2_q")
+id = &"flooding_first"
+tags = Array[StringName]([&"flooding"])
+stem_key = "QZ_EMERGENCIES_FLOODING_FIRST_STEM"
+option_keys = Array[String](["QZ_OPT_START_THE_PUMPS_AND_FIND_THE_SOURCE", "QZ_OPT_GET_INTO_THE_LIFE_RAFT", "QZ_OPT_WAIT_TO_SEE_IF_IT_STOPS", "QZ_OPT_SPEED_UP_TO_LIFT_THE_BOW"])
+explain_key = "QZ_EMERGENCIES_FLOODING_FIRST_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_22"]
+script = ExtResource("2_q")
+id = &"flooding_plug"
+tags = Array[StringName]([&"flooding"])
+stem_key = "QZ_EMERGENCIES_FLOODING_PLUG_STEM"
+option_keys = Array[String](["QZ_OPT_DRIVE_A_SOFT_WOODEN_PLUG_INTO_IT", "QZ_OPT_OPEN_THE_SEACOCK_WIDER", "QZ_OPT_RUN_THE_ENGINE_FASTER", "QZ_OPT_PUMP_AIR_INTO_THE_BILGE"])
+explain_key = "QZ_EMERGENCIES_FLOODING_PLUG_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_23"]
+script = ExtResource("2_q")
+id = &"flooding_losing"
+tags = Array[StringName]([&"flooding"])
+stem_key = "QZ_EMERGENCIES_FLOODING_LOSING_STEM"
+option_keys = Array[String](["QZ_OPT_CALL_FOR_HELP_AND_HEAD_FOR_SHALLOWS", "QZ_OPT_CARRY_ON_TO_YOUR_DESTINATION", "QZ_OPT_TURN_OFF_THE_PUMPS_TO_SAVE_POWER", "QZ_OPT_GO_BELOW_AND_WAIT_IT_OUT"])
+explain_key = "QZ_EMERGENCIES_FLOODING_LOSING_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_24"]
+script = ExtResource("2_q")
+id = &"mayday_when"
+tags = Array[StringName]([&"radio"])
+stem_key = "QZ_EMERGENCIES_MAYDAY_WHEN_STEM"
+option_keys = Array[String](["QZ_OPT_GRAVE_IMMINENT_DANGER_TO_LIFE_OR_BOAT", "QZ_OPT_ENGINE_FAILURE_IN_CALM_WEATHER", "QZ_OPT_YOU_ARE_UNSURE_OF_YOUR_POSITION", "QZ_OPT_YOU_ARE_RUNNING_LOW_ON_FUEL"])
+explain_key = "QZ_EMERGENCIES_MAYDAY_WHEN_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "ITU Radio Regulations"
+
+[sub_resource type="Resource" id="Q_25"]
+script = ExtResource("2_q")
+id = &"pan_pan"
+tags = Array[StringName]([&"radio"])
+stem_key = "QZ_EMERGENCIES_PAN_PAN_STEM"
+option_keys = Array[String](["QZ_OPT_PAN_PAN", "QZ_OPT_MAYDAY", "QZ_OPT_SECURITE", "QZ_OPT_RADIO_CHECK"])
+explain_key = "QZ_EMERGENCIES_PAN_PAN_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "ITU Radio Regulations"
+
+[sub_resource type="Resource" id="Q_26"]
+script = ExtResource("2_q")
+id = &"mayday_channel"
+tags = Array[StringName]([&"radio"])
+stem_key = "QZ_EMERGENCIES_MAYDAY_CHANNEL_STEM"
+option_keys = Array[String](["QZ_OPT_CHANNEL_16", "QZ_OPT_CHANNEL_9", "QZ_OPT_CHANNEL_13", "QZ_OPT_CHANNEL_22A"])
+explain_key = "QZ_EMERGENCIES_MAYDAY_CHANNEL_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "ITU Radio Regulations"
+
+[sub_resource type="Resource" id="Q_27"]
+script = ExtResource("2_q")
+id = &"mayday_content"
+tags = Array[StringName]([&"radio"])
+stem_key = "QZ_EMERGENCIES_MAYDAY_CONTENT_STEM"
+option_keys = Array[String](["QZ_OPT_POSITION_PROBLEM_PEOPLE_ABOARD", "QZ_OPT_HOME_ADDRESS_AND_PHONE_NUMBER", "QZ_OPT_INSURANCE_DETAILS", "QZ_OPT_THE_MARINA_YOU_LEFT_FROM"])
+explain_key = "QZ_EMERGENCIES_MAYDAY_CONTENT_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "ITU Radio Regulations"
+
+[sub_resource type="Resource" id="Q_28"]
+script = ExtResource("2_q")
+id = &"dsc_button"
+tags = Array[StringName]([&"radio"])
+stem_key = "QZ_EMERGENCIES_DSC_BUTTON_STEM"
+option_keys = Array[String](["QZ_OPT_SENDS_A_DIGITAL_DISTRESS_ALERT", "QZ_OPT_CALLS_THE_NEAREST_MARINA", "QZ_OPT_SWITCHES_TO_LOW_POWER", "QZ_OPT_SCANS_ALL_CHANNELS"])
+explain_key = "QZ_EMERGENCIES_DSC_BUTTON_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "ITU Radio Regulations"
+
+[sub_resource type="Resource" id="Q_29"]
+script = ExtResource("2_q")
+id = &"abandon_when"
+tags = Array[StringName]([&"abandon"])
+stem_key = "QZ_EMERGENCIES_ABANDON_WHEN_STEM"
+option_keys = Array[String](["QZ_OPT_ONLY_IF_IT_IS_SINKING_OR_ON_FIRE", "QZ_OPT_AS_SOON_AS_WATER_COMES_IN", "QZ_OPT_WHEN_THE_ENGINE_FAILS", "QZ_OPT_WHEN_THE_MAST_BREAKS"])
+explain_key = "QZ_EMERGENCIES_ABANDON_WHEN_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_30"]
+script = ExtResource("2_q")
+id = &"step_up"
+tags = Array[StringName]([&"abandon"])
+stem_key = "QZ_EMERGENCIES_STEP_UP_STEM"
+option_keys = Array[String](["QZ_OPT_LEAVE_ONLY_AS_THE_BOAT_GOES_DOWN", "QZ_OPT_CLIMB_IN_FROM_A_HIGH_POINT", "QZ_OPT_BOARD_THE_RAFT_BEFORE_IT_INFLATES", "QZ_OPT_USE_THE_STEPS_ON_THE_TRANSOM"])
+explain_key = "QZ_EMERGENCIES_STEP_UP_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_31"]
+script = ExtResource("2_q")
+id = &"grab_bag"
+tags = Array[StringName]([&"abandon"])
+stem_key = "QZ_EMERGENCIES_GRAB_BAG_STEM"
+option_keys = Array[String](["QZ_OPT_THE_GRAB_BAG_AND_THE_EPIRB", "QZ_OPT_THE_ANCHOR_AND_CHAIN", "QZ_OPT_THE_BOAT_S_PAPERWORK_ONLY", "QZ_OPT_THE_SPARE_SAILS"])
+explain_key = "QZ_EMERGENCIES_GRAB_BAG_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_32"]
+script = ExtResource("2_q")
+id = &"epirb"
+tags = Array[StringName]([&"abandon", &"radio"])
+stem_key = "QZ_EMERGENCIES_EPIRB_STEM"
+option_keys = Array[String](["QZ_OPT_SENDS_A_DISTRESS_ALERT_VIA_SATELLITE", "QZ_OPT_INFLATES_THE_LIFE_RAFT", "QZ_OPT_CALLS_THE_MARINA_OFFICE", "QZ_OPT_SOUNDS_A_LOUD_HORN"])
+explain_key = "QZ_EMERGENCIES_EPIRB_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "USCG boating safety"
+
+[resource]
+script = ExtResource("1_bank")
+id = &"emergencies"
+title_key = "QZ_EMERGENCIES_TITLE"
+questions = Array[ExtResource("2_q")]([SubResource("Q_1"), SubResource("Q_2"), SubResource("Q_3"), SubResource("Q_4"), SubResource("Q_5"), SubResource("Q_6"), SubResource("Q_7"), SubResource("Q_8"), SubResource("Q_9"), SubResource("Q_10"), SubResource("Q_11"), SubResource("Q_12"), SubResource("Q_13"), SubResource("Q_14"), SubResource("Q_15"), SubResource("Q_16"), SubResource("Q_17"), SubResource("Q_18"), SubResource("Q_19"), SubResource("Q_20"), SubResource("Q_21"), SubResource("Q_22"), SubResource("Q_23"), SubResource("Q_24"), SubResource("Q_25"), SubResource("Q_26"), SubResource("Q_27"), SubResource("Q_28"), SubResource("Q_29"), SubResource("Q_30"), SubResource("Q_31"), SubResource("Q_32")])

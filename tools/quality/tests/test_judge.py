@@ -67,6 +67,14 @@ def test_prompt_lists_images_and_json_shape():
     p = J.build_prompt(sc, LINES, ["/a/still.png"], ["/a/clip/0001.png"], [], {}, [])
     assert "/a/still.png" in p and "/a/clip/0001.png" in p and '"lines"' in p
     assert "classify" in p and "over" in p
+    assert "each label is used once" in p
+
+
+def test_prompt_offers_classify_labels():
+    sc = {"id": "s", "tickets": [63], "classify": {"sheet": "bowline"},
+          "classify_labels": ["bowline", "sheet bend", "clove hitch"]}
+    p = J.build_prompt(sc, LINES, ["/a/sheet.png"], [], [], {}, [])
+    assert "sheet bend" in p and "clove hitch" in p and "used once" not in p
 
 
 def test_line_given_with_its_text_is_matched():

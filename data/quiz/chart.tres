@@ -1,0 +1,166 @@
+[gd_resource type="Resource" script_class="QuizBank" load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://learn/quiz/quiz_bank.gd" id="1_bank"]
+[ext_resource type="Script" path="res://learn/quiz/quiz_question.gd" id="2_q"]
+[ext_resource type="Script" path="res://learn/quiz/generators/chart_gen.gd" id="3_gen"]
+
+[sub_resource type="Resource" id="Q_1"]
+script = ExtResource("2_q")
+id = &"soundings"
+tags = Array[StringName]([&"chart", &"depth"])
+stem_key = "QZ_CHART_SOUNDINGS_STEM"
+option_keys = Array[String](["QZ_OPT_DEPTH_IN_METRES_BELOW_CHART_DATUM", "QZ_OPT_HEIGHT_OF_THE_TIDE_RIGHT_NOW", "QZ_OPT_DISTANCE_TO_SHORE_IN_MILES", "QZ_OPT_WATER_TEMPERATURE_IN_DEGREES"])
+explain_key = "QZ_CHART_SOUNDINGS_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "NOAA Chart No. 1"
+
+[sub_resource type="Resource" id="Q_2"]
+script = ExtResource("2_q")
+id = &"datum"
+tags = Array[StringName]([&"chart", &"depth"])
+stem_key = "QZ_CHART_DATUM_STEM"
+option_keys = Array[String](["QZ_OPT_CHART_DATUM_IS_A_LOW_WATER_LEVEL", "QZ_OPT_CHARTS_ARE_ALWAYS_OUT_OF_DATE", "QZ_OPT_BOATS_FLOAT_HIGHER_IN_SALT_WATER", "QZ_OPT_THE_NUMBERS_ARE_IN_FEET"])
+explain_key = "QZ_CHART_DATUM_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "NOAA Chart No. 1"
+
+[sub_resource type="Resource" id="Q_3"]
+script = ExtResource("2_q")
+id = &"contour"
+tags = Array[StringName]([&"chart", &"depth"])
+stem_key = "QZ_CHART_CONTOUR_STEM"
+option_keys = Array[String](["QZ_OPT_POINTS_OF_EQUAL_DEPTH", "QZ_OPT_BUOYS_ALONG_A_CHANNEL", "QZ_OPT_PLACES_WITH_EQUAL_CURRENT", "QZ_OPT_SPOTS_WITH_THE_SAME_SEABED"])
+explain_key = "QZ_CHART_CONTOUR_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "NOAA Chart No. 1"
+
+[sub_resource type="Resource" id="Q_4"]
+script = ExtResource("2_q")
+id = &"chart_light"
+tags = Array[StringName]([&"chart", &"light_char"])
+stem_key = "QZ_CHART_CHART_LIGHT_STEM"
+option_keys = Array[String](["QZ_OPT_TWO_WHITE_FLASHES_EVERY_5_SECONDS", "QZ_OPT_ONE_WHITE_FLASH_EVERY_2_SECONDS", "QZ_OPT_TWO_WHITE_FLASHES_5_S_LONG", "QZ_OPT_WHITE_LIGHT_2_S_ON_5_S_OFF"])
+explain_key = "QZ_CHART_CHART_LIGHT_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "NOAA Chart No. 1"
+
+[sub_resource type="Resource" id="Q_5"]
+script = ExtResource("2_q")
+id = &"blue_lagoon_light"
+tags = Array[StringName]([&"chart", &"light_char"])
+stem_key = "QZ_CHART_BLUE_LAGOON_LIGHT_STEM"
+option_keys = Array[String](["QZ_OPT_ONCE_EVERY_10_SECONDS", "QZ_OPT_TEN_TIMES_A_MINUTE", "QZ_OPT_ONCE_EVERY_SECOND", "QZ_OPT_TWICE_EVERY_10_SECONDS"])
+explain_key = "QZ_CHART_BLUE_LAGOON_LIGHT_EXPLAIN"
+image_kind = &"chart"
+image_arg = &"blue_lagoon_light"
+source = "NOAA Chart No. 1"
+
+[sub_resource type="Resource" id="Q_6"]
+script = ExtResource("2_q")
+id = &"danger_line"
+tags = Array[StringName]([&"chart", &"hazard"])
+stem_key = "QZ_CHART_DANGER_LINE_STEM"
+option_keys = Array[String](["QZ_OPT_IT_IS_A_DANGER_TO_NAVIGATION", "QZ_OPT_IT_IS_A_MOORING_AREA", "QZ_OPT_IT_IS_A_FERRY_ROUTE", "QZ_OPT_IT_IS_A_FISHING_GROUND"])
+explain_key = "QZ_CHART_DANGER_LINE_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "NOAA Chart No. 1"
+
+[sub_resource type="Resource" id="Q_7"]
+script = ExtResource("2_q")
+id = &"bearing_tool"
+tags = Array[StringName]([&"chart", &"bearing"])
+stem_key = "QZ_CHART_BEARING_TOOL_STEM"
+option_keys = Array[String](["QZ_OPT_WITH_A_PLOTTER_AND_THE_COMPASS_ROSE", "QZ_OPT_WITH_THE_LATITUDE_SCALE", "QZ_OPT_BY_COUNTING_GRID_SQUARES", "QZ_OPT_BY_FOLLOWING_THE_DEPTH_CONTOURS"])
+explain_key = "QZ_CHART_BEARING_TOOL_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_8"]
+script = ExtResource("2_q")
+id = &"variation"
+tags = Array[StringName]([&"chart", &"bearing"])
+stem_key = "QZ_CHART_VARIATION_STEM"
+option_keys = Array[String](["QZ_OPT_VARIATION", "QZ_OPT_DEVIATION", "QZ_OPT_LEEWAY", "QZ_OPT_SET"])
+explain_key = "QZ_CHART_VARIATION_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_9"]
+script = ExtResource("2_q")
+id = &"magnetic_ring"
+tags = Array[StringName]([&"chart", &"bearing"])
+stem_key = "QZ_CHART_MAGNETIC_RING_STEM"
+option_keys = Array[String](["QZ_OPT_THE_INNER_RING", "QZ_OPT_THE_OUTER_RING", "QZ_OPT_THE_NORTH_ARROW_ONLY", "QZ_OPT_NEITHER_ADD_180_DEGREES"])
+explain_key = "QZ_CHART_MAGNETIC_RING_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "NOAA Chart No. 1"
+
+[sub_resource type="Resource" id="Q_10"]
+script = ExtResource("2_q")
+id = &"distance_scale"
+tags = Array[StringName]([&"chart", &"distance"])
+stem_key = "QZ_CHART_DISTANCE_SCALE_STEM"
+option_keys = Array[String](["QZ_OPT_THE_LATITUDE_SCALE_AT_THE_SIDE", "QZ_OPT_THE_LONGITUDE_SCALE_AT_THE_TOP", "QZ_OPT_THE_COMPASS_ROSE", "QZ_OPT_THE_DEPTH_SCALE"])
+explain_key = "QZ_CHART_DISTANCE_SCALE_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_11"]
+script = ExtResource("2_q")
+id = &"minute_latitude"
+tags = Array[StringName]([&"chart", &"distance"])
+stem_key = "QZ_CHART_MINUTE_LATITUDE_STEM"
+option_keys = Array[String](["QZ_OPT_ONE_NAUTICAL_MILE", "QZ_OPT_ONE_STATUTE_MILE", "QZ_OPT_ONE_KILOMETRE", "QZ_OPT_ONE_HUNDRED_METRES"])
+explain_key = "QZ_CHART_MINUTE_LATITUDE_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_12"]
+script = ExtResource("2_q")
+id = &"nautical_mile"
+tags = Array[StringName]([&"chart", &"distance"])
+stem_key = "QZ_CHART_NAUTICAL_MILE_STEM"
+option_keys = Array[String](["QZ_OPT_1852_METRES", "QZ_OPT_1609_METRES", "QZ_OPT_1000_METRES", "QZ_OPT_2000_METRES"])
+explain_key = "QZ_CHART_NAUTICAL_MILE_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_13"]
+script = ExtResource("2_q")
+id = &"calder_entrance"
+tags = Array[StringName]([&"chart", &"marks"])
+stem_key = "QZ_CHART_CALDER_ENTRANCE_STEM"
+option_keys = Array[String](["QZ_OPT_ON_YOUR_STARBOARD_SIDE", "QZ_OPT_ON_YOUR_PORT_SIDE", "QZ_OPT_EITHER_SIDE", "QZ_OPT_PASS_RIGHT_OVER_IT"])
+explain_key = "QZ_CHART_CALDER_ENTRANCE_EXPLAIN"
+image_kind = &"chart"
+image_arg = &"calder_entrance"
+source = "IALA Region B"
+
+[sub_resource type="Resource" id="Q_14"]
+script = ExtResource("2_q")
+id = &"blue_lagoon_pass"
+tags = Array[StringName]([&"chart", &"marks"])
+stem_key = "QZ_CHART_BLUE_LAGOON_PASS_STEM"
+option_keys = Array[String](["QZ_OPT_ON_YOUR_PORT_SIDE", "QZ_OPT_ON_YOUR_STARBOARD_SIDE", "QZ_OPT_EITHER_SIDE", "QZ_OPT_KEEP_THEM_DEAD_AHEAD"])
+explain_key = "QZ_CHART_BLUE_LAGOON_PASS_EXPLAIN"
+image_kind = &"chart"
+image_arg = &"blue_lagoon_pass"
+source = "IALA Region B"
+
+[resource]
+script = ExtResource("1_bank")
+id = &"chart"
+title_key = "QZ_CHART_TITLE"
+questions = Array[ExtResource("2_q")]([SubResource("Q_1"), SubResource("Q_2"), SubResource("Q_3"), SubResource("Q_4"), SubResource("Q_5"), SubResource("Q_6"), SubResource("Q_7"), SubResource("Q_8"), SubResource("Q_9"), SubResource("Q_10"), SubResource("Q_11"), SubResource("Q_12"), SubResource("Q_13"), SubResource("Q_14")])
+generator = ExtResource("3_gen")

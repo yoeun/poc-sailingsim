@@ -1084,3 +1084,14 @@ EMERG_FIRE,fire
 TRADE_BREAKDOWN_REPAIR,Breakdown repairs %s
 ECON_NOTHING_BROKEN,Nothing is broken
 SKILL_EMERGENCIES_STEP,Handle a breakdown at sea: take the right first actions
+QUIZ_PROGRESS,Question %d of %d
+QUIZ_NEXT,Next
+QUIZ_SEE_RESULT,See the result
+QUIZ_CONTINUE,Continue
+QUIZ_CORRECT,Correct
+QUIZ_NOT_QUITE,Not quite
+QUIZ_PASSED,%d of %d: passed
+QUIZ_SHORT,%d of %d: you need %d
+QUIZ_MISSED,Missed questions
+QUIZ_ANSWER,Answer: %s
+QUIZ_ALL_RIGHT,Every answer right.

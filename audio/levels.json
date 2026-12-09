@@ -269,6 +269,26 @@
   "seam_step": 0.0464,
   "p99_step": 0.1274
  },
+ "audio/sfx/quiz_right.ogg": {
+  "md5": "a30c02e68d52347f1389a150056b7449",
+  "loop": false,
+  "seconds": 0.75,
+  "peak_dbfs": -3.07,
+  "edge_rms_first": 0.2511,
+  "edge_rms_last": 0.0062,
+  "seam_step": 0.002,
+  "p99_step": 0.0987
+ },
+ "audio/sfx/quiz_wrong.ogg": {
+  "md5": "4cc375fb82d96794eb5d06caae9519d5",
+  "loop": false,
+  "seconds": 0.28,
+  "peak_dbfs": -2.96,
+  "edge_rms_first": 0.3763,
+  "edge_rms_last": 0.0074,
+  "seam_step": 0.0007,
+  "p99_step": 0.0282
+ },
  "audio/sfx/rain_deck.ogg": {
   "md5": "99ebbf3cc9c20f7d1fd8f6c7f9386c56",
   "loop": true,

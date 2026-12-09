@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ChartSpots" format=3]
+
+[ext_resource type="Script" path="res://learn/quiz/chart_spots.gd" id="1_cs"]
+
+[resource]
+script = ExtResource("1_cs")
+spots = Array[Dictionary]([{
+"center": Vector2(-700, 300),
+"from": Vector2(-1180, 520),
+"id": &"calder_entrance",
+"m_per_px": 2.5,
+"mark": &"port_calder_safe_water_1",
+"mark_pos": Vector2(-802.7627, 287.65897)
+}, {
+"center": Vector2(-600, 220),
+"from": Vector2(-760, 330),
+"id": &"calder_green",
+"m_per_px": 1.2,
+"mark": &"port_calder_green_can_1",
+"mark_pos": Vector2(-578.1001, 173.96315)
+}, {
+"center": Vector2(2950, -60),
+"from": Vector2(2300, 200),
+"id": &"blue_lagoon_light",
+"m_per_px": 4.0,
+"mark": &"blue_lagoon_lighthouse_1",
+"mark_pos": Vector2(3300, -241.03177)
+}, {
+"center": Vector2(2650, 380),
+"from": Vector2(2250, 620),
+"id": &"blue_lagoon_pass",
+"m_per_px": 2.0,
+"mark": &"blue_lagoon_safe_water_1",
+"mark_pos": Vector2(2618.2983, 320.2024)
+}])

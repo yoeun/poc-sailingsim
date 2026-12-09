@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="QuizBank" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://learn/quiz/quiz_bank.gd" id="1_bank"]
+[ext_resource type="Script" path="res://learn/quiz/quiz_question.gd" id="2_q"]
+[ext_resource type="Script" path="res://learn/quiz/generators/point_of_sail_gen.gd" id="3_gen"]
+
+[resource]
+script = ExtResource("1_bank")
+id = &"points_of_sail"
+title_key = "QZ_POINTS_OF_SAIL_TITLE"
+questions = Array[ExtResource("2_q")]([])
+generator = ExtResource("3_gen")

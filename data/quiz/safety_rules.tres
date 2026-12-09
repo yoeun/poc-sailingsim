@@ -1,0 +1,659 @@
+[gd_resource type="Resource" script_class="QuizBank" load_steps=62 format=3]
+
+[ext_resource type="Script" path="res://learn/quiz/quiz_bank.gd" id="1_bank"]
+[ext_resource type="Script" path="res://learn/quiz/quiz_question.gd" id="2_q"]
+
+[sub_resource type="Resource" id="Q_1"]
+script = ExtResource("2_q")
+id = &"r5_lookout"
+tags = Array[StringName]([&"rules", &"rule5"])
+stem_key = "QZ_SAFETY_RULES_R5_LOOKOUT_STEM"
+option_keys = Array[String](["QZ_OPT_A_PROPER_LOOK_OUT_BY_SIGHT_AND_HEARING", "QZ_OPT_RADAR_SWITCHED_ON_AND_WATCHED", "QZ_OPT_AN_ENGINE_READY_TO_START_AT_ONCE", "QZ_OPT_A_CREW_MEMBER_POSTED_AT_THE_BOW"])
+explain_key = "QZ_SAFETY_RULES_R5_LOOKOUT_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 5"
+
+[sub_resource type="Resource" id="Q_2"]
+script = ExtResource("2_q")
+id = &"r5_when"
+tags = Array[StringName]([&"rules", &"rule5"])
+stem_key = "QZ_SAFETY_RULES_R5_WHEN_STEM"
+option_keys = Array[String](["QZ_OPT_AT_ALL_TIMES_DAY_AND_NIGHT", "QZ_OPT_ONLY_IN_FOG_OR_AT_NIGHT", "QZ_OPT_ONLY_IN_BUSY_CHANNELS", "QZ_OPT_ONLY_WHEN_UNDER_ENGINE"])
+explain_key = "QZ_SAFETY_RULES_R5_WHEN_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 5"
+
+[sub_resource type="Resource" id="Q_3"]
+script = ExtResource("2_q")
+id = &"r7_steady_bearing"
+tags = Array[StringName]([&"rules", &"rule7"])
+stem_key = "QZ_SAFETY_RULES_R7_STEADY_BEARING_STEM"
+option_keys = Array[String](["QZ_OPT_RISK_OF_COLLISION_EXISTS", "QZ_OPT_IT_WILL_PASS_WELL_AHEAD", "QZ_OPT_IT_WILL_PASS_WELL_ASTERN", "QZ_OPT_IT_IS_STOPPED_IN_THE_WATER"])
+explain_key = "QZ_SAFETY_RULES_R7_STEADY_BEARING_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 7(d)"
+
+[sub_resource type="Resource" id="Q_4"]
+script = ExtResource("2_q")
+id = &"r7_doubt"
+tags = Array[StringName]([&"rules", &"rule7"])
+stem_key = "QZ_SAFETY_RULES_R7_DOUBT_STEM"
+option_keys = Array[String](["QZ_OPT_THAT_RISK_OF_COLLISION_EXISTS", "QZ_OPT_THAT_THE_OTHER_BOAT_WILL_TURN", "QZ_OPT_THAT_THERE_IS_NO_RISK_YET", "QZ_OPT_THAT_THE_LARGER_BOAT_WILL_DECIDE"])
+explain_key = "QZ_SAFETY_RULES_R7_DOUBT_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 7(a)"
+
+[sub_resource type="Resource" id="Q_5"]
+script = ExtResource("2_q")
+id = &"r7_big_ship"
+tags = Array[StringName]([&"rules", &"rule7"])
+stem_key = "QZ_SAFETY_RULES_R7_BIG_SHIP_STEM"
+option_keys = Array[String](["QZ_OPT_YES_IT_CAN_STILL_EXIST", "QZ_OPT_NO_ANY_CHANGE_MEANS_SAFE", "QZ_OPT_ONLY_IF_IT_IS_AT_ANCHOR", "QZ_OPT_ONLY_IF_IT_SOUNDS_ITS_HORN"])
+explain_key = "QZ_SAFETY_RULES_R7_BIG_SHIP_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 7(d)"
+
+[sub_resource type="Resource" id="Q_6"]
+script = ExtResource("2_q")
+id = &"r8_action"
+tags = Array[StringName]([&"rules", &"rule8"])
+stem_key = "QZ_SAFETY_RULES_R8_ACTION_STEM"
+option_keys = Array[String](["QZ_OPT_EARLY_LARGE_AND_OBVIOUS", "QZ_OPT_LATE_ONCE_THE_OTHER_BOAT_ACTS", "QZ_OPT_IN_SMALL_STEPS_OF_A_FEW_DEGREES", "QZ_OPT_ONLY_BY_SLOWING_DOWN_A_LITTLE"])
+explain_key = "QZ_SAFETY_RULES_R8_ACTION_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 8(a)"
+
+[sub_resource type="Resource" id="Q_7"]
+script = ExtResource("2_q")
+id = &"r8_small_changes"
+tags = Array[StringName]([&"rules", &"rule8"])
+stem_key = "QZ_SAFETY_RULES_R8_SMALL_CHANGES_STEM"
+option_keys = Array[String](["QZ_OPT_THE_OTHER_VESSEL_MAY_NOT_NOTICE_THEM", "QZ_OPT_THEY_WASTE_TOO_MUCH_FUEL", "QZ_OPT_THEY_ARE_BANNED_IN_CHANNELS", "QZ_OPT_THEY_CONFUSE_THE_AUTOPILOT"])
+explain_key = "QZ_SAFETY_RULES_R8_SMALL_CHANGES_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 8(b)"
+
+[sub_resource type="Resource" id="Q_8"]
+script = ExtResource("2_q")
+id = &"r9_side"
+tags = Array[StringName]([&"rules", &"rule9"])
+stem_key = "QZ_SAFETY_RULES_R9_SIDE_STEM"
+option_keys = Array[String](["QZ_OPT_THE_STARBOARD_SIDE_OF_THE_CHANNEL", "QZ_OPT_THE_PORT_SIDE_OF_THE_CHANNEL", "QZ_OPT_THE_MIDDLE_OF_THE_CHANNEL", "QZ_OPT_WHICHEVER_SIDE_IS_DEEPER"])
+explain_key = "QZ_SAFETY_RULES_R9_SIDE_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 9(a)"
+
+[sub_resource type="Resource" id="Q_9"]
+script = ExtResource("2_q")
+id = &"r9_impede"
+tags = Array[StringName]([&"rules", &"rule9"])
+stem_key = "QZ_SAFETY_RULES_R9_IMPEDE_STEM"
+option_keys = Array[String](["QZ_OPT_THE_SAILBOAT_MUST_NOT_IMPEDE_THE_SHIP", "QZ_OPT_THE_SHIP_MUST_GIVE_WAY_TO_SAIL", "QZ_OPT_BOTH_MUST_STOP_UNTIL_CLEAR", "QZ_OPT_THE_SHIP_MUST_MOVE_TO_PORT"])
+explain_key = "QZ_SAFETY_RULES_R9_IMPEDE_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 9(b)"
+
+[sub_resource type="Resource" id="Q_10"]
+script = ExtResource("2_q")
+id = &"r9_crossing"
+tags = Array[StringName]([&"rules", &"rule9"])
+stem_key = "QZ_SAFETY_RULES_R9_CROSSING_STEM"
+option_keys = Array[String](["QZ_OPT_IMPEDING_A_VESSEL_THAT_MUST_STAY_IN_IT", "QZ_OPT_CROSSING_AT_A_RIGHT_ANGLE", "QZ_OPT_USING_YOUR_ENGINE", "QZ_OPT_SOUNDING_YOUR_HORN"])
+explain_key = "QZ_SAFETY_RULES_R9_CROSSING_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 9(d)"
+
+[sub_resource type="Resource" id="Q_11"]
+script = ExtResource("2_q")
+id = &"r12_opposite_tacks"
+tags = Array[StringName]([&"rules", &"rule12"])
+stem_key = "QZ_SAFETY_RULES_R12_OPPOSITE_TACKS_STEM"
+option_keys = Array[String](["QZ_OPT_THE_ONE_ON_PORT_TACK", "QZ_OPT_THE_ONE_ON_STARBOARD_TACK", "QZ_OPT_THE_ONE_TO_WINDWARD", "QZ_OPT_THE_FASTER_OF_THE_TWO"])
+explain_key = "QZ_SAFETY_RULES_R12_OPPOSITE_TACKS_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 12(a)(i)"
+
+[sub_resource type="Resource" id="Q_12"]
+script = ExtResource("2_q")
+id = &"r12_same_tack"
+tags = Array[StringName]([&"rules", &"rule12"])
+stem_key = "QZ_SAFETY_RULES_R12_SAME_TACK_STEM"
+option_keys = Array[String](["QZ_OPT_THE_WINDWARD_BOAT", "QZ_OPT_THE_LEEWARD_BOAT", "QZ_OPT_THE_LARGER_BOAT", "QZ_OPT_THE_BOAT_ON_THE_LEFT"])
+explain_key = "QZ_SAFETY_RULES_R12_SAME_TACK_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 12(a)(ii)"
+
+[sub_resource type="Resource" id="Q_13"]
+script = ExtResource("2_q")
+id = &"r12_unsure"
+tags = Array[StringName]([&"rules", &"rule12"])
+stem_key = "QZ_SAFETY_RULES_R12_UNSURE_STEM"
+option_keys = Array[String](["QZ_OPT_KEEP_CLEAR_OF_IT", "QZ_OPT_HOLD_YOUR_COURSE_AND_SPEED", "QZ_OPT_HAIL_IT_AND_WAIT_FOR_A_REPLY", "QZ_OPT_TACK_AND_CLAIM_RIGHT_OF_WAY"])
+explain_key = "QZ_SAFETY_RULES_R12_UNSURE_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 12(a)(iii)"
+
+[sub_resource type="Resource" id="Q_14"]
+script = ExtResource("2_q")
+id = &"r13_any_type"
+tags = Array[StringName]([&"rules", &"rule13"])
+stem_key = "QZ_SAFETY_RULES_R13_ANY_TYPE_STEM"
+option_keys = Array[String](["QZ_OPT_THE_SAILBOAT_AS_IT_IS_OVERTAKING", "QZ_OPT_THE_POWER_BOAT_AS_SAIL_HAS_PRIORITY", "QZ_OPT_WHICHEVER_BOAT_IS_LARGER", "QZ_OPT_BOTH_TURN_TO_STARBOARD"])
+explain_key = "QZ_SAFETY_RULES_R13_ANY_TYPE_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 13(a)"
+
+[sub_resource type="Resource" id="Q_15"]
+script = ExtResource("2_q")
+id = &"r13_definition"
+tags = Array[StringName]([&"rules", &"rule13"])
+stem_key = "QZ_SAFETY_RULES_R13_DEFINITION_STEM"
+option_keys = Array[String](["QZ_OPT_OVER_22_5_DEGREES_ABAFT_ITS_BEAM", "QZ_OPT_FROM_ANYWHERE_BEHIND_ITS_BOW", "QZ_OPT_FROM_DEAD_AHEAD_OF_IT", "QZ_OPT_FROM_DIRECTLY_ON_ITS_BEAM"])
+explain_key = "QZ_SAFETY_RULES_R13_DEFINITION_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 13(b)"
+
+[sub_resource type="Resource" id="Q_16"]
+script = ExtResource("2_q")
+id = &"r13_night"
+tags = Array[StringName]([&"rules", &"rule13", &"lights"])
+stem_key = "QZ_SAFETY_RULES_R13_NIGHT_STEM"
+option_keys = Array[String](["QZ_OPT_ONLY_ITS_STERN_LIGHT", "QZ_OPT_ONLY_ITS_MASTHEAD_LIGHT", "QZ_OPT_ONLY_ITS_GREEN_SIDELIGHT", "QZ_OPT_BOTH_OF_ITS_SIDELIGHTS"])
+explain_key = "QZ_SAFETY_RULES_R13_NIGHT_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 13(b)"
+
+[sub_resource type="Resource" id="Q_17"]
+script = ExtResource("2_q")
+id = &"r13_until_clear"
+tags = Array[StringName]([&"rules", &"rule13"])
+stem_key = "QZ_SAFETY_RULES_R13_UNTIL_CLEAR_STEM"
+option_keys = Array[String](["QZ_OPT_WHEN_IT_IS_FINALLY_PAST_AND_CLEAR", "QZ_OPT_AS_SOON_AS_IT_DRAWS_LEVEL", "QZ_OPT_WHEN_THE_BEARING_STARTS_TO_CHANGE", "QZ_OPT_WHEN_IT_ALTERS_COURSE_ACROSS"])
+explain_key = "QZ_SAFETY_RULES_R13_UNTIL_CLEAR_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 13(d)"
+
+[sub_resource type="Resource" id="Q_18"]
+script = ExtResource("2_q")
+id = &"r14_head_on"
+tags = Array[StringName]([&"rules", &"rule14"])
+stem_key = "QZ_SAFETY_RULES_R14_HEAD_ON_STEM"
+option_keys = Array[String](["QZ_OPT_ALTER_COURSE_TO_STARBOARD", "QZ_OPT_ALTER_COURSE_TO_PORT", "QZ_OPT_THE_SMALLER_ONE_GIVES_WAY", "QZ_OPT_BOTH_STOP_AND_WAIT"])
+explain_key = "QZ_SAFETY_RULES_R14_HEAD_ON_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 14"
+
+[sub_resource type="Resource" id="Q_19"]
+script = ExtResource("2_q")
+id = &"r15_crossing"
+tags = Array[StringName]([&"rules", &"rule15"])
+stem_key = "QZ_SAFETY_RULES_R15_CROSSING_STEM"
+option_keys = Array[String](["QZ_OPT_ONE_WITH_THE_OTHER_ON_ITS_STARBOARD_SIDE", "QZ_OPT_ONE_WITH_THE_OTHER_ON_ITS_PORT_SIDE", "QZ_OPT_THE_FASTER_OF_THE_TWO", "QZ_OPT_THE_LARGER_OF_THE_TWO"])
+explain_key = "QZ_SAFETY_RULES_R15_CROSSING_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 15"
+
+[sub_resource type="Resource" id="Q_20"]
+script = ExtResource("2_q")
+id = &"r15_not_ahead"
+tags = Array[StringName]([&"rules", &"rule15"])
+stem_key = "QZ_SAFETY_RULES_R15_NOT_AHEAD_STEM"
+option_keys = Array[String](["QZ_OPT_CROSSING_AHEAD_OF_THE_OTHER_VESSEL", "QZ_OPT_SLOWING_DOWN", "QZ_OPT_TURNING_TO_STARBOARD", "QZ_OPT_PASSING_ASTERN_OF_THE_OTHER"])
+explain_key = "QZ_SAFETY_RULES_R15_NOT_AHEAD_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 15"
+
+[sub_resource type="Resource" id="Q_21"]
+script = ExtResource("2_q")
+id = &"r16_give_way"
+tags = Array[StringName]([&"rules", &"rule16"])
+stem_key = "QZ_SAFETY_RULES_R16_GIVE_WAY_STEM"
+option_keys = Array[String](["QZ_OPT_EARLY_AND_SUBSTANTIAL_ACTION", "QZ_OPT_KEEP_COURSE_AND_SPEED", "QZ_OPT_FIVE_SHORT_BLASTS_FIRST", "QZ_OPT_WAIT_FOR_THE_OTHER_TO_ACT"])
+explain_key = "QZ_SAFETY_RULES_R16_GIVE_WAY_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 16"
+
+[sub_resource type="Resource" id="Q_22"]
+script = ExtResource("2_q")
+id = &"r17_stand_on"
+tags = Array[StringName]([&"rules", &"rule17"])
+stem_key = "QZ_SAFETY_RULES_R17_STAND_ON_STEM"
+option_keys = Array[String](["QZ_OPT_KEEP_YOUR_COURSE_AND_SPEED", "QZ_OPT_TURN_HARD_TO_STARBOARD_AT_ONCE", "QZ_OPT_SLOW_RIGHT_DOWN_TO_BE_SAFE", "QZ_OPT_TURN_TO_PORT_TO_OPEN_THE_GAP"])
+explain_key = "QZ_SAFETY_RULES_R17_STAND_ON_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 17(a)(i)"
+
+[sub_resource type="Resource" id="Q_23"]
+script = ExtResource("2_q")
+id = &"r17_may_act"
+tags = Array[StringName]([&"rules", &"rule17"])
+stem_key = "QZ_SAFETY_RULES_R17_MAY_ACT_STEM"
+option_keys = Array[String](["QZ_OPT_ACT_ON_YOUR_OWN_TO_AVOID_COLLISION", "QZ_OPT_NOTHING_YOU_MUST_HOLD_COURSE", "QZ_OPT_SPEED_UP_TO_CROSS_ITS_BOW", "QZ_OPT_TURN_TOWARD_IT_TO_FORCE_IT"])
+explain_key = "QZ_SAFETY_RULES_R17_MAY_ACT_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 17(a)(ii)"
+
+[sub_resource type="Resource" id="Q_24"]
+script = ExtResource("2_q")
+id = &"r17_must_act"
+tags = Array[StringName]([&"rules", &"rule17"])
+stem_key = "QZ_SAFETY_RULES_R17_MUST_ACT_STEM"
+option_keys = Array[String](["QZ_OPT_TAKE_THE_BEST_ACTION_TO_AVOID_IT", "QZ_OPT_HOLD_COURSE_IT_IS_THEIR_FAULT", "QZ_OPT_SOUND_ONE_LONG_BLAST_AND_WAIT", "QZ_OPT_LEAVE_IT_TO_THE_LARGER_VESSEL"])
+explain_key = "QZ_SAFETY_RULES_R17_MUST_ACT_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 17(b)"
+
+[sub_resource type="Resource" id="Q_25"]
+script = ExtResource("2_q")
+id = &"r18_power_sail"
+tags = Array[StringName]([&"rules", &"rule18"])
+stem_key = "QZ_SAFETY_RULES_R18_POWER_SAIL_STEM"
+option_keys = Array[String](["QZ_OPT_THE_POWER_BOAT", "QZ_OPT_THE_SAILBOAT", "QZ_OPT_WHICHEVER_IS_ON_THE_RIGHT", "QZ_OPT_THE_SMALLER_OF_THE_TWO"])
+explain_key = "QZ_SAFETY_RULES_R18_POWER_SAIL_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 18(a)"
+
+[sub_resource type="Resource" id="Q_26"]
+script = ExtResource("2_q")
+id = &"r18_fishing"
+tags = Array[StringName]([&"rules", &"rule18"])
+stem_key = "QZ_SAFETY_RULES_R18_FISHING_STEM"
+option_keys = Array[String](["QZ_OPT_YOU_THE_SAILING_VESSEL", "QZ_OPT_THE_TRAWLER", "QZ_OPT_WHOEVER_IS_ON_PORT_TACK", "QZ_OPT_WHICHEVER_IS_FASTER"])
+explain_key = "QZ_SAFETY_RULES_R18_FISHING_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 18(b)"
+
+[sub_resource type="Resource" id="Q_27"]
+script = ExtResource("2_q")
+id = &"r18_trolling"
+tags = Array[StringName]([&"rules", &"rule18"])
+stem_key = "QZ_SAFETY_RULES_R18_TROLLING_STEM"
+option_keys = Array[String](["QZ_OPT_NO_TROLLING_LINES_DON_T_COUNT", "QZ_OPT_YES_ANY_BOAT_FISHING_COUNTS", "QZ_OPT_ONLY_IF_IT_FLIES_A_FLAG", "QZ_OPT_ONLY_AFTER_DARK"])
+explain_key = "QZ_SAFETY_RULES_R18_TROLLING_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 3(d)"
+
+[sub_resource type="Resource" id="Q_28"]
+script = ExtResource("2_q")
+id = &"r18_ram"
+tags = Array[StringName]([&"rules", &"rule18"])
+stem_key = "QZ_SAFETY_RULES_R18_RAM_STEM"
+option_keys = Array[String](["QZ_OPT_ONE_RESTRICTED_IN_ABILITY_TO_MANOEUVRE", "QZ_OPT_A_POWER_BOAT_OVERTAKING_YOU", "QZ_OPT_A_MOTOR_YACHT_CROSSING_YOUR_PATH", "QZ_OPT_A_POWERBOAT_MEETING_YOU_HEAD_ON"])
+explain_key = "QZ_SAFETY_RULES_R18_RAM_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 18(b)"
+
+[sub_resource type="Resource" id="Q_29"]
+script = ExtResource("2_q")
+id = &"r18_top"
+tags = Array[StringName]([&"rules", &"rule18"])
+stem_key = "QZ_SAFETY_RULES_R18_TOP_STEM"
+option_keys = Array[String](["QZ_OPT_A_VESSEL_NOT_UNDER_COMMAND", "QZ_OPT_A_VESSEL_ENGAGED_IN_FISHING", "QZ_OPT_A_SAILING_VESSEL", "QZ_OPT_A_POWER_DRIVEN_VESSEL"])
+explain_key = "QZ_SAFETY_RULES_R18_TOP_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 18"
+
+[sub_resource type="Resource" id="Q_30"]
+script = ExtResource("2_q")
+id = &"r18_motorsailing"
+tags = Array[StringName]([&"rules", &"rule18"])
+stem_key = "QZ_SAFETY_RULES_R18_MOTORSAILING_STEM"
+option_keys = Array[String](["QZ_OPT_A_POWER_DRIVEN_VESSEL", "QZ_OPT_A_SAILING_VESSEL", "QZ_OPT_A_VESSEL_RESTRICTED_IN_MANOEUVRE", "QZ_OPT_WHATEVER_YOUR_SAILS_SHOW"])
+explain_key = "QZ_SAFETY_RULES_R18_MOTORSAILING_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 3(b)"
+
+[sub_resource type="Resource" id="Q_31"]
+script = ExtResource("2_q")
+id = &"r25_cone"
+tags = Array[StringName]([&"rules", &"rule25"])
+stem_key = "QZ_SAFETY_RULES_R25_CONE_STEM"
+option_keys = Array[String](["QZ_OPT_A_CONE_POINT_DOWN", "QZ_OPT_A_BLACK_BALL", "QZ_OPT_A_BLACK_CYLINDER", "QZ_OPT_TWO_CONES_POINTS_TOGETHER"])
+explain_key = "QZ_SAFETY_RULES_R25_CONE_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 25(e)"
+
+[sub_resource type="Resource" id="Q_32"]
+script = ExtResource("2_q")
+id = &"pfd_count"
+tags = Array[StringName]([&"pfd"])
+stem_key = "QZ_SAFETY_RULES_PFD_COUNT_STEM"
+option_keys = Array[String](["QZ_OPT_ONE_OF_SUITABLE_SIZE_PER_PERSON_ABOARD", "QZ_OPT_ONE_FOR_EACH_ADULT_ABOARD", "QZ_OPT_TWO_PER_BOAT_ANY_SIZE", "QZ_OPT_ONE_FOR_EVERY_TWO_PEOPLE"])
+explain_key = "QZ_SAFETY_RULES_PFD_COUNT_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "33 CFR 175.15"
+
+[sub_resource type="Resource" id="Q_33"]
+script = ExtResource("2_q")
+id = &"pfd_throwable"
+tags = Array[StringName]([&"pfd"])
+stem_key = "QZ_SAFETY_RULES_PFD_THROWABLE_STEM"
+option_keys = Array[String](["QZ_OPT_ONE_THROWABLE_FLOTATION_DEVICE", "QZ_OPT_A_SECOND_WEARABLE_PER_PERSON", "QZ_OPT_AN_INFLATABLE_LIFE_RAFT", "QZ_OPT_A_BOARDING_LADDER"])
+explain_key = "QZ_SAFETY_RULES_PFD_THROWABLE_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "33 CFR 175.15"
+
+[sub_resource type="Resource" id="Q_34"]
+script = ExtResource("2_q")
+id = &"pfd_stowage"
+tags = Array[StringName]([&"pfd"])
+stem_key = "QZ_SAFETY_RULES_PFD_STOWAGE_STEM"
+option_keys = Array[String](["QZ_OPT_READILY_ACCESSIBLE_READY_TO_USE", "QZ_OPT_SEALED_IN_THEIR_ORIGINAL_BAGS", "QZ_OPT_LOCKED_AWAY_BELOW_TO_STAY_DRY", "QZ_OPT_DEEP_IN_THE_FOREPEAK_LOCKER"])
+explain_key = "QZ_SAFETY_RULES_PFD_STOWAGE_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "33 CFR 175 subpart B"
+
+[sub_resource type="Resource" id="Q_35"]
+script = ExtResource("2_q")
+id = &"pfd_condition"
+tags = Array[StringName]([&"pfd"])
+stem_key = "QZ_SAFETY_RULES_PFD_CONDITION_STEM"
+option_keys = Array[String](["QZ_OPT_NO_IT_MUST_BE_IN_GOOD_CONDITION", "QZ_OPT_YES_IF_IT_IS_USCG_APPROVED", "QZ_OPT_YES_IF_ITS_LABEL_IS_READABLE", "QZ_OPT_ONLY_AS_A_SPARE_FOR_CHILDREN"])
+explain_key = "QZ_SAFETY_RULES_PFD_CONDITION_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "33 CFR 175 subpart B"
+
+[sub_resource type="Resource" id="Q_36"]
+script = ExtResource("2_q")
+id = &"vds_required"
+tags = Array[StringName]([&"distress"])
+stem_key = "QZ_SAFETY_RULES_VDS_REQUIRED_STEM"
+option_keys = Array[String](["QZ_OPT_MOST_BOATS_16_FT_AND_OVER", "QZ_OPT_ONLY_BOATS_OVER_65_FT", "QZ_OPT_ONLY_BOATS_GOING_OFFSHORE", "QZ_OPT_ONLY_BOATS_WITH_A_VHF_RADIO"])
+explain_key = "QZ_SAFETY_RULES_VDS_REQUIRED_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "33 CFR 175 subpart C"
+
+[sub_resource type="Resource" id="Q_37"]
+script = ExtResource("2_q")
+id = &"vds_expiry"
+tags = Array[StringName]([&"distress"])
+stem_key = "QZ_SAFETY_RULES_VDS_EXPIRY_STEM"
+option_keys = Array[String](["QZ_OPT_THAT_THEY_ARE_NOT_PAST_THEIR_EXPIRY_DATE", "QZ_OPT_THAT_THEY_ARE_RED_NOT_ORANGE", "QZ_OPT_THAT_THEY_ARE_KEPT_IN_THE_CABIN", "QZ_OPT_THAT_THEY_WERE_BOUGHT_THIS_YEAR"])
+explain_key = "QZ_SAFETY_RULES_VDS_EXPIRY_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "33 CFR 175 subpart C"
+
+[sub_resource type="Resource" id="Q_38"]
+script = ExtResource("2_q")
+id = &"vds_day_only"
+tags = Array[StringName]([&"distress"])
+stem_key = "QZ_SAFETY_RULES_VDS_DAY_ONLY_STEM"
+option_keys = Array[String](["QZ_OPT_ORANGE_SMOKE_SIGNAL", "QZ_OPT_RED_HAND_HELD_FLARE", "QZ_OPT_RED_AERIAL_METEOR_FLARE", "QZ_OPT_ELECTRIC_DISTRESS_LIGHT"])
+explain_key = "QZ_SAFETY_RULES_VDS_DAY_ONLY_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "33 CFR 175 subpart C"
+
+[sub_resource type="Resource" id="Q_39"]
+script = ExtResource("2_q")
+id = &"sound_bell"
+tags = Array[StringName]([&"sound"])
+stem_key = "QZ_SAFETY_RULES_SOUND_BELL_STEM"
+option_keys = Array[String](["QZ_OPT_A_BELL", "QZ_OPT_A_GONG", "QZ_OPT_A_SIREN", "QZ_OPT_A_FOGHORN_ON_THE_MAST"])
+explain_key = "QZ_SAFETY_RULES_SOUND_BELL_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 33"
+
+[sub_resource type="Resource" id="Q_40"]
+script = ExtResource("2_q")
+id = &"sound_small"
+tags = Array[StringName]([&"sound"])
+stem_key = "QZ_SAFETY_RULES_SOUND_SMALL_STEM"
+option_keys = Array[String](["QZ_OPT_SOME_MEANS_OF_MAKING_A_SOUND_SIGNAL", "QZ_OPT_A_WHISTLE_AND_A_BELL", "QZ_OPT_A_BELL_ONLY", "QZ_OPT_NOTHING_AT_ALL"])
+explain_key = "QZ_SAFETY_RULES_SOUND_SMALL_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 33(b)"
+
+[sub_resource type="Resource" id="Q_41"]
+script = ExtResource("2_q")
+id = &"lights_starboard"
+tags = Array[StringName]([&"lights"])
+stem_key = "QZ_SAFETY_RULES_LIGHTS_STARBOARD_STEM"
+option_keys = Array[String](["QZ_OPT_GREEN", "QZ_OPT_RED", "QZ_OPT_WHITE", "QZ_OPT_YELLOW"])
+explain_key = "QZ_SAFETY_RULES_LIGHTS_STARBOARD_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 21(b)"
+
+[sub_resource type="Resource" id="Q_42"]
+script = ExtResource("2_q")
+id = &"lights_port"
+tags = Array[StringName]([&"lights"])
+stem_key = "QZ_SAFETY_RULES_LIGHTS_PORT_STEM"
+option_keys = Array[String](["QZ_OPT_RED", "QZ_OPT_GREEN", "QZ_OPT_WHITE", "QZ_OPT_YELLOW"])
+explain_key = "QZ_SAFETY_RULES_LIGHTS_PORT_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 21(b)"
+
+[sub_resource type="Resource" id="Q_43"]
+script = ExtResource("2_q")
+id = &"lights_stern"
+tags = Array[StringName]([&"lights"])
+stem_key = "QZ_SAFETY_RULES_LIGHTS_STERN_STEM"
+option_keys = Array[String](["QZ_OPT_WHITE", "QZ_OPT_RED", "QZ_OPT_GREEN", "QZ_OPT_YELLOW"])
+explain_key = "QZ_SAFETY_RULES_LIGHTS_STERN_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 21(c)"
+
+[sub_resource type="Resource" id="Q_44"]
+script = ExtResource("2_q")
+id = &"lights_anchor"
+tags = Array[StringName]([&"lights"])
+stem_key = "QZ_SAFETY_RULES_LIGHTS_ANCHOR_STEM"
+option_keys = Array[String](["QZ_OPT_ONE_ALL_ROUND_WHITE_LIGHT", "QZ_OPT_RED_AND_GREEN_SIDELIGHTS", "QZ_OPT_TWO_RED_ALL_ROUND_LIGHTS", "QZ_OPT_A_FLASHING_YELLOW_LIGHT"])
+explain_key = "QZ_SAFETY_RULES_LIGHTS_ANCHOR_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "COLREGs Rule 30(a)"
+
+[sub_resource type="Resource" id="Q_45"]
+script = ExtResource("2_q")
+id = &"fuel_before"
+tags = Array[StringName]([&"fuel"])
+stem_key = "QZ_SAFETY_RULES_FUEL_BEFORE_STEM"
+option_keys = Array[String](["QZ_OPT_STOP_THE_ENGINE_AND_CLOSE_HATCHES", "QZ_OPT_OPEN_EVERY_HATCH_AND_PORT", "QZ_OPT_LEAVE_THE_ENGINE_IDLING", "QZ_OPT_RUN_THE_BILGE_PUMP"])
+explain_key = "QZ_SAFETY_RULES_FUEL_BEFORE_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "USCG boating safety"
+
+[sub_resource type="Resource" id="Q_46"]
+script = ExtResource("2_q")
+id = &"fuel_crew"
+tags = Array[StringName]([&"fuel"])
+stem_key = "QZ_SAFETY_RULES_FUEL_CREW_STEM"
+option_keys = Array[String](["QZ_OPT_ASHORE_OFF_THE_BOAT", "QZ_OPT_IN_THE_CABIN_OUT_OF_THE_WAY", "QZ_OPT_IN_THE_COCKPIT_SEATED", "QZ_OPT_ON_THE_FOREDECK"])
+explain_key = "QZ_SAFETY_RULES_FUEL_CREW_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "USCG boating safety"
+
+[sub_resource type="Resource" id="Q_47"]
+script = ExtResource("2_q")
+id = &"fuel_spill"
+tags = Array[StringName]([&"fuel"])
+stem_key = "QZ_SAFETY_RULES_FUEL_SPILL_STEM"
+option_keys = Array[String](["QZ_OPT_WIPE_IT_UP_BEFORE_STARTING", "QZ_OPT_HOSE_IT_OVER_THE_SIDE", "QZ_OPT_LEAVE_IT_TO_EVAPORATE", "QZ_OPT_START_UP_AND_MOTOR_OFF"])
+explain_key = "QZ_SAFETY_RULES_FUEL_SPILL_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "USCG boating safety"
+
+[sub_resource type="Resource" id="Q_48"]
+script = ExtResource("2_q")
+id = &"fuel_blower"
+tags = Array[StringName]([&"fuel"])
+stem_key = "QZ_SAFETY_RULES_FUEL_BLOWER_STEM"
+option_keys = Array[String](["QZ_OPT_AT_LEAST_4_MINUTES", "QZ_OPT_ABOUT_10_SECONDS", "QZ_OPT_ABOUT_30_MINUTES", "QZ_OPT_NOT_NEEDED_IF_IT_IS_WINDY"])
+explain_key = "QZ_SAFETY_RULES_FUEL_BLOWER_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "33 CFR 183 subpart K"
+
+[sub_resource type="Resource" id="Q_49"]
+script = ExtResource("2_q")
+id = &"fuel_sniff"
+tags = Array[StringName]([&"fuel"])
+stem_key = "QZ_SAFETY_RULES_FUEL_SNIFF_STEM"
+option_keys = Array[String](["QZ_OPT_SNIFF_THE_BILGE_FOR_FUEL_FUMES", "QZ_OPT_LOOSEN_THE_FUEL_TANK_CAP", "QZ_OPT_PUMP_THE_THROTTLE_HARD", "QZ_OPT_SWITCH_OFF_THE_BATTERIES"])
+explain_key = "QZ_SAFETY_RULES_FUEL_SNIFF_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "USCG boating safety"
+
+[sub_resource type="Resource" id="Q_50"]
+script = ExtResource("2_q")
+id = &"float_plan_who"
+tags = Array[StringName]([&"float_plan"])
+stem_key = "QZ_SAFETY_RULES_FLOAT_PLAN_WHO_STEM"
+option_keys = Array[String](["QZ_OPT_A_RESPONSIBLE_PERSON_ASHORE", "QZ_OPT_THE_SKIPPER_IN_A_LOCKER_ABOARD", "QZ_OPT_NOBODY_IT_IS_FOR_YOUR_LOGBOOK", "QZ_OPT_THE_FIRST_BOAT_YOU_PASS"])
+explain_key = "QZ_SAFETY_RULES_FLOAT_PLAN_WHO_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "USCG boating safety"
+
+[sub_resource type="Resource" id="Q_51"]
+script = ExtResource("2_q")
+id = &"float_plan_contents"
+tags = Array[StringName]([&"float_plan"])
+stem_key = "QZ_SAFETY_RULES_FLOAT_PLAN_CONTENTS_STEM"
+option_keys = Array[String](["QZ_OPT_ROUTE_PEOPLE_ABOARD_RETURN_TIME", "QZ_OPT_ONLY_THE_NAME_OF_THE_BOAT", "QZ_OPT_YOUR_INSURANCE_POLICY_NUMBER", "QZ_OPT_THE_DAY_S_TIDE_TABLE"])
+explain_key = "QZ_SAFETY_RULES_FLOAT_PLAN_CONTENTS_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "USCG boating safety"
+
+[sub_resource type="Resource" id="Q_52"]
+script = ExtResource("2_q")
+id = &"float_plan_overdue"
+tags = Array[StringName]([&"float_plan"])
+stem_key = "QZ_SAFETY_RULES_FLOAT_PLAN_OVERDUE_STEM"
+option_keys = Array[String](["QZ_OPT_WHEN_AND_WHOM_TO_CALL_FOR_HELP", "QZ_OPT_WAIT_AT_LEAST_THREE_DAYS", "QZ_OPT_TAKE_A_BOAT_OUT_AND_SEARCH", "QZ_OPT_PHONE_YOUR_INSURANCE_COMPANY"])
+explain_key = "QZ_SAFETY_RULES_FLOAT_PLAN_OVERDUE_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "USCG boating safety"
+
+[sub_resource type="Resource" id="Q_53"]
+script = ExtResource("2_q")
+id = &"mob_first"
+tags = Array[StringName]([&"mob"])
+stem_key = "QZ_SAFETY_RULES_MOB_FIRST_STEM"
+option_keys = Array[String](["QZ_OPT_SHOUT_TO_ALERT_THE_CREW", "QZ_OPT_START_THE_ENGINE", "QZ_OPT_CALL_THE_COAST_GUARD", "QZ_OPT_LOWER_ALL_THE_SAILS"])
+explain_key = "QZ_SAFETY_RULES_MOB_FIRST_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_54"]
+script = ExtResource("2_q")
+id = &"mob_throw"
+tags = Array[StringName]([&"mob"])
+stem_key = "QZ_SAFETY_RULES_MOB_THROW_STEM"
+option_keys = Array[String](["QZ_OPT_A_THROWABLE_FLOTATION_DEVICE", "QZ_OPT_A_BOAT_HOOK", "QZ_OPT_THE_ANCHOR_LINE", "QZ_OPT_A_SPARE_WINCH_HANDLE"])
+explain_key = "QZ_SAFETY_RULES_MOB_THROW_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_55"]
+script = ExtResource("2_q")
+id = &"mob_spotter"
+tags = Array[StringName]([&"mob"])
+stem_key = "QZ_SAFETY_RULES_MOB_SPOTTER_STEM"
+option_keys = Array[String](["QZ_OPT_SO_NOBODY_LOSES_SIGHT_OF_THEM", "QZ_OPT_TO_WARN_OTHER_BOATS_TO_STOP", "QZ_OPT_TO_KEEP_THE_SPOTTER_BUSY", "QZ_OPT_SO_THE_HELM_CAN_LEAVE_THE_WHEEL"])
+explain_key = "QZ_SAFETY_RULES_MOB_SPOTTER_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_56"]
+script = ExtResource("2_q")
+id = &"mob_gps"
+tags = Array[StringName]([&"mob"])
+stem_key = "QZ_SAFETY_RULES_MOB_GPS_STEM"
+option_keys = Array[String](["QZ_OPT_MOB_TO_MARK_THE_POSITION", "QZ_OPT_ROUTE_TO_PLAN_A_COURSE", "QZ_OPT_ZOOM_TO_SEE_MORE", "QZ_OPT_ANCHOR_ALARM"])
+explain_key = "QZ_SAFETY_RULES_MOB_GPS_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_57"]
+script = ExtResource("2_q")
+id = &"alcohol_law"
+tags = Array[StringName]([&"alcohol"])
+stem_key = "QZ_SAFETY_RULES_ALCOHOL_LAW_STEM"
+option_keys = Array[String](["QZ_OPT_NO_IT_IS_ILLEGAL_UNDER_FEDERAL_LAW", "QZ_OPT_YES_IF_IT_IS_A_SAILBOAT", "QZ_OPT_YES_OUTSIDE_HARBOUR_LIMITS", "QZ_OPT_ONLY_ILLEGAL_ON_POWERBOATS"])
+explain_key = "QZ_SAFETY_RULES_ALCOHOL_LAW_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "33 CFR 95"
+
+[sub_resource type="Resource" id="Q_58"]
+script = ExtResource("2_q")
+id = &"alcohol_stressors"
+tags = Array[StringName]([&"alcohol"])
+stem_key = "QZ_SAFETY_RULES_ALCOHOL_STRESSORS_STEM"
+option_keys = Array[String](["QZ_OPT_SUN_WIND_AND_MOTION_ADD_TO_IT", "QZ_OPT_DRINKS_ARE_STRONGER_AT_SEA", "QZ_OPT_SALT_AIR_THINS_THE_BLOOD", "QZ_OPT_LIFE_JACKETS_SLOW_REACTIONS"])
+explain_key = "QZ_SAFETY_RULES_ALCOHOL_STRESSORS_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "USCG boating safety"
+
+[sub_resource type="Resource" id="Q_59"]
+script = ExtResource("2_q")
+id = &"alcohol_limit"
+tags = Array[StringName]([&"alcohol"])
+stem_key = "QZ_SAFETY_RULES_ALCOHOL_LIMIT_STEM"
+option_keys = Array[String](["QZ_OPT_0_08", "QZ_OPT_0_15", "QZ_OPT_0_20", "QZ_OPT_0_30"])
+explain_key = "QZ_SAFETY_RULES_ALCOHOL_LIMIT_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "33 CFR 95"
+
+[resource]
+script = ExtResource("1_bank")
+id = &"safety_rules"
+title_key = "QZ_SAFETY_RULES_TITLE"
+questions = Array[ExtResource("2_q")]([SubResource("Q_1"), SubResource("Q_2"), SubResource("Q_3"), SubResource("Q_4"), SubResource("Q_5"), SubResource("Q_6"), SubResource("Q_7"), SubResource("Q_8"), SubResource("Q_9"), SubResource("Q_10"), SubResource("Q_11"), SubResource("Q_12"), SubResource("Q_13"), SubResource("Q_14"), SubResource("Q_15"), SubResource("Q_16"), SubResource("Q_17"), SubResource("Q_18"), SubResource("Q_19"), SubResource("Q_20"), SubResource("Q_21"), SubResource("Q_22"), SubResource("Q_23"), SubResource("Q_24"), SubResource("Q_25"), SubResource("Q_26"), SubResource("Q_27"), SubResource("Q_28"), SubResource("Q_29"), SubResource("Q_30"), SubResource("Q_31"), SubResource("Q_32"), SubResource("Q_33"), SubResource("Q_34"), SubResource("Q_35"), SubResource("Q_36"), SubResource("Q_37"), SubResource("Q_38"), SubResource("Q_39"), SubResource("Q_40"), SubResource("Q_41"), SubResource("Q_42"), SubResource("Q_43"), SubResource("Q_44"), SubResource("Q_45"), SubResource("Q_46"), SubResource("Q_47"), SubResource("Q_48"), SubResource("Q_49"), SubResource("Q_50"), SubResource("Q_51"), SubResource("Q_52"), SubResource("Q_53"), SubResource("Q_54"), SubResource("Q_55"), SubResource("Q_56"), SubResource("Q_57"), SubResource("Q_58"), SubResource("Q_59")])

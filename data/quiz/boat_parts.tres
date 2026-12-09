@@ -1,0 +1,439 @@
+[gd_resource type="Resource" script_class="QuizBank" load_steps=42 format=3]
+
+[ext_resource type="Script" path="res://learn/quiz/quiz_bank.gd" id="1_bank"]
+[ext_resource type="Script" path="res://learn/quiz/quiz_question.gd" id="2_q"]
+
+[sub_resource type="Resource" id="Q_1"]
+script = ExtResource("2_q")
+id = &"part_bow"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_BOW_STEM"
+option_keys = Array[String](["QZ_OPT_BOW", "QZ_OPT_STERN", "QZ_OPT_TRANSOM", "QZ_OPT_BOW_PULPIT"])
+explain_key = "QZ_BOAT_PARTS_PART_BOW_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"bow"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_2"]
+script = ExtResource("2_q")
+id = &"part_stern"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_STERN_STEM"
+option_keys = Array[String](["QZ_OPT_STERN", "QZ_OPT_BOW", "QZ_OPT_TRANSOM", "QZ_OPT_COCKPIT"])
+explain_key = "QZ_BOAT_PARTS_PART_STERN_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"stern"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_3"]
+script = ExtResource("2_q")
+id = &"part_port_side"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_PORT_SIDE_STEM"
+option_keys = Array[String](["QZ_OPT_PORT_SIDE", "QZ_OPT_STARBOARD_SIDE", "QZ_OPT_STERN", "QZ_OPT_BOW"])
+explain_key = "QZ_BOAT_PARTS_PART_PORT_SIDE_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"port_side"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_4"]
+script = ExtResource("2_q")
+id = &"part_starboard_side"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_STARBOARD_SIDE_STEM"
+option_keys = Array[String](["QZ_OPT_STARBOARD_SIDE", "QZ_OPT_PORT_SIDE", "QZ_OPT_STERN", "QZ_OPT_BOW"])
+explain_key = "QZ_BOAT_PARTS_PART_STARBOARD_SIDE_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"starboard_side"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_5"]
+script = ExtResource("2_q")
+id = &"part_transom"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_TRANSOM_STEM"
+option_keys = Array[String](["QZ_OPT_TRANSOM", "QZ_OPT_STERN_RAIL", "QZ_OPT_RUDDER", "QZ_OPT_COCKPIT"])
+explain_key = "QZ_BOAT_PARTS_PART_TRANSOM_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"transom"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_6"]
+script = ExtResource("2_q")
+id = &"part_hull"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_HULL_STEM"
+option_keys = Array[String](["QZ_OPT_HULL", "QZ_OPT_KEEL", "QZ_OPT_TRANSOM", "QZ_OPT_COCKPIT"])
+explain_key = "QZ_BOAT_PARTS_PART_HULL_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"hull"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_7"]
+script = ExtResource("2_q")
+id = &"part_keel"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_KEEL_STEM"
+option_keys = Array[String](["QZ_OPT_KEEL", "QZ_OPT_RUDDER", "QZ_OPT_HULL", "QZ_OPT_TRANSOM"])
+explain_key = "QZ_BOAT_PARTS_PART_KEEL_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"keel"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_8"]
+script = ExtResource("2_q")
+id = &"part_rudder"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_RUDDER_STEM"
+option_keys = Array[String](["QZ_OPT_RUDDER", "QZ_OPT_KEEL", "QZ_OPT_WHEEL", "QZ_OPT_TRANSOM"])
+explain_key = "QZ_BOAT_PARTS_PART_RUDDER_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"rudder"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_9"]
+script = ExtResource("2_q")
+id = &"part_wheel"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_WHEEL_STEM"
+option_keys = Array[String](["QZ_OPT_WHEEL", "QZ_OPT_WINCH", "QZ_OPT_RUDDER", "QZ_OPT_TRAVELER"])
+explain_key = "QZ_BOAT_PARTS_PART_WHEEL_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"wheel"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_10"]
+script = ExtResource("2_q")
+id = &"part_cockpit"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_COCKPIT_STEM"
+option_keys = Array[String](["QZ_OPT_COCKPIT", "QZ_OPT_COMPANIONWAY", "QZ_OPT_TRANSOM", "QZ_OPT_STERN_RAIL"])
+explain_key = "QZ_BOAT_PARTS_PART_COCKPIT_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"cockpit"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_11"]
+script = ExtResource("2_q")
+id = &"part_companionway"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_COMPANIONWAY_STEM"
+option_keys = Array[String](["QZ_OPT_COMPANIONWAY", "QZ_OPT_COCKPIT", "QZ_OPT_TRANSOM", "QZ_OPT_STERN_RAIL"])
+explain_key = "QZ_BOAT_PARTS_PART_COMPANIONWAY_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"companionway"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_12"]
+script = ExtResource("2_q")
+id = &"part_mast"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_MAST_STEM"
+option_keys = Array[String](["QZ_OPT_MAST", "QZ_OPT_BOOM", "QZ_OPT_FORESTAY", "QZ_OPT_BACKSTAY"])
+explain_key = "QZ_BOAT_PARTS_PART_MAST_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"mast"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_13"]
+script = ExtResource("2_q")
+id = &"part_boom"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_BOOM_STEM"
+option_keys = Array[String](["QZ_OPT_BOOM", "QZ_OPT_MAST", "QZ_OPT_BOOM_VANG", "QZ_OPT_TOPPING_LIFT"])
+explain_key = "QZ_BOAT_PARTS_PART_BOOM_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"boom"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_14"]
+script = ExtResource("2_q")
+id = &"part_spreaders"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_SPREADERS_STEM"
+option_keys = Array[String](["QZ_OPT_SPREADERS", "QZ_OPT_SHROUDS", "QZ_OPT_MAST", "QZ_OPT_BOOM"])
+explain_key = "QZ_BOAT_PARTS_PART_SPREADERS_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"spreaders"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_15"]
+script = ExtResource("2_q")
+id = &"part_shrouds"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_SHROUDS_STEM"
+option_keys = Array[String](["QZ_OPT_SHROUDS", "QZ_OPT_FORESTAY", "QZ_OPT_BACKSTAY", "QZ_OPT_LIFELINE"])
+explain_key = "QZ_BOAT_PARTS_PART_SHROUDS_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"shrouds"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_16"]
+script = ExtResource("2_q")
+id = &"part_forestay"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_FORESTAY_STEM"
+option_keys = Array[String](["QZ_OPT_FORESTAY", "QZ_OPT_BACKSTAY", "QZ_OPT_SHROUDS", "QZ_OPT_ROLLER_FURLER"])
+explain_key = "QZ_BOAT_PARTS_PART_FORESTAY_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"forestay"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_17"]
+script = ExtResource("2_q")
+id = &"part_backstay"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_BACKSTAY_STEM"
+option_keys = Array[String](["QZ_OPT_BACKSTAY", "QZ_OPT_FORESTAY", "QZ_OPT_SHROUDS", "QZ_OPT_TOPPING_LIFT"])
+explain_key = "QZ_BOAT_PARTS_PART_BACKSTAY_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"backstay"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_18"]
+script = ExtResource("2_q")
+id = &"part_boom_vang"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_BOOM_VANG_STEM"
+option_keys = Array[String](["QZ_OPT_BOOM_VANG", "QZ_OPT_TOPPING_LIFT", "QZ_OPT_MAINSHEET", "QZ_OPT_TRAVELER"])
+explain_key = "QZ_BOAT_PARTS_PART_BOOM_VANG_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"boom_vang"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_19"]
+script = ExtResource("2_q")
+id = &"part_topping_lift"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_TOPPING_LIFT_STEM"
+option_keys = Array[String](["QZ_OPT_TOPPING_LIFT", "QZ_OPT_BOOM_VANG", "QZ_OPT_BACKSTAY", "QZ_OPT_MAINSHEET"])
+explain_key = "QZ_BOAT_PARTS_PART_TOPPING_LIFT_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"topping_lift"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_20"]
+script = ExtResource("2_q")
+id = &"part_traveler"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_TRAVELER_STEM"
+option_keys = Array[String](["QZ_OPT_TRAVELER", "QZ_OPT_MAINSHEET", "QZ_OPT_BOOM_VANG", "QZ_OPT_WINCH"])
+explain_key = "QZ_BOAT_PARTS_PART_TRAVELER_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"traveler"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_21"]
+script = ExtResource("2_q")
+id = &"part_mainsheet"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_MAINSHEET_STEM"
+option_keys = Array[String](["QZ_OPT_MAINSHEET", "QZ_OPT_JIB_SHEET", "QZ_OPT_BOOM_VANG", "QZ_OPT_TRAVELER"])
+explain_key = "QZ_BOAT_PARTS_PART_MAINSHEET_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"mainsheet"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_22"]
+script = ExtResource("2_q")
+id = &"part_jib_sheet"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_JIB_SHEET_STEM"
+option_keys = Array[String](["QZ_OPT_JIB_SHEET", "QZ_OPT_MAINSHEET", "QZ_OPT_SHROUDS", "QZ_OPT_LIFELINE"])
+explain_key = "QZ_BOAT_PARTS_PART_JIB_SHEET_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"jib_sheet"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_23"]
+script = ExtResource("2_q")
+id = &"part_winch"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_WINCH_STEM"
+option_keys = Array[String](["QZ_OPT_WINCH", "QZ_OPT_CLEAT", "QZ_OPT_WHEEL", "QZ_OPT_TRAVELER"])
+explain_key = "QZ_BOAT_PARTS_PART_WINCH_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"winch"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_24"]
+script = ExtResource("2_q")
+id = &"part_cleat"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_CLEAT_STEM"
+option_keys = Array[String](["QZ_OPT_CLEAT", "QZ_OPT_WINCH", "QZ_OPT_STANCHION", "QZ_OPT_TRAVELER"])
+explain_key = "QZ_BOAT_PARTS_PART_CLEAT_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"cleat"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_25"]
+script = ExtResource("2_q")
+id = &"part_stanchion"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_STANCHION_STEM"
+option_keys = Array[String](["QZ_OPT_STANCHION", "QZ_OPT_LIFELINE", "QZ_OPT_SHROUDS", "QZ_OPT_CLEAT"])
+explain_key = "QZ_BOAT_PARTS_PART_STANCHION_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"stanchion"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_26"]
+script = ExtResource("2_q")
+id = &"part_lifeline"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_LIFELINE_STEM"
+option_keys = Array[String](["QZ_OPT_LIFELINE", "QZ_OPT_STANCHION", "QZ_OPT_SHROUDS", "QZ_OPT_JIB_SHEET"])
+explain_key = "QZ_BOAT_PARTS_PART_LIFELINE_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"lifeline"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_27"]
+script = ExtResource("2_q")
+id = &"part_bow_pulpit"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_BOW_PULPIT_STEM"
+option_keys = Array[String](["QZ_OPT_BOW_PULPIT", "QZ_OPT_STERN_RAIL", "QZ_OPT_STANCHION", "QZ_OPT_LIFELINE"])
+explain_key = "QZ_BOAT_PARTS_PART_BOW_PULPIT_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"bow_pulpit"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_28"]
+script = ExtResource("2_q")
+id = &"part_stern_rail"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_STERN_RAIL_STEM"
+option_keys = Array[String](["QZ_OPT_STERN_RAIL", "QZ_OPT_BOW_PULPIT", "QZ_OPT_LIFELINE", "QZ_OPT_TRANSOM"])
+explain_key = "QZ_BOAT_PARTS_PART_STERN_RAIL_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"stern_rail"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_29"]
+script = ExtResource("2_q")
+id = &"part_roller_furler"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_ROLLER_FURLER_STEM"
+option_keys = Array[String](["QZ_OPT_ROLLER_FURLER", "QZ_OPT_FORESTAY", "QZ_OPT_WINCH", "QZ_OPT_JIB"])
+explain_key = "QZ_BOAT_PARTS_PART_ROLLER_FURLER_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"roller_furler"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_30"]
+script = ExtResource("2_q")
+id = &"part_mainsail"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_MAINSAIL_STEM"
+option_keys = Array[String](["QZ_OPT_MAINSAIL", "QZ_OPT_JIB", "QZ_OPT_LEECH", "QZ_OPT_BOOM"])
+explain_key = "QZ_BOAT_PARTS_PART_MAINSAIL_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"mainsail"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_31"]
+script = ExtResource("2_q")
+id = &"part_jib"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_JIB_STEM"
+option_keys = Array[String](["QZ_OPT_JIB", "QZ_OPT_MAINSAIL", "QZ_OPT_ROLLER_FURLER", "QZ_OPT_FORESTAY"])
+explain_key = "QZ_BOAT_PARTS_PART_JIB_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"jib"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_32"]
+script = ExtResource("2_q")
+id = &"part_telltales"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_TELLTALES_STEM"
+option_keys = Array[String](["QZ_OPT_TELLTALES", "QZ_OPT_MASTHEAD_WIND_INDICATOR", "QZ_OPT_LEECH", "QZ_OPT_JIB_SHEET"])
+explain_key = "QZ_BOAT_PARTS_PART_TELLTALES_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"telltales"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_33"]
+script = ExtResource("2_q")
+id = &"part_masthead_wind_indicator"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_MASTHEAD_WIND_INDICATOR_STEM"
+option_keys = Array[String](["QZ_OPT_MASTHEAD_WIND_INDICATOR", "QZ_OPT_TELLTALES", "QZ_OPT_SPREADERS", "QZ_OPT_BACKSTAY"])
+explain_key = "QZ_BOAT_PARTS_PART_MASTHEAD_WIND_INDICATOR_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"masthead_wind_indicator"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_34"]
+script = ExtResource("2_q")
+id = &"part_head"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_HEAD_STEM"
+option_keys = Array[String](["QZ_OPT_HEAD", "QZ_OPT_TACK", "QZ_OPT_CLEW", "QZ_OPT_LUFF"])
+explain_key = "QZ_BOAT_PARTS_PART_HEAD_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"head"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_35"]
+script = ExtResource("2_q")
+id = &"part_tack"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_TACK_STEM"
+option_keys = Array[String](["QZ_OPT_TACK", "QZ_OPT_HEAD", "QZ_OPT_CLEW", "QZ_OPT_FOOT"])
+explain_key = "QZ_BOAT_PARTS_PART_TACK_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"tack"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_36"]
+script = ExtResource("2_q")
+id = &"part_clew"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_CLEW_STEM"
+option_keys = Array[String](["QZ_OPT_CLEW", "QZ_OPT_TACK", "QZ_OPT_HEAD", "QZ_OPT_LEECH"])
+explain_key = "QZ_BOAT_PARTS_PART_CLEW_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"clew"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_37"]
+script = ExtResource("2_q")
+id = &"part_luff"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_LUFF_STEM"
+option_keys = Array[String](["QZ_OPT_LUFF", "QZ_OPT_LEECH", "QZ_OPT_FOOT", "QZ_OPT_TACK"])
+explain_key = "QZ_BOAT_PARTS_PART_LUFF_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"luff"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_38"]
+script = ExtResource("2_q")
+id = &"part_leech"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_LEECH_STEM"
+option_keys = Array[String](["QZ_OPT_LEECH", "QZ_OPT_LUFF", "QZ_OPT_FOOT", "QZ_OPT_CLEW"])
+explain_key = "QZ_BOAT_PARTS_PART_LEECH_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"leech"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_39"]
+script = ExtResource("2_q")
+id = &"part_foot"
+tags = Array[StringName]([&"boat_part"])
+stem_key = "QZ_BOAT_PARTS_PART_FOOT_STEM"
+option_keys = Array[String](["QZ_OPT_FOOT", "QZ_OPT_LUFF", "QZ_OPT_LEECH", "QZ_OPT_HEAD"])
+explain_key = "QZ_BOAT_PARTS_PART_FOOT_EXPLAIN"
+image_kind = &"boat_part"
+image_arg = &"foot"
+source = "seamanship"
+
+[resource]
+script = ExtResource("1_bank")
+id = &"boat_parts"
+title_key = "QZ_BOAT_PARTS_TITLE"
+questions = Array[ExtResource("2_q")]([SubResource("Q_1"), SubResource("Q_2"), SubResource("Q_3"), SubResource("Q_4"), SubResource("Q_5"), SubResource("Q_6"), SubResource("Q_7"), SubResource("Q_8"), SubResource("Q_9"), SubResource("Q_10"), SubResource("Q_11"), SubResource("Q_12"), SubResource("Q_13"), SubResource("Q_14"), SubResource("Q_15"), SubResource("Q_16"), SubResource("Q_17"), SubResource("Q_18"), SubResource("Q_19"), SubResource("Q_20"), SubResource("Q_21"), SubResource("Q_22"), SubResource("Q_23"), SubResource("Q_24"), SubResource("Q_25"), SubResource("Q_26"), SubResource("Q_27"), SubResource("Q_28"), SubResource("Q_29"), SubResource("Q_30"), SubResource("Q_31"), SubResource("Q_32"), SubResource("Q_33"), SubResource("Q_34"), SubResource("Q_35"), SubResource("Q_36"), SubResource("Q_37"), SubResource("Q_38"), SubResource("Q_39")])

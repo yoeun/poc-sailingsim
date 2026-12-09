@@ -112,10 +112,12 @@ def build_prompt(scenario: dict, lines: list, stills: list, clip_frames: list, p
     for ln in lines:
         p.append(f"- {ln['line']}: {ln['text']}")
     classify = scenario.get("classify") or {}
-    labels = sorted(set(classify.values()))
+    offered = scenario.get("classify_labels") or []
+    labels = list(offered) or sorted(set(classify.values()))
     if classify:
+        once = "" if offered else " (each label is used once)"
         p += ["", "Classification task: for each of these stills decide which state it shows, "
-              f"from the labels {labels} (each label is used once): "
+              f"from the labels {labels}{once}: "
               + ", ".join(sorted(classify)) + ". Put the answers in \"classify\"."]
     names = ", ".join(f'"{ln["line"]}"' for ln in lines)
     p += ["", "Reply with strict JSON as your final answer and nothing after it. \"line\" is the "

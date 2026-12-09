@@ -1,0 +1,1166 @@
+keys,en
+QZ_BOAT_PARTS_TITLE,Parts of the boat
+QZ_BOAT_PARTS_PART_BOW_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_BOW_EXPLAIN,"The bow is the front end of the boat, the part that leads the way through the water."
+QZ_OPT_BOW,Bow
+QZ_OPT_STERN,Stern
+QZ_OPT_TRANSOM,Transom
+QZ_OPT_BOW_PULPIT,Bow pulpit
+QZ_BOAT_PARTS_PART_STERN_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_STERN_EXPLAIN,The stern is the back end of the boat.
+QZ_OPT_COCKPIT,Cockpit
+QZ_BOAT_PARTS_PART_PORT_SIDE_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_PORT_SIDE_EXPLAIN,"Standing on board and facing the bow, port is the left-hand side of the boat."
+QZ_OPT_PORT_SIDE,Port side
+QZ_OPT_STARBOARD_SIDE,Starboard side
+QZ_BOAT_PARTS_PART_STARBOARD_SIDE_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_STARBOARD_SIDE_EXPLAIN,"Standing on board and facing the bow, starboard is the right-hand side of the boat."
+QZ_BOAT_PARTS_PART_TRANSOM_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_TRANSOM_EXPLAIN,The transom is the flat surface that closes off the back of the hull.
+QZ_OPT_STERN_RAIL,Stern rail
+QZ_OPT_RUDDER,Rudder
+QZ_BOAT_PARTS_PART_HULL_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_HULL_EXPLAIN,The hull is the watertight body of the boat that floats in the water.
+QZ_OPT_HULL,Hull
+QZ_OPT_KEEL,Keel
+QZ_BOAT_PARTS_PART_KEEL_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_KEEL_EXPLAIN,The keel is the weighted fin under the hull that keeps the boat upright and stops it sliding sideways.
+QZ_BOAT_PARTS_PART_RUDDER_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_RUDDER_EXPLAIN,The rudder is the blade under the stern that turns to steer the boat.
+QZ_OPT_WHEEL,Wheel
+QZ_BOAT_PARTS_PART_WHEEL_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_WHEEL_EXPLAIN,The wheel is turned by the helmsman to move the rudder and steer.
+QZ_OPT_WINCH,Winch
+QZ_OPT_TRAVELER,Traveler
+QZ_BOAT_PARTS_PART_COCKPIT_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_COCKPIT_EXPLAIN,"The cockpit is the sunken area near the stern where the crew sit, steer and handle lines."
+QZ_OPT_COMPANIONWAY,Companionway
+QZ_BOAT_PARTS_PART_COMPANIONWAY_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_COMPANIONWAY_EXPLAIN,The companionway is the hatch and steps leading from the cockpit down into the cabin.
+QZ_BOAT_PARTS_PART_MAST_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_MAST_EXPLAIN,The mast is the tall upright spar that holds the sails up.
+QZ_OPT_MAST,Mast
+QZ_OPT_BOOM,Boom
+QZ_OPT_FORESTAY,Forestay
+QZ_OPT_BACKSTAY,Backstay
+QZ_BOAT_PARTS_PART_BOOM_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_BOOM_EXPLAIN,"The boom is the horizontal spar along the bottom of the mainsail, hinged at the mast."
+QZ_OPT_BOOM_VANG,Boom vang
+QZ_OPT_TOPPING_LIFT,Topping lift
+QZ_BOAT_PARTS_PART_SPREADERS_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_SPREADERS_EXPLAIN,Spreaders are struts sticking out from the mast that push the shrouds outward so they hold the mast better.
+QZ_OPT_SPREADERS,Spreaders
+QZ_OPT_SHROUDS,Shrouds
+QZ_BOAT_PARTS_PART_SHROUDS_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_SHROUDS_EXPLAIN,Shrouds are the wires from the mast down to each side of the boat that hold the mast up sideways.
+QZ_OPT_LIFELINE,Lifeline
+QZ_BOAT_PARTS_PART_FORESTAY_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_FORESTAY_EXPLAIN,The forestay is the wire from high on the mast down to the bow; it holds the mast forward and carries the jib.
+QZ_OPT_ROLLER_FURLER,Roller furler
+QZ_BOAT_PARTS_PART_BACKSTAY_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_BACKSTAY_EXPLAIN,The backstay is the wire from the masthead down to the stern that holds the mast from falling forward.
+QZ_BOAT_PARTS_PART_BOOM_VANG_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_BOOM_VANG_EXPLAIN,The boom vang runs from the boom down to the foot of the mast and pulls the boom down to flatten the mainsail.
+QZ_OPT_MAINSHEET,Mainsheet
+QZ_BOAT_PARTS_PART_TOPPING_LIFT_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_TOPPING_LIFT_EXPLAIN,The topping lift is a line from the masthead to the end of the boom that holds the boom up when the sail is down.
+QZ_BOAT_PARTS_PART_TRAVELER_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_TRAVELER_EXPLAIN,The traveler is a track across the boat that lets you slide the lower end of the mainsheet from side to side.
+QZ_BOAT_PARTS_PART_MAINSHEET_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_MAINSHEET_EXPLAIN,The mainsheet is the line and blocks that pull the boom in or let it out to trim the mainsail.
+QZ_OPT_JIB_SHEET,Jib sheet
+QZ_BOAT_PARTS_PART_JIB_SHEET_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_JIB_SHEET_EXPLAIN,The jib sheet runs from the jib's clew back to a cockpit winch and is used to trim the jib.
+QZ_BOAT_PARTS_PART_WINCH_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_WINCH_EXPLAIN,A winch is a geared drum turned with a handle that gives you the power to pull in a loaded line.
+QZ_OPT_CLEAT,Cleat
+QZ_BOAT_PARTS_PART_CLEAT_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_CLEAT_EXPLAIN,A cleat is a fitting with two horns that a line is wrapped around to hold it fast.
+QZ_OPT_STANCHION,Stanchion
+QZ_BOAT_PARTS_PART_STANCHION_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_STANCHION_EXPLAIN,A stanchion is an upright metal post along the deck edge that holds up the lifelines.
+QZ_BOAT_PARTS_PART_LIFELINE_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_LIFELINE_EXPLAIN,"Lifelines are the wires around the deck edge, held by stanchions, that help keep the crew on board."
+QZ_BOAT_PARTS_PART_BOW_PULPIT_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_BOW_PULPIT_EXPLAIN,The bow pulpit is the strong metal rail around the bow that crew can hold on to when working forward.
+QZ_BOAT_PARTS_PART_STERN_RAIL_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_STERN_RAIL_EXPLAIN,The stern rail is the metal guard rail around the back of the boat where the lifelines end.
+QZ_BOAT_PARTS_PART_ROLLER_FURLER_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_ROLLER_FURLER_EXPLAIN,The roller furler is a drum and rotating foil on the forestay that rolls the jib up around the stay.
+QZ_OPT_JIB,Jib
+QZ_BOAT_PARTS_PART_MAINSAIL_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_MAINSAIL_EXPLAIN,"The mainsail is the sail set behind the mast, with its foot along the boom."
+QZ_OPT_MAINSAIL,Mainsail
+QZ_OPT_LEECH,Leech
+QZ_BOAT_PARTS_PART_JIB_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_JIB_EXPLAIN,The jib is the triangular sail set in front of the mast on the forestay.
+QZ_BOAT_PARTS_PART_TELLTALES_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_TELLTALES_EXPLAIN,Telltales are short ribbons on the sail that stream smoothly when the sail is trimmed well.
+QZ_OPT_TELLTALES,Telltales
+QZ_OPT_MASTHEAD_WIND_INDICATOR,Masthead wind indicator
+QZ_BOAT_PARTS_PART_MASTHEAD_WIND_INDICATOR_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_MASTHEAD_WIND_INDICATOR_EXPLAIN,The masthead wind indicator is a vane at the top of the mast that points into the apparent wind.
+QZ_BOAT_PARTS_PART_HEAD_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_HEAD_EXPLAIN,"The head is the top corner of a sail, where the halyard attaches."
+QZ_OPT_HEAD,Head
+QZ_OPT_TACK,Tack
+QZ_OPT_CLEW,Clew
+QZ_OPT_LUFF,Luff
+QZ_BOAT_PARTS_PART_TACK_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_TACK_EXPLAIN,"The tack is the lower front corner of a sail, fixed near the mast or the bow."
+QZ_OPT_FOOT,Foot
+QZ_BOAT_PARTS_PART_CLEW_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_CLEW_EXPLAIN,"The clew is the lower back corner of a sail, where the sheet attaches."
+QZ_BOAT_PARTS_PART_LUFF_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_LUFF_EXPLAIN,"The luff is the front edge of a sail, from the tack up to the head."
+QZ_BOAT_PARTS_PART_LEECH_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_LEECH_EXPLAIN,"The leech is the back edge of a sail, from the head down to the clew."
+QZ_BOAT_PARTS_PART_FOOT_STEM,What is this part called?
+QZ_BOAT_PARTS_PART_FOOT_EXPLAIN,"The foot is the bottom edge of a sail, from the tack to the clew."
+QZ_SAFETY_RULES_TITLE,Safety and the rules of the road
+QZ_SAFETY_RULES_R5_LOOKOUT_STEM,What does Rule 5 require of every vessel?
+QZ_SAFETY_RULES_R5_LOOKOUT_EXPLAIN,"Rule 5: every vessel must always keep a proper look-out, using eyes, ears and any other means available."
+QZ_OPT_A_PROPER_LOOK_OUT_BY_SIGHT_AND_HEARING,A proper look-out by sight and hearing
+QZ_OPT_RADAR_SWITCHED_ON_AND_WATCHED,Radar switched on and watched
+QZ_OPT_AN_ENGINE_READY_TO_START_AT_ONCE,An engine ready to start at once
+QZ_OPT_A_CREW_MEMBER_POSTED_AT_THE_BOW,A crew member posted at the bow
+QZ_SAFETY_RULES_R5_WHEN_STEM,When must a proper look-out be kept?
+QZ_SAFETY_RULES_R5_WHEN_EXPLAIN,Rule 5 applies at all times. Most collisions happen in clear weather when nobody was watching.
+QZ_OPT_AT_ALL_TIMES_DAY_AND_NIGHT,"At all times, day and night"
+QZ_OPT_ONLY_IN_FOG_OR_AT_NIGHT,Only in fog or at night
+QZ_OPT_ONLY_IN_BUSY_CHANNELS,Only in busy channels
+QZ_OPT_ONLY_WHEN_UNDER_ENGINE,Only when under engine
+QZ_SAFETY_RULES_R7_STEADY_BEARING_STEM,Another boat's compass bearing stays steady while it gets closer. What does that tell you?
+QZ_SAFETY_RULES_R7_STEADY_BEARING_EXPLAIN,Rule 7: a bearing that does not change while the range closes means you are on a collision course.
+QZ_OPT_RISK_OF_COLLISION_EXISTS,Risk of collision exists
+QZ_OPT_IT_WILL_PASS_WELL_AHEAD,It will pass well ahead
+QZ_OPT_IT_WILL_PASS_WELL_ASTERN,It will pass well astern
+QZ_OPT_IT_IS_STOPPED_IN_THE_WATER,It is stopped in the water
+QZ_SAFETY_RULES_R7_DOUBT_STEM,You are not sure whether risk of collision exists. What should you assume?
+QZ_SAFETY_RULES_R7_DOUBT_EXPLAIN,"Rule 7(a): if there is any doubt, assume the risk exists and act on it."
+QZ_OPT_THAT_RISK_OF_COLLISION_EXISTS,That risk of collision exists
+QZ_OPT_THAT_THE_OTHER_BOAT_WILL_TURN,That the other boat will turn
+QZ_OPT_THAT_THERE_IS_NO_RISK_YET,That there is no risk yet
+QZ_OPT_THAT_THE_LARGER_BOAT_WILL_DECIDE,That the larger boat will decide
+QZ_SAFETY_RULES_R7_BIG_SHIP_STEM,A large ship is close and its bearing is changing a little. Can risk of collision still exist?
+QZ_SAFETY_RULES_R7_BIG_SHIP_EXPLAIN,"Rule 7(d): with a very large vessel or a tow at close range, risk can exist even when the bearing changes noticeably."
+QZ_OPT_YES_IT_CAN_STILL_EXIST,"Yes, it can still exist"
+QZ_OPT_NO_ANY_CHANGE_MEANS_SAFE,"No, any change means safe"
+QZ_OPT_ONLY_IF_IT_IS_AT_ANCHOR,Only if it is at anchor
+QZ_OPT_ONLY_IF_IT_SOUNDS_ITS_HORN,Only if it sounds its horn
+QZ_SAFETY_RULES_R8_ACTION_STEM,How should action to avoid a collision be taken?
+QZ_SAFETY_RULES_R8_ACTION_EXPLAIN,Rule 8: act in good time and make the change big enough that the other vessel clearly sees it.
+QZ_OPT_EARLY_LARGE_AND_OBVIOUS,"Early, large and obvious"
+QZ_OPT_LATE_ONCE_THE_OTHER_BOAT_ACTS,"Late, once the other boat acts"
+QZ_OPT_IN_SMALL_STEPS_OF_A_FEW_DEGREES,In small steps of a few degrees
+QZ_OPT_ONLY_BY_SLOWING_DOWN_A_LITTLE,Only by slowing down a little
+QZ_SAFETY_RULES_R8_SMALL_CHANGES_STEM,Why avoid a series of small course changes when keeping clear?
+QZ_SAFETY_RULES_R8_SMALL_CHANGES_EXPLAIN,"Rule 8(b): small changes are hard to see by eye or on radar, so make one substantial alteration instead."
+QZ_OPT_THE_OTHER_VESSEL_MAY_NOT_NOTICE_THEM,The other vessel may not notice them
+QZ_OPT_THEY_WASTE_TOO_MUCH_FUEL,They waste too much fuel
+QZ_OPT_THEY_ARE_BANNED_IN_CHANNELS,They are banned in channels
+QZ_OPT_THEY_CONFUSE_THE_AUTOPILOT,They confuse the autopilot
+QZ_SAFETY_RULES_R9_SIDE_STEM,"In a narrow channel, which side should you keep to?"
+QZ_SAFETY_RULES_R9_SIDE_EXPLAIN,Rule 9(a): keep as near the outer edge of the channel on your starboard side as is safe and practicable.
+QZ_OPT_THE_STARBOARD_SIDE_OF_THE_CHANNEL,The starboard side of the channel
+QZ_OPT_THE_PORT_SIDE_OF_THE_CHANNEL,The port side of the channel
+QZ_OPT_THE_MIDDLE_OF_THE_CHANNEL,The middle of the channel
+QZ_OPT_WHICHEVER_SIDE_IS_DEEPER,Whichever side is deeper
+QZ_SAFETY_RULES_R9_IMPEDE_STEM,A small sailboat in a narrow channel meets a ship that can only navigate inside it. What applies?
+QZ_SAFETY_RULES_R9_IMPEDE_EXPLAIN,Rule 9(b): small boats and sailing vessels must not impede a vessel that can safely navigate only within the channel.
+QZ_OPT_THE_SAILBOAT_MUST_NOT_IMPEDE_THE_SHIP,The sailboat must not impede the ship
+QZ_OPT_THE_SHIP_MUST_GIVE_WAY_TO_SAIL,The ship must give way to sail
+QZ_OPT_BOTH_MUST_STOP_UNTIL_CLEAR,Both must stop until clear
+QZ_OPT_THE_SHIP_MUST_MOVE_TO_PORT,The ship must move to port
+QZ_SAFETY_RULES_R9_CROSSING_STEM,"When crossing a narrow channel, what must you avoid?"
+QZ_SAFETY_RULES_R9_CROSSING_EXPLAIN,Rule 9(d): do not cross a narrow channel if that would impede a vessel that can only navigate within it.
+QZ_OPT_IMPEDING_A_VESSEL_THAT_MUST_STAY_IN_IT,Impeding a vessel that must stay in it
+QZ_OPT_CROSSING_AT_A_RIGHT_ANGLE,Crossing at a right angle
+QZ_OPT_USING_YOUR_ENGINE,Using your engine
+QZ_OPT_SOUNDING_YOUR_HORN,Sounding your horn
+QZ_SAFETY_RULES_R12_OPPOSITE_TACKS_STEM,Two sailboats with the wind on different sides are closing. Which one keeps clear?
+QZ_SAFETY_RULES_R12_OPPOSITE_TACKS_EXPLAIN,"Rule 12(a)(i): when the wind is on different sides, the boat with the wind on its port side keeps clear."
+QZ_OPT_THE_ONE_ON_PORT_TACK,The one on port tack
+QZ_OPT_THE_ONE_ON_STARBOARD_TACK,The one on starboard tack
+QZ_OPT_THE_ONE_TO_WINDWARD,The one to windward
+QZ_OPT_THE_FASTER_OF_THE_TWO,The faster of the two
+QZ_SAFETY_RULES_R12_SAME_TACK_STEM,Two sailboats both have the wind on the same side and are closing. Which one keeps clear?
+QZ_SAFETY_RULES_R12_SAME_TACK_EXPLAIN,"Rule 12(a)(ii): when both have the wind on the same side, the boat to windward keeps clear of the one to leeward."
+QZ_OPT_THE_WINDWARD_BOAT,The windward boat
+QZ_OPT_THE_LEEWARD_BOAT,The leeward boat
+QZ_OPT_THE_LARGER_BOAT,The larger boat
+QZ_OPT_THE_BOAT_ON_THE_LEFT,The boat on the left
+QZ_SAFETY_RULES_R12_UNSURE_STEM,You are on port tack and can't tell which side a sailboat to windward has the wind. What do you do?
+QZ_SAFETY_RULES_R12_UNSURE_EXPLAIN,"Rule 12(a)(iii): on port tack, if you cannot be sure of the windward boat's tack, you keep clear."
+QZ_OPT_KEEP_CLEAR_OF_IT,Keep clear of it
+QZ_OPT_HOLD_YOUR_COURSE_AND_SPEED,Hold your course and speed
+QZ_OPT_HAIL_IT_AND_WAIT_FOR_A_REPLY,Hail it and wait for a reply
+QZ_OPT_TACK_AND_CLAIM_RIGHT_OF_WAY,Tack and claim right of way
+QZ_SAFETY_RULES_R13_ANY_TYPE_STEM,A sailboat under sail is overtaking a slow power boat. Who keeps clear?
+QZ_SAFETY_RULES_R13_ANY_TYPE_EXPLAIN,"Rule 13(a): an overtaking vessel keeps clear of the one it overtakes, whatever kind of vessel it is."
+QZ_OPT_THE_SAILBOAT_AS_IT_IS_OVERTAKING,"The sailboat, as it is overtaking"
+QZ_OPT_THE_POWER_BOAT_AS_SAIL_HAS_PRIORITY,"The power boat, as sail has priority"
+QZ_OPT_WHICHEVER_BOAT_IS_LARGER,Whichever boat is larger
+QZ_OPT_BOTH_TURN_TO_STARBOARD,Both turn to starboard
+QZ_SAFETY_RULES_R13_DEFINITION_STEM,From what direction must you approach another vessel to be overtaking it?
+QZ_SAFETY_RULES_R13_DEFINITION_EXPLAIN,Rule 13(b): you are overtaking when you come up from more than 22.5 degrees abaft its beam.
+QZ_OPT_OVER_22_5_DEGREES_ABAFT_ITS_BEAM,Over 22.5 degrees abaft its beam
+QZ_OPT_FROM_ANYWHERE_BEHIND_ITS_BOW,From anywhere behind its bow
+QZ_OPT_FROM_DEAD_AHEAD_OF_IT,From dead ahead of it
+QZ_OPT_FROM_DIRECTLY_ON_ITS_BEAM,From directly on its beam
+QZ_SAFETY_RULES_R13_NIGHT_STEM,At night you are coming up on another vessel. Seeing which of its lights means you are overtaking?
+QZ_SAFETY_RULES_R13_NIGHT_EXPLAIN,"Rule 13(b): at night, if you can see only the stern light and neither sidelight, you are overtaking."
+QZ_OPT_ONLY_ITS_STERN_LIGHT,Only its stern light
+QZ_OPT_ONLY_ITS_MASTHEAD_LIGHT,Only its masthead light
+QZ_OPT_ONLY_ITS_GREEN_SIDELIGHT,Only its green sidelight
+QZ_OPT_BOTH_OF_ITS_SIDELIGHTS,Both of its sidelights
+QZ_SAFETY_RULES_R13_UNTIL_CLEAR_STEM,When does an overtaking vessel stop being the one that must keep clear?
+QZ_SAFETY_RULES_R13_UNTIL_CLEAR_EXPLAIN,Rule 13(d): later changes in bearing do not make it a crossing; the overtaker keeps clear until finally past and clear.
+QZ_OPT_WHEN_IT_IS_FINALLY_PAST_AND_CLEAR,When it is finally past and clear
+QZ_OPT_AS_SOON_AS_IT_DRAWS_LEVEL,As soon as it draws level
+QZ_OPT_WHEN_THE_BEARING_STARTS_TO_CHANGE,When the bearing starts to change
+QZ_OPT_WHEN_IT_ALTERS_COURSE_ACROSS,When it alters course across
+QZ_SAFETY_RULES_R14_HEAD_ON_STEM,Two power-driven vessels meet head-on. What should each do?
+QZ_SAFETY_RULES_R14_HEAD_ON_EXPLAIN,Rule 14: in a head-on situation both vessels turn to starboard so they pass port to port.
+QZ_OPT_ALTER_COURSE_TO_STARBOARD,Alter course to starboard
+QZ_OPT_ALTER_COURSE_TO_PORT,Alter course to port
+QZ_OPT_THE_SMALLER_ONE_GIVES_WAY,The smaller one gives way
+QZ_OPT_BOTH_STOP_AND_WAIT,Both stop and wait
+QZ_SAFETY_RULES_R15_CROSSING_STEM,Two power-driven vessels are crossing. Which one gives way?
+QZ_SAFETY_RULES_R15_CROSSING_EXPLAIN,Rule 15: the vessel that has the other on its own starboard side keeps out of the way.
+QZ_OPT_ONE_WITH_THE_OTHER_ON_ITS_STARBOARD_SIDE,One with the other on its starboard side
+QZ_OPT_ONE_WITH_THE_OTHER_ON_ITS_PORT_SIDE,One with the other on its port side
+QZ_OPT_THE_LARGER_OF_THE_TWO,The larger of the two
+QZ_SAFETY_RULES_R15_NOT_AHEAD_STEM,"When giving way in a crossing situation, what should you avoid if you can?"
+QZ_SAFETY_RULES_R15_NOT_AHEAD_EXPLAIN,"Rule 15: the give-way vessel should, if the circumstances allow, avoid crossing ahead of the other."
+QZ_OPT_CROSSING_AHEAD_OF_THE_OTHER_VESSEL,Crossing ahead of the other vessel
+QZ_OPT_SLOWING_DOWN,Slowing down
+QZ_OPT_TURNING_TO_STARBOARD,Turning to starboard
+QZ_OPT_PASSING_ASTERN_OF_THE_OTHER,Passing astern of the other
+QZ_SAFETY_RULES_R16_GIVE_WAY_STEM,What does Rule 16 ask of a give-way vessel?
+QZ_SAFETY_RULES_R16_GIVE_WAY_EXPLAIN,"Rule 16: the give-way vessel must, as far as possible, take early and substantial action to keep well clear."
+QZ_OPT_EARLY_AND_SUBSTANTIAL_ACTION,Early and substantial action
+QZ_OPT_KEEP_COURSE_AND_SPEED,Keep course and speed
+QZ_OPT_FIVE_SHORT_BLASTS_FIRST,Five short blasts first
+QZ_OPT_WAIT_FOR_THE_OTHER_TO_ACT,Wait for the other to act
+QZ_SAFETY_RULES_R17_STAND_ON_STEM,You are the stand-on vessel. What should you do at first?
+QZ_SAFETY_RULES_R17_STAND_ON_EXPLAIN,Rule 17(a)(i): the stand-on vessel keeps course and speed so the give-way vessel can predict what it will do.
+QZ_OPT_KEEP_YOUR_COURSE_AND_SPEED,Keep your course and speed
+QZ_OPT_TURN_HARD_TO_STARBOARD_AT_ONCE,Turn hard to starboard at once
+QZ_OPT_SLOW_RIGHT_DOWN_TO_BE_SAFE,Slow right down to be safe
+QZ_OPT_TURN_TO_PORT_TO_OPEN_THE_GAP,Turn to port to open the gap
+QZ_SAFETY_RULES_R17_MAY_ACT_STEM,"You are stand-on, but the give-way vessel is clearly not taking action. What may you do?"
+QZ_SAFETY_RULES_R17_MAY_ACT_EXPLAIN,"Rule 17(a)(ii): once it is apparent the other is not acting, you may take action by your own manoeuvre alone."
+QZ_OPT_ACT_ON_YOUR_OWN_TO_AVOID_COLLISION,Act on your own to avoid collision
+QZ_OPT_NOTHING_YOU_MUST_HOLD_COURSE,"Nothing, you must hold course"
+QZ_OPT_SPEED_UP_TO_CROSS_ITS_BOW,Speed up to cross its bow
+QZ_OPT_TURN_TOWARD_IT_TO_FORCE_IT,Turn toward it to force it
+QZ_SAFETY_RULES_R17_MUST_ACT_STEM,As stand-on vessel you are so close that the give-way vessel alone can't avoid a collision. What now?
+QZ_SAFETY_RULES_R17_MUST_ACT_EXPLAIN,"Rule 17(b): when collision cannot be avoided by the give-way vessel alone, the stand-on vessel must act too."
+QZ_OPT_TAKE_THE_BEST_ACTION_TO_AVOID_IT,Take the best action to avoid it
+QZ_OPT_HOLD_COURSE_IT_IS_THEIR_FAULT,"Hold course, it is their fault"
+QZ_OPT_SOUND_ONE_LONG_BLAST_AND_WAIT,Sound one long blast and wait
+QZ_OPT_LEAVE_IT_TO_THE_LARGER_VESSEL,Leave it to the larger vessel
+QZ_SAFETY_RULES_R18_POWER_SAIL_STEM,In open water a power boat and a boat under sail are crossing. Who normally gives way?
+QZ_SAFETY_RULES_R18_POWER_SAIL_EXPLAIN,"Rule 18(a): a power-driven vessel keeps out of the way of a sailing vessel, unless it is being overtaken."
+QZ_OPT_THE_POWER_BOAT,The power boat
+QZ_OPT_THE_SAILBOAT,The sailboat
+QZ_OPT_WHICHEVER_IS_ON_THE_RIGHT,Whichever is on the right
+QZ_OPT_THE_SMALLER_OF_THE_TWO,The smaller of the two
+QZ_SAFETY_RULES_R18_FISHING_STEM,"Under sail, you meet a vessel trawling with its gear out. Who keeps clear?"
+QZ_SAFETY_RULES_R18_FISHING_EXPLAIN,"Rule 18(b): a sailing vessel keeps out of the way of a vessel engaged in fishing, such as one trawling or using nets."
+QZ_OPT_YOU_THE_SAILING_VESSEL,"You, the sailing vessel"
+QZ_OPT_THE_TRAWLER,The trawler
+QZ_OPT_WHOEVER_IS_ON_PORT_TACK,Whoever is on port tack
+QZ_OPT_WHICHEVER_IS_FASTER,Whichever is faster
+QZ_SAFETY_RULES_R18_TROLLING_STEM,Does a boat trolling lines count as a vessel engaged in fishing under the rules?
+QZ_SAFETY_RULES_R18_TROLLING_EXPLAIN,Rule 3(d): only fishing gear that restricts manoeuvrability counts; trolling lines do not.
+QZ_OPT_NO_TROLLING_LINES_DON_T_COUNT,"No, trolling lines don't count"
+QZ_OPT_YES_ANY_BOAT_FISHING_COUNTS,"Yes, any boat fishing counts"
+QZ_OPT_ONLY_IF_IT_FLIES_A_FLAG,Only if it flies a flag
+QZ_OPT_ONLY_AFTER_DARK,Only after dark
+QZ_SAFETY_RULES_R18_RAM_STEM,"Under sail, which of these vessels must you keep clear of?"
+QZ_SAFETY_RULES_R18_RAM_EXPLAIN,Rule 18(b): a sailing vessel keeps clear of vessels restricted in their ability to manoeuvre or not under command.
+QZ_OPT_ONE_RESTRICTED_IN_ABILITY_TO_MANOEUVRE,One restricted in ability to manoeuvre
+QZ_OPT_A_POWER_BOAT_OVERTAKING_YOU,A power boat overtaking you
+QZ_OPT_A_MOTOR_YACHT_CROSSING_YOUR_PATH,A motor yacht crossing your path
+QZ_OPT_A_POWERBOAT_MEETING_YOU_HEAD_ON,A powerboat meeting you head-on
+QZ_SAFETY_RULES_R18_TOP_STEM,Which of these vessels do the other three have to keep clear of?
+QZ_SAFETY_RULES_R18_TOP_EXPLAIN,"Rule 18: a vessel not under command cannot get out of the way, so power, sail and fishing vessels all keep clear of it."
+QZ_OPT_A_VESSEL_NOT_UNDER_COMMAND,A vessel not under command
+QZ_OPT_A_VESSEL_ENGAGED_IN_FISHING,A vessel engaged in fishing
+QZ_OPT_A_SAILING_VESSEL,A sailing vessel
+QZ_OPT_A_POWER_DRIVEN_VESSEL,A power-driven vessel
+QZ_SAFETY_RULES_R18_MOTORSAILING_STEM,You have sails up and the engine running in gear. What are you under the rules?
+QZ_SAFETY_RULES_R18_MOTORSAILING_EXPLAIN,"Rule 3: a vessel is a sailing vessel only if its engine, if fitted, is not being used. Motor-sailing makes you power-driven."
+QZ_OPT_A_VESSEL_RESTRICTED_IN_MANOEUVRE,A vessel restricted in manoeuvre
+QZ_OPT_WHATEVER_YOUR_SAILS_SHOW,Whatever your sails show
+QZ_SAFETY_RULES_R25_CONE_STEM,"By day under the International Rules, what shape shows that a sailboat is motor-sailing?"
+QZ_SAFETY_RULES_R25_CONE_EXPLAIN,"Rule 25(e): a vessel under sail and engine shows a cone, apex downwards, where it can best be seen."
+QZ_OPT_A_CONE_POINT_DOWN,"A cone, point down"
+QZ_OPT_A_BLACK_BALL,A black ball
+QZ_OPT_A_BLACK_CYLINDER,A black cylinder
+QZ_OPT_TWO_CONES_POINTS_TOGETHER,"Two cones, points together"
+QZ_SAFETY_RULES_PFD_COUNT_STEM,How many wearable life jackets (PFDs) must a recreational boat carry?
+QZ_SAFETY_RULES_PFD_COUNT_EXPLAIN,US rules require a USCG-approved wearable PFD of the right size and type for each person on board.
+QZ_OPT_ONE_OF_SUITABLE_SIZE_PER_PERSON_ABOARD,One of suitable size per person aboard
+QZ_OPT_ONE_FOR_EACH_ADULT_ABOARD,One for each adult aboard
+QZ_OPT_TWO_PER_BOAT_ANY_SIZE,"Two per boat, any size"
+QZ_OPT_ONE_FOR_EVERY_TWO_PEOPLE,One for every two people
+QZ_SAFETY_RULES_PFD_THROWABLE_STEM,"Besides the wearable PFDs, what else must a boat 16 ft or longer carry?"
+QZ_SAFETY_RULES_PFD_THROWABLE_EXPLAIN,"Boats 16 ft and over (other than canoes and kayaks) also need one throwable device, such as a ring buoy or cushion."
+QZ_OPT_ONE_THROWABLE_FLOTATION_DEVICE,One throwable flotation device
+QZ_OPT_A_SECOND_WEARABLE_PER_PERSON,A second wearable per person
+QZ_OPT_AN_INFLATABLE_LIFE_RAFT,An inflatable life raft
+QZ_OPT_A_BOARDING_LADDER,A boarding ladder
+QZ_SAFETY_RULES_PFD_STOWAGE_STEM,Where should the wearable PFDs be kept on board?
+QZ_SAFETY_RULES_PFD_STOWAGE_EXPLAIN,"Wearable PFDs must be readily accessible, so they can be grabbed and put on quickly."
+QZ_OPT_READILY_ACCESSIBLE_READY_TO_USE,"Readily accessible, ready to use"
+QZ_OPT_SEALED_IN_THEIR_ORIGINAL_BAGS,Sealed in their original bags
+QZ_OPT_LOCKED_AWAY_BELOW_TO_STAY_DRY,Locked away below to stay dry
+QZ_OPT_DEEP_IN_THE_FOREPEAK_LOCKER,Deep in the forepeak locker
+QZ_SAFETY_RULES_PFD_CONDITION_STEM,A life jacket has torn straps and a rotten foam panel. Does it count toward the requirement?
+QZ_SAFETY_RULES_PFD_CONDITION_EXPLAIN,"A PFD only counts if it is approved and in good, serviceable condition."
+QZ_OPT_NO_IT_MUST_BE_IN_GOOD_CONDITION,"No, it must be in good condition"
+QZ_OPT_YES_IF_IT_IS_USCG_APPROVED,"Yes, if it is USCG-approved"
+QZ_OPT_YES_IF_ITS_LABEL_IS_READABLE,"Yes, if its label is readable"
+QZ_OPT_ONLY_AS_A_SPARE_FOR_CHILDREN,Only as a spare for children
+QZ_SAFETY_RULES_VDS_REQUIRED_STEM,"On US coastal waters, which recreational boats must carry day and night visual distress signals?"
+QZ_SAFETY_RULES_VDS_REQUIRED_EXPLAIN,Most recreational boats 16 ft and over on coastal waters must carry signals for both day and night use.
+QZ_OPT_MOST_BOATS_16_FT_AND_OVER,Most boats 16 ft and over
+QZ_OPT_ONLY_BOATS_OVER_65_FT,Only boats over 65 ft
+QZ_OPT_ONLY_BOATS_GOING_OFFSHORE,Only boats going offshore
+QZ_OPT_ONLY_BOATS_WITH_A_VHF_RADIO,Only boats with a VHF radio
+QZ_SAFETY_RULES_VDS_EXPIRY_STEM,What must you check on your hand-held flares before a trip?
+QZ_SAFETY_RULES_VDS_EXPIRY_EXPLAIN,Pyrotechnic signals carry an expiry date; out-of-date flares do not count and may not work.
+QZ_OPT_THAT_THEY_ARE_NOT_PAST_THEIR_EXPIRY_DATE,That they are not past their expiry date
+QZ_OPT_THAT_THEY_ARE_RED_NOT_ORANGE,"That they are red, not orange"
+QZ_OPT_THAT_THEY_ARE_KEPT_IN_THE_CABIN,That they are kept in the cabin
+QZ_OPT_THAT_THEY_WERE_BOUGHT_THIS_YEAR,That they were bought this year
+QZ_SAFETY_RULES_VDS_DAY_ONLY_STEM,Which of these distress signals counts for daytime use only?
+QZ_SAFETY_RULES_VDS_DAY_ONLY_EXPLAIN,Orange smoke is a day signal. Red flares count for day and night; the electric light counts for night only.
+QZ_OPT_ORANGE_SMOKE_SIGNAL,Orange smoke signal
+QZ_OPT_RED_HAND_HELD_FLARE,Red hand-held flare
+QZ_OPT_RED_AERIAL_METEOR_FLARE,Red aerial meteor flare
+QZ_OPT_ELECTRIC_DISTRESS_LIGHT,Electric distress light
+QZ_SAFETY_RULES_SOUND_BELL_STEM,A boat of 12 m or more must carry a whistle. What else must it carry?
+QZ_SAFETY_RULES_SOUND_BELL_EXPLAIN,Rule 33: vessels 12 m and over carry a whistle and a bell; 100 m and over also need a gong.
+QZ_OPT_A_BELL,A bell
+QZ_OPT_A_GONG,A gong
+QZ_OPT_A_SIREN,A siren
+QZ_OPT_A_FOGHORN_ON_THE_MAST,A foghorn on the mast
+QZ_SAFETY_RULES_SOUND_SMALL_STEM,What sound-signal equipment must a boat under 12 m have?
+QZ_SAFETY_RULES_SOUND_SMALL_EXPLAIN,"Rule 33(b): a boat under 12 m needs no bell, but must have some means of making an efficient sound signal, such as a horn."
+QZ_OPT_SOME_MEANS_OF_MAKING_A_SOUND_SIGNAL,Some means of making a sound signal
+QZ_OPT_A_WHISTLE_AND_A_BELL,A whistle and a bell
+QZ_OPT_A_BELL_ONLY,A bell only
+QZ_OPT_NOTHING_AT_ALL,Nothing at all
+QZ_SAFETY_RULES_LIGHTS_STARBOARD_STEM,What colour is the starboard sidelight?
+QZ_SAFETY_RULES_LIGHTS_STARBOARD_EXPLAIN,Rule 21(b): the starboard sidelight is green and the port sidelight is red.
+QZ_OPT_GREEN,Green
+QZ_OPT_RED,Red
+QZ_OPT_WHITE,White
+QZ_OPT_YELLOW,Yellow
+QZ_SAFETY_RULES_LIGHTS_PORT_STEM,What colour is the port sidelight?
+QZ_SAFETY_RULES_LIGHTS_PORT_EXPLAIN,Rule 21(b): the port sidelight is red. To remember it: port wine is red.
+QZ_SAFETY_RULES_LIGHTS_STERN_STEM,What colour is a stern light?
+QZ_SAFETY_RULES_LIGHTS_STERN_EXPLAIN,Rule 21(c): the stern light is white and shines aft over the back of the boat.
+QZ_SAFETY_RULES_LIGHTS_ANCHOR_STEM,"At night at anchor, what light does a boat under 50 m show?"
+QZ_SAFETY_RULES_LIGHTS_ANCHOR_EXPLAIN,Rule 30: a vessel at anchor under 50 m shows one all-round white light where it can best be seen.
+QZ_OPT_ONE_ALL_ROUND_WHITE_LIGHT,One all-round white light
+QZ_OPT_RED_AND_GREEN_SIDELIGHTS,Red and green sidelights
+QZ_OPT_TWO_RED_ALL_ROUND_LIGHTS,Two red all-round lights
+QZ_OPT_A_FLASHING_YELLOW_LIGHT,A flashing yellow light
+QZ_SAFETY_RULES_FUEL_BEFORE_STEM,What should you do before you start fuelling the boat?
+QZ_SAFETY_RULES_FUEL_BEFORE_EXPLAIN,"Stop the engine and close hatches and ports so fuel vapour cannot get below, where it can collect."
+QZ_OPT_STOP_THE_ENGINE_AND_CLOSE_HATCHES,Stop the engine and close hatches
+QZ_OPT_OPEN_EVERY_HATCH_AND_PORT,Open every hatch and port
+QZ_OPT_LEAVE_THE_ENGINE_IDLING,Leave the engine idling
+QZ_OPT_RUN_THE_BILGE_PUMP,Run the bilge pump
+QZ_SAFETY_RULES_FUEL_CREW_STEM,Where should passengers be while you fuel the boat?
+QZ_SAFETY_RULES_FUEL_CREW_EXPLAIN,"Put passengers ashore while fuelling, so nobody is aboard if vapour ignites. And no smoking."
+QZ_OPT_ASHORE_OFF_THE_BOAT,"Ashore, off the boat"
+QZ_OPT_IN_THE_CABIN_OUT_OF_THE_WAY,"In the cabin, out of the way"
+QZ_OPT_IN_THE_COCKPIT_SEATED,"In the cockpit, seated"
+QZ_OPT_ON_THE_FOREDECK,On the foredeck
+QZ_SAFETY_RULES_FUEL_SPILL_STEM,A little fuel spilled on deck while fuelling. What should you do?
+QZ_SAFETY_RULES_FUEL_SPILL_EXPLAIN,Wipe up spills with an absorbent pad and dispose of it ashore; never wash fuel into the water.
+QZ_OPT_WIPE_IT_UP_BEFORE_STARTING,Wipe it up before starting
+QZ_OPT_HOSE_IT_OVER_THE_SIDE,Hose it over the side
+QZ_OPT_LEAVE_IT_TO_EVAPORATE,Leave it to evaporate
+QZ_OPT_START_UP_AND_MOTOR_OFF,Start up and motor off
+QZ_SAFETY_RULES_FUEL_BLOWER_STEM,"Before starting a gasoline inboard engine, how long should the bilge blower run?"
+QZ_SAFETY_RULES_FUEL_BLOWER_EXPLAIN,Gasoline vapour is heavier than air and collects in the bilge. Run the blower at least 4 minutes to clear it.
+QZ_OPT_AT_LEAST_4_MINUTES,At least 4 minutes
+QZ_OPT_ABOUT_10_SECONDS,About 10 seconds
+QZ_OPT_ABOUT_30_MINUTES,About 30 minutes
+QZ_OPT_NOT_NEEDED_IF_IT_IS_WINDY,Not needed if it is windy
+QZ_SAFETY_RULES_FUEL_SNIFF_STEM,"After running the blower on a gasoline-engined boat, what should you do before starting?"
+QZ_SAFETY_RULES_FUEL_SNIFF_EXPLAIN,"Your nose is a good detector: if you smell gasoline in the bilge, do not start the engine."
+QZ_OPT_SNIFF_THE_BILGE_FOR_FUEL_FUMES,Sniff the bilge for fuel fumes
+QZ_OPT_LOOSEN_THE_FUEL_TANK_CAP,Loosen the fuel tank cap
+QZ_OPT_PUMP_THE_THROTTLE_HARD,Pump the throttle hard
+QZ_OPT_SWITCH_OFF_THE_BATTERIES,Switch off the batteries
+QZ_SAFETY_RULES_FLOAT_PLAN_WHO_STEM,Who should hold your float plan?
+QZ_SAFETY_RULES_FLOAT_PLAN_WHO_EXPLAIN,Leave the float plan with someone reliable ashore who will notice if you do not come back.
+QZ_OPT_A_RESPONSIBLE_PERSON_ASHORE,A responsible person ashore
+QZ_OPT_THE_SKIPPER_IN_A_LOCKER_ABOARD,"The skipper, in a locker aboard"
+QZ_OPT_NOBODY_IT_IS_FOR_YOUR_LOGBOOK,"Nobody, it is for your logbook"
+QZ_OPT_THE_FIRST_BOAT_YOU_PASS,The first boat you pass
+QZ_SAFETY_RULES_FLOAT_PLAN_CONTENTS_STEM,What belongs in a float plan?
+QZ_SAFETY_RULES_FLOAT_PLAN_CONTENTS_EXPLAIN,"A float plan says where you are going, who is aboard, what the boat looks like and when you expect to be back."
+QZ_OPT_ROUTE_PEOPLE_ABOARD_RETURN_TIME,"Route, people aboard, return time"
+QZ_OPT_ONLY_THE_NAME_OF_THE_BOAT,Only the name of the boat
+QZ_OPT_YOUR_INSURANCE_POLICY_NUMBER,Your insurance policy number
+QZ_OPT_THE_DAY_S_TIDE_TABLE,The day's tide table
+QZ_SAFETY_RULES_FLOAT_PLAN_OVERDUE_STEM,What should your float plan tell its holder to do if you are overdue?
+QZ_SAFETY_RULES_FLOAT_PLAN_OVERDUE_EXPLAIN,"Give a clear time to raise the alarm and the number to call, such as the Coast Guard."
+QZ_OPT_WHEN_AND_WHOM_TO_CALL_FOR_HELP,When and whom to call for help
+QZ_OPT_WAIT_AT_LEAST_THREE_DAYS,Wait at least three days
+QZ_OPT_TAKE_A_BOAT_OUT_AND_SEARCH,Take a boat out and search
+QZ_OPT_PHONE_YOUR_INSURANCE_COMPANY,Phone your insurance company
+QZ_SAFETY_RULES_MOB_FIRST_STEM,Someone falls overboard. What is the very first thing to do?
+QZ_SAFETY_RULES_MOB_FIRST_EXPLAIN,Shout Man overboard! at once so the whole crew knows and can help.
+QZ_OPT_SHOUT_TO_ALERT_THE_CREW,Shout to alert the crew
+QZ_OPT_START_THE_ENGINE,Start the engine
+QZ_OPT_CALL_THE_COAST_GUARD,Call the Coast Guard
+QZ_OPT_LOWER_ALL_THE_SAILS,Lower all the sails
+QZ_SAFETY_RULES_MOB_THROW_STEM,What should you throw to a person who has just fallen overboard?
+QZ_SAFETY_RULES_MOB_THROW_EXPLAIN,Throw flotation right away: it helps them stay afloat and marks the spot.
+QZ_OPT_A_THROWABLE_FLOTATION_DEVICE,A throwable flotation device
+QZ_OPT_A_BOAT_HOOK,A boat hook
+QZ_OPT_THE_ANCHOR_LINE,The anchor line
+QZ_OPT_A_SPARE_WINCH_HANDLE,A spare winch handle
+QZ_SAFETY_RULES_MOB_SPOTTER_STEM,Why should one crew member keep pointing at the person in the water?
+QZ_SAFETY_RULES_MOB_SPOTTER_EXPLAIN,A head in the waves is easy to lose. A spotter who never stops pointing guides the helm back.
+QZ_OPT_SO_NOBODY_LOSES_SIGHT_OF_THEM,So nobody loses sight of them
+QZ_OPT_TO_WARN_OTHER_BOATS_TO_STOP,To warn other boats to stop
+QZ_OPT_TO_KEEP_THE_SPOTTER_BUSY,To keep the spotter busy
+QZ_OPT_SO_THE_HELM_CAN_LEAVE_THE_WHEEL,So the helm can leave the wheel
+QZ_SAFETY_RULES_MOB_GPS_STEM,Which GPS plotter function should you press when someone goes overboard?
+QZ_SAFETY_RULES_MOB_GPS_EXPLAIN,The MOB button saves the position at once and shows the bearing and distance back to it.
+QZ_OPT_MOB_TO_MARK_THE_POSITION,"MOB, to mark the position"
+QZ_OPT_ROUTE_TO_PLAN_A_COURSE,"Route, to plan a course"
+QZ_OPT_ZOOM_TO_SEE_MORE,"Zoom, to see more"
+QZ_OPT_ANCHOR_ALARM,Anchor alarm
+QZ_SAFETY_RULES_ALCOHOL_LAW_STEM,Is it legal to operate a boat while under the influence of alcohol?
+QZ_SAFETY_RULES_ALCOHOL_LAW_EXPLAIN,"Boating under the influence is a federal offence in the US, and every state has its own BUI law too."
+QZ_OPT_NO_IT_IS_ILLEGAL_UNDER_FEDERAL_LAW,"No, it is illegal under federal law"
+QZ_OPT_YES_IF_IT_IS_A_SAILBOAT,"Yes, if it is a sailboat"
+QZ_OPT_YES_OUTSIDE_HARBOUR_LIMITS,"Yes, outside harbour limits"
+QZ_OPT_ONLY_ILLEGAL_ON_POWERBOATS,Only illegal on powerboats
+QZ_SAFETY_RULES_ALCOHOL_STRESSORS_STEM,Why can alcohol affect you more on a boat than on land?
+QZ_SAFETY_RULES_ALCOHOL_STRESSORS_EXPLAIN,"Sun, wind, noise, vibration and the boat's motion cause fatigue that adds to the effect of alcohol."
+QZ_OPT_SUN_WIND_AND_MOTION_ADD_TO_IT,"Sun, wind and motion add to it"
+QZ_OPT_DRINKS_ARE_STRONGER_AT_SEA,Drinks are stronger at sea
+QZ_OPT_SALT_AIR_THINS_THE_BLOOD,Salt air thins the blood
+QZ_OPT_LIFE_JACKETS_SLOW_REACTIONS,Life jackets slow reactions
+QZ_SAFETY_RULES_ALCOHOL_LIMIT_STEM,What blood alcohol concentration is the usual BUI limit for recreational boaters in most US states?
+QZ_SAFETY_RULES_ALCOHOL_LIMIT_EXPLAIN,Federal rules and most states treat 0.08 blood alcohol as under the influence; you can be charged below it too.
+QZ_OPT_0_08,0.08
+QZ_OPT_0_15,0.15
+QZ_OPT_0_20,0.20
+QZ_OPT_0_30,0.30
+QZ_MARKS_TITLE,"Buoys, beacons and lights"
+QZ_MARKS_RED_NUN_SIDE_STEM,"Returning from sea, which side do you keep this buoy on?"
+QZ_MARKS_RED_NUN_SIDE_EXPLAIN,A red nun is a starboard-hand mark in Region B: red right returning.
+QZ_OPT_ON_YOUR_STARBOARD_SIDE,On your starboard side
+QZ_OPT_ON_YOUR_PORT_SIDE,On your port side
+QZ_OPT_EITHER_SIDE,Either side
+QZ_OPT_KEEP_WELL_AWAY_ON_BOTH_SIDES,Keep well away on both sides
+QZ_MARKS_GREEN_CAN_SIDE_STEM,"Returning from sea, which side do you keep this buoy on?"
+QZ_MARKS_GREEN_CAN_SIDE_EXPLAIN,"A green can is a port-hand mark in Region B, so you leave it to port when returning from sea."
+QZ_MARKS_RED_NUN_NIGHT_STEM,"At night this buoy flashes red. Returning from sea, which side do you keep it on?"
+QZ_MARKS_RED_NUN_NIGHT_EXPLAIN,"Red lights mark red lateral marks, which you keep to starboard when returning from sea."
+QZ_OPT_DIRECTLY_AHEAD,Directly ahead
+QZ_MARKS_RED_NUMBERS_STEM,What kind of numbers do red lateral marks carry?
+QZ_MARKS_RED_NUMBERS_EXPLAIN,"In the US, red lateral marks are even-numbered and green ones are odd-numbered."
+QZ_OPT_EVEN_NUMBERS,Even numbers
+QZ_OPT_ODD_NUMBERS,Odd numbers
+QZ_OPT_LETTERS_ONLY,Letters only
+QZ_OPT_NO_NUMBERS,No numbers
+QZ_MARKS_GREEN_NUMBERS_STEM,What kind of number would this buoy carry?
+QZ_MARKS_GREEN_NUMBERS_EXPLAIN,Green cans are port-hand marks and carry odd numbers.
+QZ_OPT_AN_ODD_NUMBER,An odd number
+QZ_OPT_AN_EVEN_NUMBER,An even number
+QZ_OPT_A_LETTER_ONLY,A letter only
+QZ_OPT_NO_NUMBER_AT_ALL,No number at all
+QZ_MARKS_NUMBERING_DIRECTION_STEM,Which way do the numbers on channel buoys increase?
+QZ_MARKS_NUMBERING_DIRECTION_EXPLAIN,"Numbers rise as you come in from seaward, so a higher number means you are further up the channel."
+QZ_OPT_FROM_SEAWARD_TOWARD_THE_HARBOUR,From seaward toward the harbour
+QZ_OPT_FROM_THE_HARBOUR_OUT_TO_SEA,From the harbour out to sea
+QZ_OPT_FROM_NORTH_TO_SOUTH,From north to south
+QZ_OPT_FROM_EAST_TO_WEST,From east to west
+QZ_MARKS_RED_RIGHT_RETURNING_STEM,What does red right returning mean?
+QZ_MARKS_RED_RIGHT_RETURNING_EXPLAIN,"Coming in from sea, keep red marks on your right (starboard) side and green marks on your left."
+QZ_OPT_RED_MARKS_TO_STARBOARD_WHEN_INBOUND,Red marks to starboard when inbound
+QZ_OPT_RED_MARKS_TO_PORT_WHEN_INBOUND,Red marks to port when inbound
+QZ_OPT_TURN_RIGHT_AT_EVERY_RED_MARK,Turn right at every red mark
+QZ_OPT_RED_MARKS_SHOW_THE_DEEP_WATER,Red marks show the deep water
+QZ_MARKS_LEAVING_HARBOUR_STEM,"Heading out of harbour to sea, which side should the red marks be on?"
+QZ_MARKS_LEAVING_HARBOUR_EXPLAIN,Going out is the reverse of returning: red marks stay on your port side.
+QZ_OPT_STRAIGHT_AHEAD,Straight ahead
+QZ_MARKS_NUN_SHAPE_STEM,What shape is a red nun buoy?
+QZ_MARKS_NUN_SHAPE_EXPLAIN,"Nuns have a pointed, cone-shaped top; cans are flat-topped cylinders."
+QZ_OPT_CONE_SHAPED_TOP,Cone-shaped top
+QZ_OPT_FLAT_TOPPED_CYLINDER,Flat-topped cylinder
+QZ_OPT_ROUND_SPHERE,Round sphere
+QZ_OPT_TALL_THIN_SPAR,Tall thin spar
+QZ_MARKS_SAFE_WATER_MEANING_STEM,What does this red-and-white striped buoy tell you?
+QZ_MARKS_SAFE_WATER_MEANING_EXPLAIN,A safe-water mark has navigable water all round. It often marks a fairway or the approach to a harbour.
+QZ_OPT_THERE_IS_SAFE_WATER_ALL_AROUND_IT,There is safe water all around it
+QZ_OPT_A_DANGER_LIES_RIGHT_BELOW_IT,A danger lies right below it
+QZ_OPT_KEEP_IT_ON_YOUR_STARBOARD_SIDE,Keep it on your starboard side
+QZ_OPT_THE_CHANNEL_SPLITS_HERE,The channel splits here
+QZ_MARKS_SAFE_WATER_PASS_STEM,How may you pass this buoy?
+QZ_MARKS_SAFE_WATER_PASS_EXPLAIN,"A safe-water mark has deep water all round, so you may pass on either side."
+QZ_OPT_ON_EITHER_SIDE,On either side
+QZ_OPT_ONLY_KEEPING_IT_TO_STARBOARD,Only keeping it to starboard
+QZ_OPT_ONLY_KEEPING_IT_TO_PORT,Only keeping it to port
+QZ_OPT_NOT_WITHIN_HALF_A_MILE,Not within half a mile
+QZ_MARKS_SAFE_WATER_NIGHT_STEM,"This buoy shows Mo(A), Morse code A. What pattern of light is that?"
+QZ_MARKS_SAFE_WATER_NIGHT_EXPLAIN,Morse A is dot-dash: a short flash followed by a long one. It is used on safe-water marks.
+QZ_OPT_A_SHORT_FLASH_THEN_A_LONG_FLASH,A short flash then a long flash
+QZ_OPT_TWO_SHORT_FLASHES_TOGETHER,Two short flashes together
+QZ_OPT_A_LONG_FLASH_THEN_A_SHORT_FLASH,A long flash then a short flash
+QZ_OPT_A_STEADY_LIGHT,A steady light
+QZ_MARKS_SAFE_WATER_TOPMARK_STEM,What topmark can a safe-water mark carry?
+QZ_MARKS_SAFE_WATER_TOPMARK_EXPLAIN,A safe-water mark may carry a single red ball as its topmark.
+QZ_OPT_A_SINGLE_RED_SPHERE,A single red sphere
+QZ_OPT_TWO_BLACK_SPHERES,Two black spheres
+QZ_OPT_A_RED_CONE,A red cone
+QZ_OPT_A_YELLOW_X,A yellow X
+QZ_MARKS_ISOLATED_DANGER_MEANING_STEM,What does this black buoy with a red band tell you?
+QZ_MARKS_ISOLATED_DANGER_MEANING_EXPLAIN,An isolated danger mark sits on or over a small danger with clear water around it. Give it a wide berth.
+QZ_OPT_THERE_IS_SAFE_WATER_ALL_AROUND,There is safe water all around
+QZ_OPT_KEEP_IT_ON_YOUR_PORT_SIDE,Keep it on your port side
+QZ_OPT_AN_ANCHORAGE_AREA_BEGINS,An anchorage area begins
+QZ_MARKS_ISOLATED_DANGER_TOPMARK_STEM,What topmark does an isolated danger mark carry?
+QZ_MARKS_ISOLATED_DANGER_TOPMARK_EXPLAIN,"Two black spheres, one above the other, mark an isolated danger."
+QZ_OPT_TWO_BLACK_BALLS_ONE_ABOVE_THE_OTHER,"Two black balls, one above the other"
+QZ_OPT_A_SINGLE_RED_BALL,A single red ball
+QZ_OPT_TWO_CONES_POINTING_UP,Two cones pointing up
+QZ_MARKS_ISOLATED_DANGER_NIGHT_STEM,"At night, what light pattern does this mark show?"
+QZ_MARKS_ISOLATED_DANGER_NIGHT_EXPLAIN,"An isolated danger mark shows Fl(2) W: white flashes in groups of two, here every 5 seconds."
+QZ_OPT_WHITE_FLASHES_IN_GROUPS_OF_TWO,White flashes in groups of two
+QZ_OPT_A_SINGLE_GREEN_FLASH,A single green flash
+QZ_OPT_MORSE_A_IN_WHITE,Morse A in white
+QZ_OPT_A_STEADY_RED_LIGHT,A steady red light
+QZ_MARKS_DAY_BEACON_SIDE_STEM,"Returning from sea, which side do you keep this daymark on?"
+QZ_MARKS_DAY_BEACON_SIDE_EXPLAIN,Red triangular daymarks follow the same rule as red nuns: keep them to starboard when returning.
+QZ_OPT_KEEP_WELL_CLEAR_OF_BOTH_SIDES,Keep well clear of both sides
+QZ_MARKS_GREEN_DAYMARK_STEM,What shape is a green lateral daymark?
+QZ_MARKS_GREEN_DAYMARK_EXPLAIN,Green daymarks are square and red daymarks are triangular.
+QZ_OPT_SQUARE,Square
+QZ_OPT_TRIANGLE,Triangle
+QZ_OPT_CIRCLE,Circle
+QZ_OPT_DIAMOND,Diamond
+QZ_MARKS_LIGHT_FL_R_4S_STEM,A buoy is listed as Fl R 4s. What does it show?
+QZ_MARKS_LIGHT_FL_R_4S_EXPLAIN,"Fl means a single flash, R means red, and 4s is the period: one flash every 4 seconds."
+QZ_OPT_ONE_RED_FLASH_EVERY_4_SECONDS,One red flash every 4 seconds
+QZ_OPT_STEADY_RED_FOR_4_SECONDS,Steady red for 4 seconds
+QZ_OPT_FOUR_RED_FLASHES_IN_A_ROW,Four red flashes in a row
+QZ_OPT_A_RED_FLASH_LASTING_4_SECONDS,A red flash lasting 4 seconds
+QZ_MARKS_LIGHT_PERIOD_STEM,What is the period of a light?
+QZ_MARKS_LIGHT_PERIOD_EXPLAIN,The period is the time from the start of one full sequence to the start of the next.
+QZ_OPT_TIME_FOR_ONE_FULL_CYCLE_OF_ITS_PATTERN,Time for one full cycle of its pattern
+QZ_OPT_HOW_LONG_EACH_FLASH_LASTS,How long each flash lasts
+QZ_OPT_HOW_FAR_AWAY_IT_CAN_BE_SEEN,How far away it can be seen
+QZ_OPT_HOW_HIGH_ABOVE_THE_SEA_IT_IS,How high above the sea it is
+QZ_MARKS_LIGHT_OC_STEM,What does an occulting (Oc) light do?
+QZ_MARKS_LIGHT_OC_EXPLAIN,"An occulting light is mostly on, with short dark eclipses: the light lasts longer than the dark."
+QZ_OPT_STAYS_LIT_LONGER_THAN_IT_IS_DARK,Stays lit longer than it is dark
+QZ_OPT_FLASHES_BRIEFLY_DARK_FOR_LONGER,"Flashes briefly, dark for longer"
+QZ_OPT_EQUAL_PERIODS_OF_LIGHT_AND_DARK,Equal periods of light and dark
+QZ_OPT_FLASHES_MORSE_CODE_A,Flashes Morse code A
+QZ_MARKS_LIGHT_ISO_STEM,What does an isophase (Iso) light do?
+QZ_MARKS_LIGHT_ISO_EXPLAIN,Isophase means equal: the light is on and off for the same length of time.
+QZ_OPT_FLASHES_IN_GROUPS_OF_TWO,Flashes in groups of two
+QZ_OPT_SHOWS_A_STEADY_LIGHT,Shows a steady light
+QZ_MARKS_LIGHTHOUSE_NIGHT_STEM,This lighthouse is charted Fl W 10s. What will you see?
+QZ_MARKS_LIGHTHOUSE_NIGHT_EXPLAIN,Fl W 10s is a single white flash with a period of 10 seconds. Time it to identify the light.
+QZ_OPT_ONE_WHITE_FLASH_EVERY_10_SECONDS,One white flash every 10 seconds
+QZ_OPT_TEN_WHITE_FLASHES_IN_A_ROW,Ten white flashes in a row
+QZ_OPT_STEADY_WHITE_FOR_10_SECONDS,Steady white for 10 seconds
+QZ_OPT_A_WHITE_FLASH_LASTING_10_SECONDS,A white flash lasting 10 seconds
+QZ_MARKS_LIGHTHOUSE_IDENTIFY_STEM,"At night, how do you tell this lighthouse from others nearby?"
+QZ_MARKS_LIGHTHOUSE_IDENTIFY_EXPLAIN,"Each light has its own colour, pattern and period. Time it and compare with the chart."
+QZ_OPT_BY_ITS_LIGHT_CHARACTERISTIC,By its light characteristic
+QZ_OPT_BY_THE_HEIGHT_OF_ITS_TOWER,By the height of its tower
+QZ_OPT_BY_THE_COLOUR_OF_ITS_TOWER,By the colour of its tower
+QZ_OPT_BY_COUNTING_ITS_WINDOWS,By counting its windows
+QZ_MARKS_PREFERRED_RED_TOP_STEM,A buoy has red and green horizontal bands with red on top. Treat it like which mark?
+QZ_MARKS_PREFERRED_RED_TOP_EXPLAIN,The top band shows the preferred channel. Red on top: treat it as red and keep it to starboard when returning.
+QZ_OPT_A_RED_LATERAL_MARK,A red lateral mark
+QZ_OPT_A_GREEN_LATERAL_MARK,A green lateral mark
+QZ_OPT_A_SAFE_WATER_MARK,A safe-water mark
+QZ_OPT_AN_ISOLATED_DANGER_MARK,An isolated danger mark
+QZ_MARKS_PREFERRED_GREEN_TOP_STEM,"Returning from sea, a banded buoy has green on top. Which side do you keep it on for the main channel?"
+QZ_MARKS_PREFERRED_GREEN_TOP_EXPLAIN,Green on top means treat it as a green mark: leave it to port when returning to stay in the preferred channel.
+QZ_OPT_KEEP_WELL_CLEAR_OF_IT,Keep well clear of it
+QZ_CHART_TITLE,Reading the chart
+QZ_CHART_SOUNDINGS_STEM,What do the small numbers scattered over the water on our charts show?
+QZ_CHART_SOUNDINGS_EXPLAIN,Soundings give the depth below chart datum. Our charts use metres; always check the units in the title.
+QZ_OPT_DEPTH_IN_METRES_BELOW_CHART_DATUM,Depth in metres below chart datum
+QZ_OPT_HEIGHT_OF_THE_TIDE_RIGHT_NOW,Height of the tide right now
+QZ_OPT_DISTANCE_TO_SHORE_IN_MILES,Distance to shore in miles
+QZ_OPT_WATER_TEMPERATURE_IN_DEGREES,Water temperature in degrees
+QZ_CHART_DATUM_STEM,Why is there usually more water than the chart depth shows?
+QZ_CHART_DATUM_EXPLAIN,"Depths are measured from a low-water datum, so the tide usually adds water on top of the charted depth."
+QZ_OPT_CHART_DATUM_IS_A_LOW_WATER_LEVEL,Chart datum is a low water level
+QZ_OPT_CHARTS_ARE_ALWAYS_OUT_OF_DATE,Charts are always out of date
+QZ_OPT_BOATS_FLOAT_HIGHER_IN_SALT_WATER,Boats float higher in salt water
+QZ_OPT_THE_NUMBERS_ARE_IN_FEET,The numbers are in feet
+QZ_CHART_CONTOUR_STEM,What does a depth contour line on a chart join?
+QZ_CHART_CONTOUR_EXPLAIN,"A depth contour links places of the same depth, showing the shape of the seabed."
+QZ_OPT_POINTS_OF_EQUAL_DEPTH,Points of equal depth
+QZ_OPT_BUOYS_ALONG_A_CHANNEL,Buoys along a channel
+QZ_OPT_PLACES_WITH_EQUAL_CURRENT,Places with equal current
+QZ_OPT_SPOTS_WITH_THE_SAME_SEABED,Spots with the same seabed
+QZ_CHART_CHART_LIGHT_STEM,A light on the chart is labelled Fl(2) W 5s. What does it show?
+QZ_CHART_CHART_LIGHT_EXPLAIN,"Fl(2) is a group of two flashes, W is white, and the whole group repeats every 5 seconds."
+QZ_OPT_TWO_WHITE_FLASHES_EVERY_5_SECONDS,Two white flashes every 5 seconds
+QZ_OPT_ONE_WHITE_FLASH_EVERY_2_SECONDS,One white flash every 2 seconds
+QZ_OPT_TWO_WHITE_FLASHES_5_S_LONG,Two white flashes 5 s long
+QZ_OPT_WHITE_LIGHT_2_S_ON_5_S_OFF,"White light 2 s on, 5 s off"
+QZ_CHART_BLUE_LAGOON_LIGHT_STEM,The Blue Lagoon lighthouse is charted Fl W 10s. How often does it flash?
+QZ_CHART_BLUE_LAGOON_LIGHT_EXPLAIN,Fl W 10s is a single white flash repeating with a period of 10 seconds.
+QZ_OPT_ONCE_EVERY_10_SECONDS,Once every 10 seconds
+QZ_OPT_TEN_TIMES_A_MINUTE,Ten times a minute
+QZ_OPT_ONCE_EVERY_SECOND,Once every second
+QZ_OPT_TWICE_EVERY_10_SECONDS,Twice every 10 seconds
+QZ_CHART_DANGER_LINE_STEM,A chart symbol for a rock or wreck is circled by a dotted line. What does the dotted line mean?
+QZ_CHART_DANGER_LINE_EXPLAIN,A dotted danger line draws attention to a hazard. Keep well clear of it.
+QZ_OPT_IT_IS_A_DANGER_TO_NAVIGATION,It is a danger to navigation
+QZ_OPT_IT_IS_A_MOORING_AREA,It is a mooring area
+QZ_OPT_IT_IS_A_FERRY_ROUTE,It is a ferry route
+QZ_OPT_IT_IS_A_FISHING_GROUND,It is a fishing ground
+QZ_CHART_BEARING_TOOL_STEM,How do you measure the bearing to a mark on the chart?
+QZ_CHART_BEARING_TOOL_EXPLAIN,Lay a plotter or parallel rules along the line and read the direction off the compass rose.
+QZ_OPT_WITH_A_PLOTTER_AND_THE_COMPASS_ROSE,With a plotter and the compass rose
+QZ_OPT_WITH_THE_LATITUDE_SCALE,With the latitude scale
+QZ_OPT_BY_COUNTING_GRID_SQUARES,By counting grid squares
+QZ_OPT_BY_FOLLOWING_THE_DEPTH_CONTOURS,By following the depth contours
+QZ_CHART_VARIATION_STEM,What is the difference between true north and magnetic north called?
+QZ_CHART_VARIATION_EXPLAIN,Variation is the angle between true and magnetic north. It is printed in the compass rose.
+QZ_OPT_VARIATION,Variation
+QZ_OPT_DEVIATION,Deviation
+QZ_OPT_LEEWAY,Leeway
+QZ_OPT_SET,Set
+QZ_CHART_MAGNETIC_RING_STEM,"On a chart's compass rose, which ring gives magnetic directions?"
+QZ_CHART_MAGNETIC_RING_EXPLAIN,"The outer ring is true; the inner ring is magnetic, already corrected for local variation."
+QZ_OPT_THE_INNER_RING,The inner ring
+QZ_OPT_THE_OUTER_RING,The outer ring
+QZ_OPT_THE_NORTH_ARROW_ONLY,The north arrow only
+QZ_OPT_NEITHER_ADD_180_DEGREES,"Neither, add 180 degrees"
+QZ_CHART_DISTANCE_SCALE_STEM,Which scale should you use to measure distance on a chart?
+QZ_CHART_DISTANCE_SCALE_EXPLAIN,"Minutes of latitude are a fixed distance. Longitude minutes shrink away from the equator, so never use them."
+QZ_OPT_THE_LATITUDE_SCALE_AT_THE_SIDE,The latitude scale at the side
+QZ_OPT_THE_LONGITUDE_SCALE_AT_THE_TOP,The longitude scale at the top
+QZ_OPT_THE_COMPASS_ROSE,The compass rose
+QZ_OPT_THE_DEPTH_SCALE,The depth scale
+QZ_CHART_MINUTE_LATITUDE_STEM,One minute of latitude equals what distance?
+QZ_CHART_MINUTE_LATITUDE_EXPLAIN,"One minute of latitude is one nautical mile, which is why the latitude scale is your distance ruler."
+QZ_OPT_ONE_NAUTICAL_MILE,One nautical mile
+QZ_OPT_ONE_STATUTE_MILE,One statute mile
+QZ_OPT_ONE_KILOMETRE,One kilometre
+QZ_OPT_ONE_HUNDRED_METRES,One hundred metres
+QZ_CHART_NAUTICAL_MILE_STEM,How long is one nautical mile?
+QZ_CHART_NAUTICAL_MILE_EXPLAIN,"A nautical mile is 1852 metres, a little longer than a statute mile of 1609 metres."
+QZ_OPT_1852_METRES,1852 metres
+QZ_OPT_1609_METRES,1609 metres
+QZ_OPT_1000_METRES,1000 metres
+QZ_OPT_2000_METRES,2000 metres
+QZ_CHART_CALDER_ENTRANCE_STEM,"Entering Port Calder from sea, which side do you keep red nun 2 on?"
+QZ_CHART_CALDER_ENTRANCE_EXPLAIN,"Red right returning: inbound from sea, the red nun stays on your starboard side and green can 1 to port."
+QZ_OPT_PASS_RIGHT_OVER_IT,Pass right over it
+QZ_CHART_BLUE_LAGOON_PASS_STEM,"Entering the pass into Blue Lagoon from seaward, which side do you keep the green marks on?"
+QZ_CHART_BLUE_LAGOON_PASS_EXPLAIN,"Inbound from sea, green lateral marks go to port and red ones to starboard."
+QZ_OPT_KEEP_THEM_DEAD_AHEAD,Keep them dead ahead
+QZ_NIGHT_LIGHTS_TITLE,Lights at night
+QZ_NIGHT_LIGHTS_LIGHTS_POWER_AHEAD_STEM,"What vessel is this, and which way is it heading?"
+QZ_NIGHT_LIGHTS_LIGHTS_POWER_AHEAD_EXPLAIN,A white masthead light over both red and green sidelights: a power vessel pointing straight at you.
+QZ_OPT_POWER_DRIVEN_VESSEL_UNDER_50_M_HEAD_ON,"Power-driven vessel, under 50 m, head-on"
+QZ_OPT_SAILING_VESSEL_HEAD_ON,"Sailing vessel, head-on"
+QZ_OPT_POWER_DRIVEN_VESSEL_HEADING_AWAY,"Power-driven vessel, heading away"
+QZ_OPT_POWER_DRIVEN_VESSEL_CROSSING_TO_THE_RIGHT,"Power-driven vessel, crossing to the right"
+QZ_NIGHT_LIGHTS_LIGHTS_POWER_STARBOARD_STEM,"What vessel is this, and which way is it heading?"
+QZ_NIGHT_LIGHTS_LIGHTS_POWER_STARBOARD_EXPLAIN,"White masthead plus green only: a power vessel showing its starboard side, so it is heading to your right."
+QZ_OPT_POWER_DRIVEN_VESSEL_CROSSING_TO_THE_LEFT,"Power-driven vessel, crossing to the left"
+QZ_OPT_SAILING_VESSEL_CROSSING_TO_THE_RIGHT,"Sailing vessel, crossing to the right"
+QZ_OPT_POWER_DRIVEN_VESSEL_HEAD_ON,"Power-driven vessel, head-on"
+QZ_NIGHT_LIGHTS_LIGHTS_POWER_PORT_STEM,"What vessel is this, and which way is it heading?"
+QZ_NIGHT_LIGHTS_LIGHTS_POWER_PORT_EXPLAIN,"White masthead plus red only: a power vessel showing its port side, so it is heading to your left."
+QZ_OPT_SAILING_VESSEL_CROSSING_TO_THE_LEFT,"Sailing vessel, crossing to the left"
+QZ_NIGHT_LIGHTS_LIGHTS_POWER_ASTERN_STEM,"What vessel is this, and which way is it heading?"
+QZ_NIGHT_LIGHTS_LIGHTS_POWER_ASTERN_EXPLAIN,"A single white stern light: you are looking at its stern, so it is heading away. Power and sail look alike from astern."
+QZ_OPT_A_VESSEL_HEADING_AWAY_FROM_YOU,A vessel heading away from you
+QZ_OPT_VESSEL_CROSSING_TO_THE_RIGHT,Vessel crossing to the right
+QZ_NIGHT_LIGHTS_LIGHTS_POWER_LONG_AHEAD_STEM,"What vessel is this, and which way is it heading?"
+QZ_NIGHT_LIGHTS_LIGHTS_POWER_LONG_AHEAD_EXPLAIN,"Two white masthead lights, the aft one higher, over red and green: a long power vessel coming straight at you."
+QZ_OPT_POWER_VESSEL_50_M_OR_MORE_HEAD_ON,"Power vessel 50 m or more, head-on"
+QZ_OPT_POWER_VESSEL_UNDER_50_M_HEAD_ON,"Power vessel under 50 m, head-on"
+QZ_OPT_POWER_VESSEL_50_M_OR_MORE_GOING_AWAY,"Power vessel 50 m or more, going away"
+QZ_NIGHT_LIGHTS_LIGHTS_SAIL_AHEAD_STEM,"What vessel is this, and which way is it heading?"
+QZ_NIGHT_LIGHTS_LIGHTS_SAIL_AHEAD_EXPLAIN,Red and green sidelights low down with no white masthead light above: a sailing vessel coming toward you.
+QZ_OPT_SAILING_VESSEL_HEADING_AWAY,"Sailing vessel, heading away"
+QZ_OPT_VESSEL_AT_ANCHOR,Vessel at anchor
+QZ_NIGHT_LIGHTS_LIGHTS_SAIL_STARBOARD_STEM,"What vessel is this, and which way is it heading?"
+QZ_NIGHT_LIGHTS_LIGHTS_SAIL_STARBOARD_EXPLAIN,"A green sidelight alone, with no masthead light: a sailing vessel showing its starboard side, heading to your right."
+QZ_OPT_POWER_DRIVEN_VESSEL_CROSSING_RIGHT,"Power-driven vessel, crossing right"
+QZ_NIGHT_LIGHTS_LIGHTS_SAIL_ASTERN_STEM,"What vessel is this, and which way is it heading?"
+QZ_NIGHT_LIGHTS_LIGHTS_SAIL_ASTERN_EXPLAIN,"Only a white stern light, with a mast and sail just visible: a sailing vessel seen from behind, moving away."
+QZ_NIGHT_LIGHTS_LIGHTS_SAIL_TRICOLOUR_STEM,"What vessel is this, and which way is it heading?"
+QZ_NIGHT_LIGHTS_LIGHTS_SAIL_TRICOLOUR_EXPLAIN,"Red and green side by side at the masthead: a sailing vessel's tricolour lantern, seen from ahead."
+QZ_OPT_SAILING_VESSEL_WITH_TRICOLOUR_HEAD_ON,"Sailing vessel with tricolour, head-on"
+QZ_OPT_VESSEL_NOT_UNDER_COMMAND,Vessel not under command
+QZ_NIGHT_LIGHTS_LIGHTS_ANCHORED_STEM,"What vessel is this, and what is it doing?"
+QZ_NIGHT_LIGHTS_LIGHTS_ANCHORED_EXPLAIN,One all-round white light and no sidelights: a vessel under 50 m lying at anchor.
+QZ_OPT_VESSEL_UNDER_50_M_AT_ANCHOR,Vessel under 50 m at anchor
+QZ_NIGHT_LIGHTS_LIGHTS_TOWING_ASTERN_STEM,"What vessel is this, and which way is it heading?"
+QZ_NIGHT_LIGHTS_LIGHTS_TOWING_ASTERN_EXPLAIN,"A yellow towing light above the white stern light: a vessel towing astern, heading away from you."
+QZ_OPT_VESSEL_TOWING_SEEN_FROM_ASTERN,"Vessel towing, seen from astern"
+QZ_OPT_VESSEL_TOWING_HEAD_ON,"Vessel towing, head-on"
+QZ_NIGHT_LIGHTS_LIGHTS_TRAWLING_AHEAD_STEM,"What vessel is this, and which way is it heading?"
+QZ_NIGHT_LIGHTS_LIGHTS_TRAWLING_AHEAD_EXPLAIN,"Green over white all-round lights with both sidelights: a trawler under way, coming toward you."
+QZ_OPT_VESSEL_TRAWLING_MAKING_WAY_HEAD_ON,"Vessel trawling, making way, head-on"
+QZ_OPT_VESSEL_TRAWLING_HEADING_AWAY,"Vessel trawling, heading away"
+QZ_NIGHT_LIGHTS_LIGHTS_NUC_STEM,"What vessel is this, and what is it doing?"
+QZ_NIGHT_LIGHTS_LIGHTS_NUC_EXPLAIN,Two red all-round lights in a vertical line and no sidelights: not under command and stopped.
+QZ_OPT_NOT_UNDER_COMMAND_NOT_MAKING_WAY,"Not under command, not making way"
+QZ_OPT_RESTRICTED_IN_ABILITY_TO_MANOEUVRE,Restricted in ability to manoeuvre
+QZ_OPT_VESSEL_TRAWLING_HEAD_ON,"Vessel trawling, head-on"
+QZ_NIGHT_LIGHTS_LIGHTS_RAM_STEM,"What vessel is this, and what is it doing?"
+QZ_NIGHT_LIGHTS_LIGHTS_RAM_EXPLAIN,"Red, white, red all-round lights in a vertical line with no sidelights: restricted in ability to manoeuvre, stopped."
+QZ_OPT_RESTRICTED_IN_MANOEUVRE_NOT_MAKING_WAY,"Restricted in manoeuvre, not making way"
+QZ_EMERGENCIES_TITLE,Emergencies
+QZ_EMERGENCIES_HYPO_EARLY_SIGN_STEM,Which of these is an early sign of hypothermia?
+QZ_EMERGENCIES_HYPO_EARLY_SIGN_EXPLAIN,Shivering is the body trying to make heat; it is one of the first signs of getting too cold.
+QZ_OPT_UNCONTROLLED_SHIVERING,Uncontrolled shivering
+QZ_OPT_FLUSHED_SWEATY_SKIN,"Flushed, sweaty skin"
+QZ_OPT_STRONG_THIRST,Strong thirst
+QZ_OPT_RINGING_IN_THE_EARS,Ringing in the ears
+QZ_EMERGENCIES_HYPO_WORSENING_STEM,A cold crew member is slurring words and fumbling with lines. What does this suggest?
+QZ_EMERGENCIES_HYPO_WORSENING_EXPLAIN,"Confusion, slurred speech and clumsiness show the core is cooling. Get them warm and sheltered now."
+QZ_OPT_HYPOTHERMIA_IS_GETTING_WORSE,Hypothermia is getting worse
+QZ_OPT_MILD_SEASICKNESS,Mild seasickness
+QZ_OPT_SLIGHT_DEHYDRATION,Slight dehydration
+QZ_OPT_NORMAL_TIREDNESS,Normal tiredness
+QZ_EMERGENCIES_RULE_1_MINUTE_STEM,"In the 1-10-1 principle for cold water, what is the first minute about?"
+QZ_EMERGENCIES_RULE_1_MINUTE_EXPLAIN,"Cold shock causes gasping for about a minute. Stay calm, keep your face clear and get your breathing back."
+QZ_OPT_GETTING_YOUR_BREATHING_UNDER_CONTROL,Getting your breathing under control
+QZ_OPT_SWIMMING_HARD_BACK_TO_THE_BOAT,Swimming hard back to the boat
+QZ_OPT_TAKING_OFF_HEAVY_CLOTHES,Taking off heavy clothes
+QZ_OPT_CALLING_FOR_HELP_ON_THE_VHF,Calling for help on the VHF
+QZ_EMERGENCIES_RULE_10_MINUTES_STEM,"In the 1-10-1 principle, what are the 10 minutes?"
+QZ_EMERGENCIES_RULE_10_MINUTES_EXPLAIN,You have roughly 10 minutes of useful movement before cold hands and arms stop working. Use it well.
+QZ_OPT_USEFUL_MOVEMENT_BEFORE_MUSCLES_FAIL,Useful movement before muscles fail
+QZ_OPT_TIME_UNTIL_HYPOTHERMIA_SETS_IN,Time until hypothermia sets in
+QZ_OPT_TIME_A_PFD_STAYS_INFLATED,Time a PFD stays inflated
+QZ_OPT_TIME_BEFORE_HELP_USUALLY_ARRIVES,Time before help usually arrives
+QZ_EMERGENCIES_RULE_1_HOUR_STEM,"In the 1-10-1 principle, what is the final hour?"
+QZ_EMERGENCIES_RULE_1_HOUR_EXPLAIN,"It takes roughly an hour for hypothermia to cause unconsciousness, which is why a PFD that keeps your head up matters."
+QZ_OPT_ROUGH_TIME_BEFORE_PASSING_OUT,Rough time before passing out
+QZ_OPT_TIME_TO_SWIM_A_MILE_TO_SHORE,Time to swim a mile to shore
+QZ_OPT_TIME_COLD_SHOCK_LASTS,Time cold shock lasts
+QZ_OPT_TIME_TO_REWARM_AFTERWARDS,Time to rewarm afterwards
+QZ_EMERGENCIES_HYPO_REWARM_STEM,How should you rewarm a person with hypothermia?
+QZ_EMERGENCIES_HYPO_REWARM_EXPLAIN,"Remove wet clothes, wrap them in dry insulation and warm the body core gently. Never rub limbs."
+QZ_OPT_SLOWLY_DRY_INSULATE_AND_SHELTER,"Slowly: dry, insulate and shelter"
+QZ_OPT_FAST_IN_A_VERY_HOT_SHOWER,"Fast, in a very hot shower"
+QZ_OPT_BY_RUBBING_THEIR_ARMS_AND_LEGS,By rubbing their arms and legs
+QZ_OPT_WITH_A_TOT_OF_RUM,With a tot of rum
+QZ_EMERGENCIES_HYPO_DRINK_STEM,"When may a hypothermic person have a warm, sweet drink?"
+QZ_EMERGENCIES_HYPO_DRINK_EXPLAIN,Warm sweet drinks help only if the person is alert and can swallow safely. No alcohol.
+QZ_OPT_ONLY_IF_FULLY_ALERT,Only if fully alert
+QZ_OPT_EVEN_IF_DROWSY_AND_CONFUSED,Even if drowsy and confused
+QZ_OPT_ONLY_IF_MIXED_WITH_ALCOHOL,Only if mixed with alcohol
+QZ_OPT_ONLY_ONCE_SHIVERING_STOPS,Only once shivering stops
+QZ_EMERGENCIES_HYPO_GENTLE_STEM,Why handle a badly hypothermic person gently?
+QZ_EMERGENCIES_HYPO_GENTLE_EXPLAIN,A very cold heart is fragile; rough handling can trigger a dangerous heart rhythm.
+QZ_OPT_ROUGH_HANDLING_CAN_UPSET_THE_HEART,Rough handling can upset the heart
+QZ_OPT_THEIR_SKIN_BRUISES_EASILY,Their skin bruises easily
+QZ_OPT_THEY_MAY_BE_SEASICK,They may be seasick
+QZ_OPT_IT_KEEPS_THEM_AWAKE,It keeps them awake
+QZ_EMERGENCIES_COLD_SHOCK_STEM,What is the first danger when you fall into very cold water?
+QZ_EMERGENCIES_COLD_SHOCK_EXPLAIN,The sudden cold makes you gasp and breathe fast. If your face is under water you can inhale it.
+QZ_OPT_COLD_SHOCK_GASPING,Cold shock gasping
+QZ_OPT_INSTANT_HYPOTHERMIA,Instant hypothermia
+QZ_OPT_FROSTBITE,Frostbite
+QZ_OPT_CRAMP_IN_THE_FEET,Cramp in the feet
+QZ_EMERGENCIES_HELP_POSITION_STEM,"Alone in cold water wearing a PFD, what position saves body heat?"
+QZ_EMERGENCIES_HELP_POSITION_EXPLAIN,"The HELP position protects the chest, armpits and groin, where you lose the most heat."
+QZ_OPT_KNEES_TO_CHEST_ARMS_HUGGED_IN,"Knees to chest, arms hugged in"
+QZ_OPT_FLOATING_FLAT_ARMS_SPREAD,"Floating flat, arms spread"
+QZ_OPT_TREADING_WATER_HARD,Treading water hard
+QZ_OPT_SWIMMING_TOWARD_THE_SHORE,Swimming toward the shore
+QZ_EMERGENCIES_HUDDLE_STEM,Several people in cold water with PFDs. How can they best save heat?
+QZ_EMERGENCIES_HUDDLE_EXPLAIN,"Huddling chest to chest cuts heat loss and keeps the group together, which also makes them easier to spot."
+QZ_OPT_HUDDLE_CLOSE_TOGETHER,Huddle close together
+QZ_OPT_SPREAD_OUT_TO_BE_SEEN,Spread out to be seen
+QZ_OPT_SWIM_AROUND_TO_KEEP_WARM,Swim around to keep warm
+QZ_OPT_TAKE_TURNS_TREADING_WATER,Take turns treading water
+QZ_EMERGENCIES_FIRE_CLASS_B_STEM,"Which US fire class covers burning gasoline, diesel or oil?"
+QZ_EMERGENCIES_FIRE_CLASS_B_EXPLAIN,"Class B fires involve flammable liquids such as fuel, oil and grease."
+QZ_OPT_CLASS_B,Class B
+QZ_OPT_CLASS_A,Class A
+QZ_OPT_CLASS_C,Class C
+QZ_OPT_CLASS_D,Class D
+QZ_EMERGENCIES_FIRE_CLASS_A_STEM,"Which US fire class covers burning wood, paper or cloth?"
+QZ_EMERGENCIES_FIRE_CLASS_A_EXPLAIN,"Class A fires involve ordinary combustibles that leave ash, like wood, paper and fabric."
+QZ_EMERGENCIES_FIRE_CLASS_C_STEM,What does a Class C fire involve?
+QZ_EMERGENCIES_FIRE_CLASS_C_EXPLAIN,"Class C fires involve energised electrical equipment, so never use water on them."
+QZ_OPT_LIVE_ELECTRICAL_EQUIPMENT,Live electrical equipment
+QZ_OPT_FLAMMABLE_LIQUIDS,Flammable liquids
+QZ_OPT_WOOD_AND_PAPER,Wood and paper
+QZ_OPT_BURNING_METALS,Burning metals
+QZ_EMERGENCIES_BOAT_EXTINGUISHER_STEM,What kind of portable extinguisher do US recreational boats carry?
+QZ_EMERGENCIES_BOAT_EXTINGUISHER_EXPLAIN,"Boats carry USCG-approved marine extinguishers rated for Class B fires, the fuel fires most likely aboard."
+QZ_OPT_A_USCG_APPROVED_MARINE_B_TYPE,A USCG-approved marine B-type
+QZ_OPT_A_PLAIN_WATER_EXTINGUISHER,A plain water extinguisher
+QZ_OPT_A_CLASS_D_METAL_FIRE_UNIT,A Class D metal-fire unit
+QZ_OPT_A_GARDEN_HOSE_ON_A_REEL,A garden hose on a reel
+QZ_EMERGENCIES_PASS_STEM,What does PASS stand for when using a fire extinguisher?
+QZ_EMERGENCIES_PASS_EXPLAIN,"Pull the pin, aim at the base of the fire, squeeze the handle and sweep from side to side."
+QZ_OPT_PULL_AIM_SQUEEZE_SWEEP,"Pull, Aim, Squeeze, Sweep"
+QZ_OPT_POINT_AIM_SPRAY_STOP,"Point, Aim, Spray, Stop"
+QZ_OPT_PULL_ACTIVATE_SPRAY_SHUT,"Pull, Activate, Spray, Shut"
+QZ_OPT_PUSH_AIM_SHAKE_SPRAY,"Push, Aim, Shake, Spray"
+QZ_EMERGENCIES_AIM_BASE_STEM,Where should you aim a fire extinguisher?
+QZ_EMERGENCIES_AIM_BASE_EXPLAIN,"The fire is fed at its base, so that is where the extinguishing agent does its work."
+QZ_OPT_AT_THE_BASE_OF_THE_FLAMES,At the base of the flames
+QZ_OPT_AT_THE_TOP_OF_THE_FLAMES,At the top of the flames
+QZ_OPT_INTO_THE_SMOKE,Into the smoke
+QZ_OPT_JUST_ABOVE_THE_FIRE,Just above the fire
+QZ_EMERGENCIES_ENGINE_FIRE_STEM,Fire breaks out in the engine compartment. What do you do first?
+QZ_EMERGENCIES_ENGINE_FIRE_EXPLAIN,Cut the fuel supply and stop the engine so the fire is not fed and the engine stops drawing in air.
+QZ_OPT_SHUT_OFF_THE_FUEL_AND_STOP_THE_ENGINE,Shut off the fuel and stop the engine
+QZ_OPT_OPEN_THE_HATCH_TO_SEE_IT,Open the hatch to see it
+QZ_OPT_POUR_SEAWATER_ON_IT,Pour seawater on it
+QZ_OPT_SPEED_UP_TO_BLOW_IT_OUT,Speed up to blow it out
+QZ_EMERGENCIES_ENGINE_HATCH_CLOSED_STEM,Why keep the engine hatch closed during an engine-room fire?
+QZ_EMERGENCIES_ENGINE_HATCH_CLOSED_EXPLAIN,"Opening it feeds the fire fresh air. Use the fixed system, or discharge an extinguisher through a fire port if fitted."
+QZ_OPT_TO_STARVE_THE_FIRE_OF_AIR,To starve the fire of air
+QZ_OPT_TO_KEEP_THE_SMOKE_OUT_OF_SIGHT,To keep the smoke out of sight
+QZ_OPT_TO_PROTECT_THE_ENGINE_PAINT,To protect the engine paint
+QZ_OPT_TO_KEEP_THE_BILGE_PUMP_DRY,To keep the bilge pump dry
+QZ_EMERGENCIES_ELECTRICAL_FIRE_STEM,Smoke and flames come from wiring in the cabin. What do you do first?
+QZ_EMERGENCIES_ELECTRICAL_FIRE_EXPLAIN,"Cut the power so the fire stops being fed, then use a suitable extinguisher. Never use water on live wiring."
+QZ_OPT_TURN_OFF_POWER_AT_THE_BATTERY_SWITCH,Turn off power at the battery switch
+QZ_OPT_THROW_A_BUCKET_OF_WATER_ON_IT,Throw a bucket of water on it
+QZ_OPT_OPEN_ALL_THE_HATCHES,Open all the hatches
+QZ_OPT_RESTART_THE_ENGINE,Restart the engine
+QZ_EMERGENCIES_FLOODING_FIRST_STEM,Water is rising over the cabin sole. What should you do first?
+QZ_EMERGENCIES_FLOODING_FIRST_EXPLAIN,Get every pump working and search for where the water is coming in so you can stop it.
+QZ_OPT_START_THE_PUMPS_AND_FIND_THE_SOURCE,Start the pumps and find the source
+QZ_OPT_GET_INTO_THE_LIFE_RAFT,Get into the life raft
+QZ_OPT_WAIT_TO_SEE_IF_IT_STOPS,Wait to see if it stops
+QZ_OPT_SPEED_UP_TO_LIFT_THE_BOW,Speed up to lift the bow
+QZ_EMERGENCIES_FLOODING_PLUG_STEM,A through-hull fitting has broken off below the waterline. What helps stop the leak?
+QZ_EMERGENCIES_FLOODING_PLUG_EXPLAIN,"Tapered softwood plugs, tied near each through-hull, can be hammered into the hole to stem the flow."
+QZ_OPT_DRIVE_A_SOFT_WOODEN_PLUG_INTO_IT,Drive a soft wooden plug into it
+QZ_OPT_OPEN_THE_SEACOCK_WIDER,Open the seacock wider
+QZ_OPT_RUN_THE_ENGINE_FASTER,Run the engine faster
+QZ_OPT_PUMP_AIR_INTO_THE_BILGE,Pump air into the bilge
+QZ_EMERGENCIES_FLOODING_LOSING_STEM,The pumps can't keep up with a leak. What should you do next?
+QZ_EMERGENCIES_FLOODING_LOSING_EXPLAIN,"Raise the alarm early while you still have power and time, and get toward shallow water or help."
+QZ_OPT_CALL_FOR_HELP_AND_HEAD_FOR_SHALLOWS,Call for help and head for shallows
+QZ_OPT_CARRY_ON_TO_YOUR_DESTINATION,Carry on to your destination
+QZ_OPT_TURN_OFF_THE_PUMPS_TO_SAVE_POWER,Turn off the pumps to save power
+QZ_OPT_GO_BELOW_AND_WAIT_IT_OUT,Go below and wait it out
+QZ_EMERGENCIES_MAYDAY_WHEN_STEM,When should you make a Mayday call?
+QZ_EMERGENCIES_MAYDAY_WHEN_EXPLAIN,"Mayday is the distress call, only for grave and imminent danger to a vessel or a person."
+QZ_OPT_GRAVE_IMMINENT_DANGER_TO_LIFE_OR_BOAT,"Grave, imminent danger to life or boat"
+QZ_OPT_ENGINE_FAILURE_IN_CALM_WEATHER,Engine failure in calm weather
+QZ_OPT_YOU_ARE_UNSURE_OF_YOUR_POSITION,You are unsure of your position
+QZ_OPT_YOU_ARE_RUNNING_LOW_ON_FUEL,You are running low on fuel
+QZ_EMERGENCIES_PAN_PAN_STEM,Which call is for an urgent problem when there is no immediate danger to life?
+QZ_EMERGENCIES_PAN_PAN_EXPLAIN,"Pan-pan is the urgency call, for example a disabled boat drifting or a crew member needing medical advice."
+QZ_OPT_PAN_PAN,Pan-pan
+QZ_OPT_MAYDAY,Mayday
+QZ_OPT_SECURITE,Securite
+QZ_OPT_RADIO_CHECK,Radio check
+QZ_EMERGENCIES_MAYDAY_CHANNEL_STEM,Which VHF channel do you use for a Mayday voice call?
+QZ_EMERGENCIES_MAYDAY_CHANNEL_EXPLAIN,"Channel 16 is the international distress, safety and calling channel, watched by the Coast Guard."
+QZ_OPT_CHANNEL_16,Channel 16
+QZ_OPT_CHANNEL_9,Channel 9
+QZ_OPT_CHANNEL_13,Channel 13
+QZ_OPT_CHANNEL_22A,Channel 22A
+QZ_EMERGENCIES_MAYDAY_CONTENT_STEM,"After Mayday three times and your boat's name, what must the message give?"
+QZ_EMERGENCIES_MAYDAY_CONTENT_EXPLAIN,"Rescuers need where you are, what is wrong, how many aboard and what help you want."
+QZ_OPT_POSITION_PROBLEM_PEOPLE_ABOARD,"Position, problem, people aboard"
+QZ_OPT_HOME_ADDRESS_AND_PHONE_NUMBER,Home address and phone number
+QZ_OPT_INSURANCE_DETAILS,Insurance details
+QZ_OPT_THE_MARINA_YOU_LEFT_FROM,The marina you left from
+QZ_EMERGENCIES_DSC_BUTTON_STEM,What does the red DSC distress button on a VHF radio do?
+QZ_EMERGENCIES_DSC_BUTTON_EXPLAIN,"It sends an automatic alert on channel 70 with your MMSI and, if GPS is connected, your position."
+QZ_OPT_SENDS_A_DIGITAL_DISTRESS_ALERT,Sends a digital distress alert
+QZ_OPT_CALLS_THE_NEAREST_MARINA,Calls the nearest marina
+QZ_OPT_SWITCHES_TO_LOW_POWER,Switches to low power
+QZ_OPT_SCANS_ALL_CHANNELS,Scans all channels
+QZ_EMERGENCIES_ABANDON_WHEN_STEM,When should you leave the boat for a life raft?
+QZ_EMERGENCIES_ABANDON_WHEN_EXPLAIN,The boat is your best life raft. Leave only when it is sinking or burning and cannot be saved.
+QZ_OPT_ONLY_IF_IT_IS_SINKING_OR_ON_FIRE,Only if it is sinking or on fire
+QZ_OPT_AS_SOON_AS_WATER_COMES_IN,As soon as water comes in
+QZ_OPT_WHEN_THE_ENGINE_FAILS,When the engine fails
+QZ_OPT_WHEN_THE_MAST_BREAKS,When the mast breaks
+QZ_EMERGENCIES_STEP_UP_STEM,What does the saying step up into the life raft mean?
+QZ_EMERGENCIES_STEP_UP_EXPLAIN,"You should be stepping up from a boat that is going under, not leaving one that might still float."
+QZ_OPT_LEAVE_ONLY_AS_THE_BOAT_GOES_DOWN,Leave only as the boat goes down
+QZ_OPT_CLIMB_IN_FROM_A_HIGH_POINT,Climb in from a high point
+QZ_OPT_BOARD_THE_RAFT_BEFORE_IT_INFLATES,Board the raft before it inflates
+QZ_OPT_USE_THE_STEPS_ON_THE_TRANSOM,Use the steps on the transom
+QZ_EMERGENCIES_GRAB_BAG_STEM,What should you take with you when abandoning ship?
+QZ_EMERGENCIES_GRAB_BAG_EXPLAIN,"The grab bag holds water, signals, a handheld VHF and first aid; the EPIRB tells rescuers where you are."
+QZ_OPT_THE_GRAB_BAG_AND_THE_EPIRB,The grab bag and the EPIRB
+QZ_OPT_THE_ANCHOR_AND_CHAIN,The anchor and chain
+QZ_OPT_THE_BOAT_S_PAPERWORK_ONLY,The boat's paperwork only
+QZ_OPT_THE_SPARE_SAILS,The spare sails
+QZ_EMERGENCIES_EPIRB_STEM,What does an EPIRB do when it is activated?
+QZ_EMERGENCIES_EPIRB_EXPLAIN,An EPIRB sends a 406 MHz distress signal through satellites so rescuers can locate you.
+QZ_OPT_SENDS_A_DISTRESS_ALERT_VIA_SATELLITE,Sends a distress alert via satellite
+QZ_OPT_INFLATES_THE_LIFE_RAFT,Inflates the life raft
+QZ_OPT_CALLS_THE_MARINA_OFFICE,Calls the marina office
+QZ_OPT_SOUNDS_A_LOUD_HORN,Sounds a loud horn
+QZ_KNOTS_GEAR_TITLE,Knots and gear
+QZ_KNOTS_GEAR_NAME_BOWLINE_STEM,What knot is this?
+QZ_KNOTS_GEAR_NAME_BOWLINE_EXPLAIN,A bowline: a fixed loop at the end of a line that will not slip or jam.
+QZ_OPT_BOWLINE,Bowline
+QZ_OPT_SHEET_BEND,Sheet bend
+QZ_OPT_FIGURE_EIGHT,Figure-eight
+QZ_OPT_CLOVE_HITCH,Clove hitch
+QZ_KNOTS_GEAR_NAME_CLEAT_HITCH_STEM,What knot is this?
+QZ_KNOTS_GEAR_NAME_CLEAT_HITCH_EXPLAIN,"A cleat hitch: a turn round the base, figure-eights over the horns and a locking hitch."
+QZ_OPT_CLEAT_HITCH,Cleat hitch
+QZ_OPT_ROLLING_HITCH,Rolling hitch
+QZ_OPT_ROUND_TURN_AND_TWO_HALF_HITCHES,Round turn and two half hitches
+QZ_KNOTS_GEAR_NAME_CLOVE_HITCH_STEM,What knot is this?
+QZ_KNOTS_GEAR_NAME_CLOVE_HITCH_EXPLAIN,"A clove hitch: two turns crossing over each other, quick to tie round a post or rail."
+QZ_OPT_REEF_KNOT,Reef knot
+QZ_KNOTS_GEAR_NAME_FIGURE_EIGHT_STEM,What knot is this?
+QZ_KNOTS_GEAR_NAME_FIGURE_EIGHT_EXPLAIN,A figure-eight: a stopper knot shaped like an 8 that stops a line running out through a block.
+QZ_KNOTS_GEAR_NAME_REEF_KNOT_STEM,What knot is this?
+QZ_KNOTS_GEAR_NAME_REEF_KNOT_EXPLAIN,"A reef knot: two ends tied right over left, then left over right, lying flat and square."
+QZ_KNOTS_GEAR_NAME_ROUND_TURN_STEM,What knot is this?
+QZ_KNOTS_GEAR_NAME_ROUND_TURN_EXPLAIN,A round turn and two half hitches: a full turn takes the load and two half hitches lock it.
+QZ_KNOTS_GEAR_NAME_SHEET_BEND_STEM,What knot is this?
+QZ_KNOTS_GEAR_NAME_SHEET_BEND_EXPLAIN,"A sheet bend: joins two lines, the thinner one wrapped round a bight in the thicker one."
+QZ_KNOTS_GEAR_NAME_ROLLING_HITCH_STEM,What knot is this?
+QZ_KNOTS_GEAR_NAME_ROLLING_HITCH_EXPLAIN,"A rolling hitch: like a clove hitch with an extra turn, so it grips when pulled along the spar or line."
+QZ_KNOTS_GEAR_JOB_FIXED_LOOP_STEM,Which knot makes a fixed loop that won't slip or jam?
+QZ_KNOTS_GEAR_JOB_FIXED_LOOP_EXPLAIN,A bowline holds a fixed loop under load and is easy to untie afterwards.
+QZ_KNOTS_GEAR_JOB_CLEAT_STEM,Which knot secures a dock line to a horn cleat?
+QZ_KNOTS_GEAR_JOB_CLEAT_EXPLAIN,A cleat hitch holds fast on a cleat and can be released quickly even under load.
+QZ_KNOTS_GEAR_JOB_STOPPER_STEM,Which knot do you tie in the end of a sheet so it can't run out through a block?
+QZ_KNOTS_GEAR_JOB_STOPPER_EXPLAIN,A figure-eight is a bulky stopper knot that is easy to untie later.
+QZ_KNOTS_GEAR_JOB_JOIN_LINES_STEM,Which knot joins two lines of different thickness?
+QZ_KNOTS_GEAR_JOB_JOIN_LINES_EXPLAIN,"A sheet bend holds well with lines of different sizes, where a reef knot would slip."
+QZ_KNOTS_GEAR_JOB_POST_STEM,Which knot ties a line quickly to a post for a short time?
+QZ_KNOTS_GEAR_JOB_POST_EXPLAIN,"A clove hitch is quick to tie and adjust round a post, but it can work loose, so use it only briefly."
+QZ_KNOTS_GEAR_JOB_GRIP_STEM,Which knot grips a rail or another line so it won't slide along when pulled?
+QZ_KNOTS_GEAR_JOB_GRIP_EXPLAIN,"A rolling hitch grips along its length, handy for taking the load off a jammed sheet."
+QZ_KNOTS_GEAR_JOB_REEF_POINTS_STEM,Which knot do you use to tie the reef points of a reefed sail?
+QZ_KNOTS_GEAR_JOB_REEF_POINTS_EXPLAIN,"A reef knot lies flat against the sail and unties easily, but it is not for joining lines that carry a load."
+QZ_KNOTS_GEAR_JOB_RING_STEM,Which knot ties a mooring line securely to a ring?
+QZ_KNOTS_GEAR_JOB_RING_EXPLAIN,"The round turn takes the strain off the hitches, and it can be untied even with a load on."
+QZ_KNOTS_GEAR_SCOPE_DEFINITION_STEM,What is anchor scope?
+QZ_KNOTS_GEAR_SCOPE_DEFINITION_EXPLAIN,Scope compares the rode let out with the depth plus the height of the bow roller above the water.
+QZ_OPT_RODE_LENGTH_TO_DEPTH_PLUS_BOW_HEIGHT,Rode length to depth plus bow height
+QZ_OPT_CHAIN_LENGTH_TO_ROPE_LENGTH,Chain length to rope length
+QZ_OPT_ANCHOR_WEIGHT_TO_BOAT_WEIGHT,Anchor weight to boat weight
+QZ_OPT_WATER_DEPTH_TO_TIDAL_RANGE,Water depth to tidal range
+QZ_KNOTS_GEAR_SCOPE_ROPE_STEM,"With a rope and chain rode in fair weather, what scope is typical?"
+QZ_KNOTS_GEAR_SCOPE_ROPE_EXPLAIN,A rope rode needs about 5:1 to 7:1 so the pull on the anchor stays low and flat. Use more in a blow.
+QZ_OPT_ABOUT_5_1_TO_7_1,About 5:1 to 7:1
+QZ_OPT_ABOUT_2_1,About 2:1
+QZ_OPT_ABOUT_15_1_TO_20_1,About 15:1 to 20:1
+QZ_OPT_EXACTLY_1_1,Exactly 1:1
+QZ_KNOTS_GEAR_SCOPE_CHAIN_STEM,"With an all-chain rode in fair weather, what scope is usually enough?"
+QZ_KNOTS_GEAR_SCOPE_CHAIN_EXPLAIN,"Heavy chain sags and keeps the pull low, so less scope is needed than with rope."
+QZ_OPT_ABOUT_3_1_TO_5_1,About 3:1 to 5:1
+QZ_OPT_ABOUT_1_1,About 1:1
+QZ_OPT_ABOUT_10_1_TO_12_1,About 10:1 to 12:1
+QZ_OPT_ABOUT_20_1,About 20:1
+QZ_KNOTS_GEAR_SCOPE_CALC_STEM,Depth is 6 m and the bow roller is 1 m above the water. How much rode gives 5:1 scope?
+QZ_KNOTS_GEAR_SCOPE_CALC_EXPLAIN,Add the bow height to the depth: 6 + 1 = 7 m. Then 7 x 5 = 35 m of rode.
+QZ_OPT_35_M,35 m
+QZ_OPT_30_M,30 m
+QZ_OPT_25_M,25 m
+QZ_OPT_40_M,40 m
+QZ_KNOTS_GEAR_SET_ANCHOR_STEM,The rode is let out. How do you set the anchor into the bottom?
+QZ_KNOTS_GEAR_SET_ANCHOR_EXPLAIN,Gentle reverse digs the anchor in. Watch fixed marks ashore to check you are no longer moving.
+QZ_OPT_BACK_DOWN_GENTLY_IN_REVERSE,Back down gently in reverse
+QZ_OPT_MOTOR_FORWARD_OVER_IT,Motor forward over it
+QZ_OPT_LIFT_IT_AND_DROP_IT_AGAIN,Lift it and drop it again
+QZ_OPT_TIE_OFF_AND_GO_BELOW,Tie off and go below
+QZ_KNOTS_GEAR_WHY_CHAIN_STEM,Why have a length of chain between the anchor and the rope rode?
+QZ_KNOTS_GEAR_WHY_CHAIN_EXPLAIN,"Chain's weight keeps the pull along the seabed, and it will not chafe on rocks or shells like rope."
+QZ_OPT_KEEPS_THE_PULL_LOW_AND_RESISTS_CHAFE,Keeps the pull low and resists chafe
+QZ_OPT_MAKES_THE_ANCHOR_LIGHTER,Makes the anchor lighter
+QZ_OPT_FLOATS_THE_RODE_CLEAR_OF_ROCKS,Floats the rode clear of rocks
+QZ_OPT_STOPS_THE_BOAT_FROM_SWINGING,Stops the boat from swinging
+QZ_KNOTS_GEAR_FLUKE_GOOD_STEM,Where does a fluke anchor such as a Danforth hold best?
+QZ_KNOTS_GEAR_FLUKE_GOOD_EXPLAIN,"The flat flukes bury deeply in sand and mud, giving strong holding for their weight."
+QZ_OPT_SAND_AND_MUD,Sand and mud
+QZ_OPT_ROCK_AND_WEED,Rock and weed
+QZ_OPT_CORAL_HEADS,Coral heads
+QZ_OPT_THICK_KELP,Thick kelp
+QZ_KNOTS_GEAR_FLUKE_POOR_STEM,On which bottom is a fluke anchor likely to hold poorly?
+QZ_KNOTS_GEAR_FLUKE_POOR_EXPLAIN,Flukes skate over rock and clog with weed instead of burying.
+QZ_OPT_WEED_AND_ROCK,Weed and rock
+QZ_OPT_FIRM_SAND,Firm sand
+QZ_OPT_SOFT_MUD,Soft mud
+QZ_OPT_SANDY_MUD,Sandy mud
+QZ_KNOTS_GEAR_PLOUGH_TYPE_STEM,Which of these is a plough-type anchor?
+QZ_KNOTS_GEAR_PLOUGH_TYPE_EXPLAIN,CQR and Delta anchors have a single plough-shaped blade that digs in and turns with the boat.
+QZ_OPT_CQR_OR_DELTA,CQR or Delta
+QZ_OPT_DANFORTH,Danforth
+QZ_OPT_MUSHROOM,Mushroom
+QZ_OPT_GRAPNEL,Grapnel
+QZ_KNOTS_GEAR_CLAW_TYPE_STEM,What type of anchor is a Bruce?
+QZ_KNOTS_GEAR_CLAW_TYPE_EXPLAIN,"The Bruce has a curved, three-pronged claw that sets quickly in many bottoms."
+QZ_OPT_A_CLAW_ANCHOR,A claw anchor
+QZ_OPT_A_FLUKE_ANCHOR,A fluke anchor
+QZ_OPT_A_PLOUGH_ANCHOR,A plough anchor
+QZ_OPT_A_MUSHROOM_ANCHOR,A mushroom anchor
+QZ_KNOTS_GEAR_SWINGING_ROOM_STEM,Why leave plenty of space between you and other anchored boats?
+QZ_KNOTS_GEAR_SWINGING_ROOM_EXPLAIN,"Every boat swings in a circle around its anchor as wind and current change, so allow for your own swing and theirs."
+QZ_OPT_BOATS_SWING_WITH_WIND_AND_TIDE,Boats swing with wind and tide
+QZ_OPT_ANCHORS_NEED_SUNLIGHT_TO_HOLD,Anchors need sunlight to hold
+QZ_OPT_THE_LAW_REQUIRES_100_M,The law requires 100 m
+QZ_OPT_SO_YOU_CAN_SAIL_OFF_AT_ONCE,So you can sail off at once
+QZ_KNOTS_GEAR_WINCH_DIRECTION_STEM,Which way do you wrap a line around a sheet winch?
+QZ_KNOTS_GEAR_WINCH_DIRECTION_EXPLAIN,"Sheet winches turn clockwise, so the line goes on clockwise or it will not grip."
+QZ_OPT_CLOCKWISE,Clockwise
+QZ_OPT_COUNTERCLOCKWISE,Counterclockwise
+QZ_OPT_EITHER_WAY,Either way
+QZ_OPT_ALTERNATING_EACH_TURN,Alternating each turn
+QZ_KNOTS_GEAR_WINCH_TURNS_STEM,How many wraps do you usually need on a winch for a heavily loaded sheet?
+QZ_KNOTS_GEAR_WINCH_TURNS_EXPLAIN,Three or four turns give enough friction to hold the load without too much risk of an override.
+QZ_OPT_THREE_OR_FOUR,Three or four
+QZ_OPT_JUST_ONE,Just one
+QZ_OPT_TEN_OR_MORE,Ten or more
+QZ_OPT_NONE_JUST_HOLD_IT,"None, just hold it"
+QZ_KNOTS_GEAR_WINCH_FINGERS_STEM,Where should your fingers be when putting a loaded line on a winch?
+QZ_KNOTS_GEAR_WINCH_FINGERS_EXPLAIN,A loaded line can pull fingers into the drum in an instant. Keep your hands back.
+QZ_OPT_WELL_CLEAR_OF_THE_DRUM,Well clear of the drum
+QZ_OPT_HOLDING_THE_LINE_AT_THE_DRUM,Holding the line at the drum
+QZ_OPT_INSIDE_THE_SELF_TAILER,Inside the self-tailer
+QZ_OPT_ON_THE_TURNS_TO_GUIDE_THEM,On the turns to guide them
+QZ_KNOTS_GEAR_WINCH_TAIL_STEM,What does tailing a winch mean?
+QZ_KNOTS_GEAR_WINCH_TAIL_EXPLAIN,The tailer keeps tension on the free end so the turns grip while someone grinds.
+QZ_OPT_PULLING_THE_FREE_END_AS_IT_TURNS,Pulling the free end as it turns
+QZ_OPT_EASING_THE_LINE_OUT_SLOWLY,Easing the line out slowly
+QZ_OPT_REMOVING_THE_WINCH_HANDLE,Removing the winch handle
+QZ_OPT_ADDING_MORE_TURNS_TO_THE_DRUM,Adding more turns to the drum
+QZ_KNOTS_GEAR_WINCH_SURGE_STEM,What does surging a line on a winch mean?
+QZ_KNOTS_GEAR_WINCH_SURGE_EXPLAIN,"Surging lets a loaded line slide around the drum under control, without taking the turns off."
+QZ_OPT_LETTING_IT_SLIP_ROUND_THE_DRUM,Letting it slip round the drum
+QZ_OPT_WINDING_IT_IN_QUICKLY,Winding it in quickly
+QZ_OPT_TAKING_ALL_THE_WRAPS_OFF,Taking all the wraps off
+QZ_OPT_LOCKING_IT_IN_THE_SELF_TAILER,Locking it in the self-tailer
+QZ_KNOTS_GEAR_WINCH_OVERRIDE_STEM,The line on a winch has crossed over itself and jammed. What is this called?
+QZ_KNOTS_GEAR_WINCH_OVERRIDE_EXPLAIN,"An override, or riding turn, traps the turns underneath so the line cannot be eased."
+QZ_OPT_AN_OVERRIDE,An override
+QZ_OPT_A_SURGE,A surge
+QZ_OPT_A_TAIL,A tail
+QZ_OPT_A_WHIPPING,A whipping
+QZ_KNOTS_GEAR_OVERRIDE_FIX_STEM,How do you clear an override on a loaded sheet?
+QZ_KNOTS_GEAR_OVERRIDE_FIX_EXPLAIN,"Tie a rolling hitch on the sheet, take the strain on another winch, then free the turns."
+QZ_OPT_TAKE_THE_LOAD_OFF_WITH_ANOTHER_LINE,Take the load off with another line
+QZ_OPT_PULL_HARD_ON_THE_FREE_END,Pull hard on the free end
+QZ_OPT_ADD_MORE_TURNS_ON_TOP,Add more turns on top
+QZ_OPT_HIT_IT_WITH_THE_WINCH_HANDLE,Hit it with the winch handle
+QZ_KNOTS_GEAR_SAIL_FLOG_STEM,Why not leave a sail flapping hard for a long time?
+QZ_KNOTS_GEAR_SAIL_FLOG_EXPLAIN,Flogging breaks down the fibres and stitching and shortens the life of the sail.
+QZ_OPT_IT_WEARS_AND_WEAKENS_THE_CLOTH,It wears and weakens the cloth
+QZ_OPT_IT_MAKES_THE_BOAT_HEEL_OVER,It makes the boat heel over
+QZ_OPT_IT_KEEPS_THE_SAIL_TOO_DRY,It keeps the sail too dry
+QZ_OPT_IT_TIGHTENS_THE_STITCHING,It tightens the stitching
+QZ_KNOTS_GEAR_SAIL_RINSE_STEM,A sail is crusted with salt after a rough day. What is good care?
+QZ_KNOTS_GEAR_SAIL_RINSE_EXPLAIN,"Salt crystals hold damp and chafe the cloth. Rinse with fresh water, then let it dry."
+QZ_OPT_RINSE_WITH_FRESH_WATER_AND_DRY_IT,Rinse with fresh water and dry it
+QZ_OPT_STOW_IT_WET_TO_KEEP_IT_SUPPLE,Stow it wet to keep it supple
+QZ_OPT_SCRUB_IT_WITH_BLEACH,Scrub it with bleach
+QZ_OPT_LEAVE_IT_OUT_IN_THE_RAIN,Leave it out in the rain
+QZ_KNOTS_GEAR_SAIL_DRY_STEM,Why should a sail be dry before you bag it for storage?
+QZ_KNOTS_GEAR_SAIL_DRY_EXPLAIN,"A sail stored damp grows mildew, which stains and can weaken the cloth."
+QZ_OPT_TO_PREVENT_MILDEW,To prevent mildew
+QZ_OPT_TO_MAKE_IT_LIGHTER,To make it lighter
+QZ_OPT_TO_KEEP_ITS_COLOUR_BRIGHT,To keep its colour bright
+QZ_OPT_TO_STOP_IT_SHRINKING,To stop it shrinking
+QZ_KNOTS_GEAR_SAIL_UV_STEM,Why does a roller-furled jib have a UV strip along its edge?
+QZ_KNOTS_GEAR_SAIL_UV_EXPLAIN,Ultraviolet light breaks down sailcloth. The strip shields the part left exposed when furled.
+QZ_OPT_SUNLIGHT_WEAKENS_SAILCLOTH,Sunlight weakens sailcloth
+QZ_OPT_IT_HELPS_THE_JIB_FURL_FASTER,It helps the jib furl faster
+QZ_OPT_IT_MAKES_THE_JIB_EASIER_TO_SEE,It makes the jib easier to see
+QZ_OPT_IT_REDUCES_WEATHER_HELM,It reduces weather helm
+QZ_KNOTS_GEAR_SAIL_FLAKE_STEM,What is a good way to stow a mainsail on the boom?
+QZ_KNOTS_GEAR_SAIL_FLAKE_EXPLAIN,Flaking it in even folds from side to side avoids sharp creases and makes the next hoist easy.
+QZ_OPT_FLAKED_IN_NEAT_FOLDS_AND_TIED,Flaked in neat folds and tied
+QZ_OPT_STUFFED_LOOSELY_UNDER_THE_COVER,Stuffed loosely under the cover
+QZ_OPT_ROLLED_TIGHT_AROUND_THE_MAST,Rolled tight around the mast
+QZ_OPT_LEFT_HOISTED_WITH_THE_SHEET_TIGHT,Left hoisted with the sheet tight
+QZ_KNOTS_GEAR_VHF_16_STEM,What is VHF channel 16 used for?
+QZ_KNOTS_GEAR_VHF_16_EXPLAIN,"Channel 16 is for distress, urgency, safety and making first contact. Keep it clear for those uses."
+QZ_OPT_DISTRESS_SAFETY_AND_CALLING,"Distress, safety and calling"
+QZ_OPT_WEATHER_BROADCASTS,Weather broadcasts
+QZ_OPT_BRIDGE_TO_BRIDGE_TALK,Bridge-to-bridge talk
+QZ_OPT_BOOKING_A_MARINA_BERTH,Booking a marina berth
+QZ_KNOTS_GEAR_VHF_WORKING_STEM,You have made contact with another boat on channel 16. What next?
+QZ_KNOTS_GEAR_VHF_WORKING_EXPLAIN,Agree a working channel and move there quickly so channel 16 stays free for emergencies.
+QZ_OPT_MOVE_TO_A_WORKING_CHANNEL,Move to a working channel
+QZ_OPT_CARRY_ON_CHATTING_ON_16,Carry on chatting on 16
+QZ_OPT_SWITCH_TO_CHANNEL_13,Switch to channel 13
+QZ_OPT_SWITCH_TO_CHANNEL_70,Switch to channel 70
+QZ_KNOTS_GEAR_VHF_9_STEM,"In the US, which channel is the secondary calling channel for recreational boats?"
+QZ_KNOTS_GEAR_VHF_9_EXPLAIN,"US boaters may use channel 9 for calling, which helps keep channel 16 clear."
+QZ_OPT_CHANNEL_70,Channel 70
+QZ_KNOTS_GEAR_VHF_13_STEM,Which channel do ships use for bridge-to-bridge navigation talk?
+QZ_KNOTS_GEAR_VHF_13_EXPLAIN,"Channel 13 is the bridge-to-bridge channel, used to agree passing arrangements with ships."
+QZ_KNOTS_GEAR_VHF_22A_STEM,The Coast Guard asks you to switch to channel 22A. What is that channel for?
+QZ_KNOTS_GEAR_VHF_22A_EXPLAIN,"Channel 22A is the US Coast Guard's liaison channel, also used for safety broadcasts."
+QZ_OPT_COAST_GUARD_LIAISON,Coast Guard liaison
+QZ_OPT_SHIP_BRIDGE_TO_BRIDGE_TALK,Ship bridge-to-bridge talk
+QZ_OPT_DIGITAL_DISTRESS_ALERTS,Digital distress alerts
+QZ_OPT_PORT_OPERATIONS,Port operations
+QZ_KNOTS_GEAR_VHF_LOW_POWER_STEM,Why switch your VHF to 1 W low power to talk to a nearby boat?
+QZ_KNOTS_GEAR_VHF_LOW_POWER_EXPLAIN,Low power is enough for short range and keeps the channel free for others farther away.
+QZ_OPT_IT_AVOIDS_BLOCKING_DISTANT_USERS,It avoids blocking distant users
+QZ_OPT_IT_MAKES_YOUR_VOICE_CLEARER,It makes your voice clearer
+QZ_OPT_IT_SAVES_THE_ANTENNA,It saves the antenna
+QZ_OPT_IT_IS_NEEDED_ON_CHANNEL_16,It is needed on channel 16
+QZ_KNOTS_GEAR_VHF_RADIO_CHECK_STEM,Which channel should never be used for a radio check?
+QZ_KNOTS_GEAR_VHF_RADIO_CHECK_EXPLAIN,"Radio checks clutter channel 16, which must stay clear for distress and calling. Use a working channel."
+QZ_OPT_CHANNEL_68,Channel 68
+QZ_OPT_CHANNEL_69,Channel 69
+QZ_OPT_CHANNEL_72,Channel 72
+QZ_KNOTS_GEAR_VHF_OVER_STEM,What does over mean at the end of a VHF transmission?
+QZ_KNOTS_GEAR_VHF_OVER_EXPLAIN,"Over hands the conversation to the other station. Out ends it, so never say over and out together."
+QZ_OPT_I_HAVE_FINISHED_PLEASE_REPLY,"I have finished, please reply"
+QZ_OPT_THE_CONVERSATION_IS_ENDED,The conversation is ended
+QZ_OPT_PLEASE_REPEAT_YOUR_MESSAGE,Please repeat your message
+QZ_OPT_CHANGE_TO_ANOTHER_CHANNEL,Change to another channel
+QZ_KNOTS_GEAR_VHF_OUT_STEM,When do you say out on the VHF?
+QZ_KNOTS_GEAR_VHF_OUT_EXPLAIN,Out means the exchange is finished and no reply is expected.
+QZ_OPT_WHEN_THE_CONVERSATION_IS_OVER,When the conversation is over
+QZ_OPT_WHEN_YOU_EXPECT_A_REPLY,When you expect a reply
+QZ_OPT_AT_THE_START_OF_A_CALL,At the start of a call
+QZ_OPT_WHEN_ASKING_FOR_A_RADIO_CHECK,When asking for a radio check
+QZ_POINTS_OF_SAIL_TITLE,Points of sail
+QZ_FORECAST_TITLE,The forecast
+QZ_GEN_POS_STEM,Which point of sail is this?
+QZ_GEN_POS_CLOSE_HAULED_EXPLAIN,"Close-hauled: as close to the wind as the sails will draw, about 45 degrees off it, sails pulled in tight."
+QZ_GEN_POS_CLOSE_REACH_EXPLAIN,"Close reach: between close-hauled and a beam reach, the wind forward of the beam, sails eased a little."
+QZ_GEN_POS_BEAM_REACH_EXPLAIN,"Beam reach: the wind comes across the boat at right angles, sails eased about halfway."
+QZ_GEN_POS_BROAD_REACH_EXPLAIN,"Broad reach: the wind comes from behind the beam over a quarter, sails eased well out."
+QZ_GEN_POS_RUN_EXPLAIN,Running: the wind comes from nearly dead astern and the sails are let all the way out.
+QZ_GEN_WIND,%s %s
+QZ_GEN_FORECAST_WIND,What wind does the forecast give for %s?
+QZ_GEN_FORECAST_WIND_EXPLAIN,The board's block for %s reads %s: the direction is where the wind blows from.
+QZ_GEN_FORECAST_WORST,What is the worst weather forecast for the next 12 hours?
+QZ_GEN_FORECAST_WORST_EXPLAIN,"Read every block of the next 12 hours: the worst of them is %s. Plan for the worst block, not the first."
+QZ_GEN_CHART_BEARING,"From the red dot, what is the magnetic bearing of the ringed mark?"
+QZ_GEN_CHART_BEARING_EXPLAIN,Lay the plotter from the dot to the mark and read the compass rose: %s. Magnetic = true minus east variation.
+QZ_GEN_CHART_DISTANCE,How far is the ringed mark from the red dot?
+QZ_GEN_CHART_DISTANCE_EXPLAIN,Set the dividers on the two and read them on the latitude scale: %s (1 minute of latitude = 1 nm).

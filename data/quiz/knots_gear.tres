@@ -1,0 +1,538 @@
+[gd_resource type="Resource" script_class="QuizBank" load_steps=51 format=3]
+
+[ext_resource type="Script" path="res://learn/quiz/quiz_bank.gd" id="1_bank"]
+[ext_resource type="Script" path="res://learn/quiz/quiz_question.gd" id="2_q"]
+
+[sub_resource type="Resource" id="Q_1"]
+script = ExtResource("2_q")
+id = &"name_bowline"
+tags = Array[StringName]([&"knot", &"knot_name"])
+stem_key = "QZ_KNOTS_GEAR_NAME_BOWLINE_STEM"
+option_keys = Array[String](["QZ_OPT_BOWLINE", "QZ_OPT_SHEET_BEND", "QZ_OPT_FIGURE_EIGHT", "QZ_OPT_CLOVE_HITCH"])
+explain_key = "QZ_KNOTS_GEAR_NAME_BOWLINE_EXPLAIN"
+image_kind = &"knot"
+image_arg = &"bowline"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_2"]
+script = ExtResource("2_q")
+id = &"name_cleat_hitch"
+tags = Array[StringName]([&"knot", &"knot_name"])
+stem_key = "QZ_KNOTS_GEAR_NAME_CLEAT_HITCH_STEM"
+option_keys = Array[String](["QZ_OPT_CLEAT_HITCH", "QZ_OPT_CLOVE_HITCH", "QZ_OPT_ROLLING_HITCH", "QZ_OPT_ROUND_TURN_AND_TWO_HALF_HITCHES"])
+explain_key = "QZ_KNOTS_GEAR_NAME_CLEAT_HITCH_EXPLAIN"
+image_kind = &"knot"
+image_arg = &"cleat_hitch"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_3"]
+script = ExtResource("2_q")
+id = &"name_clove_hitch"
+tags = Array[StringName]([&"knot", &"knot_name"])
+stem_key = "QZ_KNOTS_GEAR_NAME_CLOVE_HITCH_STEM"
+option_keys = Array[String](["QZ_OPT_CLOVE_HITCH", "QZ_OPT_ROLLING_HITCH", "QZ_OPT_CLEAT_HITCH", "QZ_OPT_REEF_KNOT"])
+explain_key = "QZ_KNOTS_GEAR_NAME_CLOVE_HITCH_EXPLAIN"
+image_kind = &"knot"
+image_arg = &"clove_hitch"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_4"]
+script = ExtResource("2_q")
+id = &"name_figure_eight"
+tags = Array[StringName]([&"knot", &"knot_name"])
+stem_key = "QZ_KNOTS_GEAR_NAME_FIGURE_EIGHT_STEM"
+option_keys = Array[String](["QZ_OPT_FIGURE_EIGHT", "QZ_OPT_REEF_KNOT", "QZ_OPT_BOWLINE", "QZ_OPT_SHEET_BEND"])
+explain_key = "QZ_KNOTS_GEAR_NAME_FIGURE_EIGHT_EXPLAIN"
+image_kind = &"knot"
+image_arg = &"figure_eight"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_5"]
+script = ExtResource("2_q")
+id = &"name_reef_knot"
+tags = Array[StringName]([&"knot", &"knot_name"])
+stem_key = "QZ_KNOTS_GEAR_NAME_REEF_KNOT_STEM"
+option_keys = Array[String](["QZ_OPT_REEF_KNOT", "QZ_OPT_SHEET_BEND", "QZ_OPT_FIGURE_EIGHT", "QZ_OPT_CLOVE_HITCH"])
+explain_key = "QZ_KNOTS_GEAR_NAME_REEF_KNOT_EXPLAIN"
+image_kind = &"knot"
+image_arg = &"reef_knot"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_6"]
+script = ExtResource("2_q")
+id = &"name_round_turn"
+tags = Array[StringName]([&"knot", &"knot_name"])
+stem_key = "QZ_KNOTS_GEAR_NAME_ROUND_TURN_STEM"
+option_keys = Array[String](["QZ_OPT_ROUND_TURN_AND_TWO_HALF_HITCHES", "QZ_OPT_CLOVE_HITCH", "QZ_OPT_ROLLING_HITCH", "QZ_OPT_CLEAT_HITCH"])
+explain_key = "QZ_KNOTS_GEAR_NAME_ROUND_TURN_EXPLAIN"
+image_kind = &"knot"
+image_arg = &"round_turn"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_7"]
+script = ExtResource("2_q")
+id = &"name_sheet_bend"
+tags = Array[StringName]([&"knot", &"knot_name"])
+stem_key = "QZ_KNOTS_GEAR_NAME_SHEET_BEND_STEM"
+option_keys = Array[String](["QZ_OPT_SHEET_BEND", "QZ_OPT_REEF_KNOT", "QZ_OPT_BOWLINE", "QZ_OPT_ROLLING_HITCH"])
+explain_key = "QZ_KNOTS_GEAR_NAME_SHEET_BEND_EXPLAIN"
+image_kind = &"knot"
+image_arg = &"sheet_bend"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_8"]
+script = ExtResource("2_q")
+id = &"name_rolling_hitch"
+tags = Array[StringName]([&"knot", &"knot_name"])
+stem_key = "QZ_KNOTS_GEAR_NAME_ROLLING_HITCH_STEM"
+option_keys = Array[String](["QZ_OPT_ROLLING_HITCH", "QZ_OPT_CLOVE_HITCH", "QZ_OPT_ROUND_TURN_AND_TWO_HALF_HITCHES", "QZ_OPT_CLEAT_HITCH"])
+explain_key = "QZ_KNOTS_GEAR_NAME_ROLLING_HITCH_EXPLAIN"
+image_kind = &"knot"
+image_arg = &"rolling_hitch"
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_9"]
+script = ExtResource("2_q")
+id = &"job_fixed_loop"
+tags = Array[StringName]([&"knot", &"knot_job"])
+stem_key = "QZ_KNOTS_GEAR_JOB_FIXED_LOOP_STEM"
+option_keys = Array[String](["QZ_OPT_BOWLINE", "QZ_OPT_CLOVE_HITCH", "QZ_OPT_ROLLING_HITCH", "QZ_OPT_SHEET_BEND"])
+explain_key = "QZ_KNOTS_GEAR_JOB_FIXED_LOOP_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_10"]
+script = ExtResource("2_q")
+id = &"job_cleat"
+tags = Array[StringName]([&"knot", &"knot_job"])
+stem_key = "QZ_KNOTS_GEAR_JOB_CLEAT_STEM"
+option_keys = Array[String](["QZ_OPT_CLEAT_HITCH", "QZ_OPT_SHEET_BEND", "QZ_OPT_REEF_KNOT", "QZ_OPT_FIGURE_EIGHT"])
+explain_key = "QZ_KNOTS_GEAR_JOB_CLEAT_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_11"]
+script = ExtResource("2_q")
+id = &"job_stopper"
+tags = Array[StringName]([&"knot", &"knot_job"])
+stem_key = "QZ_KNOTS_GEAR_JOB_STOPPER_STEM"
+option_keys = Array[String](["QZ_OPT_FIGURE_EIGHT", "QZ_OPT_CLOVE_HITCH", "QZ_OPT_BOWLINE", "QZ_OPT_REEF_KNOT"])
+explain_key = "QZ_KNOTS_GEAR_JOB_STOPPER_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_12"]
+script = ExtResource("2_q")
+id = &"job_join_lines"
+tags = Array[StringName]([&"knot", &"knot_job"])
+stem_key = "QZ_KNOTS_GEAR_JOB_JOIN_LINES_STEM"
+option_keys = Array[String](["QZ_OPT_SHEET_BEND", "QZ_OPT_REEF_KNOT", "QZ_OPT_CLOVE_HITCH", "QZ_OPT_CLEAT_HITCH"])
+explain_key = "QZ_KNOTS_GEAR_JOB_JOIN_LINES_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_13"]
+script = ExtResource("2_q")
+id = &"job_post"
+tags = Array[StringName]([&"knot", &"knot_job"])
+stem_key = "QZ_KNOTS_GEAR_JOB_POST_STEM"
+option_keys = Array[String](["QZ_OPT_CLOVE_HITCH", "QZ_OPT_SHEET_BEND", "QZ_OPT_FIGURE_EIGHT", "QZ_OPT_REEF_KNOT"])
+explain_key = "QZ_KNOTS_GEAR_JOB_POST_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_14"]
+script = ExtResource("2_q")
+id = &"job_grip"
+tags = Array[StringName]([&"knot", &"knot_job"])
+stem_key = "QZ_KNOTS_GEAR_JOB_GRIP_STEM"
+option_keys = Array[String](["QZ_OPT_ROLLING_HITCH", "QZ_OPT_CLOVE_HITCH", "QZ_OPT_BOWLINE", "QZ_OPT_REEF_KNOT"])
+explain_key = "QZ_KNOTS_GEAR_JOB_GRIP_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_15"]
+script = ExtResource("2_q")
+id = &"job_reef_points"
+tags = Array[StringName]([&"knot", &"knot_job"])
+stem_key = "QZ_KNOTS_GEAR_JOB_REEF_POINTS_STEM"
+option_keys = Array[String](["QZ_OPT_REEF_KNOT", "QZ_OPT_SHEET_BEND", "QZ_OPT_ROLLING_HITCH", "QZ_OPT_BOWLINE"])
+explain_key = "QZ_KNOTS_GEAR_JOB_REEF_POINTS_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_16"]
+script = ExtResource("2_q")
+id = &"job_ring"
+tags = Array[StringName]([&"knot", &"knot_job"])
+stem_key = "QZ_KNOTS_GEAR_JOB_RING_STEM"
+option_keys = Array[String](["QZ_OPT_ROUND_TURN_AND_TWO_HALF_HITCHES", "QZ_OPT_REEF_KNOT", "QZ_OPT_FIGURE_EIGHT", "QZ_OPT_SHEET_BEND"])
+explain_key = "QZ_KNOTS_GEAR_JOB_RING_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_17"]
+script = ExtResource("2_q")
+id = &"scope_definition"
+tags = Array[StringName]([&"anchor"])
+stem_key = "QZ_KNOTS_GEAR_SCOPE_DEFINITION_STEM"
+option_keys = Array[String](["QZ_OPT_RODE_LENGTH_TO_DEPTH_PLUS_BOW_HEIGHT", "QZ_OPT_CHAIN_LENGTH_TO_ROPE_LENGTH", "QZ_OPT_ANCHOR_WEIGHT_TO_BOAT_WEIGHT", "QZ_OPT_WATER_DEPTH_TO_TIDAL_RANGE"])
+explain_key = "QZ_KNOTS_GEAR_SCOPE_DEFINITION_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_18"]
+script = ExtResource("2_q")
+id = &"scope_rope"
+tags = Array[StringName]([&"anchor"])
+stem_key = "QZ_KNOTS_GEAR_SCOPE_ROPE_STEM"
+option_keys = Array[String](["QZ_OPT_ABOUT_5_1_TO_7_1", "QZ_OPT_ABOUT_2_1", "QZ_OPT_ABOUT_15_1_TO_20_1", "QZ_OPT_EXACTLY_1_1"])
+explain_key = "QZ_KNOTS_GEAR_SCOPE_ROPE_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_19"]
+script = ExtResource("2_q")
+id = &"scope_chain"
+tags = Array[StringName]([&"anchor"])
+stem_key = "QZ_KNOTS_GEAR_SCOPE_CHAIN_STEM"
+option_keys = Array[String](["QZ_OPT_ABOUT_3_1_TO_5_1", "QZ_OPT_ABOUT_1_1", "QZ_OPT_ABOUT_10_1_TO_12_1", "QZ_OPT_ABOUT_20_1"])
+explain_key = "QZ_KNOTS_GEAR_SCOPE_CHAIN_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_20"]
+script = ExtResource("2_q")
+id = &"scope_calc"
+tags = Array[StringName]([&"anchor"])
+stem_key = "QZ_KNOTS_GEAR_SCOPE_CALC_STEM"
+option_keys = Array[String](["QZ_OPT_35_M", "QZ_OPT_30_M", "QZ_OPT_25_M", "QZ_OPT_40_M"])
+explain_key = "QZ_KNOTS_GEAR_SCOPE_CALC_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_21"]
+script = ExtResource("2_q")
+id = &"set_anchor"
+tags = Array[StringName]([&"anchor"])
+stem_key = "QZ_KNOTS_GEAR_SET_ANCHOR_STEM"
+option_keys = Array[String](["QZ_OPT_BACK_DOWN_GENTLY_IN_REVERSE", "QZ_OPT_MOTOR_FORWARD_OVER_IT", "QZ_OPT_LIFT_IT_AND_DROP_IT_AGAIN", "QZ_OPT_TIE_OFF_AND_GO_BELOW"])
+explain_key = "QZ_KNOTS_GEAR_SET_ANCHOR_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_22"]
+script = ExtResource("2_q")
+id = &"why_chain"
+tags = Array[StringName]([&"anchor"])
+stem_key = "QZ_KNOTS_GEAR_WHY_CHAIN_STEM"
+option_keys = Array[String](["QZ_OPT_KEEPS_THE_PULL_LOW_AND_RESISTS_CHAFE", "QZ_OPT_MAKES_THE_ANCHOR_LIGHTER", "QZ_OPT_FLOATS_THE_RODE_CLEAR_OF_ROCKS", "QZ_OPT_STOPS_THE_BOAT_FROM_SWINGING"])
+explain_key = "QZ_KNOTS_GEAR_WHY_CHAIN_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_23"]
+script = ExtResource("2_q")
+id = &"fluke_good"
+tags = Array[StringName]([&"anchor"])
+stem_key = "QZ_KNOTS_GEAR_FLUKE_GOOD_STEM"
+option_keys = Array[String](["QZ_OPT_SAND_AND_MUD", "QZ_OPT_ROCK_AND_WEED", "QZ_OPT_CORAL_HEADS", "QZ_OPT_THICK_KELP"])
+explain_key = "QZ_KNOTS_GEAR_FLUKE_GOOD_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_24"]
+script = ExtResource("2_q")
+id = &"fluke_poor"
+tags = Array[StringName]([&"anchor"])
+stem_key = "QZ_KNOTS_GEAR_FLUKE_POOR_STEM"
+option_keys = Array[String](["QZ_OPT_WEED_AND_ROCK", "QZ_OPT_FIRM_SAND", "QZ_OPT_SOFT_MUD", "QZ_OPT_SANDY_MUD"])
+explain_key = "QZ_KNOTS_GEAR_FLUKE_POOR_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_25"]
+script = ExtResource("2_q")
+id = &"plough_type"
+tags = Array[StringName]([&"anchor"])
+stem_key = "QZ_KNOTS_GEAR_PLOUGH_TYPE_STEM"
+option_keys = Array[String](["QZ_OPT_CQR_OR_DELTA", "QZ_OPT_DANFORTH", "QZ_OPT_MUSHROOM", "QZ_OPT_GRAPNEL"])
+explain_key = "QZ_KNOTS_GEAR_PLOUGH_TYPE_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_26"]
+script = ExtResource("2_q")
+id = &"claw_type"
+tags = Array[StringName]([&"anchor"])
+stem_key = "QZ_KNOTS_GEAR_CLAW_TYPE_STEM"
+option_keys = Array[String](["QZ_OPT_A_CLAW_ANCHOR", "QZ_OPT_A_FLUKE_ANCHOR", "QZ_OPT_A_PLOUGH_ANCHOR", "QZ_OPT_A_MUSHROOM_ANCHOR"])
+explain_key = "QZ_KNOTS_GEAR_CLAW_TYPE_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_27"]
+script = ExtResource("2_q")
+id = &"swinging_room"
+tags = Array[StringName]([&"anchor"])
+stem_key = "QZ_KNOTS_GEAR_SWINGING_ROOM_STEM"
+option_keys = Array[String](["QZ_OPT_BOATS_SWING_WITH_WIND_AND_TIDE", "QZ_OPT_ANCHORS_NEED_SUNLIGHT_TO_HOLD", "QZ_OPT_THE_LAW_REQUIRES_100_M", "QZ_OPT_SO_YOU_CAN_SAIL_OFF_AT_ONCE"])
+explain_key = "QZ_KNOTS_GEAR_SWINGING_ROOM_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_28"]
+script = ExtResource("2_q")
+id = &"winch_direction"
+tags = Array[StringName]([&"winch"])
+stem_key = "QZ_KNOTS_GEAR_WINCH_DIRECTION_STEM"
+option_keys = Array[String](["QZ_OPT_CLOCKWISE", "QZ_OPT_COUNTERCLOCKWISE", "QZ_OPT_EITHER_WAY", "QZ_OPT_ALTERNATING_EACH_TURN"])
+explain_key = "QZ_KNOTS_GEAR_WINCH_DIRECTION_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_29"]
+script = ExtResource("2_q")
+id = &"winch_turns"
+tags = Array[StringName]([&"winch"])
+stem_key = "QZ_KNOTS_GEAR_WINCH_TURNS_STEM"
+option_keys = Array[String](["QZ_OPT_THREE_OR_FOUR", "QZ_OPT_JUST_ONE", "QZ_OPT_TEN_OR_MORE", "QZ_OPT_NONE_JUST_HOLD_IT"])
+explain_key = "QZ_KNOTS_GEAR_WINCH_TURNS_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_30"]
+script = ExtResource("2_q")
+id = &"winch_fingers"
+tags = Array[StringName]([&"winch"])
+stem_key = "QZ_KNOTS_GEAR_WINCH_FINGERS_STEM"
+option_keys = Array[String](["QZ_OPT_WELL_CLEAR_OF_THE_DRUM", "QZ_OPT_HOLDING_THE_LINE_AT_THE_DRUM", "QZ_OPT_INSIDE_THE_SELF_TAILER", "QZ_OPT_ON_THE_TURNS_TO_GUIDE_THEM"])
+explain_key = "QZ_KNOTS_GEAR_WINCH_FINGERS_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_31"]
+script = ExtResource("2_q")
+id = &"winch_tail"
+tags = Array[StringName]([&"winch"])
+stem_key = "QZ_KNOTS_GEAR_WINCH_TAIL_STEM"
+option_keys = Array[String](["QZ_OPT_PULLING_THE_FREE_END_AS_IT_TURNS", "QZ_OPT_EASING_THE_LINE_OUT_SLOWLY", "QZ_OPT_REMOVING_THE_WINCH_HANDLE", "QZ_OPT_ADDING_MORE_TURNS_TO_THE_DRUM"])
+explain_key = "QZ_KNOTS_GEAR_WINCH_TAIL_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_32"]
+script = ExtResource("2_q")
+id = &"winch_surge"
+tags = Array[StringName]([&"winch"])
+stem_key = "QZ_KNOTS_GEAR_WINCH_SURGE_STEM"
+option_keys = Array[String](["QZ_OPT_LETTING_IT_SLIP_ROUND_THE_DRUM", "QZ_OPT_WINDING_IT_IN_QUICKLY", "QZ_OPT_TAKING_ALL_THE_WRAPS_OFF", "QZ_OPT_LOCKING_IT_IN_THE_SELF_TAILER"])
+explain_key = "QZ_KNOTS_GEAR_WINCH_SURGE_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_33"]
+script = ExtResource("2_q")
+id = &"winch_override"
+tags = Array[StringName]([&"winch"])
+stem_key = "QZ_KNOTS_GEAR_WINCH_OVERRIDE_STEM"
+option_keys = Array[String](["QZ_OPT_AN_OVERRIDE", "QZ_OPT_A_SURGE", "QZ_OPT_A_TAIL", "QZ_OPT_A_WHIPPING"])
+explain_key = "QZ_KNOTS_GEAR_WINCH_OVERRIDE_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_34"]
+script = ExtResource("2_q")
+id = &"override_fix"
+tags = Array[StringName]([&"winch"])
+stem_key = "QZ_KNOTS_GEAR_OVERRIDE_FIX_STEM"
+option_keys = Array[String](["QZ_OPT_TAKE_THE_LOAD_OFF_WITH_ANOTHER_LINE", "QZ_OPT_PULL_HARD_ON_THE_FREE_END", "QZ_OPT_ADD_MORE_TURNS_ON_TOP", "QZ_OPT_HIT_IT_WITH_THE_WINCH_HANDLE"])
+explain_key = "QZ_KNOTS_GEAR_OVERRIDE_FIX_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_35"]
+script = ExtResource("2_q")
+id = &"sail_flog"
+tags = Array[StringName]([&"sail_care"])
+stem_key = "QZ_KNOTS_GEAR_SAIL_FLOG_STEM"
+option_keys = Array[String](["QZ_OPT_IT_WEARS_AND_WEAKENS_THE_CLOTH", "QZ_OPT_IT_MAKES_THE_BOAT_HEEL_OVER", "QZ_OPT_IT_KEEPS_THE_SAIL_TOO_DRY", "QZ_OPT_IT_TIGHTENS_THE_STITCHING"])
+explain_key = "QZ_KNOTS_GEAR_SAIL_FLOG_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_36"]
+script = ExtResource("2_q")
+id = &"sail_rinse"
+tags = Array[StringName]([&"sail_care"])
+stem_key = "QZ_KNOTS_GEAR_SAIL_RINSE_STEM"
+option_keys = Array[String](["QZ_OPT_RINSE_WITH_FRESH_WATER_AND_DRY_IT", "QZ_OPT_STOW_IT_WET_TO_KEEP_IT_SUPPLE", "QZ_OPT_SCRUB_IT_WITH_BLEACH", "QZ_OPT_LEAVE_IT_OUT_IN_THE_RAIN"])
+explain_key = "QZ_KNOTS_GEAR_SAIL_RINSE_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_37"]
+script = ExtResource("2_q")
+id = &"sail_dry"
+tags = Array[StringName]([&"sail_care"])
+stem_key = "QZ_KNOTS_GEAR_SAIL_DRY_STEM"
+option_keys = Array[String](["QZ_OPT_TO_PREVENT_MILDEW", "QZ_OPT_TO_MAKE_IT_LIGHTER", "QZ_OPT_TO_KEEP_ITS_COLOUR_BRIGHT", "QZ_OPT_TO_STOP_IT_SHRINKING"])
+explain_key = "QZ_KNOTS_GEAR_SAIL_DRY_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_38"]
+script = ExtResource("2_q")
+id = &"sail_uv"
+tags = Array[StringName]([&"sail_care"])
+stem_key = "QZ_KNOTS_GEAR_SAIL_UV_STEM"
+option_keys = Array[String](["QZ_OPT_SUNLIGHT_WEAKENS_SAILCLOTH", "QZ_OPT_IT_HELPS_THE_JIB_FURL_FASTER", "QZ_OPT_IT_MAKES_THE_JIB_EASIER_TO_SEE", "QZ_OPT_IT_REDUCES_WEATHER_HELM"])
+explain_key = "QZ_KNOTS_GEAR_SAIL_UV_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_39"]
+script = ExtResource("2_q")
+id = &"sail_flake"
+tags = Array[StringName]([&"sail_care"])
+stem_key = "QZ_KNOTS_GEAR_SAIL_FLAKE_STEM"
+option_keys = Array[String](["QZ_OPT_FLAKED_IN_NEAT_FOLDS_AND_TIED", "QZ_OPT_STUFFED_LOOSELY_UNDER_THE_COVER", "QZ_OPT_ROLLED_TIGHT_AROUND_THE_MAST", "QZ_OPT_LEFT_HOISTED_WITH_THE_SHEET_TIGHT"])
+explain_key = "QZ_KNOTS_GEAR_SAIL_FLAKE_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[sub_resource type="Resource" id="Q_40"]
+script = ExtResource("2_q")
+id = &"vhf_16"
+tags = Array[StringName]([&"vhf"])
+stem_key = "QZ_KNOTS_GEAR_VHF_16_STEM"
+option_keys = Array[String](["QZ_OPT_DISTRESS_SAFETY_AND_CALLING", "QZ_OPT_WEATHER_BROADCASTS", "QZ_OPT_BRIDGE_TO_BRIDGE_TALK", "QZ_OPT_BOOKING_A_MARINA_BERTH"])
+explain_key = "QZ_KNOTS_GEAR_VHF_16_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "ITU Radio Regulations"
+
+[sub_resource type="Resource" id="Q_41"]
+script = ExtResource("2_q")
+id = &"vhf_working"
+tags = Array[StringName]([&"vhf"])
+stem_key = "QZ_KNOTS_GEAR_VHF_WORKING_STEM"
+option_keys = Array[String](["QZ_OPT_MOVE_TO_A_WORKING_CHANNEL", "QZ_OPT_CARRY_ON_CHATTING_ON_16", "QZ_OPT_SWITCH_TO_CHANNEL_13", "QZ_OPT_SWITCH_TO_CHANNEL_70"])
+explain_key = "QZ_KNOTS_GEAR_VHF_WORKING_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "ITU Radio Regulations"
+
+[sub_resource type="Resource" id="Q_42"]
+script = ExtResource("2_q")
+id = &"vhf_9"
+tags = Array[StringName]([&"vhf"])
+stem_key = "QZ_KNOTS_GEAR_VHF_9_STEM"
+option_keys = Array[String](["QZ_OPT_CHANNEL_9", "QZ_OPT_CHANNEL_13", "QZ_OPT_CHANNEL_70", "QZ_OPT_CHANNEL_22A"])
+explain_key = "QZ_KNOTS_GEAR_VHF_9_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "USCG boating safety"
+
+[sub_resource type="Resource" id="Q_43"]
+script = ExtResource("2_q")
+id = &"vhf_13"
+tags = Array[StringName]([&"vhf"])
+stem_key = "QZ_KNOTS_GEAR_VHF_13_STEM"
+option_keys = Array[String](["QZ_OPT_CHANNEL_13", "QZ_OPT_CHANNEL_9", "QZ_OPT_CHANNEL_22A", "QZ_OPT_CHANNEL_70"])
+explain_key = "QZ_KNOTS_GEAR_VHF_13_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "USCG boating safety"
+
+[sub_resource type="Resource" id="Q_44"]
+script = ExtResource("2_q")
+id = &"vhf_22a"
+tags = Array[StringName]([&"vhf"])
+stem_key = "QZ_KNOTS_GEAR_VHF_22A_STEM"
+option_keys = Array[String](["QZ_OPT_COAST_GUARD_LIAISON", "QZ_OPT_SHIP_BRIDGE_TO_BRIDGE_TALK", "QZ_OPT_DIGITAL_DISTRESS_ALERTS", "QZ_OPT_PORT_OPERATIONS"])
+explain_key = "QZ_KNOTS_GEAR_VHF_22A_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "USCG boating safety"
+
+[sub_resource type="Resource" id="Q_45"]
+script = ExtResource("2_q")
+id = &"vhf_low_power"
+tags = Array[StringName]([&"vhf"])
+stem_key = "QZ_KNOTS_GEAR_VHF_LOW_POWER_STEM"
+option_keys = Array[String](["QZ_OPT_IT_AVOIDS_BLOCKING_DISTANT_USERS", "QZ_OPT_IT_MAKES_YOUR_VOICE_CLEARER", "QZ_OPT_IT_SAVES_THE_ANTENNA", "QZ_OPT_IT_IS_NEEDED_ON_CHANNEL_16"])
+explain_key = "QZ_KNOTS_GEAR_VHF_LOW_POWER_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "ITU Radio Regulations"
+
+[sub_resource type="Resource" id="Q_46"]
+script = ExtResource("2_q")
+id = &"vhf_radio_check"
+tags = Array[StringName]([&"vhf"])
+stem_key = "QZ_KNOTS_GEAR_VHF_RADIO_CHECK_STEM"
+option_keys = Array[String](["QZ_OPT_CHANNEL_16", "QZ_OPT_CHANNEL_68", "QZ_OPT_CHANNEL_69", "QZ_OPT_CHANNEL_72"])
+explain_key = "QZ_KNOTS_GEAR_VHF_RADIO_CHECK_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "USCG boating safety"
+
+[sub_resource type="Resource" id="Q_47"]
+script = ExtResource("2_q")
+id = &"vhf_over"
+tags = Array[StringName]([&"vhf"])
+stem_key = "QZ_KNOTS_GEAR_VHF_OVER_STEM"
+option_keys = Array[String](["QZ_OPT_I_HAVE_FINISHED_PLEASE_REPLY", "QZ_OPT_THE_CONVERSATION_IS_ENDED", "QZ_OPT_PLEASE_REPEAT_YOUR_MESSAGE", "QZ_OPT_CHANGE_TO_ANOTHER_CHANNEL"])
+explain_key = "QZ_KNOTS_GEAR_VHF_OVER_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "ITU Radio Regulations"
+
+[sub_resource type="Resource" id="Q_48"]
+script = ExtResource("2_q")
+id = &"vhf_out"
+tags = Array[StringName]([&"vhf"])
+stem_key = "QZ_KNOTS_GEAR_VHF_OUT_STEM"
+option_keys = Array[String](["QZ_OPT_WHEN_THE_CONVERSATION_IS_OVER", "QZ_OPT_WHEN_YOU_EXPECT_A_REPLY", "QZ_OPT_AT_THE_START_OF_A_CALL", "QZ_OPT_WHEN_ASKING_FOR_A_RADIO_CHECK"])
+explain_key = "QZ_KNOTS_GEAR_VHF_OUT_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "ITU Radio Regulations"
+
+[resource]
+script = ExtResource("1_bank")
+id = &"knots_gear"
+title_key = "QZ_KNOTS_GEAR_TITLE"
+questions = Array[ExtResource("2_q")]([SubResource("Q_1"), SubResource("Q_2"), SubResource("Q_3"), SubResource("Q_4"), SubResource("Q_5"), SubResource("Q_6"), SubResource("Q_7"), SubResource("Q_8"), SubResource("Q_9"), SubResource("Q_10"), SubResource("Q_11"), SubResource("Q_12"), SubResource("Q_13"), SubResource("Q_14"), SubResource("Q_15"), SubResource("Q_16"), SubResource("Q_17"), SubResource("Q_18"), SubResource("Q_19"), SubResource("Q_20"), SubResource("Q_21"), SubResource("Q_22"), SubResource("Q_23"), SubResource("Q_24"), SubResource("Q_25"), SubResource("Q_26"), SubResource("Q_27"), SubResource("Q_28"), SubResource("Q_29"), SubResource("Q_30"), SubResource("Q_31"), SubResource("Q_32"), SubResource("Q_33"), SubResource("Q_34"), SubResource("Q_35"), SubResource("Q_36"), SubResource("Q_37"), SubResource("Q_38"), SubResource("Q_39"), SubResource("Q_40"), SubResource("Q_41"), SubResource("Q_42"), SubResource("Q_43"), SubResource("Q_44"), SubResource("Q_45"), SubResource("Q_46"), SubResource("Q_47"), SubResource("Q_48")])

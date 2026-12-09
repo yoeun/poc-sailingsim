@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"quiz"
+course = &"script"
+script_path = "res://tests/quality/scripts/quiz.gd"
+requires_ticket = 63
+tickets = Array[int]([63])
+wind_kn = 10.0
+weather = &"sunny"
+duration_s = 44.0
+rubric = Array[String](["Menus", "Overall"])
+stills = Array[Dictionary]([{"name": "quiz_boat_part", "camera": &"scene", "at": "boat_part", "offset": 4.0, "settle_s": 4.0, "hud": false}, {"name": "quiz_lights", "camera": &"scene", "at": "lights", "offset": 4.0, "settle_s": 3.0, "hud": false}, {"name": "quiz_knot", "camera": &"scene", "at": "knot", "offset": 4.0, "settle_s": 3.0, "hud": false}, {"name": "quiz_knots_sheet", "camera": &"scene", "at": "sheet", "offset": 3.0, "settle_s": 3.0, "hud": false}])
+classify = {"quiz_knots_sheet": "bowline"}
+classify_labels = Array[String](["bowline", "cleat hitch", "clove hitch", "figure-eight", "reef knot", "round turn and two half hitches", "sheet bend", "rolling hitch"])
+judge_notes = "Ticket 63, the Learn quiz at 1280 x 800 (menu style: a dark rounded panel 760 x 560 px or a little taller with a picture, centred). 'quiz_boat_part': lesson K1's card over the menu stage (a calm grey-blue studio, the white sloop on a dark cradle, the camera slowly orbiting): a gold line 'Question 1 of 1' over a thin progress bar, the stem 'What is this part called?' (20 px), a 480 x 270 picture of the boat close up with the boom vang (the strut from the foot of the mast up to the boom) glowing pulsing gold, then four options numbered 1-4 (Boom vang and three other parts, shuffled), the first focused (a light blue outline). 'quiz_lights': a night-lights question over the sailing game: the picture is a black night sea with a white masthead light above a green sidelight (a power-driven vessel seen from its starboard side); the player answered wrong, so the chosen option is red with 'Not quite' after it, the right one ('Power-driven vessel, crossing to the right') green, a red 'Not quite' line and the explanation in grey-white under the options, and a 'Next' button with its key glyph (Enter) focused. 'quiz_knot': a knots question 'What knot is this?' with the drawn bowline (tan rope, dark outline, white background) as the picture. 'quiz_knots_sheet': a light sheet of the 8 knot drawings in a 4 x 2 grid, numbered 1-8 under them (the numbers belong to the sheet, the drawings have no labels). Classification: which knot is picture 1 on the sheet. Score the Menus line (the quiz card and knots sheet lines) and Overall."

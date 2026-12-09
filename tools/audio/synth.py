@@ -399,6 +399,29 @@ def coin() -> np.ndarray:
     return a + b
 
 
+def quiz_right() -> np.ndarray:
+    """Soft two-note chime (ticket 63): a rising fourth, bell-like partials, gentle decay."""
+    n = int(0.75 * SR)
+    t = t_axis(n)
+    out = np.zeros(n)
+    for at, f0 in ((0.0, 1046.5), (0.11, 1396.9)):
+        tb = np.clip(t - at, 0, None)
+        on = np.where(t >= at, 1.0, 0.0)
+        env = np.exp(-tb / 0.22) * np.clip(tb / 0.004, 0, 1)
+        out += on * env * (np.sin(2 * np.pi * f0 * tb) + 0.25 * np.sin(2 * np.pi * 2 * f0 * tb))
+    return out
+
+
+def quiz_wrong() -> np.ndarray:
+    """Low soft blip (ticket 63): a short falling tone, rounded edges."""
+    n = int(0.28 * SR)
+    t = t_axis(n)
+    f = 220.0 - 60.0 * t / t[-1]
+    phase = 2 * np.pi * np.cumsum(f) / SR
+    tone_ = np.sin(phase) + 0.3 * np.sin(2 * phase) + 0.12 * np.sin(3 * phase)
+    return tone_ * np.exp(-t / 0.09) * np.clip(t / 0.006, 0, 1)
+
+
 def beep(freq: float, length_s: float) -> np.ndarray:
     n = int(length_s * SR)
     return fade_edges(tone(freq, n, ((1, 1.0), (3, 0.12))), 0.004, 0.008)
@@ -651,6 +674,8 @@ ONE_SHOTS = {
     "ui_click": lambda: ui_click(2200.0),
     "ui_back": lambda: ui_click(1300.0),
     "coin": coin,
+    "quiz_right": quiz_right,
+    "quiz_wrong": quiz_wrong,
     "alarm_shallow": alarm_shallow,
     "alarm_drag": alarm_drag,
     "alarm_grounding": alarm_grounding,

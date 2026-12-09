@@ -126,7 +126,8 @@ func _process(_delta: float) -> void:
 	var on: bool = CloseLod.is_close(self) if close_override == null else bool(close_override)
 	visible = on
 	if on:
-		set_heading(float(get_parent().get(&"heading")) if get_parent() != null else 0.0)
+		var h: Variant = get_parent().get(&"heading") if get_parent() != null else null
+		set_heading(float(h) if h != null else 0.0)  # null: ticket 63's display boat
 
 
 ## Turns the card so its north arrow points north (the card stays still in the world while

@@ -1,0 +1,164 @@
+[gd_resource type="Resource" script_class="QuizBank" load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://learn/quiz/quiz_bank.gd" id="1_bank"]
+[ext_resource type="Script" path="res://learn/quiz/quiz_question.gd" id="2_q"]
+
+[sub_resource type="Resource" id="Q_1"]
+script = ExtResource("2_q")
+id = &"lights_power_ahead"
+tags = Array[StringName]([&"lights"])
+stem_key = "QZ_NIGHT_LIGHTS_LIGHTS_POWER_AHEAD_STEM"
+option_keys = Array[String](["QZ_OPT_POWER_DRIVEN_VESSEL_UNDER_50_M_HEAD_ON", "QZ_OPT_SAILING_VESSEL_HEAD_ON", "QZ_OPT_POWER_DRIVEN_VESSEL_HEADING_AWAY", "QZ_OPT_POWER_DRIVEN_VESSEL_CROSSING_TO_THE_RIGHT"])
+explain_key = "QZ_NIGHT_LIGHTS_LIGHTS_POWER_AHEAD_EXPLAIN"
+image_kind = &"lights"
+image_arg = &"power_ahead"
+source = "COLREGs Rules 21, 23"
+
+[sub_resource type="Resource" id="Q_2"]
+script = ExtResource("2_q")
+id = &"lights_power_starboard"
+tags = Array[StringName]([&"lights"])
+stem_key = "QZ_NIGHT_LIGHTS_LIGHTS_POWER_STARBOARD_STEM"
+option_keys = Array[String](["QZ_OPT_POWER_DRIVEN_VESSEL_CROSSING_TO_THE_RIGHT", "QZ_OPT_POWER_DRIVEN_VESSEL_CROSSING_TO_THE_LEFT", "QZ_OPT_SAILING_VESSEL_CROSSING_TO_THE_RIGHT", "QZ_OPT_POWER_DRIVEN_VESSEL_HEAD_ON"])
+explain_key = "QZ_NIGHT_LIGHTS_LIGHTS_POWER_STARBOARD_EXPLAIN"
+image_kind = &"lights"
+image_arg = &"power_starboard"
+source = "COLREGs Rules 21, 23"
+
+[sub_resource type="Resource" id="Q_3"]
+script = ExtResource("2_q")
+id = &"lights_power_port"
+tags = Array[StringName]([&"lights"])
+stem_key = "QZ_NIGHT_LIGHTS_LIGHTS_POWER_PORT_STEM"
+option_keys = Array[String](["QZ_OPT_POWER_DRIVEN_VESSEL_CROSSING_TO_THE_LEFT", "QZ_OPT_POWER_DRIVEN_VESSEL_CROSSING_TO_THE_RIGHT", "QZ_OPT_SAILING_VESSEL_CROSSING_TO_THE_LEFT", "QZ_OPT_POWER_DRIVEN_VESSEL_HEAD_ON"])
+explain_key = "QZ_NIGHT_LIGHTS_LIGHTS_POWER_PORT_EXPLAIN"
+image_kind = &"lights"
+image_arg = &"power_port"
+source = "COLREGs Rules 21, 23"
+
+[sub_resource type="Resource" id="Q_4"]
+script = ExtResource("2_q")
+id = &"lights_power_astern"
+tags = Array[StringName]([&"lights"])
+stem_key = "QZ_NIGHT_LIGHTS_LIGHTS_POWER_ASTERN_STEM"
+option_keys = Array[String](["QZ_OPT_A_VESSEL_HEADING_AWAY_FROM_YOU", "QZ_OPT_POWER_DRIVEN_VESSEL_HEAD_ON", "QZ_OPT_SAILING_VESSEL_HEAD_ON", "QZ_OPT_VESSEL_CROSSING_TO_THE_RIGHT"])
+explain_key = "QZ_NIGHT_LIGHTS_LIGHTS_POWER_ASTERN_EXPLAIN"
+image_kind = &"lights"
+image_arg = &"power_astern"
+source = "COLREGs Rules 21, 23"
+
+[sub_resource type="Resource" id="Q_5"]
+script = ExtResource("2_q")
+id = &"lights_power_long_ahead"
+tags = Array[StringName]([&"lights"])
+stem_key = "QZ_NIGHT_LIGHTS_LIGHTS_POWER_LONG_AHEAD_STEM"
+option_keys = Array[String](["QZ_OPT_POWER_VESSEL_50_M_OR_MORE_HEAD_ON", "QZ_OPT_POWER_VESSEL_UNDER_50_M_HEAD_ON", "QZ_OPT_POWER_VESSEL_50_M_OR_MORE_GOING_AWAY", "QZ_OPT_SAILING_VESSEL_HEAD_ON"])
+explain_key = "QZ_NIGHT_LIGHTS_LIGHTS_POWER_LONG_AHEAD_EXPLAIN"
+image_kind = &"lights"
+image_arg = &"power_long_ahead"
+source = "COLREGs Rules 21, 23"
+
+[sub_resource type="Resource" id="Q_6"]
+script = ExtResource("2_q")
+id = &"lights_sail_ahead"
+tags = Array[StringName]([&"lights"])
+stem_key = "QZ_NIGHT_LIGHTS_LIGHTS_SAIL_AHEAD_STEM"
+option_keys = Array[String](["QZ_OPT_SAILING_VESSEL_HEAD_ON", "QZ_OPT_POWER_DRIVEN_VESSEL_HEAD_ON", "QZ_OPT_SAILING_VESSEL_HEADING_AWAY", "QZ_OPT_VESSEL_AT_ANCHOR"])
+explain_key = "QZ_NIGHT_LIGHTS_LIGHTS_SAIL_AHEAD_EXPLAIN"
+image_kind = &"lights"
+image_arg = &"sail_ahead"
+source = "COLREGs Rules 21, 25"
+
+[sub_resource type="Resource" id="Q_7"]
+script = ExtResource("2_q")
+id = &"lights_sail_starboard"
+tags = Array[StringName]([&"lights"])
+stem_key = "QZ_NIGHT_LIGHTS_LIGHTS_SAIL_STARBOARD_STEM"
+option_keys = Array[String](["QZ_OPT_SAILING_VESSEL_CROSSING_TO_THE_RIGHT", "QZ_OPT_SAILING_VESSEL_CROSSING_TO_THE_LEFT", "QZ_OPT_POWER_DRIVEN_VESSEL_CROSSING_RIGHT", "QZ_OPT_SAILING_VESSEL_HEAD_ON"])
+explain_key = "QZ_NIGHT_LIGHTS_LIGHTS_SAIL_STARBOARD_EXPLAIN"
+image_kind = &"lights"
+image_arg = &"sail_starboard"
+source = "COLREGs Rules 21, 25"
+
+[sub_resource type="Resource" id="Q_8"]
+script = ExtResource("2_q")
+id = &"lights_sail_astern"
+tags = Array[StringName]([&"lights"])
+stem_key = "QZ_NIGHT_LIGHTS_LIGHTS_SAIL_ASTERN_STEM"
+option_keys = Array[String](["QZ_OPT_SAILING_VESSEL_HEADING_AWAY", "QZ_OPT_SAILING_VESSEL_HEAD_ON", "QZ_OPT_SAILING_VESSEL_CROSSING_TO_THE_LEFT", "QZ_OPT_POWER_DRIVEN_VESSEL_HEAD_ON"])
+explain_key = "QZ_NIGHT_LIGHTS_LIGHTS_SAIL_ASTERN_EXPLAIN"
+image_kind = &"lights"
+image_arg = &"sail_astern"
+source = "COLREGs Rules 21, 25"
+
+[sub_resource type="Resource" id="Q_9"]
+script = ExtResource("2_q")
+id = &"lights_sail_tricolour"
+tags = Array[StringName]([&"lights"])
+stem_key = "QZ_NIGHT_LIGHTS_LIGHTS_SAIL_TRICOLOUR_STEM"
+option_keys = Array[String](["QZ_OPT_SAILING_VESSEL_WITH_TRICOLOUR_HEAD_ON", "QZ_OPT_POWER_DRIVEN_VESSEL_HEAD_ON", "QZ_OPT_SAILING_VESSEL_HEADING_AWAY", "QZ_OPT_VESSEL_NOT_UNDER_COMMAND"])
+explain_key = "QZ_NIGHT_LIGHTS_LIGHTS_SAIL_TRICOLOUR_EXPLAIN"
+image_kind = &"lights"
+image_arg = &"sail_tricolour"
+source = "COLREGs Rule 25(b)"
+
+[sub_resource type="Resource" id="Q_10"]
+script = ExtResource("2_q")
+id = &"lights_anchored"
+tags = Array[StringName]([&"lights"])
+stem_key = "QZ_NIGHT_LIGHTS_LIGHTS_ANCHORED_STEM"
+option_keys = Array[String](["QZ_OPT_VESSEL_UNDER_50_M_AT_ANCHOR", "QZ_OPT_VESSEL_NOT_UNDER_COMMAND", "QZ_OPT_SAILING_VESSEL_HEAD_ON", "QZ_OPT_POWER_DRIVEN_VESSEL_HEAD_ON"])
+explain_key = "QZ_NIGHT_LIGHTS_LIGHTS_ANCHORED_EXPLAIN"
+image_kind = &"lights"
+image_arg = &"anchored"
+source = "COLREGs Rule 30"
+
+[sub_resource type="Resource" id="Q_11"]
+script = ExtResource("2_q")
+id = &"lights_towing_astern"
+tags = Array[StringName]([&"lights"])
+stem_key = "QZ_NIGHT_LIGHTS_LIGHTS_TOWING_ASTERN_STEM"
+option_keys = Array[String](["QZ_OPT_VESSEL_TOWING_SEEN_FROM_ASTERN", "QZ_OPT_VESSEL_TOWING_HEAD_ON", "QZ_OPT_VESSEL_AT_ANCHOR", "QZ_OPT_SAILING_VESSEL_HEADING_AWAY"])
+explain_key = "QZ_NIGHT_LIGHTS_LIGHTS_TOWING_ASTERN_EXPLAIN"
+image_kind = &"lights"
+image_arg = &"towing_astern"
+source = "COLREGs Rule 24"
+
+[sub_resource type="Resource" id="Q_12"]
+script = ExtResource("2_q")
+id = &"lights_trawling_ahead"
+tags = Array[StringName]([&"lights"])
+stem_key = "QZ_NIGHT_LIGHTS_LIGHTS_TRAWLING_AHEAD_STEM"
+option_keys = Array[String](["QZ_OPT_VESSEL_TRAWLING_MAKING_WAY_HEAD_ON", "QZ_OPT_VESSEL_TRAWLING_HEADING_AWAY", "QZ_OPT_VESSEL_NOT_UNDER_COMMAND", "QZ_OPT_VESSEL_AT_ANCHOR"])
+explain_key = "QZ_NIGHT_LIGHTS_LIGHTS_TRAWLING_AHEAD_EXPLAIN"
+image_kind = &"lights"
+image_arg = &"trawling_ahead"
+source = "COLREGs Rule 26(b)"
+
+[sub_resource type="Resource" id="Q_13"]
+script = ExtResource("2_q")
+id = &"lights_nuc"
+tags = Array[StringName]([&"lights"])
+stem_key = "QZ_NIGHT_LIGHTS_LIGHTS_NUC_STEM"
+option_keys = Array[String](["QZ_OPT_NOT_UNDER_COMMAND_NOT_MAKING_WAY", "QZ_OPT_RESTRICTED_IN_ABILITY_TO_MANOEUVRE", "QZ_OPT_VESSEL_AT_ANCHOR", "QZ_OPT_VESSEL_TRAWLING_HEAD_ON"])
+explain_key = "QZ_NIGHT_LIGHTS_LIGHTS_NUC_EXPLAIN"
+image_kind = &"lights"
+image_arg = &"nuc"
+source = "COLREGs Rule 27(a)"
+
+[sub_resource type="Resource" id="Q_14"]
+script = ExtResource("2_q")
+id = &"lights_ram"
+tags = Array[StringName]([&"lights"])
+stem_key = "QZ_NIGHT_LIGHTS_LIGHTS_RAM_STEM"
+option_keys = Array[String](["QZ_OPT_RESTRICTED_IN_MANOEUVRE_NOT_MAKING_WAY", "QZ_OPT_NOT_UNDER_COMMAND_NOT_MAKING_WAY", "QZ_OPT_VESSEL_AT_ANCHOR", "QZ_OPT_VESSEL_TRAWLING_HEAD_ON"])
+explain_key = "QZ_NIGHT_LIGHTS_LIGHTS_RAM_EXPLAIN"
+image_kind = &"lights"
+image_arg = &"ram"
+source = "COLREGs Rule 27(b)"
+
+[resource]
+script = ExtResource("1_bank")
+id = &"night_lights"
+title_key = "QZ_NIGHT_LIGHTS_TITLE"
+questions = Array[ExtResource("2_q")]([SubResource("Q_1"), SubResource("Q_2"), SubResource("Q_3"), SubResource("Q_4"), SubResource("Q_5"), SubResource("Q_6"), SubResource("Q_7"), SubResource("Q_8"), SubResource("Q_9"), SubResource("Q_10"), SubResource("Q_11"), SubResource("Q_12"), SubResource("Q_13"), SubResource("Q_14")])
