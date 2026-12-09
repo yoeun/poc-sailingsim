@@ -131,7 +131,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 59 | [Crew command wheel](59-command-wheel.md) | M12 Learn mode | 57 | done |
 | 60 | [Boat systems](60-boat-systems.md) | M12 Learn mode | 50, 42, 57 | done |
 | 61 | [Emergencies](61-emergencies.md) | M12 Learn mode | 56, 60 | done |
-| 62 | [Fog and sound signals](62-fog-signals.md) | M12 Learn mode | 13, 36, 59 | todo |
+| 62 | [Fog and sound signals](62-fog-signals.md) | M12 Learn mode | 13, 36, 59 | doing |
 | 63 | [Quiz system and question banks](63-quiz.md) | M12 Learn mode | 57, 40 | todo |
 | 64 | [Keelboat and Coastal Cruising lesson content](64-lesson-content.md) | M12 Learn mode | 34–42, 57–63 | todo |
 
