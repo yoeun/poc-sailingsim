@@ -38,11 +38,13 @@ uniform vec3 sky_color : source_color = vec3(0.749, 0.890, 0.961); // #bfe3f5
 uniform float cell_m = 3.0; // near grid cell size
 uniform float facet_full_px = 6.0; // flat facets at least this many pixels wide stay flat
 uniform float facet_smooth_px = 2.0; // facets this small or smaller use the smooth normal
+uniform float facet_min_px = 1.5; // ... and facets squashed this thin one way (ticket 83)
 uniform float calm_facet_gain = 2.5; // facet tilt x this in calm water (shading only)
 uniform float calm_amp_lo_m = 0.05; // local summed wave amplitude where the full gain applies
 uniform float calm_amp_hi_m = 0.35; // ... and where it is gone
 uniform float aa_lo = 0.35; // a wave's phase change per pixel (rad) where its normal starts to fade
 uniform float aa_hi = 1.2; // ... and where it is gone (sub-pixel waves would only shimmer)
+uniform float normal_aa_iso = 0.0; // share of the isotropic footprint (ticket 83)
 uniform float rough_far = 0.75; // roughness where the wave normals have faded out
 uniform float spec_far = 0.12; // specular where the wave normals have faded out
 // Direct light (light() below): Lambert diffuse on the flat facets; the sun's sheen is drawn on
@@ -61,6 +63,37 @@ uniform float haze_max = 0.85; // haze share at haze_end_m (on top of the fog)
 uniform float fog_height_m = 25.0; // the sea's fog thins with height (scale height, WaterConfig)
 uniform float tone_noise_m = 90.0; // large-scale tone variation size (WaterConfig)
 uniform float tone_noise_amp = 0.1; // ... and strength
+
+// Ripple detail and gust cat's-paws (ticket 83), shading only; set by GerstnerOcean from
+// WaterConfig and SeaDetail. Off (detail_layers 0, gust_enabled false) until set.
+uniform sampler2D ripple_tex : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform int detail_layers = 0;
+uniform vec4 detail_layer[3]; // tile (m), direction (x, z, unit), weight
+uniform float detail_stretch = 2.0; // ripples this many times longer across the wind
+uniform float detail_drift_mps = 0.25;
+uniform float detail_slope = 0.12;
+uniform float detail_calm = 0.5;
+uniform float detail_light_air_mps = 4.0;
+uniform float detail_rough = 0.35;
+uniform float detail_rough_amp_m = 1.5;
+uniform float detail_fade_lo = 0.02;
+uniform float detail_fade_hi = 0.08;
+uniform bool gust_enabled = false;
+uniform sampler2D gust_profile : filter_linear, repeat_disable; // gust fraction along the wind
+uniform sampler2D gust_factor : filter_linear, repeat_disable; // local speed factor (islands, squalls)
+uniform vec2 gust_origin = vec2(0.0);
+uniform float gust_field_m = 1600.0;
+uniform float gust_profile_m = 2400.0;
+uniform vec2 wind_to = vec2(0.0, 1.0);
+uniform float base_wind_mps = 0.0;
+uniform float gust_t0 = 0.0;
+uniform float catpaw_min_mps = 0.3;
+uniform float catpaw_full_mps = 2.0;
+uniform float catpaw_dark = 0.2;
+uniform float catpaw_ripple = 1.5;
+uniform float catpaw_rough = 0.25;
+uniform float catpaw_patch_m = 40.0;
+uniform float catpaw_cover = 0.55;
 
 const float G = 9.81;
 const float TWO_PI = 6.2831853;
@@ -124,7 +157,10 @@ vec3 gerstner_disp(vec2 p) {
 // Analytic normal of the displaced surface at rest point p. Each wave's slope is weighted by
 // how well the pixel footprint (dpx, dpy: rest-point change per pixel) resolves it, so waves
 // shorter than a few pixels fade to flat instead of aliasing (mip-style); zero footprint = full.
-vec3 gerstner_normal(vec2 p, vec2 dpx, vec2 dpy) {
+// iso (0..1) blends in the footprint's larger extent whatever the wave's direction: short crests
+// running toward the camera stayed resolved far out and crossed into a lattice toward the
+// horizon (ticket 83).
+vec3 gerstner_normal(vec2 p, vec2 dpx, vec2 dpy, float iso) {
 	vec3 tx = vec3(1.0, 0.0, 0.0);
 	vec3 tz = vec3(0.0, 0.0, 1.0);
 	float shelter = shelter_at(p);
@@ -139,6 +175,7 @@ vec3 gerstner_normal(vec2 p, vec2 dpx, vec2 dpy) {
 		float om = sqrt(G * k);
 		float f = k * dot(d, p) - om * time + wave_phase[i];
 		float fp = k * (abs(dot(d, dpx)) + abs(dot(d, dpy)));
+		fp = mix(fp, k * max(length(dpx), length(dpy)), iso);
 		float w = 1.0 - smoothstep(aa_lo, aa_hi, fp);
 		if (w <= 0.0) {
 			continue;
@@ -171,9 +208,74 @@ float value_noise(vec2 p) {
 }
 
 // 0..1, two octaves, world-anchored and drifting slowly with the swell (no visible repeat).
+// Each octave is turned by its own odd angle (value noise is built on a square lattice; with both
+// octaves on the world axes the cells lined up into a faint grid toward the horizon, ticket 83).
+const mat2 ROT_A = mat2(vec2(0.8206, 0.5715), vec2(-0.5715, 0.8206)); // 34.85 deg
+const mat2 ROT_B = mat2(vec2(-0.4425, 0.8968), vec2(-0.8968, -0.4425)); // 116.26 deg
 float tone_noise(vec2 p) {
 	vec2 q = (p - wave_dirs[0] * time * 0.6) / tone_noise_m;
-	return 0.65 * value_noise(q) + 0.35 * value_noise(q * 2.7 + vec2(17.3, 5.1));
+	return 0.65 * value_noise(ROT_A * q) + 0.35 * value_noise(ROT_B * q * 2.7 + vec2(17.3, 5.1));
+}
+
+// Local 10 m wind speed at p (m/s) from the sampled wind field: the base wind with its gust
+// profile slid downwind since it was sampled, times the local factor. Outside the field: base.
+float local_wind(vec2 p) {
+	if (!gust_enabled) {
+		return base_wind_mps;
+	}
+	float s = dot(p - gust_origin, wind_to) - base_wind_mps * (time - gust_t0);
+	float u = s / gust_profile_m + 0.5;
+	float g = 0.0;
+	if (u > 0.0 && u < 1.0) {
+		g = texture(gust_profile, vec2(u, 0.5)).r * smoothstep(0.0, 0.05, u) * smoothstep(1.0, 0.95, u);
+	}
+	vec2 fuv = (p - gust_origin) / gust_field_m + 0.5;
+	float f = 1.0;
+	if (fuv.x > 0.0 && fuv.y > 0.0 && fuv.x < 1.0 && fuv.y < 1.0) {
+		float edge = smoothstep(0.0, 0.08, min(min(fuv.x, fuv.y), min(1.0 - fuv.x, 1.0 - fuv.y)));
+		f = mix(1.0, texture(gust_factor, fuv).r, edge);
+	}
+	return base_wind_mps * (1.0 + g) * f;
+}
+
+// 0..1 cat's-paw cover at p: where the local wind beats the base, broken into wind-driven patches
+// (a gust front is a line in the wind model; on the water it arrives as a ragged band of patches).
+float catpaw_at(vec2 p, float wind_mps) {
+	float excess = wind_mps - base_wind_mps;
+	float c = smoothstep(catpaw_min_mps, catpaw_full_mps, excess);
+	if (c <= 0.0) {
+		return 0.0;
+	}
+	vec2 q = (p - wind_to * base_wind_mps * time * 0.9) / catpaw_patch_m;
+	float pn = 0.6 * value_noise(ROT_B * q) + 0.4 * value_noise(ROT_A * q * 2.3 + vec2(7.7, 3.1));
+	// stronger gusts fill more of the band
+	float cover = catpaw_cover * mix(0.7, 1.3, c);
+	return c * smoothstep(1.0 - cover - 0.15, 1.0 - cover + 0.15, pn);
+}
+
+// Ripple slope (d height / dx, dz) from the detail layers, each faded by the pixel footprint.
+// Each layer runs along its own direction (the wind turned by the layer's offset) and is
+// stretched across it, so the ripples' crests lie across the wind like real wind ripples.
+vec2 ripple_slope(vec2 p, float footprint_m) {
+	vec2 sl = vec2(0.0);
+	for (int i = 0; i < 3; i++) {
+		if (i >= detail_layers) {
+			break;
+		}
+		vec4 L = detail_layer[i];
+		float w = L.w * (1.0 - smoothstep(detail_fade_lo, detail_fade_hi, footprint_m / L.x));
+		if (w <= 0.0) {
+			continue;
+		}
+		vec2 along = L.yz;
+		vec2 across = vec2(along.y, -along.x);
+		float drift = detail_drift_mps * (0.6 + 0.3 * float(i));
+		vec2 r = p - along * drift * time;
+		vec2 q = vec2(dot(r, across) / detail_stretch, dot(r, along)) / L.x;
+		vec2 d = texture(ripple_tex, q).rg * 2.0 - 1.0;
+		sl += w * (d.x * across / detail_stretch + d.y * along);
+	}
+	return sl;
 }
 
 vec3 depth_color(float d) {
@@ -197,7 +299,7 @@ void vertex() {
 	} else {
 		vec3 disp = gerstner_disp(wp.xz);
 		VERTEX += disp;
-		NORMAL = gerstner_normal(wp.xz, vec2(0.0), vec2(0.0));
+		NORMAL = gerstner_normal(wp.xz, vec2(0.0), vec2(0.0), 0.0);
 		v_height = disp.y;
 		v_world = wp + disp;
 	}
@@ -207,9 +309,16 @@ void fragment() {
 	float dist = length(v_world - CAMERA_POSITION_WORLD);
 	vec2 dpx = dFdx(v_world.xz);
 	vec2 dpy = dFdy(v_world.xz);
-	vec3 smooth_w = gerstner_normal(v_world.xz, dpx, dpy);
+	float shelter = shelter_at(v_world.xz);
+	float dep = water_depth(v_world.xz);
+	float local_amp = 0.0; // summed local wave amplitude
+	for (int i = 0; i < 4; i++) {
+		local_amp += max(wave_amp_at(i, shelter, dep), 0.0);
+	}
+	float calm = 1.0 - smoothstep(calm_amp_lo_m, calm_amp_hi_m, local_amp);
+	vec3 smooth_w = gerstner_normal(v_world.xz, dpx, dpy, normal_aa_iso);
 	// 1 where the wave normals are fully resolved, 0 where they have all faded to flat.
-	float detail = clamp(length(smooth_w.xz) / max(length(gerstner_normal(v_world.xz, vec2(0.0), vec2(0.0)).xz), 1e-4), 0.0, 1.0);
+	float detail = clamp(length(smooth_w.xz) / max(length(gerstner_normal(v_world.xz, vec2(0.0), vec2(0.0), 0.0).xz), 1e-4), 0.0, 1.0);
 	vec3 n = normalize((VIEW_MATRIX * vec4(smooth_w, 0.0)).xyz);
 	if (!far) {
 		// Flat shading per triangle for the low-poly look, while the facets are big enough to
@@ -220,33 +329,48 @@ void fragment() {
 		}
 		// Calm water (lagoons, shallows, light airs) keeps a readable low-poly facet pattern:
 		// the facets' tilt is exaggerated for shading only, fading out as the local sea builds.
-		float shelter = shelter_at(v_world.xz);
-		float dep = water_depth(v_world.xz);
-		float local_amp = 0.0;
-		for (int i = 0; i < 4; i++) {
-			local_amp += max(wave_amp_at(i, shelter, dep), 0.0);
-		}
-		float gain = mix(calm_facet_gain, 1.0, smoothstep(calm_amp_lo_m, calm_amp_hi_m, local_amp));
+		float gain = mix(1.0, calm_facet_gain, calm);
 		vec3 up_v = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
 		vec3 tilt = flat_n - up_v * dot(flat_n, up_v);
 		flat_n = normalize(up_v * dot(flat_n, up_v) + tilt * gain);
 		// Facet size on screen from the pixel footprint's area (grazing views squash the cells
 		// only one way; the larger extent alone smoothed the facets away from 50 m out).
 		float facet_px = cell_m / sqrt(max(length(dpx) * length(dpy), 1e-8));
-		n = normalize(mix(n, flat_n, smoothstep(facet_smooth_px, facet_full_px, facet_px)));
+		// ... but where the cells are squashed to a couple of pixels one way (toward the horizon)
+		// the facet normals' derivatives straddle triangle edges and drew the grid as a faint
+		// lattice of lines in a calm (ticket 83): those blend to the smooth normal too.
+		float squash_px = cell_m / max(max(length(dpx), length(dpy)), 1e-4);
+		float facet_w = smoothstep(facet_smooth_px, facet_full_px, facet_px);
+		facet_w *= smoothstep(facet_min_px, facet_min_px + 2.0, squash_px);
+		n = normalize(mix(n, flat_n, facet_w));
+	}
+	// Ripple detail and cat's-paws (ticket 83): shading only, strength follows the local wind.
+	float wind_here = local_wind(v_world.xz);
+	float paw = catpaw_at(v_world.xz, wind_here);
+	vec3 ripple_v = vec3(0.0);
+	if (detail_layers > 0) {
+		float k = mix(detail_calm, 1.0, smoothstep(0.0, detail_light_air_mps, wind_here));
+		k *= mix(1.0, detail_rough, smoothstep(calm_amp_hi_m, detail_rough_amp_m, local_amp));
+		k *= 1.0 + catpaw_ripple * paw;
+		float fp = max(length(dpx), length(dpy));
+		vec2 sl = ripple_slope(v_world.xz, fp) * detail_slope * k;
+		ripple_v = (VIEW_MATRIX * vec4(-sl.x, 0.0, -sl.y, 0.0)).xyz;
+		n = normalize(n + ripple_v);
 	}
 	if (dot(n, VIEW) < 0.0) {
 		n = -n;
 	}
 	NORMAL = n;
-	v_sheen_n = normalize((VIEW_MATRIX * vec4(smooth_w, 0.0)).xyz);
-	float depth = water_depth(v_world.xz);
+	v_sheen_n = normalize((VIEW_MATRIX * vec4(smooth_w, 0.0)).xyz + ripple_v * 0.5);
+	float depth = dep;
 	vec3 col = depth_color(depth);
 	float fresnel = pow(1.0 - clamp(dot(n, VIEW), 0.0, 1.0), 5.0);
 	col = mix(col, sky_color, 0.3 * fresnel);
 	// Large-scale tone variation breaks the four waves' repeat (ticket 72, re-judge).
 	float tn = tone_noise(v_world.xz);
-	col *= 1.0 + tone_noise_amp * (tn * 2.0 - 1.0);
+	// fades where its cells shrink to a few pixels (toward the horizon), like the wave normals
+	float tone_w = 1.0 - smoothstep(0.04, 0.15, max(length(dpx), length(dpy)) / tone_noise_m);
+	col *= 1.0 + tone_noise_amp * tone_w * (tn * 2.0 - 1.0);
 	float amp_sum = wave_amp[0] + wave_amp[1] + wave_amp[2] + wave_amp[3];
 	// Crests lighten softly (ticket 68: a hard 25% white cut at 0.7 x the amplitude sum drew
 	// flat pale shapes that read as pasted-on decals, not foam).
@@ -255,6 +379,7 @@ void fragment() {
 		float rough = smoothstep(crest_min_m, crest_full_m, amp_sum);
 		col = mix(col, vec3(1.0), 0.14 * rough * detail * smoothstep(0.55, 0.9, v_height / amp_sum) * smoothstep(0.35, 0.7, tn));
 	}
+	col *= 1.0 - catpaw_dark * paw;
 	ALBEDO = col;
 	// Clear shallow water shows the sea floor (SeabedMesh); deep water stays opaque.
 	float alpha = clamp(1.0 - exp(-max(depth, 0.0) / visibility_m), alpha_min, 1.0);
@@ -265,7 +390,7 @@ void fragment() {
 	// 0.08 / 0.5 mirrored the sun off single flat facets as hard white triangles (ticket 68).
 	// These now only shape the sky's reflection; far off, where the wave normals have faded,
 	// it spreads out instead of sparkling pixels.
-	ROUGHNESS = mix(rough_far, 0.4, detail);
+	ROUGHNESS = min(mix(rough_far, 0.4, detail) + catpaw_rough * paw, 1.0);
 	SPECULAR = mix(spec_far, 0.3, detail);
 	// The Environment's exponential fog density plus a horizon haze, both in haze_color (the
 	// background, a little darker), so the far sea melts into a clean horizon instead of ending

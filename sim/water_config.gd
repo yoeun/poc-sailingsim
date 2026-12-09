@@ -29,6 +29,9 @@ extends Resource
 ## facets facet_smooth_px or smaller blend to the smooth wave normal (no per-pixel facet flicker).
 @export var facet_full_px: float = 9.0
 @export var facet_smooth_px: float = 4.0
+## Facets squashed to facet_min_px (..+2) or thinner one way on screen also use the smooth normal
+## (ticket 83: their edges drew the grid as a faint lattice toward the horizon in a calm).
+@export var facet_min_px: float = 1.5
 ## Calm water (lagoons, shallows, light airs) keeps a readable low-poly facet pattern: the
 ## facets' tilt is multiplied by calm_facet_gain for shading only (never the heights), fading to
 ## x1 as the local summed wave amplitude goes from calm_amp_lo_m to calm_amp_hi_m.
@@ -39,6 +42,9 @@ extends Resource
 ## the pixel footprint go flat instead of shimmering (mip-style).
 @export var normal_aa_lo: float = 0.35
 @export var normal_aa_hi: float = 1.2
+## That fade also uses the footprint's larger extent, by this share (ticket 83: short crests
+## running toward the camera stayed resolved far out and crossed into a lattice at the horizon).
+@export var normal_aa_iso: float = 1.0
 ## Roughness and specular where the wave normals have faded (near: 0.4 and 0.3).
 @export var rough_far: float = 0.75
 @export var spec_far: float = 0.12
@@ -73,6 +79,50 @@ extends Resource
 @export var horizon_haze_alpha: float = 0.6
 @export var horizon_haze_deg: float = 3.0
 @export var horizon_haze_radius_m: float = 3500.0
+
+@export_group("Calm detail and cat's-paws (ticket 83)")
+## Ripple detail, shading only: one tiling slope texture (SeaDetail) sampled once per layer at
+## these tile sizes (m), non-commensurate so their sum never repeats, each along the wind turned
+## by its detail_angle_deg offset, stretched detail_stretch times across it (crests across the
+## wind) and drifting downwind at detail_drift_mps x its own factor. Layer i is drawn only when
+## the ocean grid (graphics preset, ticket 52) has at least detail_layer_min_grid[i] cells a side.
+@export var detail_tile_m: PackedFloat32Array = PackedFloat32Array([3.1, 7.9, 19.3])
+@export var detail_angle_deg: PackedFloat32Array = PackedFloat32Array([-13.0, 9.0, 27.0])
+@export var detail_weight: PackedFloat32Array = PackedFloat32Array([0.45, 0.35, 0.3])
+@export var detail_layer_min_grid: PackedInt32Array = PackedInt32Array([0, 150, 200])
+@export var detail_stretch: float = 2.0
+@export var detail_drift_mps: float = 0.25
+## Largest added slope at full strength. Strength: detail_calm in no wind, 1 from
+## detail_light_air_mps of local wind, falling to detail_rough as the local summed wave amplitude
+## grows from calm_amp_hi_m to detail_rough_amp_m (big waves smooth the ripples out).
+@export var detail_slope: float = 0.12
+@export var detail_calm: float = 0.5
+@export var detail_light_air_mps: float = 4.0
+@export var detail_rough: float = 0.35
+@export var detail_rough_amp_m: float = 1.5
+## A layer fades out as the pixel footprint grows from detail_fade_lo to detail_fade_hi of its
+## tile (mip-style; no new shimmer toward the horizon).
+@export var detail_fade_lo: float = 0.03
+@export var detail_fade_hi: float = 0.12
+## Gust cat's-paws: the local wind (Wind API) is sampled on a gust_cells square grid
+## (gust_cells_low below 200 ocean grid cells) gust_field_m across, gust_samples_per_frame
+## per frame, plus a gust_profile_n-sample gust profile along the wind. Where the local wind beats
+## the base wind by catpaw_min_mps..catpaw_full_mps the water darkens by up to catpaw_dark, its
+## ripples grow by catpaw_ripple and it reflects less sky (roughness + catpaw_rough), broken into
+## patches catpaw_patch_m across that cover about catpaw_cover of a gust.
+@export var gust_field_m: float = 1600.0
+@export var gust_cells: int = 24
+@export var gust_cells_low: int = 12
+@export var gust_samples_per_frame: int = 24
+@export var gust_profile_n: int = 128
+@export var gust_min_base_mps: float = 0.5
+@export var catpaw_min_mps: float = 0.3
+@export var catpaw_full_mps: float = 2.0
+@export var catpaw_dark: float = 0.2
+@export var catpaw_ripple: float = 1.5
+@export var catpaw_rough: float = 0.25
+@export var catpaw_patch_m: float = 40.0
+@export var catpaw_cover: float = 0.55
 
 @export_group("Backend (ticket 45)")
 ## &"gerstner" (ticket 02) or &"fft" (GodotOceanWaves). See plans/issues/ref/ocean_upgrade_report.md.
