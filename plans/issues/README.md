@@ -126,7 +126,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 44 | [Second region: cold-water archipelago](44-second-region.md) | M9 Other locations | 43, 39 | done |
 | 45 | [Ocean upgrade evaluation](45-ocean-upgrade.md) | M10 Ocean upgrade | 02, 32, 54, 68 | blocked |
 | 57 | [Learn framework, progress file, logbook screen](57-learn-framework.md) | M12 Learn mode | 08, 33, 51 | done |
-| 58 | [Manual docking, slips and moorings](58-manual-docking.md) | M12 Learn mode | 06, 18, 65, 57 | todo |
+| 58 | [Manual docking, slips and moorings](58-manual-docking.md) | M12 Learn mode | 06, 18, 65, 57 | doing |
 | 59 | [Crew command wheel](59-command-wheel.md) | M12 Learn mode | 57 | todo |
 | 60 | [Boat systems](60-boat-systems.md) | M12 Learn mode | 50, 42, 57 | todo |
 | 61 | [Emergencies](61-emergencies.md) | M12 Learn mode | 56, 60 | todo |
