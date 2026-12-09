@@ -16,6 +16,10 @@ extends Node
 ##   --mode=describe        writes out/scenarios.json with every scenario's fields
 ## The render run replays the telemetry run's simulation exactly (same seed, same 1/60 s steps),
 ## so the markers the telemetry run wrote (tack start, leg 3, ...) place the stills.
+## Ticket 94: every mode runs on its own settings (a scratch file, every key at its default, the
+## graphics preset QUALITY_PRESET), never the player's user://settings.cfg, so a settings default
+## or a preset picked in the game cannot change the pictures. QUALITY_PRESET=<low|medium|high|deck>
+## in the environment overrides the preset for a manual comparison run.
 
 enum Phase { FORWARD, SETTLE, CAPTURE, CLIP, DONE }
 
@@ -41,6 +45,12 @@ const BOW_DIST_M: float = 20.0
 const LOOK_UP_M: float = 2.0
 const CAM_CLEARANCE_M: float = 1.5
 const QUIT_DELAY_FRAMES: int = 3
+## The graphics preset of every quality run (ticket 94). High: the same render scale (1.0), 4x
+## MSAA, ocean grid, clouds and rain as the look before ticket 52, which the stored baselines
+## were rendered with (ticket 52 added only SSAO and a 2048 shadow atlas, where Godot's default
+## had been 4096).
+const QUALITY_PRESET: StringName = &"high"
+const SETTINGS_DIR: String = "user://quality/"
 
 var sc: Scenario
 var mode: String = "telemetry"
@@ -66,9 +76,11 @@ var _saved: Array[Dictionary] = []
 var _skipped: Array[String] = []
 var _busy: bool = false
 var _course: TriangleRun
+var _settings_path: String = ""
 
 
 func _ready() -> void:
+	pin_settings()
 	var id: String = ""
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--scenario="):
@@ -90,6 +102,27 @@ func _ready() -> void:
 		_start_audio.call_deferred()
 	else:
 		_run_telemetry.call_deferred()
+
+
+## The preset quality runs use: QUALITY_PRESET, or the QUALITY_PRESET environment variable.
+static func quality_preset() -> StringName:
+	var env: StringName = StringName(OS.get_environment("QUALITY_PRESET").strip_edges().to_lower())
+	return env if Settings.PRESET_VALUES.has(env) else QUALITY_PRESET
+
+
+## Points Settings at a fresh scratch file (one per process: runs in other worktrees share
+## user://) holding only the pinned graphics preset and first_launch_done, then applies it.
+func pin_settings() -> void:
+	DirAccess.make_dir_recursive_absolute(SETTINGS_DIR)
+	_settings_path = SETTINGS_DIR + "settings_%d.cfg" % OS.get_process_id()
+	if FileAccess.file_exists(_settings_path):
+		DirAccess.remove_absolute(_settings_path)
+	Settings.path = _settings_path
+	Settings.load_file()
+	Settings.cfg.set_value("progress", "first_launch_done", true)
+	Settings.apply_preset(quality_preset())
+	Settings.apply_startup()
+	print("ScenarioRunner: graphics preset %s" % Settings.current_preset())
 
 
 static func _make_out_dir() -> void:
@@ -209,6 +242,8 @@ func _connect_events() -> void:
 
 
 func _start_render() -> void:
+	get_window().mode = Window.MODE_WINDOWED  # never a window mode left in the player's file
+	get_window().borderless = false
 	get_window().size = SHOT_SIZE
 	FpsCounter.clean_render = true  # no FPS counter in stills (ticket 77)
 	var tele: Dictionary = _read_json(OUT_DIR + String(sc.id) + ".json")
@@ -585,4 +620,6 @@ static func _read_json(path: String) -> Dictionary:
 
 func _quit(code: int) -> void:
 	Seabed.depth_override = Callable()
+	if _settings_path != "" and FileAccess.file_exists(_settings_path):
+		DirAccess.remove_absolute(_settings_path)
 	get_tree().quit(code)

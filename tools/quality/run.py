@@ -486,13 +486,15 @@ def summary(order: list, results: dict, gate: dict, skipped: dict) -> None:
         mt = len(res.get("metrics", []))
         ip = sum(1 for c in res.get("image_checks", []) if c["passed"])
         it = len(res.get("image_checks", []))
+        sk = sum(1 for c in res.get("image_checks", []) if c.get("skipped"))
         j = res.get("judge")
         js = ""
         if j and j.get("ok"):
             js = " judge " + ", ".join(f"{s['line']} {s['score']}" for s in j["lines"])
         elif j:
             js = f" judge FAILED ({j.get('error')})"
-        log(f"{sid}: targets {mp}/{mt}, images {ip}/{it}{js}")
+        skipped_txt = f" ({sk} horizon checks skipped: occluded)" if sk else ""
+        log(f"{sid}: targets {mp}/{mt}, images {ip}/{it}{skipped_txt}{js}")
     for s, n in skipped.items():
         log(f"{s}: not yet (needs ticket {n})")
     for r in gate["reasons"]:

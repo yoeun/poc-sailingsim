@@ -31,8 +31,45 @@ def test_gradient_sky_horizon_300_passes_chase():
 
 
 def test_horizon_outside_band_fails():
-    assert not I.check_horizon(sky_sea(600), "chase")["passed"]
+    r = I.check_horizon(sky_sea(600), "chase")
+    assert not r["passed"] and not r.get("skipped")
     assert I.check_horizon(sky_sea(600), "top_down") is None
+
+
+def test_open_horizon_is_fully_visible():
+    # ticket 94: a sea horizon crosses both strips, so the occlusion rule never skips it
+    img = sky_sea(300)
+    assert I.horizon_visible(img, I.horizon_row(img)) == 1.0
+    r = I.check_horizon(img, "chase")
+    assert r["passed"] and not r.get("skipped") and r["visible"] == 1.0
+
+
+def test_hud_panel_over_a_strip_skips_the_horizon_check():
+    # ticket 94 (boat systems, 60): a dark 480 px panel top left at (24, 90) whose top edge is
+    # the strongest step in the left strip; the right strip shows the sea horizon instead
+    img = sky_sea(250)
+    img[90:710, 24:540] = 0.08
+    r = I.check_horizon(img, "chase")
+    assert r["passed"] and r["skipped"] and r["visible"] < I.HORIZON_MIN_VISIBLE
+    assert "occluded" in r["detail"]
+
+
+def test_land_over_one_strip_skips_the_check():
+    # ticket 94 (docking): a bright beach and a dark dock shadow cover the left strip, so the
+    # line the check finds is not seen across both strips: skipped, whatever row it is
+    img = sky_sea(250)
+    img[250:450, 300:560] = (0.9, 0.85, 0.7)
+    img[450:700, 300:560] = (0.02, 0.05, 0.08)
+    r = I.check_horizon(img, "chase")
+    assert r["passed"] and r["skipped"]
+
+
+def test_partly_hidden_horizon_is_still_checked():
+    # a mast or a buoy over a few columns of one strip does not hide the horizon
+    img = sky_sea(300)
+    img[:, 400:420] = 0.05
+    r = I.check_horizon(img, "chase")
+    assert r["passed"] and not r.get("skipped") and abs(r["value"] - 300) <= 3
 
 
 def test_zfight():

@@ -2,7 +2,10 @@
 
 - black or white frame: mean luminance under 0.03 or over 0.97 fails;
 - horizon: the strongest vertical luminance gradient in the centre 200 columns must lie in the
-  band for the camera (chase y 120-420, chase_low 250-500; other cameras: not checked);
+  band for the camera (chase y 120-420, chase_low 250-500; other cameras: not checked). Ticket 94:
+  a frame whose horizon line is occluded (a HUD panel, a dock, land or buildings over one of the
+  sampled strips: under HORIZON_MIN_VISIBLE of that strip's column groups show the step) is
+  skipped, not failed;
 - z-fighting: a still and one more frame rendered with Clock.paused must not differ by more
   than 8/255 on over 0.5% of the pixels.
 - chart atlas (ticket 20): the baked chart base layer has every depth-band colour and both land
@@ -23,6 +26,14 @@ HORIZON_BANDS = {"chase": (120, 420), "chase_low": (250, 500)}
 # Rows searched for the horizon: below the HUD's top strip, above its bottom boxes.
 HORIZON_SEARCH = (60, 700)
 STEP_ROWS = 30
+# Occlusion rule (ticket 94): each horizon strip is cut into groups of HORIZON_GROUP_COLS columns;
+# a group shows the horizon line when its own step at the found row has the same sign and at
+# least HORIZON_GROUP_SHARE of the strips' step. A sea horizon crosses both strips; when either
+# strip has under HORIZON_MIN_VISIBLE of its groups showing it, the line is the edge of something
+# in front of the horizon and the check is skipped.
+HORIZON_GROUP_COLS = 20
+HORIZON_GROUP_SHARE = 0.5
+HORIZON_MIN_VISIBLE = 0.8  # open-sea chase frames measure 0.9-1.0; harbour lines 0.7 or less
 ZFIGHT_DELTA = 8.0 / 255.0
 ZFIGHT_SHARE = 0.005
 # ui/chart/chart_style.gd: depth bands (under 2, 2-5, 5-10, 10-20, over 20 m), sand, vegetation.
@@ -59,6 +70,45 @@ def check_exposure(img: np.ndarray) -> dict:
             "detail": "" if ok else ("black frame" if mean < DARK else "white frame")}
 
 
+def _horizon_strips(lum: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """The two 200-column strips either side of the centre (x 340-540 and 740-940 at 1280 px)."""
+    h, w = lum.shape
+    off = round(w * 300 / 1280)
+    cw = round(w * CENTRE_COLS / 1280)
+    left = lum[:, w // 2 - off - cw // 2: w // 2 - off + cw // 2]
+    right = lum[:, w // 2 + off - cw // 2: w // 2 + off + cw // 2]
+    return left, right
+
+
+def _step_at(prof: np.ndarray, y: int) -> float:
+    """Mean of the STEP_ROWS rows above y minus the mean of the STEP_ROWS rows from y down."""
+    return float(prof[y - STEP_ROWS: y].mean() - prof[y: y + STEP_ROWS].mean())
+
+
+def horizon_visible(img: np.ndarray, y: int) -> float:
+    """Share of the column groups that show the line at row y, in the strip that shows less of it
+    (ticket 94): a group shows it when its own luminance step at y has the two strips' sign and at
+    least HORIZON_GROUP_SHARE of their step's size. Near 1.0 for an open sea horizon (it crosses
+    both strips); low when the line is the edge of a HUD panel, a dock or land over one strip."""
+    lum = luminance(img)
+    left, right = _horizon_strips(lum)
+    if y - STEP_ROWS < 0 or y + STEP_ROWS > lum.shape[0]:
+        return 0.0
+    total = _step_at(np.median(np.concatenate([left, right], axis=1), axis=1), y)
+    if abs(total) < 1e-6:
+        return 0.0
+    shares = []
+    for strip in (left, right):
+        shown, groups = 0, 0
+        for x in range(0, strip.shape[1] - HORIZON_GROUP_COLS + 1, HORIZON_GROUP_COLS):
+            g = _step_at(np.median(strip[:, x:x + HORIZON_GROUP_COLS], axis=1), y)
+            groups += 1
+            if g * np.sign(total) >= HORIZON_GROUP_SHARE * abs(total):
+                shown += 1
+        shares.append(shown / groups if groups else 0.0)
+    return min(shares)
+
+
 def horizon_row(img: np.ndarray) -> int:
     """The horizon: each row is reduced to its median over two 200-column strips either side
     of the centre (x 340-540 and 740-940 at 1280 px: the boat and the HUD's event messages sit
@@ -66,11 +116,8 @@ def horizon_row(img: np.ndarray) -> int:
     largest luminance step between the 30 rows above and the 30 below wins. The wide window
     makes the sky / sea boundary beat short edges such as foam patches."""
     lum = luminance(img)
-    h, w = lum.shape
-    off = round(w * 300 / 1280)
-    cw = round(w * CENTRE_COLS / 1280)
-    left = lum[:, w // 2 - off - cw // 2: w // 2 - off + cw // 2]
-    right = lum[:, w // 2 + off - cw // 2: w // 2 + off + cw // 2]
+    h = lum.shape[0]
+    left, right = _horizon_strips(lum)
     prof = np.median(np.concatenate([left, right], axis=1), axis=1)
     c = np.concatenate([[0.0], np.cumsum(prof)])
     lo, hi = HORIZON_SEARCH
@@ -86,8 +133,14 @@ def check_horizon(img: np.ndarray, camera: str) -> dict | None:
     if band is None:
         return None
     y = horizon_row(img)
+    vis = horizon_visible(img, y)
+    if vis < HORIZON_MIN_VISIBLE:
+        return {"check": "horizon", "value": y, "passed": True, "skipped": True,
+                "visible": round(vis, 2),
+                "detail": f"skipped: horizon occluded (the line at y {y} spans {vis * 100:.0f}% "
+                          f"of one strip, needs {HORIZON_MIN_VISIBLE * 100:.0f}%)"}
     ok = band[0] <= y <= band[1]
-    return {"check": "horizon", "value": y, "passed": ok,
+    return {"check": "horizon", "value": y, "passed": ok, "visible": round(vis, 2),
             "detail": "" if ok else f"horizon at y {y}, outside {band[0]}-{band[1]} for {camera}"}
 
 
