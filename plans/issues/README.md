@@ -7,7 +7,6 @@ The design source these tickets were written from is the "Sailing sim requiremen
 ## How to build a ticket (Claude Code, Sonnet)
 
 1. Pick the lowest-numbered ticket in the table below whose status is `todo` and whose dependencies are all `done`. If that ticket's file does not exist yet, it has not been written: stop and tell Yoeun that the next milestone's tickets are needed.
-   **Priority (2026-12-06):** build **80** (game opens at midnight in the exported app) first, before any other ticket, even though higher-numbered; then normal order.
 2. Set its status to `doing` in this table.
 2a. Planning updates: Claude (the planning thread) adds and edits ticket files directly in the main checkout without committing. Before creating the worktree, run `git status --porcelain plans CLAUDE.md` in the main checkout; if anything is new or changed there (including step 2's status change), commit it on `main` first: `git add plans CLAUDE.md && git commit -m "Planning: ticket updates"`. Re-read the README table afterwards (it may have new rows or tickets).
 3. Work in a git worktree, never in the main checkout (Yoeun, 2026-12-05). From the main checkout (`~/src/poc-sailingsim`, always on `main`): `git worktree add ../poc-sailingsim-wt/issue-NN-short-name -b issue/NN-short-name main` and `cd` into it. Run `godot --headless --path . --import` once there (each worktree has its own `.godot/` cache). Exception: ticket 01 runs in the main checkout on `main`, because the repo has no commits before it (a worktree needs one).
@@ -62,7 +61,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 69 | [Fix: blank button and key glyphs](69-glyph-labels-fix.md) | M1 Core sailing | 10, 50 | done |
 | 70 | [Fix: camera shake on grounding](70-grounding-shake.md) | M3 Islands and navigation | 09, 19 | done |
 | 71 | [Fix: physics and auto-sail for 68's targets](71-quality-physics-fixes.md) | M1 Core sailing | 04, 05, 08, 12, 67 | done |
-| 72 | [Art pass: water and horizon](72-art-water-horizon.md) | M1 Core sailing | 02, 68, 71, 73, 15 | blocked |
+| 72 | [Art pass: water and horizon](72-art-water-horizon.md) | M1 Core sailing | 02, 68, 71, 73, 15, 82, 83, 84 | todo |
 | 73 | [Art pass: wake, spray, flag and Windex](73-art-wake-spray-flag.md) | M5 Feel and wildlife | 05, 27, 68, 71 | done |
 | 74 | [Art pass: birds](74-art-birds.md) | M5 Feel and wildlife | 28, 54, 68, 71 | done |
 | 75 | [Art pass: first-person helm view](75-art-first-person.md) | M7 First person | 33, 68, 71 | blocked |
@@ -74,7 +73,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 81 | [Faster check: parallel runs and a changed-files mode](81-faster-check.md) | M1 Core sailing | 01, 12, 68 | done |
 | 82 | [Art pass: lagoon sea floor](82-art-lagoon-floor.md) | M3 Islands and navigation | 54 | done |
 | 83 | [Art pass: non-repeating detail on a calm sea](83-calm-sea-detail.md) | M1 Core sailing | 02 | done |
-| 84 | [Fix: triangle race top-down still in daylight](84-triangle-still-daylight.md) | M1 Core sailing | 12, 14, 68 | todo |
+| 84 | [Fix: triangle race top-down still in daylight](84-triangle-still-daylight.md) | M1 Core sailing | 12, 14, 68 | doing |
 | 85 | [Fix: auto-sail hoists into moored boats after cast off](85-autosail-after-cast-off.md) | M4 Cargo loop | 08, 23, 65, 66 | todo |
 | 86 | [Boat types: one data file per boat (Sloop 32 first)](86-boat-types-data.md) | M13 Boats and liveries | 04, 05, 06, 07, 08, 12, 23, 25, 30, 33, 65, 79 | todo |
 | 87 | [Boat livery: hull, trim and sail colours and the boat's name](87-boat-livery.md) | M13 Boats and liveries | 86, 25, 30, 73 | todo |

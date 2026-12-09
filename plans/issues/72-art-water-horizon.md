@@ -118,3 +118,7 @@ To unblock: Yoeun to decide whether the Water line's remaining complaints go to 
 ## Follow-ups filed (Yoeun, 2026-12-07)
 
 The remaining Water complaints moved to their own tickets: 82 (lagoon sea floor), 83 (non-repeating detail on a calm sea), 84 (triangle_12 top-down still in daylight). Re-judge this ticket's gate after those; it stays `blocked` until then.
+
+## Re-judge (planning, 2026-12-09)
+
+The follow-ups are in: lagoon sea floor (82) and calm-sea detail with cat's-paws (83) are merged; 84 moves the triangle_12 top-down still to daylight. Status back to `todo` with 82, 83 and 84 as dependencies: once 84 is done, re-run this ticket's gate on current main (quality runs pin the High preset, ticket 94) and change the water only if it still falls short.
