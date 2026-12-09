@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="LessonData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://learn/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://learn/checkers/lessons/k6_checker.gd" id="2_checker"]
+
+[resource]
+script = ExtResource("1_lesson")
+id = &"K6"
+course = &"keelboat"
+order = 6
+title_key = "LESSON_K6_TITLE"
+brief_keys = Array[String](["LESSON_K6_BRIEF_1", "LESSON_K6_BRIEF_2", "LESSON_K6_BRIEF_3"])
+controls_keys = Array[String](["LESSON_K6_CONTROLS_1", "LESSON_K6_CONTROLS_2"])
+checker = ExtResource("2_checker")
+seed = "lesson_K6"
+region = &"tropical"
+checker_params = {"bank": "marks", "channel": "blue_lagoon_pass", "count": 10, "marker": "blue_lagoon_anchorage_1", "marker_m": 30.0, "pass": 8}
+limit_s = 900.0
+start_spot = &"bl_outside_pass"
+start_stw_kn = 4.0
+wind_kn = 10.0
+wind_from_deg = 170.0
+main_sheet = 0.45
+jib_sheet = 0.5

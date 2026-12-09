@@ -49,6 +49,9 @@ const OBJECTIVE_PILL := preload("res://ui/hud/objective_pill.tscn")
 const DOCKING_BANNER := preload("res://ui/hud/docking_banner.tscn")
 const ALONGSIDE_PROMPT := preload("res://ui/hud/alongside_prompt.tscn")
 
+## Ticket 64: the top of the left column (its panel boxes, else the speed box); the lesson card
+## stays above it.
+var left_column_top: float = INF
 var boat: Node  # PlayerBoat (physics, controls, motor, anchor, autopilot)
 var rig: CameraRig  # for boat-up / north-up; null = boat-up
 var screen_override: Vector2 = Vector2.ZERO  # tests: lay out for this size
@@ -512,6 +515,7 @@ func _layout_left_panel(cx: float, bottom: float, vs: Vector2) -> void:
 	var x: float = clampf(roundf(cx - w * 0.5), HudStyle.EDGE, vs.x - HudStyle.EDGE - w)
 	slot_left_panel.position = Vector2(x, 0.0)
 	slot_left_panel.size = Vector2(w, bottom)
+	left_column_top = top
 	for k: Node in kids:
 		var c := k as Control
 		if c != null:

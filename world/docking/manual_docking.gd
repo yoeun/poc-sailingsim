@@ -31,6 +31,8 @@ const BERTH_NEAR_M: float = 3.0  # secured_berth: a berth marker this close to t
 const EDGE_QUERY_M: float = 8.0  # edges are looked for within this of the CoG
 const BALL_QUERY_M: float = 30.0
 const LINE_REACH_M: float = 7.0
+const NEAR_PENNANT_M: float = 250.0  # pennants nearer the boat than this update every tick
+const FAR_PENNANT_S: float = 0.5  # the others every half second
 
 var state: State = State.FREE
 var secured_to: StringName  # dock id or mooring mark id
@@ -51,6 +53,7 @@ var _from_heel: float = 0.0
 var _to_pos: Vector2 = Vector2.ZERO
 var _to_psi: float = 0.0
 var _side: float = 1.0
+var _far_dt: float = 0.0
 
 
 func _ready() -> void:
@@ -325,8 +328,15 @@ func tick(dt: float) -> void:
 	var p: BoatPhysics = boat.physics
 	if state == State.SECURED:
 		_hold(p, dt)
+	_far_dt += dt
+	var far_due: bool = _far_dt >= FAR_PENNANT_S
 	for pn: MooringPennant in pennants.values():
-		pn.tick(dt, boat)
+		if pn.attached or p.pos.distance_to(pn.mark.position) < NEAR_PENNANT_M:
+			pn.tick(dt, boat)
+		elif far_due:  # far from the boat: a slow update is enough (and saves sim time)
+			pn.tick(_far_dt, boat)
+	if far_due:
+		_far_dt = 0.0
 	_set_ctx(state != State.FREE or _edge_near() or _ball_near())
 
 

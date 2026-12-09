@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="LessonData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://learn/lesson_data.gd" id="1_lesson"]
+
+[resource]
+script = ExtResource("1_lesson")
+id = &"C13"
+course = &"coastal"
+order = 13
+title_key = "LESSON_C13_TITLE"
+brief_keys = Array[String](["LESSON_C13_BRIEF_1", "LESSON_C13_BRIEF_2"])
+seed = "lesson_C13"
+region = &"tropical"
+menu_only = true

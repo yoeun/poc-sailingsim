@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="LessonData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://learn/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://learn/checkers/lessons/k3_checker.gd" id="2_checker"]
+
+[resource]
+script = ExtResource("1_lesson")
+id = &"K3"
+course = &"keelboat"
+order = 3
+title_key = "LESSON_K3_TITLE"
+brief_keys = Array[String](["LESSON_K3_BRIEF_1", "LESSON_K3_BRIEF_2", "LESSON_K3_BRIEF_3"])
+controls_keys = Array[String](["LESSON_K3_CONTROLS_1", "LESSON_K3_CONTROLS_2", "LESSON_K3_CONTROLS_3"])
+checker = ExtResource("2_checker")
+seed = "lesson_K3"
+region = &"tropical"
+limit_s = 900.0
+irons_fails = true
+start_spot = &"open_south"
+start_stw_kn = 5.0
+wind_kn = 12.0
+wind_twa_deg = 45.0
+main_sheet = 0.08
+jib_sheet = 0.12
+checker_params = {}

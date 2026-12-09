@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="LessonData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://learn/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://learn/checkers/lessons/c9_checker.gd" id="2_checker"]
+
+[resource]
+script = ExtResource("1_lesson")
+id = &"C9"
+course = &"coastal"
+order = 9
+title_key = "LESSON_C9_TITLE"
+brief_keys = Array[String](["LESSON_C9_BRIEF_1", "LESSON_C9_BRIEF_2", "LESSON_C9_BRIEF_3"])
+controls_keys = Array[String](["LESSON_C9_CONTROLS_1", "LESSON_C9_CONTROLS_2"])
+checker = ExtResource("2_checker")
+seed = "lesson_C9"
+region = &"tropical"
+checker_params = {"clear_m": 30.0, "lie_s": 30.0}
+limit_s = 600.0
+start_spot = &"bl_moor_approach"
+start_stw_kn = 0.0
+wind_kn = 10.0
+wind_from_deg = 255.0
+main_state = 0
+jib_furl = 0.0
+engine_running = true
+throttle_step = 2

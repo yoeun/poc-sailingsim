@@ -17,11 +17,17 @@ extends Resource
 ## K1 (3D boat orbit), K9 and C15 (quiz only): no sailing World needed (lesson_menu_stage.tscn).
 @export var menu_only: bool = false
 @export var seed: String = "lesson"  # fixed, so every attempt is the same
+## Ticket 64: a child lesson's parent (C13's scenarios: &"C13"). Children show in a sub-list under
+## their parent row (CourseData.sub_lessons); the parent passes when every child has passed.
+@export var parent: StringName = &""
 # start state (ignored when menu_only)
 ## A RegionIndex id (set in each lesson file: code never names a region id, ticket 44);
 ## &"" = open water with no islands (the test course).
 @export var region: StringName = &""
 @export var start_pos: Vector2  # world x, z; ignored when start_berth is set
+## Ticket 64: a LessonSpots id (data/lessons/spots.tres): its position and heading replace
+## start_pos and start_heading_deg. Ignored when start_berth is set.
+@export var start_spot: StringName = &""
 @export var start_heading_deg: float = 0.0
 @export var start_stw_kn: float = 0.0
 ## "<dock_id>#<berth index>" or a mooring mark id: the boat starts secured there (ticket 58,
@@ -50,7 +56,17 @@ extends Resource
 func start_wind_from_deg() -> float:
 	if is_nan(wind_twa_deg):
 		return wind_from_deg
-	return fposmod(start_heading_deg + wind_twa_deg, 360.0)
+	return fposmod(start_heading() + wind_twa_deg, 360.0)
+
+
+## The start position: the spot's when start_spot is set, else start_pos.
+func start_position() -> Vector2:
+	return LessonSpots.pos(start_spot) if start_spot != &"" else start_pos
+
+
+## The start heading (degrees): the spot's when start_spot is set, else start_heading_deg.
+func start_heading() -> float:
+	return LessonSpots.heading_deg(start_spot) if start_spot != &"" else start_heading_deg
 
 
 ## Whether this lesson can be played yet (a berth start needs ticket 58's Secure).

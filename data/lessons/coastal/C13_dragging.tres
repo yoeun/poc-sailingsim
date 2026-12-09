@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="LessonData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://learn/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://learn/checkers/lessons/c13_checker.gd" id="2_checker"]
+
+[resource]
+script = ExtResource("1_lesson")
+id = &"C13_dragging"
+course = &"coastal"
+order = 13
+title_key = "LESSON_C13_DRAGGING_TITLE"
+brief_keys = Array[String](["LESSON_C13_DRAGGING_BRIEF_1", "LESSON_C13_DRAGGING_BRIEF_2"])
+controls_keys = Array[String](["LESSON_C13_DRAGGING_CONTROLS_1"])
+checker = ExtResource("2_checker")
+seed = "lesson_C13_dragging"
+region = &"tropical"
+checker_params = {"anchor": Vector2(2146, -1678), "at_s": 10.0, "holding_scale": 0.1, "scenario": "dragging", "scope": 3.0}
+limit_s = 300.0
+start_pos = Vector2(2100, -1690)
+start_heading_deg = 75.0
+start_stw_kn = 0.0
+wind_kn = 18.0
+wind_from_deg = 75.0
+main_state = 0
+jib_furl = 0.0
+engine_running = true
+throttle_step = 2
+parent = &"C13"

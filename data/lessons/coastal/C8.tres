@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="LessonData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://learn/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://learn/checkers/lessons/c8_checker.gd" id="2_checker"]
+
+[resource]
+script = ExtResource("1_lesson")
+id = &"C8"
+course = &"coastal"
+order = 8
+title_key = "LESSON_C8_TITLE"
+brief_keys = Array[String](["LESSON_C8_BRIEF_1", "LESSON_C8_BRIEF_2", "LESSON_C8_BRIEF_3", "LESSON_C8_BRIEF_4"])
+controls_keys = Array[String](["LESSON_C8_CONTROLS_1", "LESSON_C8_CONTROLS_2", "LESSON_C8_CONTROLS_3"])
+checker = ExtResource("2_checker")
+seed = "lesson_C8"
+region = &"tropical"
+checker_params = {"spot_m": 25.0, "spots": [Vector2(2385, -1795), Vector2(2447, -1848), Vector2(2460, -1810)]}
+limit_s = 1200.0
+start_spot = &"palm_bay_approach"
+start_stw_kn = 0.0
+time_of_day_h = 11.5
+wind_kn = 12.0
+wind_from_deg = 75.0
+jib_furl = 1.0
+main_sheet = 0.4
+jib_sheet = 0.4
+view = &"boat_up"

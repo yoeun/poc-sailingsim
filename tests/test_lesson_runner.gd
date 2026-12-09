@@ -95,6 +95,13 @@ func test_grounding_and_collision() -> void:
 	_expect_fail("You hit another boat")
 
 
+func test_grounding_off_for_one_lesson() -> void:
+	_h.build(&"T1")
+	_h.runner.rules.grounding_fails = false  # ticket 64: C13's grounding scenario
+	Events.grounded.emit(0.1)
+	assert_eq(_h.runner.phase, LessonRunner.Phase.RUNNING, "grounding is not a fail there")
+
+
 func test_crash_jibe() -> void:
 	_h.build(&"T1")
 	var p: BoatPhysics = _physics()
@@ -146,6 +153,20 @@ func test_irons_hint_or_fail() -> void:
 	assert_eq(_h.runner.phase, LessonRunner.Phase.RUNNING)
 	_irons(60 + 2)
 	_expect_fail("Stuck in irons for 15 s")
+
+
+func test_no_irons_lying_to_a_dock_or_under_bare_poles() -> void:
+	_h.build(&"T1")
+	_h.runner.rules.irons_fails = true
+	var b: PlayerBoat = _h.world.call(&"boat")
+	b.controls.lying_to = true  # ticket 58: secured or moored, head to wind on purpose
+	_irons(20 * 60)
+	assert_eq(_h.runner.phase, LessonRunner.Phase.RUNNING, "lying to: no irons")
+	b.controls.lying_to = false
+	_physics().main_hoist = 0.0
+	_physics().jib_furl = 0.0
+	_irons(20 * 60)
+	assert_eq(_h.runner.phase, LessonRunner.Phase.RUNNING, "no sail set: no irons")
 
 
 func test_frozen_under_the_brief_and_after_finishing() -> void:

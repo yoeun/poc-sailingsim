@@ -28,6 +28,9 @@ var input_enabled: bool = true  # false while an automated sequence owns the boa
 var hint: String = ""  # message key for the anchor panel hint line, "" = none
 ## Ticket 61 (dragging anchor): the holding force × this; back to 1 when the anchor is raised.
 var holding_scale: float = 1.0
+## Ticket 64: the player stopped the payout with a tap; the rode stays that short once set (a
+## tap when set lets out 5 m from there and pays out freely again).
+var held_short: bool = false
 
 var _depth: float = 0.0  # cached depth at the anchor
 var _drop_t: float = 0.0  # s since the drop
@@ -75,11 +78,15 @@ func cmd_tap() -> void:
 			_drop()
 		State.DROPPING:
 			paused = not paused
+			held_short = paused
 			if not paused:
 				_resume_payout()
 			_emit_state()
 		State.SET:
-			if rode_target >= cfg.rode_total_m - 1e-6:
+			if held_short:
+				held_short = false
+				rode_target = minf(rode_out + cfg.let_out_step_m, cfg.rode_total_m)
+			elif rode_target >= cfg.rode_total_m - 1e-6:
 				_msg(tr("MSG_RODE_ALL_OUT") % roundi(cfg.rode_total_m), &"info")
 			else:
 				var from: float = maxf(rode_target, rode_out)
@@ -95,6 +102,7 @@ func cmd_hold() -> void:
 		return
 	dragging = false
 	paused = false
+	held_short = false
 	_broken_out = false
 	_windlass_paused = false
 	_outside = false
@@ -193,6 +201,7 @@ func _drop() -> void:
 	rode_out = minf(_dist3d(), rode_target)
 	dragging = false
 	paused = false
+	held_short = false
 	hint = ""
 	_drop_t = 0.0
 	_clear_t = 0.0
@@ -253,7 +262,8 @@ func _set_check() -> void:
 
 
 func _tick_set(dt: float) -> void:
-	_payout()
+	if not held_short:
+		_payout()
 	var hold: float = holding_force()
 	if _tension > hold:
 		var speed: float = minf((_tension - hold) / cfg.drag_divisor_n, cfg.drag_max_mps)
@@ -402,6 +412,7 @@ func to_dict() -> Dictionary:
 		"anchor_z": anchor_pos.y,
 		"rode_out": rode_out,
 		"rode_target": rode_target,
+		"held_short": held_short,
 		"hint": hint,
 		"depth": _depth,
 		"drop_t": _drop_t,
@@ -424,6 +435,7 @@ func from_dict(d: Dictionary) -> void:
 	anchor_pos = Vector2(float(d.get("anchor_x", 0.0)), float(d.get("anchor_z", 0.0)))
 	rode_out = float(d.get("rode_out", 0.0))
 	rode_target = float(d.get("rode_target", 0.0))
+	held_short = bool(d.get("held_short", false))
 	hint = String(d.get("hint", ""))
 	_depth = float(d.get("depth", Seabed.depth(anchor_pos)))
 	_drop_t = float(d.get("drop_t", 0.0))

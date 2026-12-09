@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="LessonData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://learn/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://learn/checkers/lessons/c2_checker.gd" id="2_checker"]
+
+[resource]
+script = ExtResource("1_lesson")
+id = &"C2"
+course = &"coastal"
+order = 2
+title_key = "LESSON_C2_TITLE"
+brief_keys = Array[String](["LESSON_C2_BRIEF_1", "LESSON_C2_BRIEF_2", "LESSON_C2_BRIEF_3"])
+controls_keys = Array[String](["LESSON_C2_CONTROLS_1", "LESSON_C2_CONTROLS_2"])
+checker = ExtResource("2_checker")
+seed = "lesson_C2"
+region = &"tropical"
+limit_s = 480.0
+start_berth = &"port_calder_visitor#0"
+wind_kn = 8.0
+wind_from_deg = 75.0
+main_state = 0
+jib_furl = 0.0
+checker_params = {"systems": {"battery": "BOTH"}}

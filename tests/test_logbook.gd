@@ -584,7 +584,7 @@ func test_screen_lists_the_rows_and_the_count() -> void:
 	assert_not_null(s.row_button(&"emergencies"))
 	assert_eq(s.right_lines(rows[14])[0]["text"], "Coming later", "greyed row")
 	assert_eq(s.right_lines(rows[10])[0]["text"], "Day 3, 15:40", "heave to: date earned")
-	assert_false(s.can_practise(&"boat_checks"), "coming later: no lesson")
+	assert_true(s.can_practise(&"boat_checks"), "ticket 64 wrote its lesson (C1)")
 
 
 func test_practise_in_learn_opens_the_rows_lesson() -> void:

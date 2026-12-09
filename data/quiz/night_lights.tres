@@ -6,7 +6,7 @@
 [sub_resource type="Resource" id="Q_1"]
 script = ExtResource("2_q")
 id = &"lights_power_ahead"
-tags = Array[StringName]([&"lights"])
+tags = Array[StringName]([&"lights", &"power_ahead"])
 stem_key = "QZ_NIGHT_LIGHTS_LIGHTS_POWER_AHEAD_STEM"
 option_keys = Array[String](["QZ_OPT_POWER_DRIVEN_VESSEL_UNDER_50_M_HEAD_ON", "QZ_OPT_SAILING_VESSEL_HEAD_ON", "QZ_OPT_POWER_DRIVEN_VESSEL_HEADING_AWAY", "QZ_OPT_POWER_DRIVEN_VESSEL_CROSSING_TO_THE_RIGHT"])
 explain_key = "QZ_NIGHT_LIGHTS_LIGHTS_POWER_AHEAD_EXPLAIN"
@@ -17,7 +17,7 @@ source = "COLREGs Rules 21, 23"
 [sub_resource type="Resource" id="Q_2"]
 script = ExtResource("2_q")
 id = &"lights_power_starboard"
-tags = Array[StringName]([&"lights"])
+tags = Array[StringName]([&"lights", &"power_starboard"])
 stem_key = "QZ_NIGHT_LIGHTS_LIGHTS_POWER_STARBOARD_STEM"
 option_keys = Array[String](["QZ_OPT_POWER_DRIVEN_VESSEL_CROSSING_TO_THE_RIGHT", "QZ_OPT_POWER_DRIVEN_VESSEL_CROSSING_TO_THE_LEFT", "QZ_OPT_SAILING_VESSEL_CROSSING_TO_THE_RIGHT", "QZ_OPT_POWER_DRIVEN_VESSEL_HEAD_ON"])
 explain_key = "QZ_NIGHT_LIGHTS_LIGHTS_POWER_STARBOARD_EXPLAIN"
@@ -28,7 +28,7 @@ source = "COLREGs Rules 21, 23"
 [sub_resource type="Resource" id="Q_3"]
 script = ExtResource("2_q")
 id = &"lights_power_port"
-tags = Array[StringName]([&"lights"])
+tags = Array[StringName]([&"lights", &"power_port"])
 stem_key = "QZ_NIGHT_LIGHTS_LIGHTS_POWER_PORT_STEM"
 option_keys = Array[String](["QZ_OPT_POWER_DRIVEN_VESSEL_CROSSING_TO_THE_LEFT", "QZ_OPT_POWER_DRIVEN_VESSEL_CROSSING_TO_THE_RIGHT", "QZ_OPT_SAILING_VESSEL_CROSSING_TO_THE_LEFT", "QZ_OPT_POWER_DRIVEN_VESSEL_HEAD_ON"])
 explain_key = "QZ_NIGHT_LIGHTS_LIGHTS_POWER_PORT_EXPLAIN"
@@ -39,7 +39,7 @@ source = "COLREGs Rules 21, 23"
 [sub_resource type="Resource" id="Q_4"]
 script = ExtResource("2_q")
 id = &"lights_power_astern"
-tags = Array[StringName]([&"lights"])
+tags = Array[StringName]([&"lights", &"power_astern"])
 stem_key = "QZ_NIGHT_LIGHTS_LIGHTS_POWER_ASTERN_STEM"
 option_keys = Array[String](["QZ_OPT_A_VESSEL_HEADING_AWAY_FROM_YOU", "QZ_OPT_POWER_DRIVEN_VESSEL_HEAD_ON", "QZ_OPT_SAILING_VESSEL_HEAD_ON", "QZ_OPT_VESSEL_CROSSING_TO_THE_RIGHT"])
 explain_key = "QZ_NIGHT_LIGHTS_LIGHTS_POWER_ASTERN_EXPLAIN"
@@ -50,7 +50,7 @@ source = "COLREGs Rules 21, 23"
 [sub_resource type="Resource" id="Q_5"]
 script = ExtResource("2_q")
 id = &"lights_power_long_ahead"
-tags = Array[StringName]([&"lights"])
+tags = Array[StringName]([&"lights", &"power_long_ahead"])
 stem_key = "QZ_NIGHT_LIGHTS_LIGHTS_POWER_LONG_AHEAD_STEM"
 option_keys = Array[String](["QZ_OPT_POWER_VESSEL_50_M_OR_MORE_HEAD_ON", "QZ_OPT_POWER_VESSEL_UNDER_50_M_HEAD_ON", "QZ_OPT_POWER_VESSEL_50_M_OR_MORE_GOING_AWAY", "QZ_OPT_SAILING_VESSEL_HEAD_ON"])
 explain_key = "QZ_NIGHT_LIGHTS_LIGHTS_POWER_LONG_AHEAD_EXPLAIN"
@@ -61,7 +61,7 @@ source = "COLREGs Rules 21, 23"
 [sub_resource type="Resource" id="Q_6"]
 script = ExtResource("2_q")
 id = &"lights_sail_ahead"
-tags = Array[StringName]([&"lights"])
+tags = Array[StringName]([&"lights", &"sail_ahead"])
 stem_key = "QZ_NIGHT_LIGHTS_LIGHTS_SAIL_AHEAD_STEM"
 option_keys = Array[String](["QZ_OPT_SAILING_VESSEL_HEAD_ON", "QZ_OPT_POWER_DRIVEN_VESSEL_HEAD_ON", "QZ_OPT_SAILING_VESSEL_HEADING_AWAY", "QZ_OPT_VESSEL_AT_ANCHOR"])
 explain_key = "QZ_NIGHT_LIGHTS_LIGHTS_SAIL_AHEAD_EXPLAIN"
@@ -72,7 +72,7 @@ source = "COLREGs Rules 21, 25"
 [sub_resource type="Resource" id="Q_7"]
 script = ExtResource("2_q")
 id = &"lights_sail_starboard"
-tags = Array[StringName]([&"lights"])
+tags = Array[StringName]([&"lights", &"sail_starboard"])
 stem_key = "QZ_NIGHT_LIGHTS_LIGHTS_SAIL_STARBOARD_STEM"
 option_keys = Array[String](["QZ_OPT_SAILING_VESSEL_CROSSING_TO_THE_RIGHT", "QZ_OPT_SAILING_VESSEL_CROSSING_TO_THE_LEFT", "QZ_OPT_POWER_DRIVEN_VESSEL_CROSSING_RIGHT", "QZ_OPT_SAILING_VESSEL_HEAD_ON"])
 explain_key = "QZ_NIGHT_LIGHTS_LIGHTS_SAIL_STARBOARD_EXPLAIN"
@@ -83,7 +83,7 @@ source = "COLREGs Rules 21, 25"
 [sub_resource type="Resource" id="Q_8"]
 script = ExtResource("2_q")
 id = &"lights_sail_astern"
-tags = Array[StringName]([&"lights"])
+tags = Array[StringName]([&"lights", &"sail_astern"])
 stem_key = "QZ_NIGHT_LIGHTS_LIGHTS_SAIL_ASTERN_STEM"
 option_keys = Array[String](["QZ_OPT_SAILING_VESSEL_HEADING_AWAY", "QZ_OPT_SAILING_VESSEL_HEAD_ON", "QZ_OPT_SAILING_VESSEL_CROSSING_TO_THE_LEFT", "QZ_OPT_POWER_DRIVEN_VESSEL_HEAD_ON"])
 explain_key = "QZ_NIGHT_LIGHTS_LIGHTS_SAIL_ASTERN_EXPLAIN"
@@ -94,7 +94,7 @@ source = "COLREGs Rules 21, 25"
 [sub_resource type="Resource" id="Q_9"]
 script = ExtResource("2_q")
 id = &"lights_sail_tricolour"
-tags = Array[StringName]([&"lights"])
+tags = Array[StringName]([&"lights", &"sail_tricolour"])
 stem_key = "QZ_NIGHT_LIGHTS_LIGHTS_SAIL_TRICOLOUR_STEM"
 option_keys = Array[String](["QZ_OPT_SAILING_VESSEL_WITH_TRICOLOUR_HEAD_ON", "QZ_OPT_POWER_DRIVEN_VESSEL_HEAD_ON", "QZ_OPT_SAILING_VESSEL_HEADING_AWAY", "QZ_OPT_VESSEL_NOT_UNDER_COMMAND"])
 explain_key = "QZ_NIGHT_LIGHTS_LIGHTS_SAIL_TRICOLOUR_EXPLAIN"
@@ -105,7 +105,7 @@ source = "COLREGs Rule 25(b)"
 [sub_resource type="Resource" id="Q_10"]
 script = ExtResource("2_q")
 id = &"lights_anchored"
-tags = Array[StringName]([&"lights"])
+tags = Array[StringName]([&"lights", &"anchored"])
 stem_key = "QZ_NIGHT_LIGHTS_LIGHTS_ANCHORED_STEM"
 option_keys = Array[String](["QZ_OPT_VESSEL_UNDER_50_M_AT_ANCHOR", "QZ_OPT_VESSEL_NOT_UNDER_COMMAND", "QZ_OPT_SAILING_VESSEL_HEAD_ON", "QZ_OPT_POWER_DRIVEN_VESSEL_HEAD_ON"])
 explain_key = "QZ_NIGHT_LIGHTS_LIGHTS_ANCHORED_EXPLAIN"
@@ -116,7 +116,7 @@ source = "COLREGs Rule 30"
 [sub_resource type="Resource" id="Q_11"]
 script = ExtResource("2_q")
 id = &"lights_towing_astern"
-tags = Array[StringName]([&"lights"])
+tags = Array[StringName]([&"lights", &"towing_astern"])
 stem_key = "QZ_NIGHT_LIGHTS_LIGHTS_TOWING_ASTERN_STEM"
 option_keys = Array[String](["QZ_OPT_VESSEL_TOWING_SEEN_FROM_ASTERN", "QZ_OPT_VESSEL_TOWING_HEAD_ON", "QZ_OPT_VESSEL_AT_ANCHOR", "QZ_OPT_SAILING_VESSEL_HEADING_AWAY"])
 explain_key = "QZ_NIGHT_LIGHTS_LIGHTS_TOWING_ASTERN_EXPLAIN"
@@ -127,7 +127,7 @@ source = "COLREGs Rule 24"
 [sub_resource type="Resource" id="Q_12"]
 script = ExtResource("2_q")
 id = &"lights_trawling_ahead"
-tags = Array[StringName]([&"lights"])
+tags = Array[StringName]([&"lights", &"trawling_ahead"])
 stem_key = "QZ_NIGHT_LIGHTS_LIGHTS_TRAWLING_AHEAD_STEM"
 option_keys = Array[String](["QZ_OPT_VESSEL_TRAWLING_MAKING_WAY_HEAD_ON", "QZ_OPT_VESSEL_TRAWLING_HEADING_AWAY", "QZ_OPT_VESSEL_NOT_UNDER_COMMAND", "QZ_OPT_VESSEL_AT_ANCHOR"])
 explain_key = "QZ_NIGHT_LIGHTS_LIGHTS_TRAWLING_AHEAD_EXPLAIN"
@@ -138,7 +138,7 @@ source = "COLREGs Rule 26(b)"
 [sub_resource type="Resource" id="Q_13"]
 script = ExtResource("2_q")
 id = &"lights_nuc"
-tags = Array[StringName]([&"lights"])
+tags = Array[StringName]([&"lights", &"nuc"])
 stem_key = "QZ_NIGHT_LIGHTS_LIGHTS_NUC_STEM"
 option_keys = Array[String](["QZ_OPT_NOT_UNDER_COMMAND_NOT_MAKING_WAY", "QZ_OPT_RESTRICTED_IN_ABILITY_TO_MANOEUVRE", "QZ_OPT_VESSEL_AT_ANCHOR", "QZ_OPT_VESSEL_TRAWLING_HEAD_ON"])
 explain_key = "QZ_NIGHT_LIGHTS_LIGHTS_NUC_EXPLAIN"
@@ -149,7 +149,7 @@ source = "COLREGs Rule 27(a)"
 [sub_resource type="Resource" id="Q_14"]
 script = ExtResource("2_q")
 id = &"lights_ram"
-tags = Array[StringName]([&"lights"])
+tags = Array[StringName]([&"lights", &"ram"])
 stem_key = "QZ_NIGHT_LIGHTS_LIGHTS_RAM_STEM"
 option_keys = Array[String](["QZ_OPT_RESTRICTED_IN_MANOEUVRE_NOT_MAKING_WAY", "QZ_OPT_NOT_UNDER_COMMAND_NOT_MAKING_WAY", "QZ_OPT_VESSEL_AT_ANCHOR", "QZ_OPT_VESSEL_TRAWLING_HEAD_ON"])
 explain_key = "QZ_NIGHT_LIGHTS_LIGHTS_RAM_EXPLAIN"

@@ -55,17 +55,17 @@ Steps in order unless "any order"; commands must be given 0–10 s before the tr
 
 ### Spots (`data/lessons/spots.tres`)
 
-Choose exact coordinates that meet each constraint and record them; `test_lesson_spots.gd` checks the constraints.
+Choose exact coordinates that meet each constraint and record them; `test_lesson_spots.gd` checks the constraints. A lesson names its spot in `LessonData.start_spot` (added by the build): the spot's position and heading replace `start_pos` and `start_heading_deg`.
 
 | Spot | Constraint |
 | --- | --- |
-| `open_south` | 1.5–3 km SSW of Port Calder's entrance, depth ≥ 40 m everywhere within 1.5 km, no land, reef or mark within 1.5 km |
-| `open_east` | 1.5 km W of Blue Lagoon's pass, same open-water rule within 1.2 km (used where the lesson heads for the pass) |
+| `open_south` | 2.5–3.5 km S (bearing 170–215°) of Port Calder's entrance point, depth ≥ 40 m everywhere within 800 m and ≥ 20 m within 1.1 km, no land, reef, island or mark within 1.1 km (corrected by the build: the water SSW of Port Calder is shallow with reefs and cays; nowhere within 3 km has 40 m for 1.5 km around) |
+| `open_east` | 1.5 km W of Blue Lagoon's pass, depth ≥ 15 m within 500 m, no mark within 1 km (corrected: 20 m is not there) |
 | `bl_outside_pass` | 600 m outside Blue Lagoon's pass on its centreline, heading 080° (into the pass) |
 | `pc_clear` | 400 m outside Port Calder's entrance point on the entrance line, heading 250° (away from the marina) |
 | `pc_inside` | inside Port Calder's basin, 60 m from the visitor slips, heading toward them |
 | `palm_bay_approach` | 900 m downwind (WSW) of `palm_cay_lee`, heading toward it |
-| `bl_moor_approach` | 150 m downwind of the Blue Lagoon mooring field's nearest ball, inside the lagoon |
+| `bl_moor_approach` | 150 m downwind of the Blue Lagoon mooring field's nearest ball, inside the lagoon (the field lies just inside the pass, so "downwind" of it is inside the lagoon only with a westerly: C9's wind blows from 255°, and the spot heads 255° to the ball) |
 | `lee_shore_start` | 1.0 km ENE of Mount Ashby's east-north-east coast, so the 075° wind blows the boat toward that coast (a lee shore). Also record `lee_shore_line`: two points 1 km apart along that coast's 5 m depth contour |
 
 ### Lessons
@@ -159,6 +159,17 @@ Render stills, one per course's signature moment, rubric "HUD": `lesson_k3_tack`
 
 ## 10. Done when
 
-- [ ] Every test above passes; the quality stills pass.
-- [ ] Both courses can be completed end to end from the main menu with the gamepad.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#64 Keelboat and Coastal Cruising lessons".
+- [x] Every test above passes; the quality stills pass.
+- [x] Both courses can be completed end to end from the main menu with the gamepad.
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#64 Keelboat and Coastal Cruising lessons".
+
+## Notes from the build (64)
+
+Built as five groups in parallel on top of a shared harness; every rule change below is also in the checker's comment.
+
+- **Harness.** `LessonData.start_spot` (a LessonSpots id: position and heading), `parent`, `CourseData.sub_lessons` (C13 -> its nine children; `LearnProgress.playable_id`, the last child records C13, Next walks the children), `CommonRules.grounding_fails`, no irons count while secured/moored or under bare poles. Tests: `InputScript` (tests/helpers), `LessonBot` base and one bot per lesson (tests/lesson_bots, plus group helpers `marina_bot`, `road_bot`, `nav_bot`, `mob_bot`, `emerg_bot`), `LessonBotRun`, `LessonSuite`. The course test files are data driven: `test_lessons_keelboat.gd`, `test_lessons_coastal.gd` (C13 replayed for the certificate) and `test_lessons_coastal_c13.gd`, each its own check shard. A bad run that only waits for the time limit shortens the limit for the test (`LessonBot.test_limit_s`). The full-course run is the course file's good runs in order on one progress file, then the certificate and a reload.
+- **Speed.** A tropical lesson World stepped at 8x real time: 75% was the 18 mooring pennants rebuilding their lines every tick. `ManualDocking` now ticks pennants over 250 m from the boat twice a second (about 27x real time now).
+- **Spots** corrected (table above): no 40 m water within 1.5 km SSW of Port Calder; C9's wind from 255.
+- **Rule choices.** K3/C7 start on starboard tack with `wind_twa_deg` +45 (the ticket's -45 is port tack); a tack counts with 2 kn between 5 and 20 s after the bow crosses; events in the first second ignored. C7's ease step is "0.4 or more" (0.6 sails off at over 2 kn, ticket 34). K2's short-hold bad run holds 20 s (25 s passes a 30 s window at 80%). `LearnMath.trim_ok` counts a sail eased fully out as trimmed when its best angle is past the sheet's reach (no run could hold trim). K5/C12 encounters spawn about 135 s before the CPA (1.5 nm does not fit six in 1200 s); a give-way alteration counts from when it starts; in fog everyone gives way; `night_lights` questions carry their picture as a tag. K8: the main drops only after two reefs (the boat's own rule), marks 400/800 m from pc_clear on 340. C3 asks its chart questions at the green can, the red nun and the safe-water buoy (the entrance has one pair). C8's spots are on the edge of palm_cay_lee (uniform sand inside); "scope 3:1 dragging" holds at half astern, so that bad run uses 1.7:1 and full astern; dropping without "Let go" only hints, so that bad run times out; `Anchor.held_short` keeps a rode paused short. C11's squall forms 3000 m upwind (6000 m does not fit the limit); extra fail "The gust front hit with no reef in"; the sail-plan card is bank `sail_plan`. C13_dragging uses holding_scale 0.1 (0.3 never dragged at 3:1 in 18 kn); C13_engine's wind from 165; C10's prop rule arms once the hull was over 5 m from the dummy.
+- **Lesson card** shows fewer rows (wrapped lines counted) rather than run down over the left column (the C8 still first scored HUD 2).
+- **Quality:** lesson_k3_tack, lesson_c8_spots, lesson_c12_fog, lesson_c14_slip: HUD 4 each; new scenarios, no baselines, nothing to accept.

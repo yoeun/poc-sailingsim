@@ -135,6 +135,14 @@ func build() -> void:
 		if LearnProgress.is_passed(id):
 			b.icon = LearnUi.tick_texture()
 			b.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		for kid: StringName in cd.children_of(id):  # ticket 64: C13's scenarios, indented
+			var k: LessonData = LearnProgress.lesson(kid)
+			if k == null:
+				continue
+			var kb: Button = list.add_button(kid, child_row_text(k), _open.bind(kid))
+			if LearnProgress.is_passed(kid):
+				kb.icon = LearnUi.tick_texture()
+				kb.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_scroll.add_child(list)
 	list.wire_focus()
 	_scroll.custom_minimum_size = Vector2(
@@ -146,6 +154,15 @@ func build() -> void:
 ## "K3  Getting out of irons · Best 4:12".
 static func row_text(l: LessonData) -> String:
 	var t: String = "%s   %s" % [l.id, TranslationServer.translate(l.title_key)]
+	var best: float = LearnProgress.best_time(l.id)
+	if is_finite(best):
+		t += "  ·  " + TranslationServer.translate("LEARN_BEST") % LearnUi.time_text(best)
+	return t
+
+
+## A child lesson's row under its parent: indented title and best time, no id.
+static func child_row_text(l: LessonData) -> String:
+	var t: String = "        " + TranslationServer.translate(l.title_key)
 	var best: float = LearnProgress.best_time(l.id)
 	if is_finite(best):
 		t += "  ·  " + TranslationServer.translate("LEARN_BEST") % LearnUi.time_text(best)

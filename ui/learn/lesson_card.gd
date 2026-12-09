@@ -16,6 +16,7 @@ const ROW_PX: float = 15.0
 const BOX_PX: float = 14.0
 const ROW_GAP: float = 4.0
 const MAX_ROWS: int = 7
+const MIN_ROWS: int = 2
 const FPS_GAP: float = 6.0
 const FLASH_S: float = 0.3
 const DONE := Color("#6fcf97")
@@ -32,6 +33,7 @@ var _timer: Label
 var _rows: VBoxContainer
 var _row_nodes: Array[Control] = []
 var _was_done: Array[bool] = []
+var _rows_cap: int = MAX_ROWS  # fewer when the card would reach the left column
 
 
 func _ready() -> void:
@@ -96,10 +98,25 @@ func refresh_steps(flash: bool) -> void:
 	var active: int = c.current_step()
 	var first: int = 0
 	var last: int = c.steps.size() - 1
-	if c.steps.size() > MAX_ROWS:
+	var cap: int = mini(MAX_ROWS, _rows_cap)
+	if c.steps.size() > cap:
 		var centre: int = active if active >= 0 else 0
-		first = clampi(centre - floori(MAX_ROWS * 0.5), 0, c.steps.size() - MAX_ROWS)
-		last = first + MAX_ROWS - 1
+		first = clampi(centre - floori(cap * 0.5), 0, c.steps.size() - cap)
+		last = first + cap - 1
+	# Ticket 64: a long step wraps to two lines; the window holds `cap` lines, not rows, so
+	# the card never grows down into the speed box (rows drop from the end furthest from the
+	# active step).
+	var lines: int = 0
+	for i: int in range(first, last + 1):
+		lines += _lines(c.step_text(i))
+	var centre_i: int = active if active >= 0 else first
+	while lines > cap and last > first:
+		if last - centre_i >= centre_i - first:
+			lines -= _lines(c.step_text(last))
+			last -= 1
+		else:
+			lines -= _lines(c.step_text(first))
+			first += 1
 	for i: int in range(first, last + 1):
 		var done: bool = bool(c.steps[i]["done"])
 		var color: Color = HudStyle.TEXT
@@ -137,6 +154,15 @@ func _make_row(text: String, done: bool, color: Color) -> Control:
 	l.custom_minimum_size.x = W - 2.0 * PAD_X - (BOX_PX + 8.0) * text_scale
 	row.add_child(l)
 	return row
+
+
+## Lines a step row takes at the card's width (1, or more when it wraps).
+func _lines(text: String) -> int:
+	var fs: int = int(round(ROW_PX * text_scale))
+	var w: float = W - 2.0 * PAD_X - (BOX_PX + 8.0) * text_scale
+	var f: Font = HudStyle.font(&"medium")
+	var h: float = f.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, w, fs).y
+	return maxi(1, roundi(h / maxf(f.get_height(fs), 1.0)))
 
 
 ## Visible step rows (tests).
@@ -182,6 +208,19 @@ func _process(_delta: float) -> void:
 		y = maxf(0.0, fps_counter.position.y + fps_counter.size.y + FPS_GAP - slot.position.y)
 	position = Vector2(0.0, y)
 	_fit()
+	_keep_above_left_column(hud)
+
+
+## Ticket 64: long checklists (wrapped rows) must not run down over the speed box: show fewer
+## rows (still centred on the active step) until the card ends above the left column.
+func _keep_above_left_column(hud: Hud) -> void:
+	var slot := get_parent() as Control
+	if hud == null or slot == null or not is_finite(hud.left_column_top):
+		return
+	var bottom: float = slot.position.y + position.y + size.y
+	if bottom > hud.left_column_top - HudStyle.GAP and _rows_cap > MIN_ROWS:
+		_rows_cap = mini(_rows_cap, _row_nodes.size()) - 1
+		refresh_steps(false)
 
 
 func _fit() -> void:

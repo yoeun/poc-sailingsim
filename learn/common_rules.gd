@@ -14,6 +14,8 @@ const IRONS_S: float = 15.0
 const EPS: float = 1e-6
 
 var irons_fails: bool
+## Ticket 64: grounding fails the lesson (off only in C13's grounding scenario).
+var grounding_fails: bool = true
 var args: Array = []  # format arguments of the last reason
 
 var _runner: LessonRunner
@@ -39,7 +41,7 @@ func tick(world: Node, dt: float) -> String:
 			return "LEARN_FAIL_TIME"
 	if p == null:
 		return ""
-	if LearnMath.in_irons(p):
+	if LearnMath.in_irons(p) and not _lying_to(world) and not _bare_poles(p):
 		_irons_t += dt
 	else:
 		_irons_t = 0.0
@@ -63,13 +65,26 @@ func on_event(name: StringName, data: Dictionary) -> String:
 				args = [s]
 				return "LEARN_FAIL_HARD_TOUCH"
 		&"grounded":
-			return "LEARN_FAIL_GROUNDED"
+			if grounding_fails:
+				return "LEARN_FAIL_GROUNDED"
 		&"boat_contact":
 			return "LEARN_FAIL_COLLISION"
 		&"boom_crossed":
 			if float(data.get("main_sheet", 0.0)) > CRASH_SHEET:
 				return "LEARN_FAIL_CRASH_JIBE"
 	return ""
+
+
+## Ticket 58/64: secured to a dock or moored to a ball lies head to wind on purpose.
+static func _lying_to(world: Node) -> bool:
+	var b: Node = world.call(&"boat") if world != null and world.has_method(&"boat") else null
+	var pb := b as PlayerBoat
+	return pb != null and pb.controls.lying_to
+
+
+## No sail set (main down, jib rolled away): a boat cannot be in irons.
+static func _bare_poles(p: BoatPhysics) -> bool:
+	return p.main_hoist <= 0.001 and p.jib_furl <= 0.001
 
 
 static func _physics(world: Node) -> BoatPhysics:

@@ -82,8 +82,8 @@ static func _apply_weather(world: Node, lesson: LessonData) -> void:
 static func _apply_boat(boat: PlayerBoat, lesson: LessonData) -> void:
 	var p: BoatPhysics = boat.physics
 	if lesson.start_berth == &"":
-		p.pos = lesson.start_pos
-		p.heading = wrapf(deg_to_rad(lesson.start_heading_deg), 0.0, TAU)
+		p.pos = lesson.start_position()
+		p.heading = wrapf(deg_to_rad(lesson.start_heading()), 0.0, TAU)
 	p.u = lesson.start_stw_kn * KN
 	p.v = 0.0
 	p.yaw_rate = 0.0

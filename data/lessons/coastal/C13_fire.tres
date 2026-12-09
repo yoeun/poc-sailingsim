@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="LessonData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://learn/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://learn/checkers/lessons/c13_checker.gd" id="2_checker"]
+
+[resource]
+script = ExtResource("1_lesson")
+id = &"C13_fire"
+course = &"coastal"
+order = 13
+title_key = "LESSON_C13_FIRE_TITLE"
+brief_keys = Array[String](["LESSON_C13_FIRE_BRIEF_1", "LESSON_C13_FIRE_BRIEF_2"])
+controls_keys = Array[String](["LESSON_C13_FIRE_CONTROLS_1"])
+checker = ExtResource("2_checker")
+seed = "lesson_C13_fire"
+region = &"tropical"
+checker_params = {"at_s": 15.0, "scenario": "fire"}
+limit_s = 120.0
+start_spot = &"open_south"
+start_stw_kn = 4.0
+wind_kn = 8.0
+wind_twa_deg = 60.0
+main_state = 0
+jib_furl = 0.0
+engine_running = true
+throttle_step = 3
+parent = &"C13"

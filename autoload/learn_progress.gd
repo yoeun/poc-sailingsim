@@ -129,6 +129,16 @@ func record_pass(lesson_id: StringName, time_s: float) -> void:
 	e["passes"] = int(e.get("passes", 0)) + 1
 	lessons[String(lesson_id)] = e
 	var course: StringName = course_of(lesson_id)
+	var cd: CourseData = course_data(course) if course != &"" else null
+	var parent: StringName = cd.parent_of(lesson_id) if cd != null else &""
+	if parent != &"" and not is_passed(parent):  # ticket 64: the last child passes the parent
+		var all: bool = true
+		var total: float = 0.0
+		for kid: StringName in cd.children_of(parent):
+			all = all and is_passed(kid)
+			total += best_time(kid)
+		if all:
+			lessons[String(parent)] = {"passed": true, "best_time_s": total, "passes": 1}
 	var earned: bool = false
 	if course != &"" and certificate_date(course) == "" and course_complete(course):
 		(_data["certificates"] as Dictionary)[String(course)] = Time.get_date_string_from_system()
@@ -194,13 +204,28 @@ func forget_course(course: StringName) -> void:
 func course_of(lesson_id: StringName) -> StringName:
 	for id: StringName in CourseData.IDS:
 		var c: CourseData = course_data(id)
-		if c != null and c.lesson_ids.has(lesson_id):
+		if c != null and (c.lesson_ids.has(lesson_id) or c.parent_of(lesson_id) != &""):
 			return id
 	for id: StringName in _courses.keys():
 		var c: CourseData = _courses[id]
-		if c != null and c.lesson_ids.has(lesson_id):
+		if c != null and (c.lesson_ids.has(lesson_id) or c.parent_of(lesson_id) != &""):
 			return id
 	return &""
+
+
+## Ticket 64: the lesson to open for lesson_id: a parent with children (C13) opens its first
+## child not passed yet (the first child when all have passed); any other lesson is itself.
+func playable_id(lesson_id: StringName) -> StringName:
+	var cd: CourseData = course_data(course_of(lesson_id))
+	if cd == null:
+		return lesson_id
+	var kids: Array[StringName] = cd.children_of(lesson_id)
+	if kids.is_empty():
+		return lesson_id
+	for kid: StringName in kids:
+		if not is_passed(kid):
+			return kid
+	return kids[0]
 
 
 static func lesson_path(course: StringName, lesson_id: StringName) -> String:
@@ -222,6 +247,7 @@ func lesson(lesson_id: StringName) -> LessonData:
 ## seed, then the World (through the loading screen) or, for a menu-only lesson, the light menu
 ## stage. Leaving a Cruise game asks first; that confirm is the caller's (ticket 42's logbook).
 func open_lesson(lesson_id: StringName) -> void:
+	lesson_id = playable_id(lesson_id)
 	var l: LessonData = lesson(lesson_id)
 	if l == null or not l.playable():
 		return

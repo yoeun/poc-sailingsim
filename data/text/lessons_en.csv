@@ -1,0 +1,351 @@
+keys,en
+LESSON_QUIZ_CONTROLS,{steer_left} {steer_right} or the D-pad: pick an answer   {engine} Choose
+LESSON_QUIZ_STEP,%d questions (%d to pass)
+LESSON_FAIL_QUIZ,"%d of %d right: %d needed to pass"
+LESSON_K1_TITLE,The boat
+LESSON_K1_BRIEF_1,"Every sailor names the parts of the boat the same way, so a call like ""ease the jib sheet"" or ""watch the boom"" is understood at once. This lesson is a walk around the boat on the dock."
+LESSON_K1_BRIEF_2,"The boat turns slowly on her cradle while you answer. Each question rings one part in gold: pick its name from four. Twenty questions; sixteen right to pass."
+LESSON_K1_BRIEF_3,"Tip: the front of the boat is the bow and the back is the stern. Facing the bow, port is on your left and starboard is on your right."
+LESSON_K1_STEP,Name %d parts of the boat (%d to pass)
+LESSON_K9_TITLE,Safety and rules
+LESSON_K9_BRIEF_1,"Most trouble at sea starts before the lines come off: missing gear, a skipped check, a rule nobody knew. This lesson covers the safety gear a small keelboat carries and the rules every skipper is expected to know."
+LESSON_K9_BRIEF_2,"Twenty questions on life jackets, flares, the VHF radio, who gives way to whom and what to do when someone needs help. Sixteen right to pass."
+LESSON_K9_BRIEF_3,"Tip: when in doubt, the safe answer is usually the one that keeps people on board, the boat off the rocks and everyone else informed."
+LESSON_C15_TITLE,Knots and gear
+LESSON_C15_BRIEF_1,"A cruising boat lives on a handful of knots and a locker of gear. Knowing which knot holds, which one slips free when you need it to, and what each piece of gear is for saves time and trouble."
+LESSON_C15_BRIEF_2,"Twenty questions on knots, lines, anchors, fenders and the gear below decks. Sixteen right to pass."
+LESSON_C15_BRIEF_3,"Tip: a good knot is easy to tie, holds under load and is easy to untie afterwards. The bowline is the classic example."
+LESSON_C13_TITLE,Emergencies
+LESSON_C13_BRIEF_1,"Eight things that can go wrong at sea, each practised on its own, and a quiz. The lesson passes when every part has passed."
+LESSON_C13_BRIEF_2,"Each scenario starts with a calm sea and a warning: something will go wrong. Find out what, and deal with it."
+LESSON_C13_QUIZ_TITLE,Emergencies quiz
+LESSON_C13_QUIZ_BRIEF_1,"Ten questions on what to do when things go wrong: fire, flooding, a broken rudder, a dragging anchor, calling for help."
+LESSON_C13_QUIZ_BRIEF_2,"Eight right to pass. Tip: the order is always the same: people first, then the boat, then everyone else told."
+LESSON_C13_QUIZ_STEP,%d questions (%d to pass)
+LESSON_C13_SOMETHING,Something will go wrong. Deal with it.
+LESSON_K4_TITLE,Out of irons
+LESSON_K4_BRIEF_1,"A boat pointing straight into the wind is ""in irons"": the sails flap, the boat stops and the rudder does nothing because no water flows past it. It happens to everyone after a slow tack, and the way out is always the same."
+LESSON_K4_BRIEF_2,"You are stopped head to wind with both sails luffing. Sail away on starboard tack: the wind must end up over the starboard (right) side. Let the boat drift backwards, put the helm over so the stern swings the right way, then trim the sails as the bow falls off and pick up speed."
+LESSON_K4_BRIEF_3,"Tip: while the boat goes backwards the rudder works in reverse. Push the jib out to the side you want the bow to go away from and it will help push the bow round."
+LESSON_K4_CONTROLS_1,{steer_left} {steer_right} Steer (it works in reverse while the boat moves backwards)
+LESSON_K4_CONTROLS_2,{main_trim} {jib_trim} Trim   {main_ease} {jib_ease} Ease   hold {jib_trim}: hold the jib to windward (backed)
+LESSON_K4_STEP_STARBOARD,Sail away on starboard tack: TWA 60° or more and 2 kn
+LESSON_K4_STEP_PORT,Sail away on port tack: TWA 60° or more and 2 kn
+LESSON_K4_FAIL_WRONG_TACK,Wrong tack
+LESSON_C2_TITLE,Engine and leaving the slip
+LESSON_C2_BRIEF_1,"Most cruising days start and end under engine in a crowded marina. A calm, practised routine for starting the engine and backing out of a slip keeps the boat, the neighbours and the crew safe."
+LESSON_C2_BRIEF_2,"Check the battery switch is on, put the throttle lever in neutral, then start the engine. Take the lines off, go slowly astern straight out of the slip until the boat is well clear of the pier, then shift ahead and motor to the marina entrance."
+LESSON_C2_BRIEF_3,"Tip: always start in neutral. An engine that starts in gear moves the boat at once, often into the dock in front of you. Going astern the boat steers sluggishly and the stern swings a little to one side: give it room."
+LESSON_C2_CONTROLS_1,{engine} Start or stop the engine   {throttle_up} {throttle_down} Throttle lever
+LESSON_C2_CONTROLS_2,hold {engine} next to the dock: cast off   {steer_left} {steer_right} Steer
+LESSON_C2_STEP_BATTERY,Battery on
+LESSON_C2_STEP_NEUTRAL,Gear in neutral
+LESSON_C2_STEP_START,Start the engine
+LESSON_C2_STEP_CAST_OFF,Cast off
+LESSON_C2_STEP_BACK_OUT,Back out of the slip
+LESSON_C2_STEP_FAIRWAY,Reach the fairway
+LESSON_C2_FAIL_IN_GEAR,Started in gear: always start in neutral
+LESSON_C14_TITLE,Returning to the slip
+LESSON_C14_BRIEF_1,"Bringing the boat back into a slip is the last test of every day out. Wind and a slow boat that barely steers make it tricky; going slowly and planning the turn make it easy."
+LESSON_C14_BRIEF_2,"Motor across the basin to the visitor slips, line up with slip 3 well before you reach it and come in dead slow, steering for the middle of the slip. Stop with a touch of astern when the boat is in, then hold A to secure."
+LESSON_C14_BRIEF_3,"Tip: come in no faster than you would be happy to hit the dock. The wind across the basin pushes the bow sideways when you slow down, so aim a little upwind of the slip."
+LESSON_C14_CONTROLS_1,{throttle_up} {throttle_down} Throttle lever (neutral in the middle)   {steer_left} {steer_right} Steer
+LESSON_C14_CONTROLS_2,hold {engine} alongside: secure
+LESSON_C14_STEP_ALONGSIDE,Come alongside slip %d
+LESSON_C14_STEP_SECURE,Secure
+LESSON_C14_HINT_WRONG_SLIP,That's not your slip: cast off and try again
+LESSON_C1_TITLE,Boat checks
+LESSON_C1_BRIEF_1,"Before a cruising boat leaves the dock, the skipper checks that the boat's power, lights and radio work. A dead battery or a radio nobody tested is easy to fix at the dock and hard to fix at sea."
+LESSON_C1_BRIEF_2,"It is getting dark and everything is switched off. Open the systems panel, turn the battery switch to 1, 2 or Both, then switch on the breakers for the navigation lights, the VHF radio and the instruments. Check from the dock that the lights show, then make a radio check with the harbour on channel 9 or 68."
+LESSON_C1_BRIEF_3,"Tip: channel 16 is for distress and for calling only, so radio checks go on a working channel. Never try to start the engine before the battery switch is on."
+LESSON_C1_CONTROLS_1,hold {pause} Systems panel   {throttle_up} {throttle_down} Move   {anchor} {helm_lock} Switch off / on
+LESSON_C1_CONTROLS_2,{engine} Toggle or call   {reef_out} Close the panel
+LESSON_C1_STEP_BATTERY,"Battery switch to 1, 2 or Both"
+LESSON_C1_STEP_NAV_BREAKER,Nav lights breaker on
+LESSON_C1_STEP_VHF_BREAKER,VHF breaker on
+LESSON_C1_STEP_INSTRUMENTS,Instruments breaker on
+LESSON_C1_STEP_LIGHTS_SEEN,Nav lights on (seen from the dock)
+LESSON_C1_STEP_RADIO,Radio check on channel 9 or 68
+LESSON_C1_FAIL_BATTERY_OFF,Starting the engine with the battery off
+LESSON_C3_TITLE,Piloting out
+LESSON_C3_BRIEF_1,"Piloting is finding your way by the marks you can see and the chart in front of you. Buoys mark the safe channel in and out of a harbour, and the chart tells you which side of each one to keep."
+LESSON_C3_BRIEF_2,"Start at the fuel dock. Look at the chart first, then leave the dock and motor out of Port Calder through the entrance channel, keeping every mark on its correct side, and carry on to the red and white safe-water buoy. Along the way you will be asked three chart questions; get two right."
+LESSON_C3_BRIEF_3,"Tip: ""red right returning"". Coming in from sea, red marks are on your right (starboard); going out it is the other way round, red on your left. The safe-water buoy marks open water at the end of the channel and can be passed on either side."
+LESSON_C3_CONTROLS_1,hold {view} or {chart} Chart   {throttle_up} {throttle_down} Throttle lever   {engine} Engine
+LESSON_C3_CONTROLS_2,hold {engine} at the dock: cast off   {steer_left} {steer_right} Steer
+LESSON_C3_STEP_LEAVE,Leave the dock
+LESSON_C3_STEP_MARKS,Every mark on its correct side to the safe-water buoy
+LESSON_C3_STEP_BUOY,Reach the safe-water buoy
+LESSON_C3_FAIL_CHART,Chart questions: %d of %d
+LESSON_K8_TITLE,Leaving and returning
+LESSON_K8_BRIEF_1,"Every sail starts and ends at the dock. This lesson puts the whole trip together: leaving the slip under engine, setting sail outside the harbour, a short course round two marks, and bringing the boat home again."
+LESSON_K8_BRIEF_2,"Start the engine in neutral, cast off and motor clear of the slip and out of the marina. Outside, hoist the main and unfurl the jib, then round the two yellow practice marks. Come back, roll the jib away and drop the main before the entrance, and secure at a dock or pick up a mooring."
+LESSON_K8_BRIEF_3,"Tip: set sail and take it down in open water, away from other boats. To lower the main, tuck in both reefs first, then let the halyard go. Inside the marina go slowly: you can always add a little power."
+LESSON_K8_CONTROLS_1,{engine} Engine   {throttle_up} {throttle_down} Throttle lever   hold {engine} at a dock: cast off or secure
+LESSON_K8_CONTROLS_2,hold {reef_in} Hoist or drop the main   {jib_furl} Unfurl or furl the jib
+LESSON_K8_CONTROLS_3,{main_trim} {jib_trim} Trim   {main_ease} {jib_ease} Ease   {steer_left} {steer_right} Steer
+LESSON_K8_STEP_START,Start the engine
+LESSON_K8_STEP_CAST_OFF,Cast off
+LESSON_K8_STEP_CLEAR,Clear the slip
+LESSON_K8_STEP_HOIST,Hoist the main
+LESSON_K8_STEP_UNFURL,Unfurl the jib
+LESSON_K8_STEP_MARK,Round mark %d
+LESSON_K8_STEP_FURL,Furl the jib
+LESSON_K8_STEP_DROP,Drop the main
+LESSON_K8_STEP_SECURE,Secure at a dock or pick up a mooring
+LESSON_K7_TITLE,Person overboard under sail
+LESSON_K7_BRIEF_1,"Someone falling over the side is the most serious thing that can happen on a small boat. The crew's job is to keep them in sight, get the boat back to them quickly and stop right beside them, slowly, so they can be helped aboard."
+LESSON_K7_BRIEF_2,"Sail on. At some point in the next minute and a half a dummy goes over the side. Call ""Man overboard"" within five seconds, then turn back and stop with the bow within 3 m of the dummy at under 1 knot. The engine stays off: this one is under sail. You have four minutes from the splash."
+LESSON_K7_BRIEF_3,"Tip: sail away on a reach for a few boat lengths, tack, and come back on a close reach aimed just downwind of the dummy. Ease the sheets to slow down; let them fly in the last boat length and the boat glides to a stop."
+LESSON_K7_CONTROLS_1,{steer_left} {steer_right} Steer   {main_trim} {jib_trim} Trim   {main_ease} {jib_ease} Ease
+LESSON_K7_CONTROLS_2,"Hold {command_wheel} for the crew calls (or the number keys): 9 ""Man overboard"""
+LESSON_C10_TITLE,Person overboard
+LESSON_C10_BRIEF_1,"A person in the water needs you back beside them fast, and a turning propeller is the most dangerous thing near them. This lesson recovers a dummy twice: first under power, then under sail."
+LESSON_C10_BRIEF_2,"Run 1: you are motoring with the sails down. When the dummy goes over, call ""Man overboard"", turn back and stop with the bow within 3 m of it at under 1 knot. Put the engine in neutral well before you get close: the prop in gear within 5 m of the dummy fails the lesson. Run 2: the boat is put back under sail with the engine off; do it again under sail."
+LESSON_C10_BRIEF_3,"Tip: under power, come back into the wind toward the dummy, slip into neutral about three boat lengths off and let the boat coast the rest of the way."
+LESSON_C10_CONTROLS_1,{steer_left} {steer_right} Steer   {throttle_up} {throttle_down} Throttle   {engine} Engine on / off
+LESSON_C10_CONTROLS_2,"Hold {command_wheel} for the crew calls (or the number keys): 9 ""Man overboard"""
+LESSON_C10_RUN_POWER,power
+LESSON_C10_RUN_SAIL,sail
+LESSON_C10_STEP_CALL,Run %d (%s): call 'Man overboard'
+LESSON_C10_STEP_RECOVER,Run %d: recover the dummy
+LESSON_C10_FAIL_PROP,Never engage the prop near someone in the water
+LESSON_C10_RUN2_MSG,Run 2: under sail now. The engine is off.
+LESSON_C13_HIDDEN,…
+LESSON_C13_WATER_TITLE,Taking on water
+LESSON_C13_WATER_BRIEF_1,"A pleasant reach in 10 knots, sails drawing, nothing to do but steer. Keep your eyes on the instruments and your ears open."
+LESSON_C13_WATER_BRIEF_2,"Something will go wrong. When it does, find the cause before you fight the symptom: the Systems panel (hold {pause}) shows every switch and valve aboard."
+LESSON_C13_WATER_CONTROLS_1,Hold {pause}: Systems   D-pad: choose and switch   {steer_left} {steer_right} Steer
+LESSON_C13_WATER_NAMED,"Taking on water: find the leak, close its seacock, pump the bilge"
+LESSON_C13_WATER_STEP_SEACOCK,Close the right seacock within 90 s
+LESSON_C13_WATER_STEP_PUMP,Pump the bilge under 10%
+LESSON_C13_WATER_FAIL,Water still coming in after 90 s
+LESSON_C13_STEERING_TITLE,Steering failure
+LESSON_C13_STEERING_BRIEF_1,"A beam reach in 10 knots, heading for open water. A yellow practice mark lies straight ahead."
+LESSON_C13_STEERING_BRIEF_2,"Something will go wrong. Every boat carries a way to steer when the wheel no longer works; know where it is and call for it quickly."
+LESSON_C13_STEERING_CONTROLS_1,"Hold {command_wheel} for the crew calls (or the number keys): 0 ""Rig emergency tiller""   {steer_left} {steer_right} Steer"
+LESSON_C13_STEERING_NAMED,"Steering failure: call for the emergency tiller, then steer to the yellow mark"
+LESSON_C13_STEERING_STEP_TILLER,Call 'Rig emergency tiller' within 60 s
+LESSON_C13_STEERING_STEP_MARK,Steer to the practice mark
+LESSON_C13_STEERING_FAIL,No call for the emergency tiller within 60 s
+LESSON_C13_PROP_TITLE,Fouled propeller
+LESSON_C13_PROP_BRIEF_1,"You are motoring out of Port Calder with the sails stowed. A little way out, back down to stop: put the lever to full astern until the boat stops."
+LESSON_C13_PROP_BRIEF_2,"Something will go wrong. Listen to the engine: a motor that labours or stalls is telling you something, and running it on can wreck it."
+LESSON_C13_PROP_CONTROLS_1,{throttle_up} {throttle_down} Throttle   {engine} Engine on / off   {jib_furl} Jib in / out   {steer_left} {steer_right} Steer
+LESSON_C13_PROP_NAMED,"Line round the propeller: stop the engine now, then sail clear"
+LESSON_C13_PROP_STEP_OFF,Engine off within 10 s of the stall
+LESSON_C13_PROP_STEP_CLEAR,Sail 200 m clear
+LESSON_C13_ENGINE_TITLE,Engine failure
+LESSON_C13_ENGINE_BRIEF_1,"You are motoring toward the anchorage in the lee of Palm Cay with the sails stowed. The plan is to anchor there for the night."
+LESSON_C13_ENGINE_BRIEF_2,"Something will go wrong. A sailing boat always has a second engine: the sails. Anchor on sand in at least 5:1 scope and let it set."
+LESSON_C13_ENGINE_CONTROLS_1,{jib_furl} Jib in / out   hold {reef_in}: hoist the main   {anchor} Anchor   {steer_left} {steer_right} Steer
+LESSON_C13_ENGINE_NAMED,"Engine failure: get sail up and sail to the anchorage"
+LESSON_C13_ENGINE_STEP_SAIL,Get sail up
+LESSON_C13_ENGINE_STEP_ANCHOR,Sail to the anchorage and anchor
+LESSON_C13_RIGGING_TITLE,Rigging failure
+LESSON_C13_RIGGING_BRIEF_1,"Close-hauled in 15 knots, the boat heeled and working hard. Every wire in the rig is carrying a load."
+LESSON_C13_RIGGING_BRIEF_2,"Something will go wrong. Act at once: the quickest way to take the load off a damaged rig is to put the damage on the other side."
+LESSON_C13_RIGGING_CONTROLS_1,{steer_left} {steer_right} Steer   {main_trim} {jib_trim} Trim   {reef_in} Reef
+LESSON_C13_RIGGING_NAMED,"Shroud parted: tack now so the broken side is to leeward, then reef"
+LESSON_C13_RIGGING_STEP_TACK,Tack within 30 s
+LESSON_C13_RIGGING_STEP_REEF,Tuck in reef 1
+LESSON_C13_RIGGING_FAIL,Too slow: tack within 30 s
+LESSON_C13_DRAGGING_TITLE,Dragging anchor
+LESSON_C13_DRAGGING_BRIEF_1,"You are anchored in the lee of Palm Cay with a short rode, only three times the depth. The wind is fresh, 18 knots, and the engine is ticking over in neutral."
+LESSON_C13_DRAGGING_BRIEF_2,"Something will go wrong. Watch your position against the shore: a boat that moves when she should not is telling you something."
+LESSON_C13_DRAGGING_CONTROLS_1,hold {anchor}: raise   {anchor}: drop / let out 5 m   {throttle_up} {throttle_down} Throttle   {steer_left} {steer_right} Steer
+LESSON_C13_DRAGGING_NAMED,"The anchor is dragging: raise it, motor up and anchor again with 7:1 scope"
+LESSON_C13_DRAGGING_STEP,Re-anchor with 7:1 scope within 5 minutes
+LESSON_C13_GROUNDING_TITLE,Aground
+LESSON_C13_GROUNDING_BRIEF_1,"You cut the corner into the anchorage at Palm Cay and the keel has just touched the sand. She is only just aground: the engine is running in neutral."
+LESSON_C13_GROUNDING_BRIEF_2,"Get her off the way she came in, before the boat is pushed further on. Gently: full power on a hard bottom can do more harm than the grounding."
+LESSON_C13_GROUNDING_CONTROLS_1,{throttle_up} {throttle_down} Throttle   {steer_left} {steer_right} Steer
+LESSON_C13_GROUNDING_NAMED,"Aground on sand: back off the way you came"
+LESSON_C13_GROUNDING_STEP,Get off
+LESSON_C13_FIRE_TITLE,Fire
+LESSON_C13_FIRE_BRIEF_1,"Motoring gently in 8 knots of breeze, the sails stowed. The extinguishers are charged: a class B by the engine and an A/B/C at the companionway."
+LESSON_C13_FIRE_BRIEF_2,"Something will go wrong. Fire spreads fast on a boat: the right extinguisher and cutting what feeds the fire, both within half a minute."
+LESSON_C13_FIRE_CONTROLS_1,"Hold {command_wheel} (or the number keys): - Use extinguisher, then pick it   Hold {pause}: Systems (fuel shut-off)"
+LESSON_C13_FIRE_NAMED,"Engine fire: the right extinguisher and fuel off, fast"
+LESSON_C13_FIRE_STEP_EXTINGUISHER,'Fire extinguisher': class B or A/B/C
+LESSON_C13_FIRE_STEP_FUEL,Fuel off
+LESSON_C13_FIRE_STEP_OUT,Fire out
+LESSON_C13_FIRE_FAIL,Too slow: 30 s
+LESSON_K2_TITLE,Points of sail
+LESSON_K2_BRIEF_1,"A boat cannot sail straight into the wind, but it can sail at every other angle to it. Each band of angles has a name, the ""points of sail"": close-hauled, close reach, beam reach, broad reach and run. Knowing them tells you how to set the sails and what the boat will do."
+LESSON_K2_BRIEF_2,"Sail on each of the five points for 30 seconds with both sails trimmed, in any order. Turn the boat to the new angle first, then ease or trim the sheets until the sails just stop flapping at the front edge. After each one you will be asked which point it was."
+LESSON_K2_BRIEF_3,"Tip: the further the wind comes from behind, the further out the sails go. Close-hauled the sheets are pulled in hard; on a run they are let right out."
+LESSON_K2_CONTROLS_1,{steer_left} {steer_right} Steer
+LESSON_K2_CONTROLS_2,{main_trim} {jib_trim} Trim   {main_ease} {jib_ease} Ease
+LESSON_K2_STEP_CLOSE_HAULED,Close-hauled for 30 s
+LESSON_K2_STEP_CLOSE_REACH,Close reach for 30 s
+LESSON_K2_STEP_BEAM_REACH,Beam reach for 30 s
+LESSON_K2_STEP_BROAD_REACH,Broad reach for 30 s
+LESSON_K2_STEP_RUN,Run for 30 s
+LESSON_K2_FAIL_NAMES,Named only %d of 5 points of sail
+LESSON_K3_TITLE,Tacking and jibing
+LESSON_K3_BRIEF_1,"Tacking turns the bow through the wind; jibing turns the stern through it. They are how a sailing boat changes course from one side of the wind to the other, and good crews call each one out loud so everyone is ready."
+LESSON_K3_BRIEF_2,"Make four tacks, then four jibes. For a tack, call ""Ready about"", then ""Hard alee"" as you turn, and keep turning until the sails fill on the new side; get her back up to speed straight away. For a jibe, bear away until the wind is behind you, pull the main in to the centre, call ""Ready to jibe"", then ""Jibe ho"" as you turn, and ease the main out again once the boom has crossed."
+LESSON_K3_BRIEF_3,"Tip: a boom that swings across on a loose sheet can break gear and hurt people. Main in first, then jibe. And never stop half way through a tack: a boat that stalls head to wind is in irons."
+LESSON_K3_CONTROLS_1,{steer_left} {steer_right} Steer   {main_trim} {jib_trim} Trim   {main_ease} {jib_ease} Ease
+LESSON_K3_CONTROLS_2,1 Ready about   2 Hard alee   3 Ready to jibe   4 Jibe ho (or hold {command_wheel} for the command wheel)
+LESSON_K3_CONTROLS_3,"Call each one before the turn, within 10 seconds of it."
+LESSON_K3_STEP_TACK,Tack %d
+LESSON_K3_STEP_JIBE,Jibe %d
+LESSON_K3_FAIL_TACK_CALLS,Call 'Ready about' then 'Hard alee' before the bow crosses the wind
+LESSON_K3_FAIL_JIBE_CALLS,Call 'Ready to jibe' then 'Jibe ho' before the stern crosses the wind
+LESSON_K3_FAIL_SPEED,Lost all speed in the tack
+LESSON_K3_FAIL_JIBE_SHEET,Sheet the main in to the centre before jibing
+LESSON_C4_TITLE,Compass course
+LESSON_C4_BRIEF_1,"Out of sight of land, or at night, the compass is how you hold a course. Steering a steady compass heading is a basic skill of coastal cruising: small wanders add up to big errors over a few miles."
+LESSON_C4_BRIEF_2,"You are motoring out of Port Calder with the sails stowed. Turn onto 190° magnetic (the course to the open water to the south) and hold it within 5° for five minutes. Up to 10 seconds off course in total is allowed; more and the five minutes start again."
+LESSON_C4_BRIEF_3,"Tip: small, early corrections beat big late ones. Watch the heading on the compass, and pick a cloud or a wave crest ahead to steer by between glances."
+LESSON_C4_CONTROLS_1,{steer_left} {steer_right} Steer
+LESSON_C4_CONTROLS_2,{throttle_up} {throttle_down} Throttle
+LESSON_C4_STEP,Steer %03d°M for 5 minutes
+LESSON_C4_HINT_RESTART,Over 10 s off course: starting the 5 minutes again
+LESSON_C5_TITLE,Sails and trim
+LESSON_C5_BRIEF_1,"Sail area that is right in a light breeze is far too much in a strong one. Reducing sail before the boat is overpowered (reefing the main, rolling in some of the jib) keeps her upright, fast and under control; shaking the reefs out again when the wind drops keeps her moving."
+LESSON_C5_BRIEF_2,"Hoist the main, unroll the jib and trim both in 8 knots. The wind will then build to 15 knots: put in the first reef and roll the jib in to three quarters or less, then keep the heel under 25° for a minute. At 22 knots put in the second reef and do the same. When it eases to 10 knots, shake out both reefs and unroll the jib fully."
+LESSON_C5_BRIEF_3,"Tip: the time to reef is when you first wonder whether you should. Ease the main sheet a little while the reef goes in, and steer a steady course."
+LESSON_C5_CONTROLS_1,hold {reef_in}: hoist or drop the main   {reef_in} Reef in   {reef_out} Shake out a reef
+LESSON_C5_CONTROLS_2,{jib_furl} tap: roll the jib all in or all out   hold {jib_furl}: roll it in while held
+LESSON_C5_CONTROLS_3,{steer_left} {steer_right} Steer   {main_trim} {jib_trim} Trim   {main_ease} {jib_ease} Ease
+LESSON_C5_STEP_HOIST,Hoist the main
+LESSON_C5_STEP_UNFURL,Unfurl the jib
+LESSON_C5_STEP_TRIM,Trim both sails for 30 s at 8 kn
+LESSON_C5_STEP_REEF1,Reef 1 and furl the jib to 75% or less
+LESSON_C5_STEP_HEEL,Heel under 25° for a minute
+LESSON_C5_STEP_REEF2,Reef 2
+LESSON_C5_STEP_SHAKE_OUT,Shake out both reefs
+LESSON_C5_STEP_UNFURL_FULL,Unfurl the jib fully
+LESSON_C6_TITLE,Sailing skills
+LESSON_C6_BRIEF_1,"Four skills a cruising sailor uses all the time: getting out of irons, sailing wing-on-wing downwind, reefing without stopping, and stowing the sails at the end of a sail."
+LESSON_C6_BRIEF_2,"You start stopped head to wind in 14 knots. Sail away on either tack. Then bear away onto a run and sail wing-on-wing for a minute: the main out on one side and the jib held out on the other with the whisker pole. Then tuck in the first reef while keeping the boat moving at over 2 knots. Finally drop the main and roll the jib away. From the moment you are out of irons, getting stuck head to wind again for 15 seconds ends the lesson."
+LESSON_C6_BRIEF_3,"Tip: to pole the jib out, run with the wind almost dead astern, ease the jib sheet all the way and keep holding the ease button for a second. Steer carefully: if the wind gets round to the other side of the main, it will jibe."
+LESSON_C6_CONTROLS_1,{steer_left} {steer_right} Steer   {main_trim} {jib_trim} Trim   {main_ease} {jib_ease} Ease
+LESSON_C6_CONTROLS_2,hold {jib_ease} with the jib sheet fully out on a run: pole the jib out (wing-on-wing)
+LESSON_C6_CONTROLS_3,{reef_in} Reef in   hold {reef_in}: drop the main   {jib_furl} Roll the jib in or out
+LESSON_C6_STEP_IRONS,Get out of irons
+LESSON_C6_STEP_WING,Wing-on-wing for 60 s
+LESSON_C6_STEP_REEF,Tuck in reef 1 while sailing over 2 kn
+LESSON_C6_STEP_STOW,Drop the main and furl the jib
+LESSON_C6_HINT_KEEP_SAILING,Keep sailing while you reef
+LESSON_C7_TITLE,Heaving to
+LESSON_C7_BRIEF_1,"Heaving to parks a sailing boat at sea: she lies quietly at an angle to the wind, drifting slowly, with no one needed at the helm. It is the way to stop for a meal, to reef in comfort, to wait for daylight or to ride out a squall."
+LESSON_C7_BRIEF_2,"Tack without letting the jib go: hold it on the old side (L2) so it ends up backed against the wind. Ease the main out to 0.4 or more, put the helm over to windward and lock it at 15° or more. The backed jib pushes the bow away, the rudder turns it back up, and the boat settles under 2 knots. Stay hove to for two minutes, then unlock the helm, let the jib across, bear away and get her sailing at over 3 knots within a minute."
+LESSON_C7_BRIEF_3,"Tip: while hove to, keep an eye downwind: the boat drifts slowly to leeward and needs open water there. Do not jibe while hove to."
+LESSON_C7_CONTROLS_1,hold {jib_trim}: hold the jib on its side through the tack (backed)
+LESSON_C7_CONTROLS_2,{helm_lock} Lock or unlock the helm where it is
+LESSON_C7_CONTROLS_3,{steer_left} {steer_right} Steer   {main_trim} {jib_trim} Trim   {main_ease} {jib_ease} Ease
+LESSON_C7_STEP_TACK,Tack with the jib backed (hold L2)
+LESSON_C7_STEP_EASE,Ease the main (0.4 or more)
+LESSON_C7_STEP_LOCK,Lock the helm 15° or more to windward
+LESSON_C7_STEP_GO,Get going again: over 3 kn within 60 s
+LESSON_C7_FAIL_JIBE,Jibed while hove to
+LESSON_K6_TITLE,Aids to navigation
+LESSON_K6_BRIEF_1,"Channels through reefs and into harbours are marked with buoys: red nuns and green cans. Coming in from sea (returning), keep the red marks on your right and the green marks on your left: ""red, right, returning"". Going out it is the other way round."
+LESSON_K6_BRIEF_2,"You are outside Blue Lagoon's pass on a beam reach. Sail in between the marks, carry on to the yellow anchorage marker in the lagoon, then turn round and leave through the pass with every mark on its correct side. A short quiz on marks follows: eight of ten to pass."
+LESSON_K6_BRIEF_3,"Tip: the tide runs through a pass. Aim for the middle of each pair of marks and watch how the marks move against the shore behind them: if they drift sideways, the current is setting you and you need to steer a little up into it."
+LESSON_K6_CONTROLS_1,{steer_left} {steer_right} Steer   {main_trim} {jib_trim} Trim   {main_ease} {jib_ease} Ease
+LESSON_K6_CONTROLS_2,{engine} Engine on or off   {throttle_up} {throttle_down} Throttle
+LESSON_K6_STEP_ENTER,Enter the pass with every mark on its correct side
+LESSON_K6_STEP_MARKER,Reach the anchorage marker
+LESSON_K6_STEP_LEAVE,Leave through the pass
+LESSON_K6_STEP_QUIZ,Marks quiz: %d of %d
+LESSON_C9_TITLE,Mooring
+LESSON_C9_BRIEF_1,"A mooring is a heavy anchor on the sea floor with a ball floating above it. A short line called the pennant floats from the ball on a little pick-up float. Picking it up is quicker than anchoring, but the ball and its line are easy to run over and the line can wrap round the propeller."
+LESSON_C9_BRIEF_2,"Motor slowly toward the nearest ball, heading into the wind so it stops you. Bring the bow up to the pick-up float, nearly stopped, and hold {engine} to pick it up. Lie to the mooring for 30 seconds, then drop it (hold {engine} again), drift back and motor clear."
+LESSON_C9_BRIEF_3,"Tip: aim for the float, not the ball, and shift to neutral well before you get there. Never put the engine in gear while the pennant is near the stern."
+LESSON_C9_CONTROLS_1,{steer_left} {steer_right} Steer   {throttle_up} {throttle_down} Throttle
+LESSON_C9_CONTROLS_2,hold {engine} Pick up or drop the mooring
+LESSON_C9_STEP_PICK_UP,Pick up the mooring
+LESSON_C9_STEP_LIE,Lie to it for %d s
+LESSON_C9_STEP_CLEAR,Cast off and motor clear
+LESSON_C9_FAIL_OVER_BALL,Ran over the mooring ball
+LESSON_C9_FAIL_PROP,Prop in gear next to the pennant: you'd wrap it
+LESSON_C8_TITLE,Anchoring
+LESSON_C8_BRIEF_1,"A good anchorage has three things: a bottom the anchor can dig into (sand or mud, never coral, which it cannot hold and which it destroys), shelter from the wind and waves, and enough water under the keel at the lowest tide of your stay, not just now. Three white floats off Palm Cay mark three spots. Only one has all three."
+LESSON_C8_BRIEF_2,"Today's tides at Palm Cay: high water 00:00 (0.9 m), low 06:09 (0.0 m), high 12:18 (0.9 m), low 18:28 (0.0 m). It is 11:30, nearly high water, so every spot looks deep enough now. Open the chart to check the bottom and the depths, which are given for the lowest tide. You need 2.5 m (8 ft) at low tide."
+LESSON_C8_BRIEF_3,"Start the engine and get the sails down. Motor to your spot and turn head to wind. Call ""Prepare to anchor"" on the way in. Stop the boat over the spot and call ""Let go"": the anchor goes down. Let the boat drift back while the rode pays out to at least five times the depth (5:1 scope). Then set it: half astern for 20 seconds while the anchor holds. Finally raise it and motor away at 2 knots."
+LESSON_C8_BRIEF_4,"Tip: the wind stops the boat for you when you are head to wind. Come in slowly, shift to neutral early and let her glide to a stop over the spot."
+LESSON_C8_CONTROLS_1,{steer_left} {steer_right} Steer   {engine} Engine   {throttle_up} {throttle_down} Throttle
+LESSON_C8_CONTROLS_2,{reef_in} hold: drop the main   {jib_furl} Furl the jib   {chart} Chart
+LESSON_C8_CONTROLS_3,7 Prepare to anchor   8 Let go (or the command wheel)   {anchor} tap: let out 5 m   hold: raise
+LESSON_C8_STEP_SPOT,"Pick a spot: sand, shelter and 2.5 m (8 ft) at low tide"
+LESSON_C8_STEP_HEAD_TO_WIND,Head to wind under power
+LESSON_C8_STEP_PREPARE,'Prepare to anchor'
+LESSON_C8_STEP_LET_GO,'Let go' with STW under 0.5 kn
+LESSON_C8_STEP_SCOPE,Scope 5:1 or more
+LESSON_C8_STEP_SET,"Set it: half astern for 20 s, under 2 m of drag"
+LESSON_C8_STEP_RAISE,Raise the anchor and get under way (2 kn)
+LESSON_C8_FAIL_CORAL,Wrong spot: coral bottom
+LESSON_C8_FAIL_SHALLOW,Wrong spot: too shallow at low tide
+LESSON_C8_FAIL_DRAGGED,Anchor dragged %d m
+LESSON_C8_HINT_SPOT,That is not the spot: raise the anchor and try again
+LESSON_C8_HINT_HEAD_TO_WIND,Drop head to wind with the engine running: raise and try again
+LESSON_C8_HINT_PREPARE,Call 'Prepare to anchor' on the way in: raise and try again
+LESSON_C8_HINT_LET_GO,Call 'Let go' with the boat stopped: raise and try again
+LESSON_C11_TITLE,Weather and lee shores
+LESSON_C11_BRIEF_1,"Before you leave the dock, read the forecast and choose your sails for the worst of it, not for the calm you see now. A reef is easy to tuck in at the dock and hard in a squall. A lee shore is a coast the wind blows toward: lose the engine or a sail there and the wind puts you on the rocks."
+LESSON_C11_BRIEF_2,"Read the forecast board and answer two questions on it, then choose a sail plan for squalls and 20 to 25 knots. You will start off Mount Ashby's east coast with a squall coming: have reef 1 in before its gust front reaches you. Then sail ten minutes in 20 knots without coming within 200 m of the lee shore."
+LESSON_C11_BRIEF_3,"Tip: a squall shows as a dark cloud upwind with a darker line of water under it. The wind jumps and swings as its front arrives. Keep plenty of room to leeward, and when in doubt, head away from the shore."
+LESSON_C11_CONTROLS_1,{steer_left} {steer_right} Steer   {main_trim} {jib_trim} Trim   {main_ease} {jib_ease} Ease
+LESSON_C11_CONTROLS_2,{reef_in} Reef in   {reef_out} Shake out a reef   {jib_furl} hold: roll the jib in
+LESSON_C11_STEP_FORECAST,Forecast: %d questions
+LESSON_C11_STEP_PLAN,Choose a sail plan
+LESSON_C11_STEP_REEF,Reef 1 before the gust front arrives
+LESSON_C11_STEP_LEE_SHORE,"%d minutes in %d kn, never within %d m of the lee shore"
+LESSON_C11_FAIL_LEE_SHORE,Too close to the lee shore
+LESSON_C11_FAIL_NO_REEF,The gust front hit with no reef in
+LESSON_C11_HINT_LEE_SHORE,Inside 200 m of the lee shore: starting the 10 minutes again
+LESSON_C11_PLAN_TITLE,Sail plan
+LESSON_C11_PLAN_STEM,Squalls and 20–25 kn forecast. Which sail plan?
+LESSON_C11_PLAN_REEF1_JIB75,"Reef 1, jib 75%"
+LESSON_C11_PLAN_FULL,Full main and full jib
+LESSON_C11_PLAN_FULL_MAIN_JIB75,"Full main, jib 75%"
+LESSON_C11_PLAN_MAIN_DOWN,"Main down, full jib"
+LESSON_C11_PLAN_EXPLAIN,"Reef before you need to: one reef in the main and the jib partly rolled keep the boat on her feet in 20-25 kn and in the gusts of a squall."
+LESSON_ROAD_FAIL_TOO_CLOSE,Too close: %d m
+LESSON_ROAD_FAIL_STAND_ON,You had right of way: hold your course and speed
+LESSON_ROAD_FAIL_GIVE_WAY,You must give way: act early and clearly
+LESSON_K5_TITLE,Rules of the road
+LESSON_K5_BRIEF_1,"When two boats might collide, the rules decide which one keeps clear (the give-way boat) and which one holds her course and speed (the stand-on boat). Both have a job: the give-way boat acts early and clearly, and the stand-on boat stays predictable so the other can plan around her."
+LESSON_K5_BRIEF_2,"Six boats will come at you one at a time. Start the engine for the first one: you meet a motorboat head-on, then cross one coming from your starboard side. Then overtake a slow boat, stop the engine and meet two sailing boats, and finally keep clear of a ship in a channel. When you give way, turn at least 20° (or slow right down) while the other boat is still more than two minutes away, and pass at least 100 m off."
+LESSON_K5_BRIEF_3,"Tip: a turn to starboard shows the other skipper your port side and is the usual way to keep clear. If you are the stand-on boat and the other is not doing her job, five short blasts say ""I don't understand your intentions"" and free you to act."
+LESSON_K5_CONTROLS_1,{steer_left} {steer_right} Steer   {main_trim} {jib_trim} Trim   {main_ease} {jib_ease} Ease
+LESSON_K5_CONTROLS_2,{engine} Start or stop the engine   {throttle_up} {throttle_down} Throttle
+LESSON_K5_CONTROLS_3,{command_wheel} Crew calls and the horn (5 short: the horn page)
+LESSON_K5_STEP_1,Head-on under power
+LESSON_K5_STEP_2,Crossing from starboard
+LESSON_K5_STEP_3,Overtaking
+LESSON_K5_STEP_4,Port tack meets starboard tack
+LESSON_K5_STEP_5,Windward boat
+LESSON_K5_STEP_6,Ship in a channel
+LESSON_K5_HINT_ENGINE,"Start the engine and put it in gear for this one: you are a power-driven vessel now"
+LESSON_K5_HINT_SAIL,"Stop the engine and sail on port tack for the next one: you are a sailing vessel again"
+LESSON_C12_TITLE,"Rules of the road: day, night, fog"
+LESSON_C12_BRIEF_1,"The rules that keep boats apart do not change at night or in fog, but how you see the other boat does. By day you see her shape; at night only her lights tell you what she is and which way she is heading; in fog you may hear her long before you see her."
+LESSON_C12_BRIEF_2,"You sail all lesson. At noon, three boats meet you: give way when the rules say so and hold your course and speed when they say you stand on. Then night falls: before each of the next three boats, name her from her lights. Last comes fog: slow below 4 knots, sound one long and two short blasts on the horn at least every two minutes, and keep clear of a motorboat you will hear before you see."
+LESSON_C12_BRIEF_3,"Tip: at night a red light means you are looking at the other boat's port side and a green light her starboard side; both together mean she is pointing at you. In fog nobody has right of way: anyone who hears another boat ahead slows down and keeps well clear."
+LESSON_C12_CONTROLS_1,{steer_left} {steer_right} Steer   {main_trim} {jib_trim} Trim   {main_ease} {jib_ease} Ease
+LESSON_C12_CONTROLS_2,{jib_furl} Furl or unfurl the jib (slow down in fog)
+LESSON_C12_CONTROLS_3,{command_wheel} The horn page: one long and two short in fog under sail
+LESSON_C12_STEP_1,Crossing from starboard
+LESSON_C12_STEP_2,Port tack meets starboard tack
+LESSON_C12_STEP_3,Overtaking
+LESSON_C12_STEP_4,Head-on at night
+LESSON_C12_STEP_5,Windward boat at night
+LESSON_C12_STEP_6,Crossing from starboard at night
+LESSON_C12_STEP_7,A boat in the fog
+LESSON_C12_STEP_LIGHTS,Name the vessel by its lights
+LESSON_C12_STEP_FOG,Fog: signals every 2 minutes and under 4 kn
+LESSON_C12_HINT_PORT,Get onto port tack for the next one
+LESSON_C12_FAIL_LIGHTS_POWER_AHEAD,That was a power-driven vessel heading straight for you
+LESSON_C12_FAIL_LIGHTS_POWER_STARBOARD,That was a power-driven vessel seen from starboard
+LESSON_C12_FAIL_LIGHTS_POWER_PORT,That was a power-driven vessel seen from port
+LESSON_C12_FAIL_LIGHTS_POWER_ASTERN,That was a power-driven vessel seen from astern
+LESSON_C12_FAIL_LIGHTS_SAIL_AHEAD,That was a sailing vessel heading straight for you
+LESSON_C12_FAIL_LIGHTS_SAIL_STARBOARD,That was a sailing vessel seen from starboard
+LESSON_C12_FAIL_LIGHTS_SAIL_ASTERN,That was a sailing vessel seen from astern
+LESSON_C12_HINT_STARBOARD,Get onto starboard tack for the next one

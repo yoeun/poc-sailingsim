@@ -34,7 +34,7 @@ enabled=PackedStringArray("res://addons/gut/plugin.cfg")
 
 [internationalization]
 
-locale/translations=PackedStringArray("res://data/text/en.en.translation", "res://data/tips.en.translation", "res://data/text/quiz_en.en.translation")
+locale/translations=PackedStringArray("res://data/text/en.en.translation", "res://data/tips.en.translation", "res://data/text/quiz_en.en.translation", "res://data/text/lessons_en.en.translation")
 locale/fallback="en"
 
 [physics]

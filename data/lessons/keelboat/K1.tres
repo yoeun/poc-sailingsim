@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="LessonData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://learn/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://learn/checkers/lessons/k1_checker.gd" id="2_checker"]
+
+[resource]
+script = ExtResource("1_lesson")
+id = &"K1"
+course = &"keelboat"
+order = 1
+title_key = "LESSON_K1_TITLE"
+brief_keys = Array[String](["LESSON_K1_BRIEF_1", "LESSON_K1_BRIEF_2", "LESSON_K1_BRIEF_3"])
+controls_keys = Array[String](["LESSON_QUIZ_CONTROLS"])
+checker = ExtResource("2_checker")
+checker_params = {"bank": "boat_parts", "count": 20, "pass": 16, "step_key": "LESSON_K1_STEP"}
+seed = "lesson_K1"
+menu_only = true

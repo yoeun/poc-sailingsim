@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="LessonSpots" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://learn/lesson_spots.gd" id="1_spots"]
+
+[resource]
+script = ExtResource("1_spots")
+spots = {
+"bl_moor_approach": {
+"heading_deg": 255.0,
+"pos": Vector2(3142.9, 199.2)
+},
+"bl_outside_pass": {
+"heading_deg": 80.0,
+"pos": Vector2(2263.6, 381.7)
+},
+"lee_shore_line": {
+"a": Vector2(-42.8, -3657.2),
+"b": Vector2(31.57, -2657.77),
+"heading_deg": 175.7,
+"pos": Vector2(-5.6, -3157.5)
+},
+"lee_shore_start": {
+"heading_deg": 165.0,
+"pos": Vector2(1087.5, -3657.7)
+},
+"open_east": {
+"heading_deg": 90.0,
+"pos": Vector2(1354.65, 278.5)
+},
+"open_south": {
+"heading_deg": 165.0,
+"pos": Vector2(-800.0, 3200.0)
+},
+"palm_bay_approach": {
+"heading_deg": 75.0,
+"pos": Vector2(1276.7, -1445.1)
+},
+"pc_clear": {
+"heading_deg": 250.0,
+"pos": Vector2(-859.1, 308.2)
+},
+"pc_inside": {
+"heading_deg": 70.0,
+"pos": Vector2(-349.0, 143.0)
+}
+}

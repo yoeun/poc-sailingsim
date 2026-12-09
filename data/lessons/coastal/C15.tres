@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="LessonData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://learn/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://learn/checkers/lessons/c15_checker.gd" id="2_checker"]
+
+[resource]
+script = ExtResource("1_lesson")
+id = &"C15"
+course = &"coastal"
+order = 15
+title_key = "LESSON_C15_TITLE"
+brief_keys = Array[String](["LESSON_C15_BRIEF_1", "LESSON_C15_BRIEF_2", "LESSON_C15_BRIEF_3"])
+controls_keys = Array[String](["LESSON_QUIZ_CONTROLS"])
+checker = ExtResource("2_checker")
+checker_params = {"bank": "knots_gear", "count": 20, "pass": 16, "step_key": "LESSON_QUIZ_STEP"}
+seed = "lesson_C15"
+menu_only = true

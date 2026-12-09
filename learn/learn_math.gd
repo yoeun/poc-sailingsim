@@ -5,6 +5,7 @@ extends RefCounted
 
 const BOW_X_M := 4.6
 const TRIM_TOLERANCE_DEG := 5.0
+const EASED_SHEET := 0.97  # a sheet eased this far is "all the way out"
 const IRONS_STW_KN := 0.5
 const IRONS_TWA_DEG := 35.0
 const KN := 0.514444
@@ -20,16 +21,33 @@ static func bow_point(physics: BoatPhysics) -> Vector2:
 
 
 ## |angle of attack - best| <= 5 degrees for &"main" or &"jib"; best = AutoConfig main_aoa_deg /
-## jib_aoa_deg. A furled jib or a main that is down counts as ok.
+## jib_aoa_deg. A furled jib or a main that is down counts as ok, and so does a sail eased all
+## the way out when its best angle is beyond the sheet's reach (broad reach, run).
 static func trim_ok(physics: BoatPhysics, which: StringName) -> bool:
 	var cfg: AutoConfig = auto_config()
+	var bc: BoatConfig = physics.cfg
+	var awa: float = absf(rad_to_deg(physics.awa))
 	if which == &"jib":
 		if physics.jib_furl <= 0.001:
+			return true
+		if _eased_past_reach(
+			awa - cfg.jib_aoa_deg, bc.jib_sheet_min_deg + bc.jib_sheet_range_deg, physics.jib_sheet
+		):
 			return true
 		return absf(rad_to_deg(physics.jib_aoa) - cfg.jib_aoa_deg) <= TRIM_TOLERANCE_DEG
 	if physics.main_hoist <= 0.001:
 		return true
+	if _eased_past_reach(
+		awa - cfg.main_aoa_deg, bc.main_sheet_min_deg + bc.main_sheet_range_deg, physics.main_sheet
+	):
+		return true
 	return absf(rad_to_deg(physics.main_aoa) - cfg.main_aoa_deg) <= TRIM_TOLERANCE_DEG
+
+
+## Ticket 64: on a broad reach or a run the best angle lies beyond the sheet's reach (the boom
+## stops at 90 degrees, the jib at 65): a sail eased all the way out is as trimmed as it gets.
+static func _eased_past_reach(want_deg: float, max_deg: float, sheet: float) -> bool:
+	return want_deg > max_deg and sheet >= EASED_SHEET
 
 
 ## |twa| in degrees: < 40 no_go, 40-55 close_hauled, 55-80 close_reach, 80-100 beam_reach,

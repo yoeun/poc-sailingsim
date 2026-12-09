@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="QuizBank" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://learn/quiz/quiz_bank.gd" id="1_bank"]
+[ext_resource type="Script" path="res://learn/quiz/quiz_question.gd" id="2_q"]
+
+[sub_resource type="Resource" id="Q_1"]
+script = ExtResource("2_q")
+id = &"c11_sail_plan"
+tags = Array[StringName]([&"sail_plan"])
+stem_key = "LESSON_C11_PLAN_STEM"
+option_keys = Array[String](["LESSON_C11_PLAN_REEF1_JIB75", "LESSON_C11_PLAN_FULL", "LESSON_C11_PLAN_FULL_MAIN_JIB75", "LESSON_C11_PLAN_MAIN_DOWN"])
+explain_key = "LESSON_C11_PLAN_EXPLAIN"
+image_kind = &""
+image_arg = &""
+source = "seamanship"
+
+[resource]
+script = ExtResource("1_bank")
+id = &"sail_plan"
+title_key = "LESSON_C11_PLAN_TITLE"
+questions = Array[ExtResource("2_q")]([SubResource("Q_1")])

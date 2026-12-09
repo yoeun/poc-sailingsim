@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="LessonData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://learn/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://learn/checkers/lessons/c12_checker.gd" id="2_checker"]
+
+[resource]
+script = ExtResource("1_lesson")
+id = &"C12"
+course = &"coastal"
+order = 12
+title_key = "LESSON_C12_TITLE"
+brief_keys = Array[String](["LESSON_C12_BRIEF_1", "LESSON_C12_BRIEF_2", "LESSON_C12_BRIEF_3"])
+controls_keys = Array[String](["LESSON_C12_CONTROLS_1", "LESSON_C12_CONTROLS_2", "LESSON_C12_CONTROLS_3"])
+checker = ExtResource("2_checker")
+seed = "lesson_C12"
+region = &"tropical"
+limit_s = 1800.0
+start_spot = &"open_south"
+start_stw_kn = 5.0
+wind_kn = 10.0
+wind_from_deg = 75.0
+main_sheet = 0.6
+jib_sheet = 0.6
+time_of_day_h = 12.0
+checker_params = {}

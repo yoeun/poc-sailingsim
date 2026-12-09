@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="LessonData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://learn/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://learn/checkers/lessons/c10_checker.gd" id="2_checker"]
+
+[resource]
+script = ExtResource("1_lesson")
+id = &"C10"
+course = &"coastal"
+order = 10
+title_key = "LESSON_C10_TITLE"
+brief_keys = Array[String](["LESSON_C10_BRIEF_1", "LESSON_C10_BRIEF_2", "LESSON_C10_BRIEF_3"])
+controls_keys = Array[String](["LESSON_C10_CONTROLS_1", "LESSON_C10_CONTROLS_2"])
+checker = ExtResource("2_checker")
+seed = "lesson_C10"
+region = &"tropical"
+checker_params = {"prop_m": 5.0, "reset_sheet": 0.6, "runs": [{"allow_engine": true}, {"allow_engine": false}]}
+limit_s = 0.0
+start_spot = &"open_south"
+start_stw_kn = 6.0
+wind_kn = 12.0
+wind_twa_deg = 130.0
+main_state = 0
+jib_furl = 0.0
+engine_running = true
+throttle_step = 4

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"lesson_c8_spots"
+course = &"script"
+script_path = "res://tests/quality/scripts/lesson_c8_spots.gd"
+requires_ticket = 64
+tickets = Array[int]([64])
+wind_kn = 12.0
+wind_from_deg = 75.0
+time_of_day_h = 11.5
+weather = &"sunny"
+duration_s = 120.0
+rubric = Array[String](["HUD", "Overall"])
+stills = Array[Dictionary]([{"name": "lesson_c8_spots", "camera": &"chase", "at": "spots", "offset": 0.0, "settle_s": 4.0, "zoom": 1.2}])
+judge_notes = "Ticket 64, Learn lesson C8 Anchoring at 1280 x 800, 11:30, sunny, 12 kn from the east-north-east: the player's 32 ft sloop motors slowly head to wind toward Palm Cay (a low palm island ahead) with the main up and sheeted in hard (luffing) and the jib rolled away, seen from the chase camera behind and above the boat (boat-up view). About 45 m ahead three small white spot floats with black number boards '1', '2' and '3' lie 50-80 m apart in the shallow turquoise water off the island: '1' nearest the boat, '2' and '3' further toward the island. Top left: the mode chip and the lesson card 'C8 Anchoring' with the timer and a seven-line checklist (Pick a spot..., Head to wind under power, 'Prepare to anchor', 'Let go' with STW under 0.5 kn, Scope 5:1 or more, Set it..., Raise the anchor...), the active step white, none ticked yet. Judge the HUD on whether the card is readable and the three numbered floats can be told apart."

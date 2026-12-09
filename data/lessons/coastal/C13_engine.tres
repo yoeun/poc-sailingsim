@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="LessonData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://learn/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://learn/checkers/lessons/c13_checker.gd" id="2_checker"]
+
+[resource]
+script = ExtResource("1_lesson")
+id = &"C13_engine"
+course = &"coastal"
+order = 13
+title_key = "LESSON_C13_ENGINE_TITLE"
+brief_keys = Array[String](["LESSON_C13_ENGINE_BRIEF_1", "LESSON_C13_ENGINE_BRIEF_2"])
+controls_keys = Array[String](["LESSON_C13_ENGINE_CONTROLS_1"])
+checker = ExtResource("2_checker")
+seed = "lesson_C13_engine"
+region = &"tropical"
+checker_params = {"anchorage": Vector2(2146, -1678), "anchorage_r": 150.0, "at_s": 30.0, "scenario": "engine"}
+limit_s = 900.0
+start_spot = &"palm_bay_approach"
+start_stw_kn = 5.0
+wind_kn = 10.0
+wind_from_deg = 165.0
+main_state = 0
+jib_furl = 0.0
+jib_sheet = 0.5
+engine_running = true
+throttle_step = 4
+parent = &"C13"

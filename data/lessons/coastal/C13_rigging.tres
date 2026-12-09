@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="LessonData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://learn/lesson_data.gd" id="1_lesson"]
+[ext_resource type="Script" path="res://learn/checkers/lessons/c13_checker.gd" id="2_checker"]
+
+[resource]
+script = ExtResource("1_lesson")
+id = &"C13_rigging"
+course = &"coastal"
+order = 13
+title_key = "LESSON_C13_RIGGING_TITLE"
+brief_keys = Array[String](["LESSON_C13_RIGGING_BRIEF_1", "LESSON_C13_RIGGING_BRIEF_2"])
+controls_keys = Array[String](["LESSON_C13_RIGGING_CONTROLS_1"])
+checker = ExtResource("2_checker")
+seed = "lesson_C13_rigging"
+region = &"tropical"
+checker_params = {"at_s": 20.0, "scenario": "rigging"}
+limit_s = 300.0
+start_spot = &"open_south"
+start_stw_kn = 5.5
+wind_kn = 15.0
+wind_twa_deg = -45.0
+main_sheet = 0.1
+jib_sheet = 0.15
+parent = &"C13"

@@ -28,7 +28,7 @@ TRIANGLE_CONDITIONS="06 12 18 23"
 # the default shard with a warning (add it to a list). Keep the shards roughly equal in time and
 # shorter than triangle_06. Names are file names without .gd, found anywhere under tests/.
 # The solo shard holds tests that assert on wall-clock time; it runs alone after every other job.
-GUT_SHARDS="autopilot physics triangle misc solo"
+GUT_SHARDS="autopilot physics triangle misc lessons_k lessons_c lessons_c13 solo"
 GUT_DEFAULT_SHARD=misc
 GUT_SHARD_autopilot="test_autopilot test_save_game test_main_menu test_settings test_save_slots
 	test_input_recording"
@@ -46,7 +46,11 @@ GUT_SHARD_misc="test_hud_layout test_hud_night test_event_bar test_fps_counter t
 	test_marina_gate test_market test_contracts test_hold test_save_rules test_hints test_remap
 	test_autosave test_robustness test_heavy_weather test_learn_progress test_skill_checker
 	test_learn_screens test_colregs test_channels test_plotting test_logbook test_fog test_quiz
-	test_quiz_banks"
+	test_quiz_banks test_lesson_spots"
+# Ticket 64: the lesson courses played by their bots (long; one shard each).
+GUT_SHARD_lessons_k="test_lessons_keelboat"
+GUT_SHARD_lessons_c="test_lessons_coastal"
+GUT_SHARD_lessons_c13="test_lessons_coastal_c13"
 GUT_SHARD_solo="test_seabed_real test_birds test_wind_map test_region_format test_hull_contact"
 
 ncpu() { sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4; }
