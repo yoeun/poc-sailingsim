@@ -47,6 +47,9 @@ var last_resolved: Dictionary = {}
 var ai_contacts: int = 0  # AI boats overlapping each other (should stay 0)
 var ai_groundings: int = 0  # AI boats in water shallower than their draft (should stay 0)
 var fleet_spawned: bool = false
+## Ticket 62: safe speed in Learn's fog (AiFogSignals sets 5 kn; INF = no cap): every boat's
+## speed_cap, and spawned encounters run no faster.
+var speed_cap_mps: float = INF
 
 var _boats: Array[AiBoat] = []
 var _encounters: Dictionary = {}  # "a|b" -> { a, b, role_a, role_b, min_m, by_hand, t }
@@ -120,6 +123,7 @@ func tick(dt: float) -> void:
 	var p_pos: Vector2 = _player_pos()
 	var rails: bool = passage != null and passage.active
 	for b: AiBoat in _boats:
+		b.speed_cap = speed_cap_mps
 		_timetable(b)
 		b.on_rails = rails and b.pos.distance_to(p_pos) > cfg.rails_m
 		if b.on_rails:
@@ -640,7 +644,7 @@ func spawn_encounter(kind: StringName, relative: Dictionary) -> AiBoat:
 	if d.type == AiBoat.Type.SLOOP:
 		var tws_kn: float = Wind.main.speed_from_at(own["pos"]).x / KN if Wind.main else 10.0
 		kn = Polars.speed_kn(tws_kn, absf(rad_to_deg(angle_difference(oh, wf))))
-	kn = float(relative.get("speed_kn", kn))
+	kn = minf(float(relative.get("speed_kn", kn)), speed_cap_mps / KN)
 	d.speed_kn = kn
 	var dist: float = float(relative.get("distance_m", cfg.encounter_spawn_m))
 	var vo := Vector2(sin(oh), -cos(oh)) * kn * KN

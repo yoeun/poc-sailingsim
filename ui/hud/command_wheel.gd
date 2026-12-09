@@ -36,7 +36,7 @@ const ANIM_S: float = 0.1
 const CLOSED_SCALE: float = 0.85
 ## The direct key's text per slot (1-9, 0, minus, equal).
 const KEY_TEXT: Array[String] = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="]
-const LABEL_W: Dictionary = {12: 64.0, 6: 108.0, 2: 220.0}  # wedge count -> label wrap width
+const LABEL_W: Dictionary = {12: 64.0, 7: 96.0, 6: 108.0, 2: 220.0}  # wedge count -> label wrap width
 
 var open: bool = false
 var page: StringName = &"main"  # &"main", &"horn", &"extinguisher"

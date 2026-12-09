@@ -12,4 +12,6 @@ extends Resource
 @export var pitch_max: float = 1.0
 @export var positional: bool = false  # 3D (AudioStreamPlayer3D) when played at a point
 @export var unit_size: float = 10.0  # 3D: the distance (m) at which it is at volume_db
+## 3D: silent beyond this (m); 0 = unit_size x 60. Ticket 62's fog horns: 3,700 m (2 nm).
+@export var max_distance: float = 0.0
 @export var caption_key: String = ""  # "" = no caption

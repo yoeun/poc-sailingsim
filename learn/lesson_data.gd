@@ -29,7 +29,7 @@ extends Resource
 @export var start_berth: StringName = &""
 @export var time_of_day_h: float = 10.0
 @export var weather_kind: StringName = &"sunny"
-@export var fog: bool = false  # ticket 62
+@export var fog: bool = false  # ticket 62: starts in full fog (World.fog, FogOverlay)
 @export var wind_kn: float = 12.0
 ## If set (not NAN), the wind comes from the start heading + this; else wind_from_deg.
 @export var wind_twa_deg: float = NAN

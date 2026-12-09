@@ -13,9 +13,9 @@ Thick fog for lesson C12: visibility drops to about 200 m, other boats are heard
 
 ## 3. Files
 
-- `world/fog_overlay.gd` (class `FogOverlay`, Node, child of World in Learn when the lesson has fog)
+- `world/fog_overlay.gd` (class `FogOverlay`, Node, child of every Learn World; off until the lesson starts with `fog` or a checker turns it on, so C12 can go from day and night into fog)
 - `world/weather.gd` (accept an overlay fog density that overrides the kind's)
-- `world/ai/ai_fog_signals.gd` (AI boats sound Rule 35 signals in fog)
+- `world/traffic/ai_fog_signals.gd` (class `AiFogSignals`: AI boats sound Rule 35 signals in fog; next to the rest of the AI traffic, there is no `world/ai/`)
 - `learn/checkers/fog_signal_checker.gd` (class `FogSignalChecker` extends `SkillChecker`)
 - `learn/checkers/manoeuvre_signal_checker.gd` (class `ManoeuvreSignalChecker` extends `SkillChecker`)
 - `learn/colregs_signals.gd` (class `ColregsSignals`: which signal a vessel must give)
@@ -110,7 +110,7 @@ The horn page of ticket 59 offers `prolonged`, `one_prolonged_two_short`, `short
 
 ## 8. Quality gates
 
-Render still `learn_fog` (first person, fog on, a red nun at 120 m and an AI motorboat's lights at 250 m): rubric "Weather and sky" (fog reads as thick and grey, near marks clear, far shapes gone, no banding).
+Render still `learn_fog` (first person, fog on, a red nun at 120 m and an AI motorboat's lights at 250 m): rubric lines "Weather" (its new (62) clause: fog reads as thick and grey, near marks clear, far shapes gone, no banding) and "Sky" (the rubric has no "Weather and sky" line).
 
 ## 9. Out of scope
 
@@ -118,5 +118,16 @@ Render still `learn_fog` (first person, fog on, a red nun at 120 m and an AI mot
 
 ## 10. Done when
 
-- [ ] Every test above passes; the quality still passes.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#62 Fog and sound signals".
+- [x] Every test above passes; the quality still passes.
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#62 Fog and sound signals".
+
+## Notes from the build (#62)
+
+- Mark visibility test: a headless GUT run uses the dummy renderer and draws no pixels, so `tests/test_fog.gd` checks the contrast with Godot's own exponential fog formula at the Environment's density (exp(-0.015 × 150) = 10.5% at 150 m, 0.25% at 400 m); the `learn_fog` still checks the real render.
+- Navigation light shader (`shaders/nav_light.gdshader`): Godot's fog added the fog colour over the whole additive glow quad (a grey square in daylight fog), so the lamp now writes its own fog: dimmed by the fog's transmittance (global shader uniform `light_fog_density`, set by Weather), or in Learn's fog drawn as normal inside 400 m and faded out by 600 m (global `light_fog_fade_m`, set by FogOverlay). Both globals are registered in `project.godot` `[shader_globals]`.
+- In fog the ocean's far haze colour becomes the fog colour, the horizon haze band and the 3D clouds fade out, and AI boats and the player show their navigation lights (Rule 20(c)).
+- AI boats that are sailing give one prolonged and two short; anything under power (a sloop motoring too) one prolonged. Boats in their berth or at their stop are silent (no anchor bells in v1). New sounds: `ship_horn_prolonged.ogg` (the freighter's 90 Hz horn) and the AI small-boat horns reuse ticket 59's 180 Hz `horn_prolonged` / `horn_short`; cues `fog_horn_prolonged`, `fog_horn_short`, `ship_horn_prolonged` (CueDef got `max_distance`, 3,700 m). Ticket 61's engine fire now has its own `fire_crackle.ogg` loop instead of the rain.
+- `FogSignalChecker` passes after params `signals` (default 3) correct signals; the first is on time within 30 s of full fog and fails at 60 s. `ManoeuvreSignalChecker` passes after params `count` (default 1) signalled manoeuvres. Both take an `in_fog` / `in_sight` param override for lessons without a World fog or traffic.
+- For ticket 64 (C12): spawn encounters in fog at 5 kn or less (Traffic caps them at 5 kn anyway, so a faster `speed_kn` is no longer a collision course). For ticket 63: the horn page now has seven signals (two_prolonged second).
+- Steam Deck: the fog is the same exponential depth fog every weather already uses (no volumetric fog), so it costs nothing extra.
+

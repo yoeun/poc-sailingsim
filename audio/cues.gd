@@ -101,7 +101,7 @@ func _make_player(cue: CueDef, at: Vector3) -> Node:
 	if cue.positional and at != Vector3.INF:
 		var p3 := AudioStreamPlayer3D.new()
 		p3.unit_size = cue.unit_size
-		p3.max_distance = cue.unit_size * 60.0
+		p3.max_distance = cue.max_distance if cue.max_distance > 0.0 else cue.unit_size * 60.0
 		return p3
 	return AudioStreamPlayer.new()
 

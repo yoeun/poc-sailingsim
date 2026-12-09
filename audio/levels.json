@@ -139,6 +139,16 @@
   "seam_step": 0.0,
   "p99_step": 0.0035
  },
+ "audio/sfx/fire_crackle.ogg": {
+  "md5": "aa81dbd984ac4a27abe77d0ab82b583c",
+  "loop": true,
+  "seconds": 6.0,
+  "peak_dbfs": -3.16,
+  "edge_rms_first": 0.0658,
+  "edge_rms_last": 0.0646,
+  "seam_step": 0.0017,
+  "p99_step": 0.1945
+ },
  "audio/sfx/furler_run.ogg": {
   "md5": "01a50c7d6d0bf478db24eeff0eb7bd5b",
   "loop": false,
@@ -328,6 +338,16 @@
   "edge_rms_last": 0.0449,
   "seam_step": 0.0043,
   "p99_step": 0.0778
+ },
+ "audio/sfx/ship_horn_prolonged.ogg": {
+  "md5": "af45f067bde7ce0380f578783ed04e21",
+  "loop": false,
+  "seconds": 5.0,
+  "peak_dbfs": -3.0,
+  "edge_rms_first": 0.001,
+  "edge_rms_last": 0.0002,
+  "seam_step": 0.0,
+  "p99_step": 0.1517
  },
  "audio/sfx/squall_bell.ogg": {
   "md5": "647ce745356e79857b1cf77bd324b489",

@@ -53,3 +53,14 @@ shader_compiler/shader_cache/enabled=true
 rendering_device/pipeline_cache/enable=true
 ; the Mac universal (arm64) export refuses to run unless ETC2/ASTC textures are imported too (ticket 31)
 textures/vram_compression/import_etc2_astc=true
+
+[shader_globals]
+
+light_fog_density={
+"type": "float",
+"value": 0.0
+}
+light_fog_fade_m={
+"type": "float",
+"value": 0.0
+}

@@ -29,6 +29,8 @@ extends Node3D
 ## hull) and their Systems overlay over the HUD (Cruise and Learn).
 ## Ticket 61: emergencies and breakdowns (emergencies, the PlayerBoat's Emergencies, ticked after
 ## the docking and before the hull; saved after the systems).
+## Ticket 62: Learn's thick fog (fog, a FogOverlay in every Learn World; stepped before the
+## weather) and the AI boats' fog signals.
 
 const KN: float = 0.514444
 const START_WIND_FROM_DEG: float = 75.0  # open water (no region): trade wind from 075°
@@ -100,6 +102,7 @@ var tow: Tow  # ticket 56: tow offers, the tow, the hurricane rescue
 var heavy_weather: HeavyWeather  # ticket 41: heel warnings, squall reef, shelter run
 var mob: MobPractice  # ticket 35: pause menu > Throw a dummy overboard
 var traffic: Traffic  # ticket 36: AI boats, the rules of the road, the collision warning
+var fog: FogOverlay  # ticket 62: Learn only (off until the lesson or a checker turns it on)
 ## Ticket 42: the Cruise skills logbook and its checkers (ticket 37's channels, 38's fixes and
 ## the other rules); null in Learn, the attract scene and other modes.
 var logbook: Logbook
@@ -328,6 +331,8 @@ func _build_systems() -> void:
 	_add_emergencies()
 	_add_mob()
 	_add_traffic()
+	if Game.mode == &"learn" and not attract:
+		_add_fog()
 	_add_logbook()
 	if not FpsCounter.clean_render and not attract:
 		_add_fps_counter()
@@ -473,6 +478,8 @@ func _inner_step(dt: float) -> void:
 	squalls.boat_pos = _boat.physics.pos
 	squalls.boat_heading = _boat.physics.heading
 	squalls.tick(dt)
+	if fog != null:
+		fog.tick(dt)
 	weather.tick(dt)
 	lightning.tick(dt)
 	Waves.time = Clock.sim_time
@@ -920,6 +927,14 @@ func _add_mob() -> void:
 
 ## Ticket 36: the AI traffic; the fleet sails in Cruise (the player's game), behind the main
 ## menu, in Learn lessons with ai_traffic, and wherever ai_traffic asks for it.
+## Ticket 62: the fog overlay (off) and its AI fog signals over the traffic.
+func _add_fog() -> void:
+	fog = FogOverlay.new()
+	fog.weather = weather
+	fog.signals.traffic = traffic
+	add_child(fog)
+
+
 func _add_traffic() -> void:
 	traffic = Traffic.new()
 	traffic.name = "Traffic"

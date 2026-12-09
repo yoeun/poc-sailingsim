@@ -221,6 +221,8 @@ WX_CLOUDY,Cloudy
 WX_RAIN,Rain
 WX_STORMY,Stormy
 WX_HURRICANE,Hurricane
+WX_FOG,Fog
+WX_FOG_VISIBILITY,Fog · visibility %d m
 MSG_WX_CHANGE,Weather: %s
 MSG_HURRICANE_WARNING,Hurricane warning: arrives Day %d around %s. Seek shelter in a harbour
 MSG_HURRICANE,Hurricane! Head for harbour
@@ -290,6 +292,8 @@ CAPTION_FLOGGING,[Sails flogging]
 CAPTION_SHALLOW,[Shallow alarm]
 CAPTION_DRAG,[Anchor dragging alarm]
 CAPTION_GROUNDING,[Grounding alarm]
+CAPTION_FOG_HORN,[Fog horn]
+CAPTION_SHIP_HORN,[Ship's fog horn]
 CAPTION_SQUALL,[Squall warning bell]
 HUD_TIDE_RISING,"Tide %.1f m, rising"
 HUD_TIDE_FALLING,"Tide %.1f m, falling"
@@ -678,6 +682,21 @@ LEARN_HINT_IRONS,In irons: back the jib to get out
 LEARN_RECORD_ON,Recording input (F7 to stop)
 LEARN_RECORD_OFF,Recording stopped
 LEARN_RECORD_SAVED,Recording saved: %s
+LEARN_FOG_STEP_SPEED,Keep under 4 kn
+LEARN_FOG_STEP_DUE,Fog signal %d of %d: due in %s
+LEARN_FOG_STEP_NOW,Fog signal %d of %d: due now
+LEARN_FOG_HINT_LATE,Fog signal a little late: every 2 minutes
+LEARN_FOG_HINT_SOON,Too soon: one signal every 2 minutes
+LEARN_FOG_FAIL_WRONG_SAIL,Wrong fog signal: under sail it's one prolonged and two short
+LEARN_FOG_FAIL_WRONG_POWER,Wrong fog signal: under power and making way it's one prolonged blast
+LEARN_FOG_FAIL_WRONG_STOPPED,Wrong fog signal: under power and stopped in the water it's two prolonged blasts
+LEARN_FOG_FAIL_LATE,Fog signal late
+LEARN_FOG_FAIL_FAST,Too fast for the fog: keep under 4 kn
+LEARN_MANOEUVRE_STEP,Signal your alterations: %d of %d
+LEARN_MANOEUVRE_FAIL_SHORT,Sound one short blast when you alter to starboard in sight of another vessel
+LEARN_MANOEUVRE_FAIL_TWO_SHORT,Sound two short blasts when you alter to port in sight of another vessel
+LEARN_MANOEUVRE_FAIL_THREE_SHORT,Sound three short blasts when you go astern in sight of another vessel
+LEARN_MANOEUVRE_HINT_EXTRA,That signal says you're turning
 LESSON_T1_TITLE,Test: speed and a tack
 LESSON_T1_BRIEF_1,"A short test of the lesson system. You are close-hauled on starboard tack in 10 knots of wind, main and jib up."
 LESSON_T1_BRIEF_2,"Keep the boat moving, then tack onto port and get her sailing again."
@@ -887,6 +906,7 @@ CREW_LABEL_RIG_EMERGENCY_TILLER,Emergency tiller
 CREW_LABEL_USE_EXTINGUISHER,Extinguisher
 CREW_LABEL_HORN,Horn
 CREW_LABEL_PROLONGED,One prolonged
+CREW_LABEL_TWO_PROLONGED,Two prolonged
 CREW_LABEL_ONE_PROLONGED_TWO_SHORT,"One prolonged, two short"
 CREW_LABEL_SHORT,One short
 CREW_LABEL_TWO_SHORT,Two short
@@ -907,6 +927,7 @@ CREW_NAME_RIG_EMERGENCY_TILLER,Rig the emergency tiller
 CREW_NAME_USE_EXTINGUISHER,Use extinguisher
 CREW_NAME_HORN,Horn
 CREW_NAME_PROLONGED,One prolonged
+CREW_NAME_TWO_PROLONGED,Two prolonged
 CREW_NAME_ONE_PROLONGED_TWO_SHORT,"One prolonged, two short"
 CREW_NAME_SHORT,One short
 CREW_NAME_TWO_SHORT,Two short
@@ -927,6 +948,7 @@ CREW_CALL_RIG_EMERGENCY_TILLER,“Rig the emergency tiller!”
 CREW_CALL_EXTINGUISHER,“Fire extinguisher!”
 CREW_CALL_HORN,Horn:
 CREW_MEANS_PROLONGED,"4-6 s: power-driven, making way, in fog"
+CREW_MEANS_TWO_PROLONGED,"Power-driven, stopped in the water, in fog"
 CREW_MEANS_ONE_PROLONGED_TWO_SHORT,Sailing in fog
 CREW_MEANS_SHORT,I am altering my course to starboard
 CREW_MEANS_TWO_SHORT,I am altering my course to port

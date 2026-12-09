@@ -93,6 +93,7 @@ var force_channel: bool = false
 var in_channel: bool = false
 var in_harbour: bool = false
 var contacts: int = 0  # contact episodes with this boat (tests)
+var speed_cap: float = INF  # m/s; ticket 62: Traffic.speed_cap_mps (safe speed in fog)
 
 var _push: Vector2 = Vector2.ZERO  # contact push velocity (decays)
 var _probe_t: float = 0.0
@@ -565,12 +566,12 @@ func _read_wind() -> void:
 
 ## Speed through the water it aims for now (before harbour and stop limits).
 func _nominal_mps() -> float:
+	var v: float = data.speed_kn * KN
 	if type == Type.SLOOP:
-		if not sailing:
-			return cfg.sloop_motor_kn * KN
-		var twa_deg: float = absf(rad_to_deg(twa))
-		return Polars.speed_kn(tws / KN, twa_deg) * KN
-	return data.speed_kn * KN
+		v = cfg.sloop_motor_kn * KN
+		if sailing:
+			v = Polars.speed_kn(tws / KN, absf(rad_to_deg(twa))) * KN
+	return minf(v, speed_cap)
 
 
 func _accel() -> float:

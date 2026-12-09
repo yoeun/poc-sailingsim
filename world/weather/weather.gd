@@ -68,6 +68,10 @@ var fog_density: float
 ## Ticket 44: the region's fog multiplier (RegionData.sky_palette "fog_scale"; 1 = the kinds'
 ## own density): a region with long sight lines across a sound keeps its far islands readable.
 var fog_scale: float = 1.0
+## Ticket 62: Learn's thick fog (FogOverlay sets it, 0..1, faded over its FADE_S): the depth fog
+## goes to FogOverlay.DENSITY in its own colour, the sky fogs out, the sun and ambient light dim
+## and rain and lightning stop. Always 0 in Cruise (no overlay there).
+var fog_overlay: float = 0.0
 var lightning_per_min: float
 var light_level: float = 1.0  # ambient factor 1 - 0.6 x darkness
 var sun_factor: float = 1.0  # the sun's energy factor (Celestial multiplies it in)
@@ -220,6 +224,11 @@ func is_stormy() -> bool:
 	return target != null and target.index >= STORMY_INDEX
 
 
+## Ticket 62: Learn's thick fog is (mostly) in (restricted visibility: lights on, Rule 20(c)).
+func in_fog() -> bool:
+	return fog_overlay >= 0.5
+
+
 ## A hurricane has been announced and has not arrived yet ("Seek shelter" banner).
 func warning_active() -> bool:
 	return warning_at >= 0.0 and Clock.game_time < warning_at
@@ -351,6 +360,10 @@ func _update_outputs() -> void:
 	lightning_per_min = v[5]
 	light_level = 1.0 - AMBIENT_DARKEN * darkness
 	sun_factor = (1.0 - SUN_DARKNESS_DIM * darkness) * (1.0 - SUN_OVERCAST_DIM * overcast)
+	if fog_overlay > 0.0:  # ticket 62: no rain or lightning in the fog, the sun dimmed
+		rain *= 1.0 - fog_overlay
+		lightning_per_min *= 1.0 - fog_overlay
+		sun_factor *= lerpf(1.0, FogOverlay.SUN_FACTOR, fog_overlay)
 	fog_color = FOG_CLEAR.lerp(FOG_DARK, darkness)
 	sky_color = _base_sky.lerp(fog_color, overcast * SKY_OVERCAST_GREY)
 
@@ -379,6 +392,22 @@ func _apply_environment() -> void:
 			environment.fog_light_color = h
 			environment.background_color = h
 			environment.fog_sky_affect = 0.0
+		if fog_overlay > 0.0:
+			_apply_fog_overlay()
+		RenderingServer.global_shader_parameter_set(&"light_fog_density", environment.fog_density)
+
+
+## Ticket 62: Learn's thick fog over what the weather shows (fog_overlay 0..1): exponential
+## density FogOverlay.DENSITY in its day or night colour, the sky fogged out (fog_sky_affect 1),
+## the ambient light x FogOverlay.AMBIENT_FACTOR.
+func _apply_fog_overlay() -> void:
+	var w: float = clampf(fog_overlay, 0.0, 1.0)
+	var c: Color = FogOverlay.color_at(sun_elev_deg)
+	environment.fog_density = lerpf(environment.fog_density, FogOverlay.DENSITY, w)
+	environment.fog_light_color = environment.fog_light_color.lerp(c, w)
+	environment.background_color = environment.background_color.lerp(c, w)
+	environment.fog_sky_affect = lerpf(environment.fog_sky_affect, 1.0, w)
+	environment.ambient_light_energy *= lerpf(1.0, FogOverlay.AMBIENT_FACTOR, w)
 
 
 ## A day colour c at the sun's elevation now: golden, then rose near the horizon (less under

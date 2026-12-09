@@ -71,11 +71,11 @@ func lamp(id: StringName) -> NavLight:
 	return _lamps.get(id) as NavLight
 
 
-## Night (the sun below the horizon) or heavy weather.
+## Night (the sun below the horizon), heavy weather or ticket 62's fog (Rule 20(c)).
 static func lights_time() -> bool:
 	if SunCalc.elevation_deg(Clock.game_time) < NavLights.NIGHT_ELEV_DEG:
 		return true
-	return Weather.main != null and Weather.main.is_stormy()
+	return Weather.main != null and (Weather.main.is_stormy() or Weather.main.in_fog())
 
 
 func _add(id: StringName, pos: Vector3, col: Color, center: float, half: float) -> void:

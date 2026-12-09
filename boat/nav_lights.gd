@@ -94,13 +94,14 @@ func _process(_delta: float) -> void:
 	refresh()
 
 
-## Night (the sun below the horizon) or heavy weather, the battery on, and not docked.
+## Night (the sun below the horizon), heavy weather or restricted visibility (ticket 62's fog,
+## Rule 20(c)), the battery on, and not docked.
 func lights_on() -> bool:
 	if docked or not _battery_on():
 		return false
 	if SunCalc.elevation_deg(Clock.game_time) < NIGHT_ELEV_DEG:
 		return true
-	return Weather.main != null and Weather.main.is_stormy()
+	return Weather.main != null and (Weather.main.is_stormy() or Weather.main.in_fog())
 
 
 ## The mode the lights show now (OFF when they are off).

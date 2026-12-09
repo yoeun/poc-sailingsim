@@ -64,6 +64,11 @@ static func _apply_weather(world: Node, lesson: LessonData) -> void:
 	if wx != null:
 		wx.set_kind_now(lesson.weather_kind, from_deg)
 		wx.locked = true
+	var fog: FogOverlay = world.get(&"fog") as FogOverlay
+	if fog != null and lesson.fog:  # ticket 62: a fog lesson starts in full fog
+		fog.set_active(true, true)
+		if wx != null:
+			wx.tick(0.0)
 	var from: float = deg_to_rad(from_deg)
 	var tws: float = lesson.wind_kn * KN
 	Wind.main.set_now(from, tws, lesson.gustiness)

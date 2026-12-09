@@ -4,6 +4,11 @@
 // measured in the lamp's own frame (the boat's: forward -Z, starboard +X), so heel and pitch do
 // not change it. The sprite keeps at least min_px pixels on screen at any distance and fades out
 // between fade_start_m and fade_end_m (a small boat's lights are visible to 2 nm).
+// Ticket 62: the lamp writes its own fog. The engine's fog would add the fog colour over the
+// whole additive sprite (a grey square in daylight fog), so the light is dimmed by the fog's
+// transmittance instead (global light_fog_density, Weather sets it from the Environment). In
+// Learn's thick fog (global light_fog_fade_m > 0, FogOverlay) it is drawn as normal inside
+// light_fog_fade_m and fades out by 1.5 x that, without the transmittance.
 shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, skip_vertex_transform, shadows_disabled;
 
@@ -20,6 +25,8 @@ uniform float core_frac = 0.7; // core diameter / sprite diameter
 uniform float toward_cam_m = 0.6; // the sprite is drawn this far toward the camera (no clipping)
 uniform float fade_start_m = 3704.0;
 uniform float fade_end_m = 5556.0;
+global uniform float light_fog_density;
+global uniform float light_fog_fade_m;
 
 varying float v_vis;
 varying vec2 v_uv;
@@ -49,6 +56,11 @@ void vertex() {
 	} else {
 		VERTEX = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	}
+	if (light_fog_fade_m > 0.0) {
+		vis *= 1.0 - smoothstep(light_fog_fade_m, light_fog_fade_m * 1.5, dist);
+	} else {
+		vis *= exp(-max(light_fog_density, 0.0) * dist);
+	}
 	NORMAL = vec3(0.0, 0.0, 1.0);
 	v_vis = vis;
 }
@@ -62,4 +74,5 @@ void fragment() {
 		a *= max(core, halo);
 	}
 	ALBEDO = lamp_color * energy * a;
+	FOG = vec4(0.0); // no fog colour added (see above)
 }

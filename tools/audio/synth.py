@@ -487,13 +487,41 @@ def marine_splash() -> np.ndarray:
     return slap + 0.8 * plunge + 0.12 * bubbles
 
 
-def horn(seconds: float) -> np.ndarray:
+def horn(seconds: float, f0: float = 180.0) -> np.ndarray:
     """Ticket 59: a boat's air horn: a 180 Hz and a 360 Hz sawtooth (band-limited, 1/k harmonics)
-    mixed, with a 0.05 s attack and a 0.15 s release. horn_prolonged is 5 s, horn_short 1 s."""
+    mixed, with a 0.05 s attack and a 0.15 s release. horn_prolonged is 5 s, horn_short 1 s.
+    Ticket 62: the freighter's fog horn is the same at f0 = 90 Hz (ship_horn_prolonged)."""
     n = int(seconds * SR)
-    saw = lambda f0: tuple((k, 1.0 / k) for k in range(1, int(8000 / f0) + 1))
-    x = tone(180.0, n, saw(180.0)) + 0.6 * tone(360.0, n, saw(360.0), 0.7)
+    saw = lambda f: tuple((k, 1.0 / k) for k in range(1, int(8000 / f) + 1))
+    x = tone(f0, n, saw(f0)) + 0.6 * tone(2.0 * f0, n, saw(2.0 * f0), 0.7)
     return fade_edges(x, 0.05, 0.15)
+
+
+def ship_horn(seconds: float) -> np.ndarray:
+    """Ticket 62: a ship's deep fog horn: horn() at 90 Hz with a slower 0.3 s swell and release
+    and a little low rumble under it."""
+    n = int(seconds * SR)
+    x = horn(seconds, 90.0) + 0.25 * shaped_noise(n, bandpass(50, 200, 2))
+    return fade_edges(x, 0.3, 0.4)
+
+
+def fire_crackle(n: int) -> np.ndarray:
+    """Ticket 62 (for ticket 61's engine fire): a burning compartment: a low roar (band-limited
+    noise breathing slowly) under dense wood-and-plastic crackles (short bright noise bursts) and
+    a few louder pops."""
+    roar = shaped_noise(n, mul(brown, bandpass(60, 900, 1.5))) * slow_env(n, 0.75, 0.6, 1.0)
+
+    def crack():
+        m = int(rng.uniform(0.002, 0.012) * SR)
+        x = filt(rng.standard_normal(m), bandpass(1500, 9000, 1.5))
+        return x * decay(m, rng.uniform(0.001, 0.004), 0.0002) * rng.uniform(0.15, 0.7)
+
+    def pop():
+        m = int(0.04 * SR)
+        x = filt(rng.standard_normal(m), bandpass(300, 4000, 1.5))
+        return x * decay(m, 0.01, 0.0005) * rng.uniform(0.6, 1.0)
+
+    return 0.55 * roar / np.max(np.abs(roar)) + events(n, 60.0, crack) + events(n, 1.5, pop)
 
 
 def crew_call() -> np.ndarray:
@@ -604,6 +632,7 @@ LOOPS = {
     "rain_sea": (rain_sea, 8.0),
     "chain_run": (chain_run, 4.0),
     "windlass": (windlass, 4.0),
+    "fire_crackle": (fire_crackle, 6.0),
 }
 
 ONE_SHOTS = {
@@ -636,6 +665,7 @@ ONE_SHOTS = {
     "marine_splash": marine_splash,
     "horn_prolonged": lambda: horn(5.0),
     "horn_short": lambda: horn(1.0),
+    "ship_horn_prolonged": lambda: ship_horn(5.0),
     "crew_call": crew_call,
     "vhf_squelch": vhf_squelch,
 }

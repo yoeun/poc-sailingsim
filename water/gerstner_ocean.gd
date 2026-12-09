@@ -127,7 +127,10 @@ func _update_fog() -> void:
 		if on:
 			m.set_shader_parameter("fog_density", env.fog_density)
 			var dim: float = Waves.cfg().haze_dim
-			m.set_shader_parameter("haze_color", env.background_color * Color(dim, dim, dim))
+			var haze: Color = env.background_color * Color(dim, dim, dim)
+			# Ticket 62: in Learn's thick fog the far sea melts into the fog itself (no line).
+			var fo: float = Weather.main.fog_overlay if Weather.main != null else 0.0
+			m.set_shader_parameter("haze_color", haze.lerp(env.fog_light_color, fo))
 		if env != null:
 			# the sea reflects the sky it is under (the fixed day colour glowed at night)
 			m.set_shader_parameter("sky_color", env.background_color)

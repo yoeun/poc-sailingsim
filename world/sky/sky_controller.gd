@@ -197,7 +197,10 @@ func _update_puffs(
 	lit = lit.lerp(grey, overcast * 0.75) * Color(dim, dim, dim)
 	shade = shade.lerp(grey * 0.8, overcast * 0.75) * Color(dim, dim, dim)
 	var rim: Color = sun * (1.0 - overcast) * day
-	clouds.set_cover(cover)
+	# Ticket 62: the 3D clouds are not fogged (they float above the haze): Learn's thick fog
+	# hides them as it closes in.
+	var wx: Weather = Weather.main
+	clouds.set_cover(cover * (1.0 - (wx.fog_overlay if wx != null else 0.0)))
 	clouds.set_light(lit, shade, rim, sd)
 
 

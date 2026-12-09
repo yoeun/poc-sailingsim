@@ -43,3 +43,7 @@ func _process(_delta: float) -> void:
 	var env: Environment = w3d.environment if w3d != null else null
 	if env != null:
 		_mat.set_shader_parameter("haze_color", env.fog_light_color)
+	# Ticket 62: Learn's thick fog needs no band of its own, and the band (drawn last, over
+	# everything) would veil the boats' lights just above the horizon.
+	var fo: float = Weather.main.fog_overlay if Weather.main != null else 0.0
+	_mat.set_shader_parameter("strength", Waves.cfg().horizon_haze_alpha * (1.0 - fo))

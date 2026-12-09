@@ -19,8 +19,10 @@ const IDS: Array[StringName] = [
 	&"use_extinguisher",
 	&"horn",
 ]
+## Ticket 62 added two_prolonged (Rule 35(b): power-driven, stopped in the water) after prolonged.
 const HORN_IDS: Array[StringName] = [
 	&"prolonged",
+	&"two_prolonged",
 	&"one_prolonged_two_short",
 	&"short",
 	&"two_short",
@@ -34,6 +36,7 @@ const PAGES: Dictionary = {&"use_extinguisher": &"extinguisher", &"horn": &"horn
 ## Horn blasts per pattern: true = prolonged (5 s), false = short (1 s); 1 s gaps.
 const PATTERNS: Dictionary = {
 	&"prolonged": [true],
+	&"two_prolonged": [true, true],
 	&"one_prolonged_two_short": [true, false, false],
 	&"short": [false],
 	&"two_short": [false, false],

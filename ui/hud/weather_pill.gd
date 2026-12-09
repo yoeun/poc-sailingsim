@@ -2,7 +2,8 @@ class_name WeatherPill
 extends HudBox
 ## Top right (ticket 13): a 20 px weather icon (sun, sun with cloud, cloud, cloud with rain,
 ## cloud with lightning, hurricane spiral; simple vector shapes) and the kind's name, panel
-## style. During a change it shows the kind the weather is changing to.
+## style. During a change it shows the kind the weather is changing to. Ticket 62: in Learn's
+## thick fog, a fog icon (three grey bands) and "Fog · visibility 200 m".
 
 const PILL_H: float = 32.0
 const ICON_PX: float = 20.0
@@ -35,6 +36,9 @@ func refresh() -> void:
 	if w != null and w.target != null:
 		kind_id = w.target.id
 		label = tr(w.target.label_key)
+		if w.in_fog():
+			kind_id = &"fog"
+			label = tr("WX_FOG_VISIBILITY") % fog_visibility_shown()
 	var s: Vector2 = box_size()
 	if custom_minimum_size != s:
 		custom_minimum_size = s
@@ -48,6 +52,12 @@ func _draw() -> void:
 	draw_icon(self, shown_icon(), Vector2(PAD + ip * 0.5, size.y * 0.5), ip)
 	var bl: float = baseline(0.0, size.y, &"semibold", TEXT_PX)
 	text(label, Vector2(PAD + ip + ICON_GAP, bl), &"semibold", TEXT_PX, HudStyle.TEXT)
+
+
+## The fog's visibility as the pill shows it: rounded down to 100 m (261 m: "200 m").
+static func fog_visibility_shown() -> int:
+	var vis: float = FogOverlay.main.visibility_m() if FogOverlay.main != null else 261.0
+	return maxi(100, floori(vis / 100.0) * 100)
 
 
 ## The icon id shown now: the clear-sky kinds become their moon versions while the sun is down.
@@ -79,6 +89,16 @@ static func draw_icon(ci: CanvasItem, id: StringName, c: Vector2, s: float) -> v
 			_cloud(ci, c + Vector2(2.0, 3.0) * u, 0.8 * u, CLOUD)
 		&"cloudy":
 			_cloud(ci, c + Vector2(0.0, 1.0) * u, u, CLOUD)
+		&"fog":
+			for i in 3:
+				var y: float = (-5.0 + 5.0 * float(i)) * u
+				var dx: float = (1.5 if i == 1 else 0.0) * u
+				ci.draw_line(
+					c + Vector2(-8.0 * u + dx, y),
+					c + Vector2(8.0 * u + dx, y),
+					CLOUD_DARK if i == 1 else CLOUD,
+					2.0 * maxf(u, 1.0)
+				)
 		&"rain":
 			_cloud(ci, c + Vector2(0.0, -2.5) * u, 0.9 * u, CLOUD_DARK)
 			for i in 3:

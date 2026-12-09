@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CueTable" load_steps=89 format=3]
+[gd_resource type="Resource" script_class="CueTable" load_steps=96 format=3]
 
 [ext_resource type="Script" path="res://audio/cue_def.gd" id="1_cue"]
 [ext_resource type="Script" path="res://audio/cue_table.gd" id="1_table"]
@@ -42,6 +42,10 @@
 [ext_resource type="AudioStream" uid="uid://dfv4jgiru5rop" path="res://audio/sfx/marine_splash.ogg" id="81_marine_splash"]
 [ext_resource type="AudioStream" path="res://audio/sfx/crew_call.ogg" id="82_crew_call"]
 [ext_resource type="AudioStream" path="res://audio/sfx/vhf_squelch.ogg" id="83_vhf_squelch"]
+[ext_resource type="AudioStream" uid="uid://bm8n4si3dglbu" path="res://audio/sfx/fire_crackle.ogg" id="84_fire_crackle"]
+[ext_resource type="AudioStream" uid="uid://cpeuhp6kvkv6a" path="res://audio/sfx/horn_prolonged.ogg" id="85_horn_prolonged"]
+[ext_resource type="AudioStream" uid="uid://bv1qryjxc1dy3" path="res://audio/sfx/horn_short.ogg" id="86_horn_short"]
+[ext_resource type="AudioStream" uid="uid://csassxuov1d8x" path="res://audio/sfx/ship_horn_prolonged.ogg" id="87_ship_horn_prolonged"]
 [ext_resource type="AudioStream" uid="uid://cnk5jbwpamcld" path="res://audio/sfx/water_slap.ogg" id="38_water_slap"]
 [ext_resource type="AudioStream" uid="uid://kfweqc2nwdht" path="res://audio/sfx/winch_click.ogg" id="39_winch_click"]
 [ext_resource type="AudioStream" uid="uid://dytad746ybppb" path="res://audio/sfx/wind_light.ogg" id="40_wind_light"]
@@ -144,7 +148,7 @@ unit_size = 8.0
 [sub_resource type="Resource" id="Cue_fire"]
 script = ExtResource("1_cue")
 name = &"fire"
-streams = Array[AudioStream]([ExtResource("24_rain_deck")])
+streams = Array[AudioStream]([ExtResource("84_fire_crackle")])
 bus = &"Boat"
 volume_db = -2.0
 positional = true
@@ -424,6 +428,38 @@ streams = Array[AudioStream]([ExtResource("83_vhf_squelch")])
 bus = &"UI"
 volume_db = -16.0
 
+[sub_resource type="Resource" id="Cue_fog_horn_prolonged"]
+script = ExtResource("1_cue")
+name = &"fog_horn_prolonged"
+streams = Array[AudioStream]([ExtResource("85_horn_prolonged")])
+bus = &"Boat"
+volume_db = 0.0
+positional = true
+unit_size = 50.0
+max_distance = 3700.0
+caption_key = "CAPTION_FOG_HORN"
+
+[sub_resource type="Resource" id="Cue_fog_horn_short"]
+script = ExtResource("1_cue")
+name = &"fog_horn_short"
+streams = Array[AudioStream]([ExtResource("86_horn_short")])
+bus = &"Boat"
+volume_db = 0.0
+positional = true
+unit_size = 50.0
+max_distance = 3700.0
+
+[sub_resource type="Resource" id="Cue_ship_horn_prolonged"]
+script = ExtResource("1_cue")
+name = &"ship_horn_prolonged"
+streams = Array[AudioStream]([ExtResource("87_ship_horn_prolonged")])
+bus = &"Boat"
+volume_db = 2.0
+positional = true
+unit_size = 50.0
+max_distance = 3700.0
+caption_key = "CAPTION_SHIP_HORN"
+
 [resource]
 script = ExtResource("1_table")
-cues = Array[ExtResource("1_cue")]([SubResource("Cue_wind_light"), SubResource("Cue_wind_strong"), SubResource("Cue_rigging_whistle"), SubResource("Cue_bow_wave"), SubResource("Cue_hull_rush"), SubResource("Cue_water_slap"), SubResource("Cue_wake_fizz"), SubResource("Cue_surf"), SubResource("Cue_sail_luff_main"), SubResource("Cue_sail_luff_jib"), SubResource("Cue_engine"), SubResource("Cue_fire"), SubResource("Cue_rain_deck"), SubResource("Cue_rain_sea"), SubResource("Cue_chain_run"), SubResource("Cue_windlass"), SubResource("Cue_music_calm"), SubResource("Cue_music_tense"), SubResource("Cue_boom_bang"), SubResource("Cue_winch_click"), SubResource("Cue_furler_run"), SubResource("Cue_engine_start"), SubResource("Cue_engine_stop"), SubResource("Cue_anchor_splash"), SubResource("Cue_thunder"), SubResource("Cue_hull_bump_soft"), SubResource("Cue_hull_bump_hard"), SubResource("Cue_ground_scrape"), SubResource("Cue_ground_crunch"), SubResource("Cue_ui_click"), SubResource("Cue_ui_back"), SubResource("Cue_coin"), SubResource("Cue_alarm_shallow"), SubResource("Cue_alarm_drag"), SubResource("Cue_alarm_grounding"), SubResource("Cue_squall_bell"), SubResource("Cue_sail_flog"), SubResource("Cue_gull"), SubResource("Cue_whale_blow"), SubResource("Cue_marine_splash"), SubResource("Cue_crew_call"), SubResource("Cue_vhf_squelch")])
+cues = Array[ExtResource("1_cue")]([SubResource("Cue_wind_light"), SubResource("Cue_wind_strong"), SubResource("Cue_rigging_whistle"), SubResource("Cue_bow_wave"), SubResource("Cue_hull_rush"), SubResource("Cue_water_slap"), SubResource("Cue_wake_fizz"), SubResource("Cue_surf"), SubResource("Cue_sail_luff_main"), SubResource("Cue_sail_luff_jib"), SubResource("Cue_engine"), SubResource("Cue_fire"), SubResource("Cue_rain_deck"), SubResource("Cue_rain_sea"), SubResource("Cue_chain_run"), SubResource("Cue_windlass"), SubResource("Cue_music_calm"), SubResource("Cue_music_tense"), SubResource("Cue_boom_bang"), SubResource("Cue_winch_click"), SubResource("Cue_furler_run"), SubResource("Cue_engine_start"), SubResource("Cue_engine_stop"), SubResource("Cue_anchor_splash"), SubResource("Cue_thunder"), SubResource("Cue_hull_bump_soft"), SubResource("Cue_hull_bump_hard"), SubResource("Cue_ground_scrape"), SubResource("Cue_ground_crunch"), SubResource("Cue_ui_click"), SubResource("Cue_ui_back"), SubResource("Cue_coin"), SubResource("Cue_alarm_shallow"), SubResource("Cue_alarm_drag"), SubResource("Cue_alarm_grounding"), SubResource("Cue_squall_bell"), SubResource("Cue_sail_flog"), SubResource("Cue_gull"), SubResource("Cue_whale_blow"), SubResource("Cue_marine_splash"), SubResource("Cue_crew_call"), SubResource("Cue_vhf_squelch"), SubResource("Cue_fog_horn_prolonged"), SubResource("Cue_fog_horn_short"), SubResource("Cue_ship_horn_prolonged")])

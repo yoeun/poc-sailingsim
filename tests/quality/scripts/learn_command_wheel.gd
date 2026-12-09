@@ -22,7 +22,8 @@ func tick(t: float) -> void:
 		else:
 			w.call(&"_open", &"main", true)
 	w.set(&"_mouse", true)  # the highlight stays where it is put (as by the mouse)
-	w.highlighted = 1  # Hard alee; on the horn page: one prolonged, two short
+	# Hard alee; on the horn page: one prolonged, two short (the third wedge since ticket 62)
+	w.highlighted = CrewCommands.HORN_IDS.find(&"one_prolonged_two_short") if horn_page else 1
 	w.queue_redraw()
 	if not has_mark("wheel"):
 		mark("wheel")

@@ -25,10 +25,11 @@ Knobs: WaterConfig amp_scale (0.4-1.2), wavelength_scale (0.6-1.2), wind_exponen
 ## Sails (5)
 - (5) The sails are on the leeward side, shaped by trim, swing across smoothly in a tack or jibe, flog when luffing, and look smaller after each reef.
 
-## Weather (13, 16, 17)
+## Weather (13, 16, 17, 62)
 - (13) Each kind is recognisable from one still (sunny, partly cloudy, cloudy, rain, stormy, hurricane).
 - (16) Rain streaks and lightning read as weather, not noise.
 - (17) A squall is visible as a dark cell before it arrives.
+- (62) Learn's fog reads as thick and grey: near marks clear, far shapes gone, no horizon or sky colour showing through, no banding in the fog or on the sea.
 
 ## Sky (14, 15)
 - (14) Sunsets and sunrises are vivid (warm horizon gradient, lit cloud undersides); night shows stars and moonlight and the boat is still readable.
