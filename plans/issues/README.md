@@ -61,7 +61,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 69 | [Fix: blank button and key glyphs](69-glyph-labels-fix.md) | M1 Core sailing | 10, 50 | done |
 | 70 | [Fix: camera shake on grounding](70-grounding-shake.md) | M3 Islands and navigation | 09, 19 | done |
 | 71 | [Fix: physics and auto-sail for 68's targets](71-quality-physics-fixes.md) | M1 Core sailing | 04, 05, 08, 12, 67 | done |
-| 72 | [Art pass: water and horizon](72-art-water-horizon.md) | M1 Core sailing | 02, 68, 71, 73, 15, 82, 83, 84 | todo |
+| 72 | [Art pass: water and horizon](72-art-water-horizon.md) | M1 Core sailing | 02, 68, 71, 73, 15, 82, 83, 84 | doing |
 | 73 | [Art pass: wake, spray, flag and Windex](73-art-wake-spray-flag.md) | M5 Feel and wildlife | 05, 27, 68, 71 | done |
 | 74 | [Art pass: birds](74-art-birds.md) | M5 Feel and wildlife | 28, 54, 68, 71 | done |
 | 75 | [Art pass: first-person helm view](75-art-first-person.md) | M7 First person | 33, 68, 71 | blocked |
