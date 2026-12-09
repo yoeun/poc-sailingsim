@@ -49,3 +49,7 @@ New `northwest_traffic_day` and `northwest_traffic_night` stills: judge **Boats*
 
 - [ ] Ferry and fishing boats run in Northern Sound by the rules; tests and gates pass.
 - [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#92 Northern Sound traffic: ferry and fishing boats".
+
+## Note from boat systems (60), added by planning 2026-12-08
+
+The VHF radio check reply always names "Port Calder Harbour", in every region. Make the harbour station name come from the region file (Northern Sound: Port Harlow), with a text key per region.

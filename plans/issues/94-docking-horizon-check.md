@@ -46,3 +46,7 @@ None new.
 
 - [ ] Cause found and written in the ticket; docking passes every image check; triangle_12 unchanged; preset pinned for quality runs.
 - [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#94 Fix: docking scenario fails the horizon image check".
+
+## Note from boat systems (60), added by planning 2026-12-08
+
+The same false failure hit the `systems_overlay` still: a 480 px HUD panel covered the strip the chase-camera horizon check samples (horizon found at y 91), so that still uses the side camera. The occlusion rule in this ticket should also cover HUD panels over the horizon line; after the fix, `systems_overlay` can go back to the chase camera.
