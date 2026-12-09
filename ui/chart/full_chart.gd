@@ -39,6 +39,8 @@ const INFO_PX: int = 15
 const INFO_TITLE_PX: int = 17
 const INFO_PAD: float = 14.0
 const INFO_LINE: float = 21.0
+const INFO_MARK_GAP: float = 6.0  # ticket 37: before the mark's light and meaning
+const INFO_MARK := Color("#9fd8ff")
 const MARGIN: float = 24.0
 const LABEL_PX: int = 14
 const BAND := Color(0.063, 0.125, 0.173, 0.85)  # the top strip behind the HUD pills
@@ -506,8 +508,31 @@ func info_lines() -> Array[String]:
 	return out
 
 
+## Ticket 37: the snapped mark's light in words and its meaning (MarkInfo), wrapped to the
+## panel; empty unless the cursor is snapped to a mark.
+func mark_lines() -> Array[String]:
+	var m: MarkData = hovered_mark()
+	if m == null:
+		return []
+	var p: Array[String] = MarkInfo.parts(m)
+	if autopilot == null or autopilot.destination_kind == &"":
+		p.remove_at(0)  # the name is the panel's title
+	return MarkInfo.wrap(p, HudStyle.font(&"medium"), INFO_PX, INFO_W - INFO_PAD * 2.0)
+
+
+## The mark the cursor is snapped to, or null.
+func hovered_mark() -> MarkData:
+	if hovered.is_empty() or StringName(hovered["kind"]) == &"dock":
+		return null
+	return MarkInfo.find(StringName(hovered.get("id", &"")))
+
+
 func _info_h() -> float:
-	return INFO_PAD * 2.0 + INFO_TITLE_PX + 6.0 + INFO_LINE * 4.0
+	var extra: float = 0.0
+	var n: int = mark_lines().size()
+	if n > 0:
+		extra = INFO_MARK_GAP + INFO_LINE * n
+	return INFO_PAD * 2.0 + INFO_TITLE_PX + 6.0 + INFO_LINE * 4.0 + extra
 
 
 func _draw_info() -> void:
@@ -525,3 +550,9 @@ func _draw_info() -> void:
 		var col: Color = Color.WHITE if i < 4 else HudStyle.MUTED
 		ci.draw_string(f, Vector2(x, y), lines[i], HORIZONTAL_ALIGNMENT_LEFT, w, px, col)
 		y += (INFO_TITLE_PX + 6.0) if i == 0 else INFO_LINE
+	var ml: Array[String] = mark_lines()
+	if not ml.is_empty():
+		y = INFO_PAD + INFO_TITLE_PX * 0.85 + INFO_TITLE_PX + 6.0 + INFO_LINE * 4.0 + INFO_MARK_GAP
+		for s: String in ml:
+			ci.draw_string(reg, Vector2(x, y), s, HORIZONTAL_ALIGNMENT_LEFT, w, INFO_PX, INFO_MARK)
+			y += INFO_LINE

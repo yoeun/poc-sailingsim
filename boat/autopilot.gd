@@ -31,42 +31,6 @@ const PHASE_STATUS: Dictionary = {
 	Phase.ANCHORED: "AUTO_ANCHORED",
 	Phase.STOPPED: "AUTO_STOPPED",
 }
-## Saved by name (bool, int, enum and float members).
-const SAVE_KEYS: Array[String] = [
-	"enabled",
-	"assist_helm",
-	"assist_trim",
-	"assist_reef",
-	"auto_anchor",
-	"course",
-	"route_loop",
-	"route_index",
-	"phase",
-	"mode",
-	"_side",
-	"_leg_t",
-	"_turn",
-	"_target_side",
-	"_leeway",
-	"_have_wind",
-	"_sample_t",
-	"_since_reef",
-	"_below_t",
-	"_jib_storm",
-	"_engine_goal",
-	"_engine_stop",
-	"_engine_ours",
-	"_engine_off_when_sailing",
-	"_irons_t",
-	"_irons_side",
-	"_irons_prev_step",
-	"_retry_t",
-	"_hoist_sent",
-	"_a_step",
-	"_check_t",
-	"_raise_far",
-	"_helm_i",
-]
 
 var cfg: AutoConfig
 var physics: BoatPhysics
@@ -88,6 +52,7 @@ var destination_id: StringName = &""
 var route: Array[Vector2] = []  # marks to round in order (ticket 12 triangle)
 var route_loop: bool = false
 var route_index: int = 0
+var via := AutoChannel.new()  # ticket 37: waypoints through a marked channel on the way
 var status_text: String = ""
 var phase: Phase = Phase.SAIL
 var mode: Mode = Mode.REACH
@@ -128,6 +93,7 @@ var _retry_t: float = 0.0
 var _hoist_sent: bool = false
 # avoidance
 var _probe_t: float = 0.0
+var _via_motor: bool = false  # ticket 37: motoring up a channel (_channel_steer)
 var _avoiding: bool = false
 var _avoid_heading: float = 0.0
 var _override := PackedFloat64Array([0.0, 1.0, -1.0])  # ticket 36: course, speed factor, until
@@ -191,6 +157,7 @@ func set_destination(p: Vector2, kind: StringName, id: StringName = &"") -> void
 func clear_destination() -> void:
 	route.clear()
 	route_index = 0
+	via.clear()
 	destination_kind = &""
 	destination_id = &""
 	course = _current_cog()
@@ -306,7 +273,8 @@ func _go_to(p: Vector2, kind: StringName, id: StringName) -> void:
 	destination = p
 	destination_kind = kind
 	destination_id = id
-	course = AutoNav.bearing(physics.pos, p) if physics != null else course
+	via.plan(physics.pos if physics != null else p, p)
+	course = AutoNav.bearing(physics.pos, via.point(p)) if physics != null else course
 	_tried.clear()
 	if phase == Phase.ANCHORED or phase == Phase.STOPPED:
 		phase = Phase.SAIL
@@ -326,7 +294,7 @@ func _tick_sail(dt: float) -> void:
 		_begin_hoist()
 		return
 	_update_destination()
-	if phase != Phase.SAIL:
+	if phase != Phase.SAIL or _channel_steer(dt):
 		return
 	var target: float = _sail_heading(dt)
 	target = _avoid(target, dt)
@@ -343,6 +311,27 @@ func _tick_sail(dt: float) -> void:
 			if _engine_ours:
 				_engine_off()
 	_check_irons(dt)
+
+
+## Ticket 37: in a channel (AutoChannel.in_channel) auto-sail steers straight down the
+## centreline, no tacks or gybes; a leg too close to the wind to lay is motored (engine at
+## channel_throttle, sails trimmed as they fall), and the engine stops once clear of it.
+func _channel_steer(dt: float) -> bool:
+	var inside: bool = via.in_channel(physics.pos)
+	var up: bool = (
+		inside and absf(angle_difference(_wind_from, course)) < deg_to_rad(cfg.upwind_limit_deg)
+	)
+	if up != _via_motor:
+		_via_motor = up
+		if up:
+			_engine_on(cfg.channel_throttle)
+		elif _engine_ours:
+			_engine_off()
+	if inside:
+		_steer(course - _leeway)
+		_trim(dt)
+		_turn = Turn.NONE
+	return inside
 
 
 ## Heading target from the sailing mode (beat, reach, run), laylines and the leg timer.
@@ -442,7 +431,10 @@ func _tack_min_stw() -> float:
 func _update_destination() -> void:
 	if destination_kind == &"":
 		return
-	course = AutoNav.bearing(physics.pos, destination)
+	via.advance(physics.pos)
+	course = AutoNav.bearing(physics.pos, via.point(destination))
+	if via.active():
+		return
 	var dist: float = physics.pos.distance_to(destination)
 	if destination_kind == &"anchorage" and auto_anchor and not is_hand(&"anchor"):
 		if dist <= cfg.anchor_search_m:
@@ -1053,8 +1045,8 @@ func _sample(dt: float) -> void:
 	_sample_t += SAMPLE_S
 	if _sample_t <= 0.0:
 		_sample_t = SAMPLE_S
-	_push(_tws_buf, tws / KN, cfg.tws_avg_s)
-	_push(_heel_buf, absf(rad_to_deg(physics.heel)), cfg.heel_reef_wait_s)
+	AutoNav.push(_tws_buf, tws / KN, cfg.tws_avg_s / SAMPLE_S)
+	AutoNav.push(_heel_buf, absf(rad_to_deg(physics.heel)), cfg.heel_reef_wait_s / SAMPLE_S)
 
 
 ## Leeway for course corrections: meaningless at low speed, so faded out there and clamped.
@@ -1063,29 +1055,13 @@ func _leeway_now() -> float:
 	return clampf(physics.leeway, -lim, lim) * smoothstep(0.5, 1.5, physics.stw)
 
 
-func _push(buf: PackedFloat32Array, v: float, window_s: float) -> void:
-	buf.append(v)
-	var n: int = maxi(1, roundi(window_s / SAMPLE_S))
-	while buf.size() > n:
-		buf.remove_at(0)
-
-
 ## The 10 m true wind speed averaged over the last tws_avg_s, kn.
 func tws_avg_kn() -> float:
-	return _mean(_tws_buf)
+	return AutoNav.mean(_tws_buf)
 
 
 func _heel_avg_deg() -> float:
-	return _mean(_heel_buf)
-
-
-static func _mean(buf: PackedFloat32Array) -> float:
-	if buf.is_empty():
-		return 0.0
-	var s: float = 0.0
-	for v in buf:
-		s += v
-	return s / float(buf.size())
+	return AutoNav.mean(_heel_buf)
 
 
 ## Smoothed true wind direction (where it blows from), radians.
@@ -1148,7 +1124,7 @@ func _set_status(key: String) -> void:
 
 func to_dict() -> Dictionary:
 	var d: Dictionary = {}
-	for key: String in SAVE_KEYS:
+	for key: String in AutoNav.PILOT_SAVE_KEYS:
 		d[key] = get(key)
 	d["destination_kind"] = String(destination_kind)
 	d["destination_id"] = String(destination_id)
@@ -1157,6 +1133,7 @@ func to_dict() -> Dictionary:
 	d["spot"] = [_spot.x, _spot.y]
 	d["wind_vec"] = [_wind_vec.x, _wind_vec.y]
 	d["route"] = route.map(func(p: Vector2) -> Array: return [p.x, p.y])
+	d["via"] = via.to_dict()
 	d["tried"] = _tried.map(func(p: Vector2) -> Array: return [p.x, p.y])
 	d["tws_buf"] = Array(_tws_buf)
 	d["heel_buf"] = Array(_heel_buf)
@@ -1166,7 +1143,7 @@ func to_dict() -> Dictionary:
 
 func from_dict(d: Dictionary) -> void:
 	_release_furl()
-	for key: String in SAVE_KEYS:
+	for key: String in AutoNav.PILOT_SAVE_KEYS:
 		if not d.has(key):
 			continue
 		match typeof(get(key)):
@@ -1188,6 +1165,7 @@ func from_dict(d: Dictionary) -> void:
 	route.clear()
 	for p: Variant in d.get("route", []):
 		route.append(AutoNav.vec(p))
+	via.from_dict(d.get("via", {}))
 	_tried.clear()
 	for p: Variant in d.get("tried", []):
 		_tried.append(AutoNav.vec(p))

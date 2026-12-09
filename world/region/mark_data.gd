@@ -26,3 +26,9 @@ enum Kind {
 ## Made by MarkPlacer at bake time (the next bake replaces it); false: listed by hand in the
 ## region file and kept by the bake.
 @export var generated: bool = false
+## Ticket 37: the marked channel this lateral mark belongs to ("<island>_pass" for an atoll's
+## pass, "<island>_entrance" for a marina, "<island>_approach" for a harbour's T-dock; empty for
+## marks that are not lateral), and its place in it: 1 = the seaward pair, increasing toward the
+## harbour or lagoon. Both marks of a pair share the order. Returning = increasing order.
+@export var channel_id: StringName = &""
+@export var channel_order: int = 0

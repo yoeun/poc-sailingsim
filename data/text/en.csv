@@ -717,3 +717,29 @@ TRAFFIC_TO_PORT,port
 MSG_COLLISION,Collision!
 MSG_COLLISION_DAMAGE,Collision! Hull damage %d%%
 SKILL_GIVE_WAY_STEP,Give way clearly in %d encounters (CPA 100 m or more)
+MSG_CHANNEL_WRONG_SIDE,Wrong side of the %s: %s
+CHANNEL_KEEP_RED_IN,keep red to starboard when returning
+CHANNEL_KEEP_RED_OUT,keep red to port when leaving
+CHANNEL_KEEP_GREEN_IN,keep green to port when returning
+CHANNEL_KEEP_GREEN_OUT,keep green to starboard when leaving
+CHANNEL_PASS,%s pass
+CHANNEL_ENTRANCE,%s entrance
+CHANNEL_APPROACH,%s approach
+SKILL_CHANNEL_STEP,Run the %s with every mark on its correct side
+SKILL_CHANNEL_ANY_STEP,Run a marked channel with every mark on its correct side
+SKILL_CHANNEL_FAIL,Wrong side of the %s: %s
+MARK_INFO_RED,Keep to starboard when returning from sea
+MARK_INFO_GREEN,Keep to port when returning from sea
+MARK_INFO_SAFE_WATER,Safe water: open water all round; often marks the start of a channel
+MARK_INFO_ISOLATED_DANGER,Isolated danger: a hazard here; pass well clear
+MARK_INFO_DAY_BEACON,Day beacon: an unlit mark on a rock; keep well clear
+MARK_INFO_RANGE,range %s nm
+LIGHT_FL,flashes %s every %s seconds
+LIGHT_FL2,two %s flashes every %s seconds
+LIGHT_MO_A,"Morse A (short, long) in %s every %s seconds"
+LIGHT_Q,quick flashing %s
+LIGHT_F,fixed %s
+LIGHT_COLOR_W,white
+LIGHT_COLOR_R,red
+LIGHT_COLOR_G,green
+LIGHT_COLOR_Y,yellow

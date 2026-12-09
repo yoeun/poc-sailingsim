@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://world/region/anchorage_data.gd" id="1_fgv0m"]
 [ext_resource type="Script" path="res://world/island/dock_data.gd" id="2_dock"]
+[ext_resource type="Script" path="res://sim/economy/good.gd" id="3_81216"]
 [ext_resource type="Script" path="res://world/island/island_data.gd" id="3_isl"]
 [ext_resource type="Script" path="res://world/region/mark_data.gd" id="4_2ftep"]
 [ext_resource type="Script" path="res://world/region/seabed_patch.gd" id="5_81216"]
@@ -38,7 +39,7 @@ id = &"ice_bay"
 display_name = "Ice Bay"
 position = Vector2(3918, 4157)
 
-[sub_resource type="Resource" id="Resource_fgv0m"]
+[sub_resource type="Resource" id="Resource_7wphv"]
 script = ExtResource("2_dock")
 id = &"harlow_cargo"
 island_id = &"harlow"
@@ -47,7 +48,7 @@ heading_deg = 249.99999934060685
 services = PackedStringArray("cargo", "market")
 market_id = &"harlow"
 
-[sub_resource type="Resource" id="Resource_2ftep"]
+[sub_resource type="Resource" id="Resource_s3itk"]
 script = ExtResource("2_dock")
 id = &"harlow_fuel"
 island_id = &"harlow"
@@ -55,7 +56,7 @@ position = Vector2(68.55722, 458.22656)
 heading_deg = 69.99999934060686
 services = PackedStringArray("fuel", "repair")
 
-[sub_resource type="Resource" id="Resource_81216"]
+[sub_resource type="Resource" id="Resource_gn7ii"]
 script = ExtResource("2_dock")
 id = &"harlow_visitor"
 island_id = &"harlow"
@@ -63,7 +64,7 @@ position = Vector2(150.65498, 382.76315)
 heading_deg = 159.99999934060688
 services = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_7wphv"]
+[sub_resource type="Resource" id="Resource_rfiur"]
 script = ExtResource("2_dock")
 id = &"cedar_dock"
 island_id = &"cedar"
@@ -72,7 +73,7 @@ heading_deg = 180.0
 services = PackedStringArray("cargo", "market")
 market_id = &"cedar"
 
-[sub_resource type="Resource" id="Resource_s3itk"]
+[sub_resource type="Resource" id="Resource_jq624"]
 script = ExtResource("2_dock")
 id = &"otter_dock"
 island_id = &"otter"
@@ -81,7 +82,7 @@ heading_deg = 200.0
 services = PackedStringArray("cargo", "market")
 market_id = &"otter"
 
-[sub_resource type="Resource" id="Resource_gn7ii"]
+[sub_resource type="Resource" id="Resource_bsoe4"]
 script = ExtResource("2_dock")
 id = &"ice_bay_dock"
 island_id = &"glacier"
@@ -89,6 +90,26 @@ position = Vector2(3945.77, 4256.3115)
 heading_deg = 45.0
 services = PackedStringArray("cargo", "market")
 market_id = &"ice_bay"
+
+[sub_resource type="Resource" id="Econ_northwest"]
+script = ExtResource("9_econ")
+markets = Array[Dictionary]([{
+"consumes": ["salmon", "oysters", "lumber"],
+"id": &"harlow",
+"produces": ["tools", "ice"]
+}, {
+"consumes": ["tools", "coffee"],
+"id": &"cedar",
+"produces": ["lumber"]
+}, {
+"consumes": ["tools", "rum"],
+"id": &"otter",
+"produces": ["oysters"]
+}, {
+"consumes": ["tools", "coffee", "rum"],
+"id": &"ice_bay",
+"produces": ["salmon"]
+}])
 
 [sub_resource type="Resource" id="Isl_harlow"]
 script = ExtResource("3_isl")
@@ -252,6 +273,8 @@ id = &"cedar_red_nun_1"
 position = Vector2(-2155, -497)
 label = "2"
 light = "Fl R 4s"
+channel_id = &"cedar_approach"
+channel_order = 1
 
 [sub_resource type="Resource" id="Mark_cedar_g1"]
 script = ExtResource("4_2ftep")
@@ -260,6 +283,8 @@ kind = 1
 position = Vector2(-2245, -497)
 label = "1"
 light = "Fl G 4s"
+channel_id = &"cedar_approach"
+channel_order = 1
 
 [sub_resource type="Resource" id="Mark_otter_r2"]
 script = ExtResource("4_2ftep")
@@ -267,6 +292,8 @@ id = &"otter_red_nun_1"
 position = Vector2(-495.5, -2011.1)
 label = "2"
 light = "Fl R 4s"
+channel_id = &"otter_approach"
+channel_order = 1
 
 [sub_resource type="Resource" id="Mark_otter_g1"]
 script = ExtResource("4_2ftep")
@@ -275,6 +302,8 @@ kind = 1
 position = Vector2(-580.1, -2041.9)
 label = "1"
 light = "Fl G 4s"
+channel_id = &"otter_approach"
+channel_order = 1
 
 [sub_resource type="Resource" id="Mark_ice_bay_r2"]
 script = ExtResource("4_2ftep")
@@ -282,6 +311,8 @@ id = &"glacier_red_nun_1"
 position = Vector2(3977.6, 4160.9)
 label = "2"
 light = "Fl R 4s"
+channel_id = &"glacier_approach"
+channel_order = 1
 
 [sub_resource type="Resource" id="Mark_ice_bay_g1"]
 script = ExtResource("4_2ftep")
@@ -290,6 +321,8 @@ kind = 1
 position = Vector2(4041.2, 4224.5)
 label = "1"
 light = "Fl G 4s"
+channel_id = &"glacier_approach"
+channel_order = 1
 
 [sub_resource type="Resource" id="Mark_narrows_r4"]
 script = ExtResource("4_2ftep")
@@ -297,6 +330,8 @@ id = &"inlet_narrows_red_nun_1"
 position = Vector2(2413, 2678)
 label = "4"
 light = "Fl R 4s"
+channel_id = &"inlet_narrows"
+channel_order = 1
 
 [sub_resource type="Resource" id="Mark_narrows_g3"]
 script = ExtResource("4_2ftep")
@@ -305,6 +340,8 @@ kind = 1
 position = Vector2(2653, 2437)
 label = "3"
 light = "Fl G 4s"
+channel_id = &"inlet_narrows"
+channel_order = 1
 
 [sub_resource type="Resource" id="Mark_shaw_light"]
 script = ExtResource("4_2ftep")
@@ -314,7 +351,7 @@ position = Vector2(1200, 1600)
 label = "Shaw Rocks"
 light = "Fl W 6s"
 
-[sub_resource type="Resource" id="Resource_rfiur"]
+[sub_resource type="Resource" id="Resource_g4b5j"]
 script = ExtResource("4_2ftep")
 id = &"harlow_breakwater_light_1"
 kind = 9
@@ -323,7 +360,7 @@ label = "Port Harlow"
 light = "Fl R 3s"
 generated = true
 
-[sub_resource type="Resource" id="Resource_jq624"]
+[sub_resource type="Resource" id="Resource_du6b8"]
 script = ExtResource("4_2ftep")
 id = &"harlow_breakwater_light_2"
 kind = 9
@@ -332,15 +369,17 @@ label = "Port Harlow"
 light = "Fl G 3s"
 generated = true
 
-[sub_resource type="Resource" id="Resource_bsoe4"]
+[sub_resource type="Resource" id="Resource_pqnma"]
 script = ExtResource("4_2ftep")
 id = &"harlow_red_nun_1"
 position = Vector2(262.59882, 646.1964)
 label = "2"
 light = "Fl R 4s"
 generated = true
+channel_id = &"harlow_entrance"
+channel_order = 1
 
-[sub_resource type="Resource" id="Resource_g4b5j"]
+[sub_resource type="Resource" id="Resource_cmmxq"]
 script = ExtResource("4_2ftep")
 id = &"harlow_green_can_1"
 kind = 1
@@ -348,8 +387,10 @@ position = Vector2(206.21727, 666.71765)
 label = "1"
 light = "Fl G 4s"
 generated = true
+channel_id = &"harlow_entrance"
+channel_order = 1
 
-[sub_resource type="Resource" id="Resource_du6b8"]
+[sub_resource type="Resource" id="Resource_y36a0"]
 script = ExtResource("4_2ftep")
 id = &"harlow_safe_water_1"
 kind = 2
@@ -357,39 +398,19 @@ position = Vector2(319.9131, 891.38025)
 light = "Mo(A) W 8s"
 generated = true
 
-[sub_resource type="Resource" id="Resource_pqnma"]
+[sub_resource type="Resource" id="Resource_st4to"]
 script = ExtResource("4_2ftep")
 id = &"otter_day_beacon_1"
 kind = 4
 position = Vector2(-421.77417, -196.43196)
 generated = true
 
-[sub_resource type="Resource" id="Resource_cmmxq"]
+[sub_resource type="Resource" id="Resource_b4o87"]
 script = ExtResource("4_2ftep")
 id = &"otter_day_beacon_2"
 kind = 4
 position = Vector2(-216.64844, -467.6301)
 generated = true
-
-[sub_resource type="Resource" id="Econ_northwest"]
-script = ExtResource("9_econ")
-markets = Array[Dictionary]([{
-"consumes": ["salmon", "oysters", "lumber"],
-"id": &"harlow",
-"produces": ["tools", "ice"]
-}, {
-"consumes": ["tools", "coffee"],
-"id": &"cedar",
-"produces": ["lumber"]
-}, {
-"consumes": ["tools", "rum"],
-"id": &"otter",
-"produces": ["oysters"]
-}, {
-"consumes": ["tools", "coffee", "rum"],
-"id": &"ice_bay",
-"produces": ["salmon"]
-}])
 
 [resource]
 script = ExtResource("5_reg")
@@ -427,9 +448,9 @@ tide_harmonics = Array[Dictionary]([{
 "phase_deg": 225.0
 }])
 islands = Array[ExtResource("3_isl")]([SubResource("Isl_harlow"), SubResource("Isl_cedar"), SubResource("Isl_otter"), SubResource("Isl_madrona"), SubResource("Isl_shaw"), SubResource("Isl_glacier"), SubResource("Isl_islet_1"), SubResource("Isl_islet_2"), SubResource("Isl_islet_3"), SubResource("Isl_islet_4"), SubResource("Isl_islet_5"), SubResource("Isl_islet_6")])
-docks = Array[ExtResource("2_dock")]([SubResource("Resource_fgv0m"), SubResource("Resource_2ftep"), SubResource("Resource_81216"), SubResource("Resource_7wphv"), SubResource("Resource_s3itk"), SubResource("Resource_gn7ii")])
+docks = Array[ExtResource("2_dock")]([SubResource("Resource_7wphv"), SubResource("Resource_s3itk"), SubResource("Resource_gn7ii"), SubResource("Resource_rfiur"), SubResource("Resource_jq624"), SubResource("Resource_bsoe4")])
 anchorages = Array[ExtResource("1_fgv0m")]([SubResource("Anch_harlow_cove"), SubResource("Anch_cedar_bay"), SubResource("Anch_otter_cove"), SubResource("Anch_madrona_bay"), SubResource("Anch_ice_bay")])
-marks = Array[ExtResource("4_2ftep")]([SubResource("Mark_cedar_r2"), SubResource("Mark_cedar_g1"), SubResource("Mark_otter_r2"), SubResource("Mark_otter_g1"), SubResource("Mark_ice_bay_r2"), SubResource("Mark_ice_bay_g1"), SubResource("Mark_narrows_r4"), SubResource("Mark_narrows_g3"), SubResource("Mark_shaw_light"), SubResource("Resource_rfiur"), SubResource("Resource_jq624"), SubResource("Resource_bsoe4"), SubResource("Resource_g4b5j"), SubResource("Resource_du6b8"), SubResource("Resource_pqnma"), SubResource("Resource_cmmxq")])
+marks = Array[ExtResource("4_2ftep")]([SubResource("Mark_cedar_r2"), SubResource("Mark_cedar_g1"), SubResource("Mark_otter_r2"), SubResource("Mark_otter_g1"), SubResource("Mark_ice_bay_r2"), SubResource("Mark_ice_bay_g1"), SubResource("Mark_narrows_r4"), SubResource("Mark_narrows_g3"), SubResource("Mark_shaw_light"), SubResource("Resource_g4b5j"), SubResource("Resource_du6b8"), SubResource("Resource_pqnma"), SubResource("Resource_cmmxq"), SubResource("Resource_y36a0"), SubResource("Resource_st4to"), SubResource("Resource_b4o87")])
 depth_path = "res://data/regions/northwest/depth.png"
 bottom_path = "res://data/regions/northwest/bottom.png"
 shelter_path = "res://data/regions/northwest/shelter.png"

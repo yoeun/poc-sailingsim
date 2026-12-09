@@ -15,6 +15,9 @@ extends RefCounted
 ##   the entrance line; a safe-water buoy 400 m out.
 ## - HARBOR (with a dock): a red and a green buoy 100 m off the T-head, 20 m either side of the
 ##   approach line.
+## - Channels (ticket 37): every lateral pair belongs to a channel (MarkData.channel_id): the
+##   atoll's pass "<island>_pass" (outer pair order 1, inner pair 2), the marina's
+##   "<island>_entrance" and the T-dock's "<island>_approach" (one pair, order 1).
 ## - Day beacons (region-wide, day_beacons): a rock shallower than 2 m within 1 km of a harbour
 ##   approach line, clear of the shore.
 
@@ -66,9 +69,15 @@ static func marks_for(island: IslandData, region: RegionData) -> Array[MarkData]
 					Vector2(hc.x, hc.z),
 					s.dock_heading_deg(),
 					HARBOR_PAIR_OUT_M,
-					HARBOR_PAIR_OFF_M
+					HARBOR_PAIR_OFF_M,
+					channel_id(island.id, &"approach")
 				)
 	return out
+
+
+## Ticket 37: "<island>_<suffix>" (suffix pass, entrance or approach).
+static func channel_id(island: StringName, suffix: StringName) -> StringName:
+	return StringName("%s_%s" % [island, suffix])
 
 
 ## Ticket 66: only atolls flagged in the region data get the lighthouse (and its keeper's hut).
@@ -113,14 +122,26 @@ static func _pair(
 	centre: Vector2,
 	out_deg: float,
 	out_m: float,
-	off_m: float
+	off_m: float,
+	channel: StringName
 ) -> void:
 	var a: float = deg_to_rad(out_deg)
 	var o := Vector2(sin(a), -cos(a))
 	var c: Vector2 = centre + o * out_m
 	var stb: Vector2 = starboard(-o)
-	_mark(out, island, MarkData.Kind.RED_NUN, c + stb * off_m, "2", LIGHT_LATERAL_R)
-	_mark(out, island, MarkData.Kind.GREEN_CAN, c - stb * off_m, "1", LIGHT_LATERAL_G)
+	var r: MarkData = _mark(
+		out, island, MarkData.Kind.RED_NUN, c + stb * off_m, "2", LIGHT_LATERAL_R
+	)
+	var g: MarkData = _mark(
+		out, island, MarkData.Kind.GREEN_CAN, c - stb * off_m, "1", LIGHT_LATERAL_G
+	)
+	_in_channel(r, channel, 1)
+	_in_channel(g, channel, 1)
+
+
+static func _in_channel(m: MarkData, channel: StringName, order: int) -> void:
+	m.channel_id = channel
+	m.channel_order = order
 
 
 static func _w(s: IslandShapes.Shape, l: Vector2) -> Vector2:
@@ -138,8 +159,12 @@ static func _atoll(out: Array[MarkData], s: IslandShapes.AtollShape, region: Reg
 		var c: Vector2 = s.pass_dir * (rr + edges[k])
 		var red: Vector2 = _w(s, c - side * PASS_MARK_OFF_M)
 		var green: Vector2 = _w(s, c + side * PASS_MARK_OFF_M)
-		_mark(out, id, MarkData.Kind.RED_NUN, red, labels[k][0], LIGHT_LATERAL_R)
-		_mark(out, id, MarkData.Kind.GREEN_CAN, green, labels[k][1], LIGHT_LATERAL_G)
+		var rm: MarkData = _mark(out, id, MarkData.Kind.RED_NUN, red, labels[k][0], LIGHT_LATERAL_R)
+		var gm: MarkData = _mark(
+			out, id, MarkData.Kind.GREEN_CAN, green, labels[k][1], LIGHT_LATERAL_G
+		)
+		_in_channel(rm, channel_id(id, &"pass"), k + 1)
+		_in_channel(gm, channel_id(id, &"pass"), k + 1)
 	var safe: Vector2 = _w(s, s.pass_dir * (rr + PASS_SAFE_OUT_M))
 	_mark(out, id, MarkData.Kind.SAFE_WATER, safe, "", LIGHT_SAFE_WATER)
 	if s.data.lighthouse:
@@ -218,7 +243,15 @@ static func _marina(out: Array[MarkData], s: IslandShapes.MarinaShape) -> void:
 		var light: String = LIGHT_BREAKWATER_R if red else LIGHT_BREAKWATER_G
 		_mark(out, id, MarkData.Kind.BREAKWATER_LIGHT, hp, s.data.display_name, light)
 	var heading: float = fposmod(rad_to_deg(atan2(o.x, -o.y)), 360.0)
-	_pair(out, id, ent, heading, MARINA_CHANNEL_OUT_M, MARINA_CHANNEL_OFF_M)
+	_pair(
+		out,
+		id,
+		ent,
+		heading,
+		MARINA_CHANNEL_OUT_M,
+		MARINA_CHANNEL_OFF_M,
+		channel_id(id, &"entrance")
+	)
 	_mark(out, id, MarkData.Kind.SAFE_WATER, ent + o * MARINA_SAFE_OUT_M, "", LIGHT_SAFE_WATER)
 
 

@@ -30,6 +30,13 @@ func before_each() -> void:
 	dock.position = Vector2(300, 300)
 	dock.heading_deg = 90.0
 	_r.docks = [dock] as Array[DockData]
+	var nun := MarkData.new()  # ticket 37: the info panel's mark text
+	nun.id = &"test_isle_red_nun_1"
+	nun.kind = MarkData.Kind.RED_NUN
+	nun.position = Vector2(-600, 600)
+	nun.label = "4"
+	nun.light = "Fl R 4s"
+	_r.marks = [nun] as Array[MarkData]
 	var depth := PackedByteArray()
 	var bottom := PackedByteArray()
 	for y: int in W:
@@ -84,6 +91,19 @@ func test_snap_within_25_px() -> void:
 	assert_eq(StringName(_chart.hovered.get("id", &"")), &"test_dock")
 	assert_almost_eq(_chart.cursor_world.distance_to(Vector2(300, 300)), 0.0, 1e-3)
 	assert_eq(_chart.hover_name(), "Test Isle dock")
+
+
+## Ticket 37: snapped to a mark, the info panel says what it is and what it means.
+func test_mark_info_lines() -> void:
+	_chart.set_cursor_px(_chart.chart.world_to_view(Vector2(-600, 600)))
+	assert_eq(_chart.hover_name(), "Red nun 4")
+	assert_eq(_chart.info_lines()[0], "Red nun 4")
+	assert_eq(
+		" ".join(_chart.mark_lines()),
+		"Fl R 4s: flashes red every 4 seconds Keep to starboard when returning from sea"
+	)
+	_chart.set_cursor_px(_dock_px())
+	assert_eq(_chart.mark_lines().size(), 0, "a dock has no mark text")
 
 
 func test_no_snap_at_40_px() -> void:

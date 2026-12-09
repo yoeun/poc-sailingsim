@@ -2,7 +2,8 @@ extends QualityScript
 ## region_tour (tickets 54, 68): auto-sail in the Calder Islands region from the start off Port Calder
 ## to Palm Cay, to off Blue Lagoon's pass, to Saltwind, through deep-water waypoints. Markers:
 ## stop_<n> when auto-sail arrives at each named stop, over_lagoon when the boat is closest to
-## the atoll's pass. The run ends at Saltwind.
+## the atoll's pass. The run ends at Saltwind. Ticket 37: result() reports the lateral marks
+## passed (the World's ChannelChecker) and how many went by on the wrong side.
 
 ## [x, z, name]: name "" = a turning point, otherwise a stop with stills.
 ## Checked against the depth map (min depth along each leg 7-20 m); with the wind from 220 deg
@@ -44,6 +45,26 @@ func tick(_t: float) -> void:
 	if _next:
 		_next = false
 		_go()
+
+
+func result() -> Dictionary:
+	var ch: ChannelChecker = world.get("channels") as ChannelChecker
+	if ch == null:
+		return {}
+	var list: Array = []
+	for p: Dictionary in ch.passes:
+		(
+			list
+			. append(
+				{
+					"id": str(p["id"]),
+					"correct": bool(p["correct"]),
+					"returning": bool(p["returning"]),
+					"t": snappedf(float(p["t"]), 0.1),
+				}
+			)
+		)
+	return {"channel_passes": ch.passes.size(), "channel_wrong": ch.wrong, "channel_list": list}
 
 
 func _go() -> void:

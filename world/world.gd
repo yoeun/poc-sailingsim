@@ -88,6 +88,7 @@ var tow: Tow  # ticket 56: tow offers, the tow, the hurricane rescue
 var heavy_weather: HeavyWeather  # ticket 41: heel warnings, squall reef, shelter run
 var mob: MobPractice  # ticket 35: pause menu > Throw a dummy overboard
 var traffic: Traffic  # ticket 36: AI boats, the rules of the road, the collision warning
+var channels: ChannelChecker  # ticket 37: lateral marks passed (Cruise only; null otherwise)
 ## Ticket 36: put the region's fleet on the water even when this is not the player's game
 ## (tests, quality scenarios); set before the World enters the tree.
 var ai_traffic: bool = false
@@ -305,6 +306,7 @@ func _build_systems() -> void:
 		_add_passage()
 	_add_mob()
 	_add_traffic()
+	_add_channels()
 	if not FpsCounter.clean_render and not attract:
 		_add_fps_counter()
 	if Game.debug_build and not attract:
@@ -467,6 +469,8 @@ func _inner_step(dt: float) -> void:
 	hull_state.tick(dt, docking.state == DockingSequence.State.DOCKED)
 	tow.tick(dt)
 	heavy_weather.tick(dt)
+	if channels != null:
+		channels.tick(self, dt)
 	mob.tick(dt)
 	marine_life.step(dt)
 	track.update(_boat.physics.pos)
@@ -846,6 +850,17 @@ func _add_traffic() -> void:
 	var cruise: bool = lesson == null and Game.mode == &"cruise" and is_game_world()
 	if ai_traffic or attract or cruise or (lesson != null and lesson.ai_traffic):
 		traffic.spawn_fleet()
+
+
+## Ticket 37: red right returning in Cruise (warnings while hand sailing, the logbook's
+## "channel" skill); Learn lessons make their own ChannelChecker.
+func _add_channels() -> void:
+	if lesson != null or attract or Game.mode != &"cruise":
+		return
+	channels = ChannelChecker.new()
+	channels.physics = _boat.physics
+	channels.autopilot = _boat.autopilot
+	channels.setup(self, {}, &"logbook")
 
 
 func _add_full_chart() -> void:

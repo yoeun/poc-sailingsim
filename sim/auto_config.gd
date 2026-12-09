@@ -51,6 +51,7 @@ extends Resource
 @export var avoid_max_deg: float = 90.0
 @export var hoist_throttle: float = 0.66
 @export var irons_throttle: float = 0.33
+@export var channel_throttle: float = 0.66  # ticket 37: motoring up a channel against the wind
 @export var irons_boost_s: float = 15.0  # still in irons after this: irons_boost_throttle
 @export var irons_boost_throttle: float = 0.66
 @export var heel_ease_deg: float = 25.0  # main eased beyond its trim above this heel

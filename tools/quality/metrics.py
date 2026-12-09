@@ -966,6 +966,7 @@ METRICS = {
     "traffic_ai_groundings": _info_metric("ai_groundings"),
     "traffic_roles_wrong": _info_metric("encounters_wrong"),
     "traffic_trips": _info_metric("trips"),
+    "channel_marks_wrong": _info_metric("channel_wrong"),
     **{k: _sky_metric(k) for k in SKY_STILLS},
 }
 

@@ -3,6 +3,44 @@ extends RefCounted
 ## Auto-sail's chart work (ticket 08): bearings, the depth probe for hazard avoidance and the
 ## choice of an anchoring spot. Static and headless; reads Seabed only.
 
+## The Autopilot members saved by name (bool, int, enum and float members).
+const PILOT_SAVE_KEYS: Array[String] = [
+	"enabled",
+	"assist_helm",
+	"assist_trim",
+	"assist_reef",
+	"auto_anchor",
+	"course",
+	"route_loop",
+	"route_index",
+	"phase",
+	"mode",
+	"_side",
+	"_leg_t",
+	"_turn",
+	"_target_side",
+	"_leeway",
+	"_have_wind",
+	"_sample_t",
+	"_since_reef",
+	"_below_t",
+	"_jib_storm",
+	"_engine_goal",
+	"_engine_stop",
+	"_engine_ours",
+	"_engine_off_when_sailing",
+	"_irons_t",
+	"_irons_side",
+	"_irons_prev_step",
+	"_retry_t",
+	"_hoist_sent",
+	"_a_step",
+	"_check_t",
+	"_raise_far",
+	"_helm_i",
+	"_via_motor",
+]
+
 const PROBE_STEP_M: float = 10.0
 
 
@@ -76,3 +114,20 @@ static func vec(v: Variant) -> Vector2:
 	if a == null or a.size() < 2:
 		return Vector2.ZERO
 	return Vector2(float(a[0]), float(a[1]))
+
+
+## Appends v to buf and keeps the last n_samples (at least 1).
+static func push(buf: PackedFloat32Array, v: float, n_samples: float) -> void:
+	buf.append(v)
+	var n: int = maxi(1, roundi(n_samples))
+	while buf.size() > n:
+		buf.remove_at(0)
+
+
+static func mean(buf: PackedFloat32Array) -> float:
+	if buf.is_empty():
+		return 0.0
+	var s: float = 0.0
+	for v in buf:
+		s += v
+	return s / float(buf.size())
