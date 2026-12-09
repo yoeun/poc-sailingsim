@@ -81,6 +81,9 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 88 | [Boat type: Day sailer 26](88-day-sailer-26.md) | M13 Boats and liveries | 86, 87, 12, 68, 71 | todo |
 | 89 | [Boat type: Cruiser 40](89-cruiser-40.md) | M13 Boats and liveries | 86, 87, 12, 24, 68, 71 | todo |
 | 90 | [Boatyard: buy boats, repaint and rename at a marina](90-boatyard.md) | M13 Boats and liveries | 23, 24, 25, 86, 87, 88, 89 | todo |
+| 96 | [Boat upgrades: buy deck and cockpit details at the boatyard](96-boat-upgrades-deck.md) | M13 Boats and liveries | 25, 33, 86, 87, 88, 89, 90 | todo |
+| 97 | [Boat upgrades: gear that changes how the boat sails](97-boat-upgrades-gear.md) | M13 Boats and liveries | 05, 07, 20, 21, 36, 58, 60, 62, 68, 96 | todo |
+| 98 | [Boat upgrade: dinghy on davits, going ashore from an anchorage](98-dinghy-davits.md) | M13 Boats and liveries | 07, 14, 23, 24, 30, 54, 58, 68, 96 | todo |
 | 91 | [Fix: the boat cannot hold a beat in a storm](91-storm-beat-stall.md) | M1 Core sailing | 04, 05, 08, 12, 41 | todo |
 | 92 | [Northern Sound traffic: ferry and fishing boats](92-northern-sound-traffic.md) | M9 Other locations | 36, 39, 44, 66 | todo |
 | 93 | [Fix: overlapping chart labels and a pill off the screen edge](93-hud-overlaps.md) | M3 Islands and navigation | 20, 21, 37, 52, 66 | done |
