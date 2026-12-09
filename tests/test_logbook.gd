@@ -151,7 +151,7 @@ func test_rows_cover_the_spec_table() -> void:
 	assert_eq(ids.size(), 15)
 	for id: StringName in [&"points_of_sail", &"heave_to", &"fix", &"emergencies"]:
 		assert_has(ids, id)
-	assert_false(d.row(&"boat_checks").available, "boat checks: ticket 60")
+	assert_true(d.row(&"boat_checks").available, "boat checks: ticket 60")
 	assert_false(d.row(&"emergencies").available, "emergencies: ticket 61")
 
 
@@ -171,11 +171,11 @@ func test_logbook_runs_a_checker_per_available_row() -> void:
 		&"anchoring",
 		&"squall_reef",
 		&"fix",
+		&"boat_checks",
 	]:
 		assert_not_null(lb.checker(id), String(id))
 		assert_eq(lb.checker(id).mode, &"logbook")
 	assert_null(lb.checker(&"mob"), "the crew-overboard practice runs its own")
-	assert_null(lb.checker(&"boat_checks"))
 	assert_eq((lb.checker(&"heave_to") as HoveToChecker).physics, b.physics, "the boat is given")
 	assert_eq((lb.checker(&"channel") as ChannelChecker).autopilot, b.autopilot)
 

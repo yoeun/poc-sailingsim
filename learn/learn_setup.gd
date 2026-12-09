@@ -116,6 +116,8 @@ static func _apply_boat(boat: PlayerBoat, lesson: LessonData) -> void:
 			}
 		)
 	)
+	if boat.systems != null:  # ticket 60: defaults, or the lesson's `systems` param (ticket 64)
+		boat.systems.apply_lesson(lesson.checker_params.get("systems", {}) as Dictionary)
 	var ap: Autopilot = boat.autopilot
 	if ap.enabled:
 		ap.toggle()  # in Learn toggle() only turns it off

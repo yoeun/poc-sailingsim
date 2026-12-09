@@ -25,6 +25,8 @@ extends Node3D
 ## Traffic, stepped before the boat; its fleet in Cruise, the attract scene and Learn lessons
 ## with ai_traffic) and the Cruise skills logbook (ticket 42: Logbook, ticked after HeavyWeather).
 ## Ticket 58: Learn's manual docking (ManualDocking, ticked after DockingSequence; Learn only).
+## Ticket 60: the boat's systems (boat_systems, the PlayerBoat's BoatSystems, saved after the
+## hull) and their Systems overlay over the HUD (Cruise and Learn).
 
 const KN: float = 0.514444
 const START_WIND_FROM_DEG: float = 75.0  # open water (no region): trade wind from 075°
@@ -48,6 +50,7 @@ const TRADE_SCREEN_SCENE := preload("res://ui/trade/trade_screen.tscn")
 const HINT_CARD_SCENE := preload("res://ui/hud/hint_card.tscn")
 const COMMAND_WHEEL_SCENE := preload("res://ui/hud/command_wheel.tscn")
 const COMMAND_CAPTION_SCENE := preload("res://ui/hud/command_caption.tscn")
+const SYSTEMS_OVERLAY_SCENE := preload("res://ui/systems/systems_overlay.tscn")
 
 ## The region to sail in (RegionIndex.path_for(id); ticket 51's new game sets it); default the
 ## index's first region, or the one the F2 menu or a --region=<id> argument chose
@@ -88,6 +91,8 @@ var full_chart: FullChart  # ticket 21: View hold / G
 var audio: AudioDirector  # ticket 26: continuous layers, mix rules, one-shots on events
 var marine_life: MarineLife  # ticket 29: fish schools, dolphins, turtles, mantas, sharks, whales
 var hull_state: HullState  # ticket 56: leak, bilge water, pumps
+var boat_systems: BoatSystems  # ticket 60: the boat's BoatSystems (the command wheel calls it)
+var systems_overlay: SystemsOverlay  # ticket 60: null in the attract scene
 var tow: Tow  # ticket 56: tow offers, the tow, the hurricane rescue
 var heavy_weather: HeavyWeather  # ticket 41: heel warnings, squall reef, shelter run
 var mob: MobPractice  # ticket 35: pause menu > Throw a dummy overboard
@@ -311,6 +316,8 @@ func _build_systems() -> void:
 		_add_manual_docking()
 		_add_command_wheel()
 	_add_tow()
+	if not attract:
+		_add_systems_overlay()
 	_add_economy()
 	_add_audio()
 	if not attract:
@@ -498,6 +505,7 @@ func _inner_step(dt: float) -> void:
 			)
 			or (manual_docking != null and manual_docking.state == ManualDocking.State.SECURED)
 		)
+		shallow_alarm.instruments_on = boat_systems.powered(&"instruments")
 		shallow_alarm.tick(_boat.physics)
 	if lesson_runner != null:
 		lesson_runner.tick(dt)
@@ -720,6 +728,15 @@ func _add_command_wheel() -> void:
 	_hud.add_child(command_wheel)
 
 
+## Ticket 60: the Systems overlay over the HUD (Menu held, or the pause menu's Systems).
+func _add_systems_overlay() -> void:
+	systems_overlay = SYSTEMS_OVERLAY_SCENE.instantiate() as SystemsOverlay
+	systems_overlay.systems = boat_systems
+	systems_overlay.hud = _hud
+	systems_overlay.pause_menu = _pause_menu
+	_hud.add_child(systems_overlay)
+
+
 ## Ticket 24: the economy (after the docking and the hull, which its services use); its tabs
 ## on the trade screen and the contract deadline skip check.
 func _add_economy() -> void:
@@ -759,6 +776,7 @@ func _register_saves() -> void:
 	SaveGame.register(&"autopilot", _boat.autopilot, true)
 	SaveGame.register(&"grounding", grounding, true)
 	SaveGame.register(&"hull", hull_state, true)
+	SaveGame.register(&"systems", boat_systems)
 	SaveGame.register(&"docking", docking)
 	SaveGame.register(&"track", track)
 	SaveGame.register(&"plot", plot)
@@ -841,6 +859,8 @@ func _near_dock_zone() -> bool:
 ## Ticket 56: the hull's bilge and the tow (after the fade rect, which the tow uses).
 func _add_tow() -> void:
 	hull_state = HullState.new(_boat.physics)
+	boat_systems = _boat.systems
+	boat_systems.hull = hull_state
 	var prompt := TOW_PROMPT_SCENE.instantiate() as TowPrompt
 	add_child(prompt)
 	tow = Tow.new()

@@ -932,3 +932,101 @@ CREW_MEANS_SHORT,I am altering my course to starboard
 CREW_MEANS_TWO_SHORT,I am altering my course to port
 CREW_MEANS_THREE_SHORT,I am operating astern propulsion
 CREW_MEANS_FIVE_SHORT,I doubt your intentions
+CMD_SYSTEMS_ACCEPT,Toggle
+CMD_SYSTEMS_CLOSE,Close systems
+CMD_SYSTEMS_UP,Previous row
+CMD_SYSTEMS_DOWN,Next row
+CMD_SYSTEMS_LEFT,Change value
+CMD_SYSTEMS_RIGHT,Change value
+PAUSE_SYSTEMS,Systems
+MSG_BATTERY_SWITCH_OFF,Battery switch is off
+MSG_FUEL_SHUT_OFF,Fuel shut-off is closed
+MSG_BATTERY_OFF_RUNNING,Never switch the battery off with the engine running
+MSG_ENGINE_OVERHEATING,Engine overheating: check the raw-water seacock
+MSG_ENGINE_OVERHEATED,Engine stopped: overheated
+MSG_ENGINE_FUEL_STOPPED,Engine stopped: no fuel reaching it (fuel shut-off closed)
+MSG_VHF_NO_POWER,The VHF has no power
+MSG_TILLER_RIGGING,Rigging the emergency tiller… %d s
+MSG_TILLER_RIGGED,Emergency tiller rigged
+MSG_TILLER_STOWED,Emergency tiller stowed
+MSG_TILLER_WHEEL_BROKEN,The wheel steering is broken
+MSG_EXTINGUISHER_EMPTY,That extinguisher is empty
+MSG_EXTINGUISHER_DISCHARGED,Extinguisher discharged
+VHF_CALLING,"Radio check, channel %s, over."
+VHF_REPLY_OK,"Sloop 32, Port Calder Harbour. Reading you loud and clear. Over."
+VHF_REPLY_16,Channel 16 is for calls and distress. Please use a working channel for radio checks.
+VHF_NO_REPLY,No reply
+SYS_TITLE,Systems
+SYS_GROUP_ELECTRICAL,Electrical
+SYS_GROUP_RADIO,Radio
+SYS_GROUP_WATER,Water
+SYS_GROUP_SEACOCKS,Seacocks
+SYS_GROUP_ENGINE,Engine
+SYS_GROUP_STEERING,Steering
+SYS_GROUP_SAFETY,Safety
+SYS_ROW_BATTERY,Battery switch
+SYS_ROW_NAV_LIGHTS,Nav lights
+SYS_ROW_STEAMING_LIGHT,Steaming light
+SYS_ROW_ANCHOR_LIGHT,Anchor light
+SYS_ROW_VHF,VHF radio
+SYS_ROW_BILGE_PUMP,Bilge pump
+SYS_ROW_INSTRUMENTS,Instruments
+SYS_ROW_VHF_CHANNEL,VHF channel
+SYS_ROW_RADIO_CHECK,Radio check
+SYS_ROW_BILGE,Bilge
+SYS_ROW_ELECTRIC_PUMP,Electric bilge pump
+SYS_ROW_MANUAL_PUMP,Manual bilge pump
+SYS_ROW_HEAD_INTAKE,Head intake
+SYS_ROW_HEAD_OUTLET,Head outlet
+SYS_ROW_GALLEY_SINK,Galley sink
+SYS_ROW_ENGINE_RAW_WATER,Engine raw water
+SYS_ROW_COCKPIT_DRAINS,Cockpit drains
+SYS_ROW_FUEL,Fuel shut-off
+SYS_ROW_TILLER,Emergency tiller
+SYS_ROW_EXTINGUISHER_B,"Cabin: dry chemical, class B"
+SYS_ROW_EXTINGUISHER_ABC,"Companionway: dry chemical, class A/B/C"
+SYS_OFF,Off
+SYS_ON,On
+SYS_OPEN,Open
+SYS_CLOSED,Closed
+SYS_AUTO,Auto
+SYS_BATTERY_1,1
+SYS_BATTERY_2,2
+SYS_BATTERY_BOTH,Both
+SYS_CHANNEL,Ch %s
+SYS_CALL,Call
+SYS_CALLING,Calling…
+SYS_HOLD_A,Hold to pump
+SYS_PUMPING,Pumping
+SYS_STOWED,Stowed
+SYS_RIGGING,Rigging %d s
+SYS_RIGGED,Rigged
+SYS_FULL,Full
+SYS_EMPTY,Empty
+SYS_DISCHARGING,Discharging
+SYS_HINT_TOGGLE,Toggle
+SYS_HINT_SELECT,Select
+SYS_HINT_CHANGE,Change
+SYS_HINT_CLOSE,Close
+SYS_EXPL_BATTERY,"Battery switch: Off, bank 1, bank 2 or Both. Everything electric needs it on; the engine needs it to start."
+SYS_EXPL_NAV_LIGHTS,"Nav lights breaker: the red and green sidelights and the white stern light, sunset to sunrise."
+SYS_EXPL_STEAMING_LIGHT,"Steaming light breaker: the white masthead light shown while motoring at night."
+SYS_EXPL_ANCHOR_LIGHT,"Anchor light breaker: the all-round white light at the masthead while anchored or moored."
+SYS_EXPL_VHF,VHF breaker: power for the radio. Without it there is no radio check and no call for help.
+SYS_EXPL_BILGE_PUMP,"Bilge pump breaker: power for the electric bilge pump."
+SYS_EXPL_INSTRUMENTS,"Instruments breaker: speed log and depth sounder. Off, speed and depth read a dash and the shallow alarm is silent."
+SYS_EXPL_VHF_CHANNEL,"VHF channel: 16 for calls and distress, 9 and 68 for the harbour, the others for working traffic."
+SYS_EXPL_RADIO_CHECK,"Radio check: call the harbour on a working channel and ask how they hear you."
+SYS_EXPL_BILGE,Bilge: water inside the hull. The pumps take it out; over half full is serious.
+SYS_EXPL_ELECTRIC_PUMP,"Electric bilge pump: on Auto it runs whenever there is water in the bilge and it has power."
+SYS_EXPL_MANUAL_PUMP,"Manual bilge pump: hold A to pump by hand, about a litre a second. Works without power."
+SYS_EXPL_HEAD_INTAKE,"Head intake: sea water for flushing the toilet. Close it when you leave the boat."
+SYS_EXPL_HEAD_OUTLET,"Head outlet: the toilet's discharge through the hull. Close it when you leave the boat."
+SYS_EXPL_GALLEY_SINK,"Galley sink: the sink's drain through the hull."
+SYS_EXPL_ENGINE_RAW_WATER,"Engine raw water: cooling water for the engine. Close it and the engine overheats."
+SYS_EXPL_COCKPIT_DRAINS,"Cockpit drains: let water in the cockpit run out through the hull. Keep them open at sea."
+SYS_EXPL_FUEL,"Fuel shut-off: the valve between the tank and the engine. Closed, the engine will not start and a running one stops."
+SYS_EXPL_TILLER,"Emergency tiller: fits the rudder stock directly if the wheel steering fails. Takes 30 s to rig; steering is heavier."
+SYS_EXPL_EXTINGUISHER_B,"Cabin extinguisher, class B: for burning fuel and oil. One use, recharged at a dock."
+SYS_EXPL_EXTINGUISHER_ABC,"Companionway extinguisher, class A/B/C: for wood and cloth, fuel and electrical fires. One use, recharged at a dock."
+SKILL_BOAT_CHECKS_STEP,"Shut down at the dock, then switch on the battery, nav lights, VHF and instruments, get a radio check and leave at night"

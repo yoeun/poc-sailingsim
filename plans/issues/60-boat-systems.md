@@ -84,7 +84,7 @@ signal engine_start_refused(reason: StringName)             # &"battery_off", &"
 
 ### Engine interlocks (changes to ticket 06's `Motor.cmd_toggle`)
 
-- Start refused when the battery is Off: message "Battery switch is off" and `Events.engine_start_refused(&"battery_off")`. When the fuel shut-off is closed: "Fuel shut-off is closed" (`&"fuel_off"`). Starting in gear is still allowed (ticket 06's rule), but it emits `Events.systems_changed(&"engine_started_in_gear", true)` when the throttle step is not neutral at the start moment (lesson C2 fails on it).
+- Start refused when the battery is Off: message "Battery switch is off" and `Events.engine_start_refused(&"battery_off")`. When the fuel shut-off is closed: "Fuel shut-off is closed" (`&"fuel_off"`). Starting in gear is still refused (ticket 06's rule: "Throttle to neutral to start"), and the attempt emits `Events.systems_changed(&"engine_started_in_gear", true)` (lesson C2 fails on it). *(Corrected while building: the ticket said ticket 06 allows a start in gear; it refuses one.)*
 - Engine raw-water seacock closed while running: at 30 s "Engine overheating: check the raw-water seacock" (warning), at 60 s the engine stops ("Engine stopped: overheated"). Reopening before 60 s cancels it; a stopped engine restarts normally once reopened.
 - Fuel shut-off closed while running: the engine stops after 20 s (fuel left in the lines).
 
@@ -162,5 +162,13 @@ Render still `systems_overlay` (Cruise, sailing, overlay open on the Seacocks gr
 
 ## 10. Done when
 
-- [ ] Every test above passes; the quality still passes.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#60 Boat systems".
+- [x] Every test above passes; the quality still passes.
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#60 Boat systems".
+
+## Notes from the build
+
+- `BoatSystems` lives on the PlayerBoat (`boat.systems`) and is also `World.boat_systems`; it ticks first in `PlayerBoat.sim_step`. Tunables are in `data/boat_systems_config.tres` (`BoatSystemsConfig`): timers, tiller authority, pump threshold, VHF channels (22 is shown as 22A).
+- `use_extinguisher()` takes `&"b"` / `&"abc"` and the command wheel's `&"extinguisher_b"` / `&"extinguisher_abc"`. For ticket 61: `fire_burning: Callable` (return true while a fire burns: the generic "Extinguisher discharged" message is then left to 61), the `extinguisher_emptied(kind)` signal at the end of the 10 s discharge, and `Events.systems_changed(&"extinguisher_<kind>_use", true)` at its start. `Motor.stop_now(key)` stops the engine at once. `BoatPhysics.rudder_jammed` / `rudder_jam_angle` are saved with the systems (and with the physics' exact vars).
+- Lesson params (ticket 64): `checker_params["systems"]` is applied by `LearnSetup` through `BoatSystems.apply_lesson()` (defaults first, then any `to_dict()` keys, the battery as an int or its name, plus `"all_breakers": false`).
+- The save gains a `systems` section after `hull`; older saves without it load with the defaults, so `SAVE_VERSION` stays 1 (the same as the sections tickets 36 and 38 added).
+- The VHF reply names "Port Calder Harbour" in every region for now.

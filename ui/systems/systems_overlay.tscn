@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/systems/systems_overlay.gd" id="1_so"]
+
+[node name="SystemsOverlay" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+offset_left = 24.0
+offset_top = 90.0
+offset_right = 504.0
+offset_bottom = 710.0
+script = ExtResource("1_so")

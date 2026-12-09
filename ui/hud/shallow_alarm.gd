@@ -28,6 +28,7 @@ var ahead_active: bool = false
 var depth_m: float = NAN  # depth under the keel at the last tick
 var anchor: Anchor  # silent while SET; null = never anchored
 var docked: bool = false  # silent while docked (ticket 23 sends Events.docked / cast_off)
+var instruments_on: bool = true  # ticket 60: silent with the instruments breaker off
 
 var _armed: Dictionary = {&"under_keel": true, &"ahead": true}
 var _false_s: Dictionary = {&"under_keel": 0.0, &"ahead": 0.0}
@@ -55,7 +56,9 @@ func tick(physics: BoatPhysics) -> void:
 	if physics == null:
 		return
 	depth_m = depth_under_keel(physics)
-	var silent: bool = docked or (anchor != null and anchor.state == Anchor.State.SET)
+	var silent: bool = (
+		docked or not instruments_on or (anchor != null and anchor.state == Anchor.State.SET)
+	)
 	var limit: float = float(Settings.get_value(SETTING_SECTION, SETTING_KEY, DEFAULT_ALARM_M))
 	var keel: bool = not silent and depth_m < limit
 	var ahead: bool = not silent and shallow_ahead(physics)

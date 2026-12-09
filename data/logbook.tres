@@ -14,6 +14,7 @@
 [ext_resource type="Script" path="res://learn/checkers/hand_anchor_checker.gd" id="12_anchoring"]
 [ext_resource type="Script" path="res://learn/checkers/squall_reef_checker.gd" id="13_squall_reef"]
 [ext_resource type="Script" path="res://learn/checkers/fix_checker.gd" id="14_fix"]
+[ext_resource type="Script" path="res://learn/checkers/boat_checks_checker.gd" id="15_boat_checks"]
 
 [sub_resource type="Resource" id="Row_points_of_sail"]
 script = ExtResource("2_row")
@@ -73,8 +74,9 @@ script = ExtResource("2_row")
 id = &"boat_checks"
 title_key = "LOGBOOK_BOAT_CHECKS"
 description_key = "LOGBOOK_BOAT_CHECKS_DESC"
+checker = ExtResource("15_boat_checks")
 lesson_id = &"C1"
-available = false
+available = true
 
 [sub_resource type="Resource" id="Row_compass_course"]
 script = ExtResource("2_row")

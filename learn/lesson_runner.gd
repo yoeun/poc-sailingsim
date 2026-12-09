@@ -271,6 +271,18 @@ func _connect_events() -> void:
 		func(id: StringName, berth: int) -> void: _event(&"secured", {"id": id, "berth": berth})
 	)
 	_listen(Events.boat_released, func(id: StringName) -> void: _event(&"cast_off", {"id": id}))
+	_listen(  # ticket 60: the boat's systems
+		Events.systems_changed,
+		func(what: StringName, v: Variant) -> void: _event(&"systems", {"what": what, "value": v})
+	)
+	_listen(
+		Events.radio_check,
+		func(ch: int, ok: bool) -> void: _event(&"radio_check", {"channel": ch, "answered": ok})
+	)
+	_listen(
+		Events.engine_start_refused,
+		func(r: StringName) -> void: _event(&"engine_refused", {"reason": r})
+	)
 	var p: BoatPhysics = _physics()
 	if p != null:
 		_listen(p.boom_crossed, _on_boom_crossed)

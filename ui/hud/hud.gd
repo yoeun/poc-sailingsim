@@ -9,6 +9,8 @@ extends CanvasLayer
 ## (chart_open), hides everything but the top strip and the top-right pills.
 ## Ticket 35 adds the MOB pill (objective slot), which replaces the pill and banners there.
 ## Ticket 58 adds the alongside prompt (objective slot, Learn): Secure, pick up, cast off.
+## Ticket 60: the Systems overlay hides the left column while open (systems_open); with the
+## instruments breaker off (BoatSystems) SOG, VMG and the depth read "—".
 ## Nothing but the top strip and the engine pill enters the middle third of the screen. Boxes
 ## draw themselves; this script reads settings, refreshes them and lays them out every frame.
 
@@ -57,6 +59,7 @@ var show_compass: bool = true
 var show_events: bool = true
 var trim_bands_on: bool = true
 var chart_open: bool = false  # the full chart is open (ticket 21): only the top strip shows
+var systems_open: bool = false  # ticket 60: the Systems overlay covers the left column
 ## Ticket 57: "K3 Getting out of irons" in a Learn lesson (the mode chip shows it); "" otherwise.
 var lesson_text: String = ""
 
@@ -263,6 +266,12 @@ func heading() -> float:
 	return p.heading if p != null else 0.0
 
 
+## Ticket 60: the instruments breaker is powered (true without BoatSystems).
+func instruments_on() -> bool:
+	var s: BoatSystems = boat.get(&"systems") as BoatSystems if boat != null else null
+	return s == null or s.powered(&"instruments")
+
+
 func learn() -> bool:
 	return Game.mode == &"learn"
 
@@ -381,6 +390,10 @@ func _update() -> void:
 		for n: StringName in _boxes.keys():
 			if not CHART_KEEP.has(n):
 				(_boxes[n] as HudBox).visible = false
+	if systems_open:
+		for b: Control in [speed_box, heel_box, depth_chart, tide_widget]:
+			b.visible = false
+	slot_left_panel.visible = not systems_open
 	look_indicator.refresh()
 	_layout()
 

@@ -34,3 +34,9 @@ signal fix_plotted(fix_p: Vector2, true_p: Vector2)
 ## DockData.berths, −1 = none near) or moored to a ball (its mark id, berth −1), and let go.
 signal boat_secured(id: StringName, berth: int)
 signal boat_released(id: StringName)
+## Ticket 60 (BoatSystems): every switch, breaker and seacock change (forwarded to checkers as
+## `systems` { what, value }), a radio check's outcome (`radio_check` { channel, answered }) and
+## a refused engine start (`engine_refused` { reason }: &"battery_off", &"fuel_off").
+signal systems_changed(what: StringName, value: Variant)
+signal radio_check(channel: int, answered: bool)
+signal engine_start_refused(reason: StringName)

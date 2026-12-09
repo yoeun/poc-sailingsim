@@ -19,6 +19,7 @@ enum Context {
 	COMMAND_WHEEL,
 	FIRST_PERSON,
 	MENUS,
+	SYSTEMS,
 }
 
 const TAP_MAX_S := 0.3  # a press shorter than this is a tap; hold progress starts here
@@ -28,6 +29,7 @@ const DEVICE_SWITCH_AXIS := 0.3  # stick or trigger travel that makes the pad th
 const PRIORITY: Array[Context] = [
 	Context.MENUS,
 	Context.COMMAND_WHEEL,
+	Context.SYSTEMS,
 	Context.CHART,
 	Context.AUTOMATED,
 	Context.LEARN_ALONGSIDE,
@@ -151,6 +153,24 @@ const CONTEXT_ROUTES: Dictionary = {
 		&"helm_lock": [],
 		&"view": [],
 		&"cam_reset": [],
+	},
+	# Ticket 60: the Systems overlay. The D-pad moves and changes rows, A toggles (fires on press;
+	# the overlay polls the hold for the manual pump), B or Menu closes; X and Y do nothing.
+	# Sticks, triggers and bumpers keep steering and trimming.
+	Context.SYSTEMS:
+	{
+		&"engine": [&"systems_accept"],
+		&"reef_out": [&"systems_close"],
+		&"pause": [&"systems_close"],
+		&"throttle_up": [&"systems_up"],
+		&"throttle_down": [&"systems_down"],
+		&"anchor": [&"systems_left"],
+		&"helm_lock": [&"systems_right"],
+		&"reef_in": [],
+		&"jib_furl": [],
+		&"auto_mode": [],
+		&"view": [],
+		&"chart": [],
 	},
 	Context.FIRST_PERSON:
 	{&"cam_reset": [&"camera_reset", &"look_telltales", &"look_telltales_end"]},

@@ -9,7 +9,8 @@ extends Node3D
 ## details and CockpitDetail the close-up cockpit (ticket 33). Its Autopilot (auto-sail) runs
 ## first each tick and drives the others through their command APIs. BoatProps holds the fenders
 ## and dock lines; `docking` (ticket 23, World sets it) drives the boat kinematically around the
-## physics step while it docks, casts off or lies at a berth.
+## physics step while it docks, casts off or lies at a berth. Its BoatSystems (ticket 60:
+## battery, breakers, VHF, pumps, seacocks, tiller, extinguishers) ticks first each step.
 
 const CONFIG_PATH := "res://data/boat_config.tres"
 const DEBUG_DEST_M: float = 1852.0  # F8 (debug builds): destination 1 nm upwind
@@ -20,6 +21,7 @@ var motor: Motor
 var anchor: Anchor
 var autopilot: Autopilot
 var nav_lights: NavLights
+var systems: BoatSystems  # ticket 60
 var props: BoatProps  # ticket 23: fenders and dock lines
 var docking: DockingSequence  # ticket 23; null = no docking (open water tests)
 var heading: float = 0.0  # interpolated visual heading, rad (compass); read by CameraRig
@@ -50,6 +52,12 @@ func _ready() -> void:
 	motor.name = "Motor"
 	motor.physics = physics
 	add_child(motor)
+	systems = BoatSystems.new()
+	systems.name = "BoatSystems"
+	systems.physics = physics
+	systems.motor = motor
+	motor.systems = systems
+	add_child(systems)
 	anchor = Anchor.new()
 	anchor.name = "Anchor"
 	anchor.physics = physics
@@ -87,6 +95,7 @@ func _ready() -> void:
 	nav_lights.name = "NavLights"
 	nav_lights.motor = motor
 	nav_lights.anchor = anchor
+	nav_lights.systems = systems
 	add_child(nav_lights)
 	props = BoatProps.new()
 	props.name = "BoatProps"
@@ -115,8 +124,9 @@ func _add_water_fx() -> void:
 	add_child(spray)
 
 
-## Steps 5 and 6 of World.sim_step: autopilot, controls, motor, anchor, then the physics.
+## Steps 5 and 6 of World.sim_step: systems, autopilot, controls, motor, anchor, then the physics.
 func sim_step(delta: float) -> void:
+	systems.tick(delta)
 	autopilot.tick(delta)
 	controls.tick(delta)
 	motor.tick(delta)

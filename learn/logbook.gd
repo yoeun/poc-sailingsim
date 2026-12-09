@@ -6,7 +6,8 @@ extends Node
 ## per available row of data/logbook.tres that names one (mode logbook: a pass ticks
 ## LearnProgress), gives them the boat (physics, controls, autopilot, anchor, motor fields when the
 ## checker has them) and the World's traffic, and forwards the sailing events (tacked, jibed,
-## boom_crossed, anchor_state, fix_plotted, command) to them. The crew-overboard row is ticked by
+## boom_crossed, anchor_state, fix_plotted, command; ticket 60: systems, radio_check,
+## engine_refused) to them. The crew-overboard row is ticked by
 ## the pause menu's practice (MobPractice runs its own MobChecker in logbook mode).
 ## Any skill ticked while it runs shows "Logbook: Heaving to ✓" (info) and emits ticked. Ticks
 ## live in user://learn.json with the game day and hour (LearnProgress), so they outlast a new
@@ -18,7 +19,9 @@ const MENU_ID: StringName = &"logbook"
 const MENU_ORDER: int = 35
 const SCREEN_SCENE := preload("res://ui/menus/logbook_screen.tscn")
 ## Checker fields filled from the boat (when the checker has them and they are not set).
-const BOAT_FIELDS: Array[StringName] = [&"physics", &"controls", &"autopilot", &"anchor", &"motor"]
+const BOAT_FIELDS: Array[StringName] = [
+	&"physics", &"controls", &"autopilot", &"anchor", &"motor", &"systems"
+]
 
 var data: LogbookData
 var world: Node  # World: boat(), traffic, pause_menu(); null in tests that set `boat`
@@ -131,6 +134,18 @@ func _connect_events() -> void:
 	)
 	_listen(
 		Events.anchor_state_changed, func(st: int) -> void: on_event(&"anchor_state", {"state": st})
+	)
+	_listen(  # ticket 60: the boat's systems
+		Events.systems_changed,
+		func(what: StringName, v: Variant) -> void: on_event(&"systems", {"what": what, "value": v})
+	)
+	_listen(
+		Events.radio_check,
+		func(ch: int, ok: bool) -> void: on_event(&"radio_check", {"channel": ch, "answered": ok})
+	)
+	_listen(
+		Events.engine_start_refused,
+		func(r: StringName) -> void: on_event(&"engine_refused", {"reason": r})
 	)
 	_physics = boat.get(&"physics") as BoatPhysics if boat != null else null
 	if _physics != null:

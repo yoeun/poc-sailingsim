@@ -3,6 +3,8 @@ extends Node
 ## The auxiliary inboard diesel: start/stop state machine, six-step throttle lever, thrust and
 ## prop walk (a BoatPhysics external force), prop wash over the rudder, fuel and engine hours.
 ## Child of PlayerBoat, ticked before physics.step. Numbers come from MotorConfig.
+## Ticket 60: a start needs the battery on and the fuel shut-off open (BoatSystems, `systems`);
+## the raw-water and fuel stops call stop_now().
 
 signal state_changed(state: State)
 signal throttle_changed(step_index: int, throttle: float)
@@ -20,6 +22,7 @@ var throttle: float = 0.0  # actual, follows the lever at lever_rate
 var fuel_l: float = 80.0
 var engine_hours: float = 0.0  # sim seconds / 3600
 var input_enabled: bool = true  # false while an automated sequence owns the boat
+var systems: BoatSystems  # ticket 60 (PlayerBoat sets it); null = no interlocks
 
 var _state_t: float = 0.0
 var _thrust: Callable
@@ -60,7 +63,15 @@ func _set_physics(p: BoatPhysics) -> void:
 func cmd_toggle() -> void:
 	match state:
 		State.OFF:
-			if absf(lever()) > 1e-6:
+			if systems != null and not systems.battery_on:
+				_msg("MSG_BATTERY_SWITCH_OFF", &"warning")
+				Events.engine_start_refused.emit(&"battery_off")
+			elif systems != null and not systems.fuel_open:
+				_msg("MSG_FUEL_SHUT_OFF", &"warning")
+				Events.engine_start_refused.emit(&"fuel_off")
+			elif absf(lever()) > 1e-6:
+				# Ticket 60: lesson C2 fails on a start tried in gear (ticket 06 refuses it).
+				Events.systems_changed.emit(&"engine_started_in_gear", true)
 				_msg("MSG_THROTTLE_NEUTRAL", &"warning")
 			elif fuel_l <= 0.0:
 				_msg("MSG_OUT_OF_FUEL", &"warning")
@@ -126,6 +137,14 @@ func tick(dt: float) -> void:
 			if fuel_l <= 0.0:
 				_msg("MSG_OUT_OF_FUEL", &"alarm")
 				_set_state(State.STOPPING)
+
+
+## Ticket 60: the engine stops at once (overheated, fuel starved), with message key.
+func stop_now(key: String) -> void:
+	if state == State.OFF:
+		return
+	_set_state(State.OFF)
+	_msg(key, &"alarm")
 
 
 func _set_state(s: State) -> void:

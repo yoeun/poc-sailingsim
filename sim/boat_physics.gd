@@ -75,6 +75,12 @@ var visuals: bool = true
 ## Called at the start of every sub-step, before the boat's own forces.
 var external_forces: Array[Callable] = []
 var rudder_inflow_extra: float = 0.0  # m/s of prop wash over the rudder (ticket 06)
+## Ticket 60: multiplies the rudder's lift and drag (the emergency tiller: BoatSystems sets 0.6).
+var rudder_authority: float = 1.0
+## Ticket 61: the rudder stays at rudder_jam_angle whatever rudder_target says (the helm still
+## turns on screen). BoatSystems saves both; the rigged emergency tiller clears the jam.
+var rudder_jammed: bool = false
+var rudder_jam_angle: float = 0.0
 ## Ground contact (ticket 19). Each func(h: float) -> Vector2(F_max N, N_max N·m), called once
 ## per sub-step before integration: Coulomb friction against the ground that can only slow the
 ## boat, never push it.
@@ -195,7 +201,10 @@ func _substep(h: float) -> void:
 			ground += c.call(h)
 	var max_r: float = deg_to_rad(cfg.rudder_max_deg)
 	var want: float = clampf(rudder_target, -max_r, max_r)
-	rudder += clampf(want - rudder, -cfg.rudder_rate * h, cfg.rudder_rate * h)
+	if rudder_jammed:
+		rudder = rudder_jam_angle
+	else:
+		rudder += clampf(want - rudder, -cfg.rudder_rate * h, cfg.rudder_rate * h)
 
 	var u_w: float = u - water_boat.x
 	var v_w: float = v - water_boat.y
@@ -410,7 +419,7 @@ func _keel_rudder(u_w: float, v_w: float) -> void:
 		cl_r *= cfg.rudder_vent_factor
 	if u_r < 0.0:
 		cl_r *= -cfg.rudder_astern_factor
-	var qr: float = 0.5 * rho * u_r * u_r * cfg.rudder_area_m2
+	var qr: float = 0.5 * rho * u_r * u_r * cfg.rudder_area_m2 * rudder_authority
 	var fw_r: float = -qr * cl_r
 	_fw += fw_r
 	_n += cfg.rudder_x_m * fw_r

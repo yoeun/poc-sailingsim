@@ -1,6 +1,6 @@
 class_name SpeedBox
 extends HudBox
-## Speed over ground in knots and VMG toward the destination.
+## Speed over ground in knots and VMG toward the destination ("—" with the instruments off).
 
 const W: float = 152.0
 const NUM_PX: float = 44.0
@@ -31,9 +31,13 @@ func refresh() -> void:
 	var p: BoatPhysics = hud.physics()
 	if p == null:
 		return
-	sog_text = format_kn(p.sog)
 	var has_dest: bool = hud.has_destination()
-	vmg_text = format_vmg(p.vmg_to(hud.destination()) if has_dest else 0.0, has_dest)
+	if not hud.instruments_on():  # ticket 60: the instruments breaker is off
+		sog_text = "—"
+		vmg_text = "—"
+	else:
+		sog_text = format_kn(p.sog)
+		vmg_text = format_vmg(p.vmg_to(hud.destination()) if has_dest else 0.0, has_dest)
 	queue_redraw()
 
 

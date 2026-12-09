@@ -5,7 +5,9 @@ extends Node3D
 ## beam), a white stern light on the stern pulpit (135 deg centred astern), a white steaming
 ## light on the front of the mast while motoring (225 deg forward) and only an all-round white
 ## anchor light at the masthead while anchored or moored. On from sunset to sunrise and in
-## Stormy or Hurricane weather; off by day, when docked and when the battery is off (ticket 60).
+## Stormy or Hurricane weather; off by day, when docked and when the battery is off (ticket 60:
+## each lamp also needs its own breaker: sidelights and stern `nav_lights`, steaming
+## `steaming_light`, anchor `anchor_light`).
 ## Child of PlayerBoat (boat local: starboard +X, up +Y, forward -Z); also builds the bow and
 ## stern pulpit rails the lamps sit on.
 
@@ -40,10 +42,19 @@ const SIDE_TOWARD_CAM_M: float = 1.2
 const ANCHOR_Y: float = HullMesh.MAST_TOP_Y + 0.12
 const RAIL_RADIUS_M: float = 0.018
 const RAIL_COLOR := Color(0.78, 0.79, 0.8)
+## Ticket 60: the breaker each lamp hangs on.
+const BREAKER: Dictionary = {
+	&"port": &"nav_lights",
+	&"starboard": &"nav_lights",
+	&"stern": &"nav_lights",
+	&"steaming": &"steaming_light",
+	&"anchor": &"anchor_light",
+}
 
 var mode: Mode = Mode.OFF
 var motor: Motor
 var anchor: Anchor
+var systems: BoatSystems  # ticket 60 (PlayerBoat sets it); null = always powered
 var moored: bool = false  # on a mooring buoy (tickets 23, 58 set it)
 var docked: bool = false  # Events.docked / cast_off: shore power, all off
 var with_omni: bool = false  # the real lights (High preset only)
@@ -125,7 +136,7 @@ func visible_from(dir_from_boat: Vector3) -> Array[StringName]:
 	var rel_deg: float = rad_to_deg(atan2(local.x, -local.z))
 	for id: StringName in lamps_for(m):
 		var lamp: NavLight = _lamps[id]
-		if lamp.covers(rel_deg):
+		if powered(id) and lamp.covers(rel_deg):
 			out.append(id)
 	return out
 
@@ -139,7 +150,12 @@ func refresh() -> void:
 	mode = current_mode()
 	var on: Array[StringName] = lamps_for(mode)
 	for id: StringName in _lamps:
-		(_lamps[id] as NavLight).lit = id in on
+		(_lamps[id] as NavLight).lit = id in on and powered(id)
+
+
+## Ticket 60: the lamp's breaker is on (and the battery); true without BoatSystems.
+func powered(id: StringName) -> bool:
+	return systems == null or systems.powered(BREAKER.get(id, &"nav_lights"))
 
 
 func _anchored() -> bool:
@@ -161,12 +177,9 @@ func _on_cast_off() -> void:
 	docked = false
 
 
-## Ticket 60's BoatSystems.battery_on when it exists, else on.
+## Ticket 60's battery switch (on without BoatSystems).
 func _battery_on() -> bool:
-	var sys: Node = get_node_or_null(^"/root/BoatSystems")
-	if sys != null and &"battery_on" in sys:
-		return bool(sys.get(&"battery_on"))
-	return true
+	return systems == null or systems.battery_on
 
 
 func _add(

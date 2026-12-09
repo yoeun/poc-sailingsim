@@ -8,7 +8,8 @@ extends RefCounted
 ## Event names delivered to on_event: command { id }, sound { kind }, tacked {}, jibed {},
 ## boom_crossed { angular_speed, main_sheet }, hull_contact { speed, hard }, boat_contact
 ## { other_id, speed }, grounded { severity }, anchor_state { state }, secured / cast_off { id },
-## quiz_done { correct, total }, fix_plotted { fix_p, true_p } (ticket 38).
+## quiz_done { correct, total }, fix_plotted { fix_p, true_p } (ticket 38), systems { what, value },
+## radio_check { channel, answered }, engine_refused { reason } (ticket 60).
 
 signal step_changed(index: int)  # a step was completed or became active
 signal finished(result: Result)

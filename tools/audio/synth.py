@@ -506,6 +506,17 @@ def crew_call() -> np.ndarray:
     return a + 0.9 * b
 
 
+def vhf_squelch() -> np.ndarray:
+    """Ticket 60: the VHF's squelch tail (0.2 s): white noise band-passed to a radio's 300 Hz to
+    3 kHz voice band, with a fast attack and a short decay."""
+    n = int(0.2 * SR)
+    r = np.random.default_rng(60)
+    hiss = filt(r.standard_normal(n), bandpass(300, 3000, 2.0))
+    t = t_axis(n)
+    env = np.clip(t / 0.004, 0, 1) * np.exp(-np.clip(t - 0.12, 0, None) / 0.03)
+    return hiss * env
+
+
 # --- music ---------------------------------------------------------------------------------
 
 NOTE = {"C": 0, "C#": 1, "Db": 1, "D": 2, "Eb": 3, "E": 4, "F": 5, "F#": 6, "G": 7, "G#": 8,
@@ -626,6 +637,7 @@ ONE_SHOTS = {
     "horn_prolonged": lambda: horn(5.0),
     "horn_short": lambda: horn(1.0),
     "crew_call": crew_call,
+    "vhf_squelch": vhf_squelch,
 }
 
 MUSIC_TRACKS = {"music_calm": music_calm, "music_tense": music_tense}

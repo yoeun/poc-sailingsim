@@ -389,6 +389,16 @@
   "seam_step": 0.0058,
   "p99_step": 0.1797
  },
+ "audio/sfx/vhf_squelch.ogg": {
+  "md5": "010346b9e0ed46df0a98820ab3cf4034",
+  "loop": false,
+  "seconds": 0.2,
+  "peak_dbfs": -3.27,
+  "edge_rms_first": 0.139,
+  "edge_rms_last": 0.0056,
+  "seam_step": 0.0033,
+  "p99_step": 0.1751
+ },
  "audio/sfx/wake_fizz.ogg": {
   "md5": "6fe384aa645c90a22c95c0a273397819",
   "loop": true,

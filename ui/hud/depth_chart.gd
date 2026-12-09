@@ -85,6 +85,8 @@ func depth_color() -> Color:
 
 
 func depth_text() -> String:
+	if hud != null and not hud.instruments_on():  # ticket 60: the instruments breaker is off
+		return "—"
 	if is_nan(_depth):
 		return ""
 	return tr("CHART_DEPTH_M") % ChartStyle.sounding_text(_depth)

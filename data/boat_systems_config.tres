@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="BoatSystemsConfig" format=3]
+
+[ext_resource type="Script" path="res://sim/boat_systems_config.gd" id="1_bs"]
+
+[resource]
+script = ExtResource("1_bs")
+overheat_warn_s = 30.0
+overheat_stop_s = 60.0
+fuel_lines_s = 20.0
+tiller_rig_s = 30.0
+tiller_authority = 0.6
+tiller_msg_every_s = 10.0
+extinguisher_s = 10.0
+pump_min_water_l = 5.0
+vhf_channels = PackedInt32Array(6, 9, 13, 16, 22, 68, 69, 71, 72)
+answer_channels = PackedInt32Array(9, 68)
+distress_channel = 16
+reply_s = 3.0
+no_reply_s = 10.0
+default_channel = 16
