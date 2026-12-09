@@ -487,6 +487,25 @@ def marine_splash() -> np.ndarray:
     return slap + 0.8 * plunge + 0.12 * bubbles
 
 
+def horn(seconds: float) -> np.ndarray:
+    """Ticket 59: a boat's air horn: a 180 Hz and a 360 Hz sawtooth (band-limited, 1/k harmonics)
+    mixed, with a 0.05 s attack and a 0.15 s release. horn_prolonged is 5 s, horn_short 1 s."""
+    n = int(seconds * SR)
+    saw = lambda f0: tuple((k, 1.0 / k) for k in range(1, int(8000 / f0) + 1))
+    x = tone(180.0, n, saw(180.0)) + 0.6 * tone(360.0, n, saw(360.0), 0.7)
+    return fade_edges(x, 0.05, 0.15)
+
+
+def crew_call() -> np.ndarray:
+    """Ticket 59: the soft two-note chime of a crew call (0.3 s): two sine notes, a fourth apart."""
+    n = int(0.3 * SR)
+    t = t_axis(n)
+    a = np.sin(2 * np.pi * 784 * t) * decay(n, 0.08, 0.012) * (t < 0.15)
+    tb = np.clip(t - 0.12, 0, None)
+    b = np.sin(2 * np.pi * 1047 * tb) * np.exp(-tb / 0.07) * np.clip(tb / 0.012, 0, 1) * (t >= 0.12)
+    return a + 0.9 * b
+
+
 # --- music ---------------------------------------------------------------------------------
 
 NOTE = {"C": 0, "C#": 1, "Db": 1, "D": 2, "Eb": 3, "E": 4, "F": 5, "F#": 6, "G": 7, "G#": 8,
@@ -604,6 +623,9 @@ ONE_SHOTS = {
     "gull_3": lambda: gull(1),
     "whale_blow": whale_blow,
     "marine_splash": marine_splash,
+    "horn_prolonged": lambda: horn(5.0),
+    "horn_short": lambda: horn(1.0),
+    "crew_call": crew_call,
 }
 
 MUSIC_TRACKS = {"music_calm": music_calm, "music_tense": music_tense}

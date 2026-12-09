@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"learn_command_wheel"
+course = &"script"
+script_path = "res://tests/quality/scripts/learn_command_wheel.gd"
+requires_ticket = 59
+tickets = Array[int]([59])
+wind_kn = 10.0
+weather = &"sunny"
+duration_s = 20.0
+rubric = Array[String](["HUD"])
+stills = Array[Dictionary]([{"name": "learn_command_wheel", "camera": &"first_person", "at": "wheel", "offset": 2.0, "settle_s": 4.0}])
+judge_notes = "Ticket 59, Learn mode at 1280 x 800: test lesson T1 seen from the helm (first person), close-hauled in 10 kn, 10:00, sunny. In the middle of the screen the crew command wheel is open: a ring 360 px across of 12 dark translucent wedges with 1 px gaps, labels in 16 px white (clockwise from the top: Ready about, Hard alee, Ready to jibe, Jibe ho, Heading up, Bearing away, Prepare anchor, Let go, Man overboard, Emergency tiller, Extinguisher, Horn with a small bar and dot pattern under it), small key numbers 1-9, 0, -, = near the outer rim; the 'Hard alee' wedge (one o'clock) is gold with dark text and the centre circle reads 'Hard alee'. Under the ring a hint row with a key glyph and 'Release to call'. The usual HUD boxes are on both sides and the lesson card top left. Judge whether the wheel's labels are readable, the wheel is centred, and the boat's bow and the jib are still visible around it."

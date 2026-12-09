@@ -51,6 +51,45 @@ const BUTTONS: Array[StringName] = [
 	&"auto_mode",
 	&"pause",
 	&"help",
+	&"command_wheel",
+	&"command_1",
+	&"command_2",
+	&"command_3",
+	&"command_4",
+	&"command_5",
+	&"command_6",
+	&"command_7",
+	&"command_8",
+	&"command_9",
+	&"command_10",
+	&"command_11",
+	&"command_12",
+]
+## Ticket 59 (Learn): the command wheel's buttons. They do something only while a CommandWheel is
+## in the tree (wheel_enabled) and in WHEEL_CONTEXTS: L3 / Z gives wheel_open on press and
+## wheel_release on release; command_N gives command_N.
+const WHEEL_ACTIONS: Array[StringName] = [
+	&"command_wheel",
+	&"command_1",
+	&"command_2",
+	&"command_3",
+	&"command_4",
+	&"command_5",
+	&"command_6",
+	&"command_7",
+	&"command_8",
+	&"command_9",
+	&"command_10",
+	&"command_11",
+	&"command_12",
+]
+const WHEEL_CONTEXTS: Array[Context] = [
+	Context.SAILING,
+	Context.DOCK_PROMPT,
+	Context.MARINA_APPROACH,
+	Context.LEARN_ALONGSIDE,
+	Context.COMMAND_WHEEL,
+	Context.FIRST_PERSON,
 ]
 ## Button -> [tap command, hold command, end command] in SAILING. With a hold command the hold
 ## time comes from InputMapTable; without one the tap command fires on press.
@@ -97,8 +136,22 @@ const CONTEXT_ROUTES: Dictionary = {
 		&"chart": [&"chart_close"],
 	},
 	Context.LEARN_ALONGSIDE: {&"engine": [&"engine_toggle", &"secure"]},
+	# Ticket 59: steering and trimming stay live; face buttons and the D-pad do nothing, but A
+	# confirms and B goes back on the wheel's horn and extinguisher pages.
 	Context.COMMAND_WHEEL:
-	{&"engine": [], &"reef_in": [], &"reef_out": [], &"jib_furl": [], &"auto_mode": []},
+	{
+		&"engine": [&"wheel_accept"],
+		&"reef_out": [&"wheel_back"],
+		&"reef_in": [],
+		&"jib_furl": [],
+		&"auto_mode": [],
+		&"throttle_up": [],
+		&"throttle_down": [],
+		&"anchor": [],
+		&"helm_lock": [],
+		&"view": [],
+		&"cam_reset": [],
+	},
 	Context.FIRST_PERSON:
 	{&"cam_reset": [&"camera_reset", &"look_telltales", &"look_telltales_end"]},
 	Context.MENUS: {},
@@ -109,6 +162,8 @@ const DOUBLE_TAP_S := 0.4
 const HELP_SCENE := preload("res://ui/help_overlay.tscn")
 const LOST_SCENE := preload("res://ui/controller_lost.tscn")
 
+## Ticket 59: a CommandWheel is in the tree (Learn): L3 opens it instead of toggling auto-sail.
+var wheel_enabled: bool = false
 ## Ticket 52: every hold is done by a double tap instead (Settings accessibility/hold_to_toggle).
 var hold_to_toggle: bool = false
 ## Ticket 57 (lesson tests): when set, every getter returns the recording's value for the current
@@ -226,13 +281,14 @@ func is_context_active(ctx: Context) -> bool:
 	return ctx == Context.SAILING or _active.has(ctx)
 
 
-## False in AUTOMATED, CHART, MENUS and COMMAND_WHEEL: boat controls hold their last values.
+## False in AUTOMATED, CHART and MENUS: boat controls hold their last values. True in
+## COMMAND_WHEEL (ticket 59): the left stick keeps steering and the triggers keep trimming.
 func boat_input_active() -> bool:
 	return boat_input_active_in(_context)
 
 
 static func boat_input_active_in(ctx: Context) -> bool:
-	return not (ctx in [Context.AUTOMATED, Context.CHART, Context.MENUS, Context.COMMAND_WHEEL])
+	return not (ctx in [Context.AUTOMATED, Context.CHART, Context.MENUS])
 
 
 func steer() -> float:
@@ -280,7 +336,7 @@ func held_time(action: StringName) -> float:
 func look_stick() -> Vector2:
 	if playback != null:
 		return playback.value(&"look_stick") as Vector2
-	if _context == Context.MENUS or _context == Context.CHART:  # 38: the chart's right stick
+	if _context in [Context.MENUS, Context.CHART, Context.COMMAND_WHEEL]:  # 38, 59: theirs
 		return Vector2.ZERO
 	return Input.get_vector(
 		&"cam_left", &"cam_right", &"cam_up", &"cam_down", InputMapTable.STICK_DEADZONE
@@ -289,7 +345,14 @@ func look_stick() -> Vector2:
 
 ## The right stick without the action dead zone (first-person head look applies its own).
 func look_stick_raw() -> Vector2:
-	if _context == Context.MENUS or _context == Context.CHART:
+	if _context in [Context.MENUS, Context.CHART, Context.COMMAND_WHEEL]:
+		return Vector2.ZERO
+	return Input.get_vector(&"cam_left", &"cam_right", &"cam_up", &"cam_down", 0.0)
+
+
+## Ticket 59: the right stick, raw, while the command wheel is open (it picks a wedge).
+func wheel_stick() -> Vector2:
+	if _context != Context.COMMAND_WHEEL or playback != null:
 		return Vector2.ZERO
 	return Input.get_vector(&"cam_left", &"cam_right", &"cam_up", &"cam_down", 0.0)
 
@@ -336,7 +399,11 @@ func last_device() -> StringName:
 func route(ctx: Context, action: StringName) -> Dictionary:
 	var table: Dictionary = CONTEXT_ROUTES.get(ctx, {})
 	var cmds: Array = []
-	if table.has(action):
+	if action in WHEEL_ACTIONS:
+		if not wheel_enabled or not ctx in WHEEL_CONTEXTS:
+			return {}
+		cmds = [&"wheel_open" if action == &"command_wheel" else action]
+	elif table.has(action):
 		cmds = table[action]
 	elif not ctx in EXCLUSIVE:
 		cmds = SAILING_ROUTES.get(action, [])
@@ -370,6 +437,8 @@ func _input(event: InputEvent) -> void:
 	if playback != null:
 		return  # a playback ignores live devices
 	for action: StringName in BUTTONS:
+		if action == &"auto_mode" and wheel_enabled and event.is_action(&"command_wheel"):
+			continue  # ticket 59: in Learn, L3 is the command wheel
 		if event.is_action_pressed(action):
 			_press(action)
 		elif event.is_action_released(action):
@@ -438,7 +507,7 @@ func _press_toggle(action: StringName, r: Dictionary) -> void:
 
 
 func _release(action: StringName) -> void:
-	if action == &"auto_mode" and _context == Context.COMMAND_WHEEL:
+	if action == &"command_wheel" and wheel_enabled and _context == Context.COMMAND_WHEEL:
 		_emit(&"wheel_release")
 	if not _pressed.has(action):
 		return

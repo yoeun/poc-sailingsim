@@ -101,5 +101,13 @@ Render still `learn_command_wheel` (first person, wheel open, "Hard alee" highli
 
 ## 10. Done when
 
-- [ ] Every test above passes; the quality stills pass.
-- [ ] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#59 Crew command wheel".
+- [x] Every test above passes; the quality stills pass.
+- [x] `tools/check.sh` prints `CHECK PASSED`; status done; squash-merged as "#59 Crew command wheel".
+
+## Build notes (ticket 59)
+
+- Sounds follow synth.py's format: `audio/sfx/horn_prolonged.ogg`, `horn_short.ogg` and `crew_call.ogg` (Ogg Vorbis, not `.wav`; "call" renamed `crew_call`). The chime is the `crew_call` cue (UI bus, −12 dB). The mix has no SFX bus, so the horn (`learn/horn_player.gd`, class `HornPlayer`, a World child) plays on the Boat bus.
+- Key glyphs added for Z, 0-9, minus and equal (`ui/glyphs/key_*.svg`, text converted to paths).
+- Router: `InputRouter.wheel_enabled` (the CommandWheel sets it while in the tree) makes `command_wheel` (L3 / Z) and `command_1`..`command_12` route in the boat contexts; in Learn an L3 event no longer reaches `auto_mode` (P still does). `wheel_open` on press, `wheel_release` on release; in COMMAND_WHEEL A routes to `wheel_accept` and B to `wheel_back` (used only on the horn and extinguisher pages, and on the main page once it is no longer held), every other face button, D-pad, View and R3 is ignored. `wheel_stick()` gives the right stick to the wheel; `look_stick()`/`look_stick_raw()` return zero there. `boat_input_active()` is now true in COMMAND_WHEEL (ticket 10's row changed as this ticket says).
+- Pausing (MENUS) while the wheel is open closes it with nothing given.
+- For later tickets: lesson recordings (64) should give calls with the direct keys (the `command_N` router commands are recorded and replayed; the stick's highlight is not). Ticket 60: expose `World.boat_systems` with `rig_emergency_tiller()` and `use_extinguisher(kind: StringName)`; the wheel calls them when the property exists. Ticket 62: the horn emits `Events.sound_signal(kind)` once at the pattern's start; `CrewCommands.pattern_seconds(kind)` gives its length.

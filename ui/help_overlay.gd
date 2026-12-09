@@ -62,6 +62,8 @@ static func _label_for(ctx: int, r: Dictionary) -> String:
 	var label: String = r["label_key"]
 	var boat: bool = InputRouter.boat_input_active_in(ctx)
 	var chart: bool = ctx == InputRouter.Context.CHART
+	if action in InputRouter.WHEEL_ACTIONS and action != &"command_wheel":
+		return ""  # ticket 59: the twelve direct call keys stay out of the help list
 	match action:
 		&"ui_accept", &"ui_cancel", &"ui_tab_prev", &"ui_tab_next":
 			return ""

@@ -62,8 +62,9 @@ Knobs: AiLights lamp positions, AiBoatMeshes sail trim, TrafficConfig harbour_kn
 - (22) Where wind lines are drawn over an island, the arrows visibly shorten and swirl in its lee (downwind of it) and stay long and parallel in open water.
 - (38) Plotted work (lines of position, course lines, fixes, the dashed DR track with its time ticks) reads like a navigator's pencil on a paper chart: thin dark grey lines, small readable labels along the lines, a clear fix symbol, nothing hiding the chart beneath; the tool panel is readable and clear of the other panels.
 
-## HUD (20, 23, 57)
+## HUD (20, 23, 57, 59)
 - (57) Learn lesson card stills (only those): the card top left under the mode chip is readable at a glance (lesson id and title, the timer, the checklist with a green tick for a done step and an empty box for the active one, later steps greyed), sits in the HUD's style, and does not cover the boat's bow or the jib and its telltales in the first-person view.
+- (59) Learn command wheel stills (only those): the wheel is centred on the screen, its wedge labels (and on the horn page the bar and dot patterns) are readable at 1280 x 800, the highlighted wedge is gold with dark text and the centre names it, and the boat's bow and the jib are still visible around the ring.
 - (23) When the docking banner or the trade modal is in view: the banner sits top centre under the compass where the objective pill goes, with readable button chips; the trade modal (760 px) is centred and clears both HUD columns.
 - (-) The round depth chart sits at the bottom of the left column like the reference HUD: round, with a thin dark ring, a red N badge on the rim at north, the boat icon in the middle, and a legible depth number inside the bottom of the circle.
 

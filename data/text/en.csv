@@ -851,3 +851,84 @@ MSG_SECURED,Secured
 MSG_LINES_OFF,Lines off
 MSG_MOORING_PICKED_UP,Mooring picked up
 MSG_MOORING_DROPPED,Mooring dropped
+ACT_COMMAND_WHEEL,Crew command wheel
+ACT_COMMAND_1,Call: Ready about
+ACT_COMMAND_2,Call: Hard alee
+ACT_COMMAND_3,Call: Ready to jibe
+ACT_COMMAND_4,Call: Jibe ho
+ACT_COMMAND_5,Call: Heading up
+ACT_COMMAND_6,Call: Bearing away
+ACT_COMMAND_7,Call: Prepare to anchor
+ACT_COMMAND_8,Call: Let go
+ACT_COMMAND_9,Call: Man overboard
+ACT_COMMAND_10,Call: Rig the emergency tiller
+ACT_COMMAND_11,Use extinguisher
+ACT_COMMAND_12,Horn signals
+CMD_WHEEL_ACCEPT,Choose
+CMD_WHEEL_BACK,Back
+CREW_WHEEL_TITLE,Crew calls
+CREW_RELEASE_CANCEL,Release to cancel
+CREW_PAGE_HORN,Horn signals
+CREW_PAGE_EXTINGUISHER,Fire extinguisher
+CREW_HINT_RELEASE,Release to call
+CREW_HINT_CHOOSE,Choose
+CREW_HINT_CLOSE,Close
+CREW_HINT_BACK,Back
+CREW_LABEL_READY_ABOUT,Ready about
+CREW_LABEL_HARD_ALEE,Hard alee
+CREW_LABEL_READY_TO_JIBE,Ready to jibe
+CREW_LABEL_JIBE_HO,Jibe ho
+CREW_LABEL_HEADING_UP,Heading up
+CREW_LABEL_BEARING_AWAY,Bearing away
+CREW_LABEL_PREPARE_TO_ANCHOR,Prepare anchor
+CREW_LABEL_LET_GO,Let go
+CREW_LABEL_MAN_OVERBOARD,Man overboard
+CREW_LABEL_RIG_EMERGENCY_TILLER,Emergency tiller
+CREW_LABEL_USE_EXTINGUISHER,Extinguisher
+CREW_LABEL_HORN,Horn
+CREW_LABEL_PROLONGED,One prolonged
+CREW_LABEL_ONE_PROLONGED_TWO_SHORT,"One prolonged, two short"
+CREW_LABEL_SHORT,One short
+CREW_LABEL_TWO_SHORT,Two short
+CREW_LABEL_THREE_SHORT,Three short
+CREW_LABEL_FIVE_SHORT,Five short
+CREW_LABEL_EXTINGUISHER_B,"Cabin: dry chemical, class B"
+CREW_LABEL_EXTINGUISHER_ABC,"Companionway: dry chemical, class A/B/C"
+CREW_NAME_READY_ABOUT,Ready about
+CREW_NAME_HARD_ALEE,Hard alee
+CREW_NAME_READY_TO_JIBE,Ready to jibe
+CREW_NAME_JIBE_HO,Jibe ho
+CREW_NAME_HEADING_UP,Heading up
+CREW_NAME_BEARING_AWAY,Bearing away
+CREW_NAME_PREPARE_TO_ANCHOR,Prepare to anchor
+CREW_NAME_LET_GO,Let go
+CREW_NAME_MAN_OVERBOARD,Man overboard
+CREW_NAME_RIG_EMERGENCY_TILLER,Rig the emergency tiller
+CREW_NAME_USE_EXTINGUISHER,Use extinguisher
+CREW_NAME_HORN,Horn
+CREW_NAME_PROLONGED,One prolonged
+CREW_NAME_ONE_PROLONGED_TWO_SHORT,"One prolonged, two short"
+CREW_NAME_SHORT,One short
+CREW_NAME_TWO_SHORT,Two short
+CREW_NAME_THREE_SHORT,Three short
+CREW_NAME_FIVE_SHORT,Five short
+CREW_NAME_EXTINGUISHER_B,"Cabin extinguisher, class B"
+CREW_NAME_EXTINGUISHER_ABC,"Companionway extinguisher, class A/B/C"
+CREW_CALL_READY_ABOUT,“Ready about!”
+CREW_CALL_HARD_ALEE,“Hard alee!”
+CREW_CALL_READY_TO_JIBE,“Ready to jibe!”
+CREW_CALL_JIBE_HO,“Jibe ho!”
+CREW_CALL_HEADING_UP,“Heading up!”
+CREW_CALL_BEARING_AWAY,“Bearing away!”
+CREW_CALL_PREPARE_TO_ANCHOR,“Prepare to anchor!”
+CREW_CALL_LET_GO,“Let go!”
+CREW_CALL_MAN_OVERBOARD,“Man overboard!”
+CREW_CALL_RIG_EMERGENCY_TILLER,“Rig the emergency tiller!”
+CREW_CALL_EXTINGUISHER,“Fire extinguisher!”
+CREW_CALL_HORN,Horn:
+CREW_MEANS_PROLONGED,"4-6 s: power-driven, making way, in fog"
+CREW_MEANS_ONE_PROLONGED_TWO_SHORT,Sailing in fog
+CREW_MEANS_SHORT,I am altering my course to starboard
+CREW_MEANS_TWO_SHORT,I am altering my course to port
+CREW_MEANS_THREE_SHORT,I am operating astern propulsion
+CREW_MEANS_FIVE_SHORT,I doubt your intentions

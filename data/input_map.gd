@@ -21,6 +21,11 @@ const SHARED_OK: Array = [
 	[&"jib_furl", &"chart_tools"],
 	[&"throttle_up", &"passage_factor_up"],
 	[&"throttle_down", &"passage_factor_down"],
+	[&"auto_mode", &"command_wheel"],  # ticket 59: L3 is the command wheel in Learn only
+]
+## Ticket 59 (Learn): the direct keys for the wheel's slots 0-11 (1-9, 0, minus, equal).
+const COMMAND_KEYS: Array[Key] = [
+	KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0, KEY_MINUS, KEY_EQUAL
 ]
 
 
@@ -29,6 +34,7 @@ static func rows() -> Array[Dictionary]:
 	var ly: JoyAxis = JOY_AXIS_LEFT_Y
 	var rx: JoyAxis = JOY_AXIS_RIGHT_X
 	var ry: JoyAxis = JOY_AXIS_RIGHT_Y
+	var lsb: JoyButton = JOY_BUTTON_LEFT_STICK
 	var out: Array[Dictionary] = [
 		_row(
 			&"steer_left",
@@ -97,7 +103,17 @@ static func rows() -> Array[Dictionary]:
 		_row(&"ui_tab_prev", "ACT_UI_TABS", [btn(JOY_BUTTON_LEFT_SHOULDER)], [key(KEY_Q)]),
 		_row(&"ui_tab_next", "ACT_UI_TABS", [btn(JOY_BUTTON_RIGHT_SHOULDER)], [key(KEY_E)]),
 	]
+	out.append(_learn(_row(&"command_wheel", "ACT_COMMAND_WHEEL", [btn(lsb)], [key(KEY_Z)])))
+	for i: int in COMMAND_KEYS.size():
+		var a: StringName = StringName("command_%d" % (i + 1))
+		out.append(_learn(_row(a, "ACT_COMMAND_%d" % (i + 1), [], [key(COMMAND_KEYS[i])])))
 	return out
+
+
+## Ticket 59: a row shown in the Controls screen's Learn group.
+static func _learn(r: Dictionary) -> Dictionary:
+	r["group"] = &"learn"
+	return r
 
 
 ## The row for one action, or an empty Dictionary.

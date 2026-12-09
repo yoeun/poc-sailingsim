@@ -105,11 +105,11 @@ Commands emitted, by context (anything not listed keeps its Sailing meaning):
 | AUTOMATED | auto-docking, cast off, auto-anchor running (tickets 08, 23) | only B → `cancel_sequence`, D-pad left/right → `prev_berth`/`next_berth` (marinas only), camera, `chart_open`, `pause`; `boat_input_active()` false |
 | CHART | chart open (ticket 21) | left stick → `chart_stick()`, triggers → `chart_zoom()`, A → `chart_select`, X → `passage`, Y → `chart_tools`, D-pad up/down → `passage_factor_up/down`, B or View → `chart_close`; boat controls hold their last values |
 | LEARN_ALONGSIDE | Learn, stopped (< 0.3 kn) within 1.5 m of a dock or mooring (ticket 58) | hold A 0.6 s → `secure` (tap A still `engine_toggle`) |
-| COMMAND_WHEEL | Learn, L3 held (ticket 59) | right stick picks; release L3 → `wheel_release`; face buttons ignored |
+| COMMAND_WHEEL | Learn, L3 held (ticket 59) | right stick picks; release L3 → `wheel_release`; face buttons and D-pad ignored (A/B only on the wheel's pages); steering and trimming stay live (ticket 59) |
 | FIRST_PERSON | Learn lesson view (ticket 33) | right stick looks; R3 hold → `look_telltales` |
 | MENUS | any menu or the trade screen open (tickets 50, 23) | `ui_*` only; no boat input |
 
-`boat_input_active()` is false in AUTOMATED, CHART, MENUS and COMMAND_WHEEL; consumers then keep their last control values (rudder and sheets do not move).
+`boat_input_active()` is false in AUTOMATED, CHART and MENUS (true in COMMAND_WHEEL since ticket 59); consumers then keep their last control values (rudder and sheets do not move).
 
 **Pad type and glyphs** (`Glyphs`): from `Input.get_joy_name(device)` (case-insensitive): contains "steam deck" or "steam virtual" → `&"deck"`; "xbox" → `&"xbox"` (checked before the PlayStation words, because "Xbox Wireless Controller" contains "wireless controller"); "dualsense", "ps5", "ps4", "dualshock", "playstation" or "wireless controller" → `&"playstation"`; otherwise `&"xbox"`. The last device used (any joypad event vs any key or mouse event) is the active one; `device_changed` fires when it switches. The help overlay and every button chip on the HUD and menus use the active device's glyph set.
 

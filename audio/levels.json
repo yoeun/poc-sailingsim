@@ -99,6 +99,16 @@
   "seam_step": 0.0005,
   "p99_step": 0.1492
  },
+ "audio/sfx/crew_call.ogg": {
+  "md5": "9ab0580c40a845c5e2d704165a13e101",
+  "loop": false,
+  "seconds": 0.3,
+  "peak_dbfs": -2.92,
+  "edge_rms_first": 0.2421,
+  "edge_rms_last": 0.012,
+  "seam_step": 0.0019,
+  "p99_step": 0.0757
+ },
  "audio/sfx/engine.ogg": {
   "md5": "ab8e5e4af532be7f82061ac6860fad34",
   "loop": true,
@@ -188,6 +198,26 @@
   "edge_rms_last": 0.0,
   "seam_step": 0.0021,
   "p99_step": 0.3394
+ },
+ "audio/sfx/horn_prolonged.ogg": {
+  "md5": "70bc000c770228966525ee751a8afc4e",
+  "loop": false,
+  "seconds": 5.0,
+  "peak_dbfs": -2.69,
+  "edge_rms_first": 0.0313,
+  "edge_rms_last": 0.0035,
+  "seam_step": 0.001,
+  "p99_step": 0.1934
+ },
+ "audio/sfx/horn_short.ogg": {
+  "md5": "d874e5043f3e7545f58cd9b105f655bf",
+  "loop": false,
+  "seconds": 1.0,
+  "peak_dbfs": -2.69,
+  "edge_rms_first": 0.0313,
+  "edge_rms_last": 0.0035,
+  "seam_step": 0.0,
+  "p99_step": 0.1903
  },
  "audio/sfx/hull_bump_hard.ogg": {
   "md5": "0e44167d4d864eabf52a6ea1c28e8127",

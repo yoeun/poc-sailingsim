@@ -191,6 +191,8 @@ static func _fires_in(action: StringName, ctx: int) -> bool:
 	var menus: bool = ctx == InputRouter.Context.MENUS
 	if action in MENU_ACTIONS:
 		return menus
+	if action in InputRouter.WHEEL_ACTIONS:  # ticket 59: Learn's command wheel
+		return ctx in InputRouter.WHEEL_CONTEXTS
 	match action:
 		&"chart_up", &"chart_down":
 			return chart

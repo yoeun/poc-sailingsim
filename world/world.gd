@@ -46,6 +46,8 @@ const FULL_CHART_SCENE := preload("res://ui/chart/full_chart.tscn")
 const TOW_PROMPT_SCENE := preload("res://ui/tow_prompt.tscn")
 const TRADE_SCREEN_SCENE := preload("res://ui/trade/trade_screen.tscn")
 const HINT_CARD_SCENE := preload("res://ui/hud/hint_card.tscn")
+const COMMAND_WHEEL_SCENE := preload("res://ui/hud/command_wheel.tscn")
+const COMMAND_CAPTION_SCENE := preload("res://ui/hud/command_caption.tscn")
 
 ## The region to sail in (RegionIndex.path_for(id); ticket 51's new game sets it); default the
 ## index's first region, or the one the F2 menu or a --region=<id> argument chose
@@ -98,6 +100,7 @@ var logbook: Logbook
 var ai_traffic: bool = false
 var docking: DockingSequence  # ticket 23: docking, the docked state, moorings
 var manual_docking: ManualDocking  # ticket 58: Learn only (secure by hand, moorings); else null
+var command_wheel: CommandWheel  # ticket 59: Learn only (crew calls and the horn); else null
 var trade_screen: TradeScreen  # ticket 23: opens when docked
 var economy: Economy  # ticket 24: money, hold, markets, contracts; also Economy.main
 ## Ticket 55: passage mode (SaveRules reads `active`); null in the attract scene.
@@ -306,6 +309,7 @@ func _build_systems() -> void:
 	_add_docking()
 	if Game.mode == &"learn" and not attract:
 		_add_manual_docking()
+		_add_command_wheel()
 	_add_tow()
 	_add_economy()
 	_add_audio()
@@ -699,6 +703,21 @@ func _add_manual_docking() -> void:
 	manual_docking.setup(_boat, dl, ml)
 	add_child(manual_docking)
 	_hud.manual_docking = manual_docking
+
+
+## Ticket 59 (Learn): the crew command wheel, its caption and the horn, over the HUD.
+func _add_command_wheel() -> void:
+	var cap := COMMAND_CAPTION_SCENE.instantiate() as CommandCaption
+	_hud.add_child(cap)
+	var horn := HornPlayer.new()
+	horn.name = "Horn"
+	add_child(horn)
+	command_wheel = COMMAND_WHEEL_SCENE.instantiate() as CommandWheel
+	command_wheel.boat = _boat
+	command_wheel.world = self
+	command_wheel.caption = cap
+	command_wheel.horn = horn
+	_hud.add_child(command_wheel)
 
 
 ## Ticket 24: the economy (after the docking and the hull, which its services use); its tabs
