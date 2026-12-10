@@ -80,6 +80,11 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 100 | [Closer islands (priority: next after 87)](100-closer-islands.md) | M3 Islands and navigation | 18, 22, 23, 24, 25, 29, 36, 37, 39, 43, 44, 54, 55, 63, 64, 66, 85, 93 | done |
 | 101 | [Things along the way: leg encounters (priority: after 100)](101-leg-encounters.md) | M5 Feel and wildlife | 08, 13, 14, 21, 23, 28, 29, 30, 36, 37, 43, 44, 54, 55, 57, 66, 67, 68, 74, 100 | blocked |
 | 102 | [Icebergs: calving ice in Glacier Inlet that can hole the boat (priority: after 101)](102-icebergs.md) | M9 Other locations | 08, 14, 20, 21, 23, 25, 26, 36, 39, 40, 43, 44, 54, 55, 56, 57, 62, 65, 67, 68, 85, 100, 101 | todo |
+| 110 | [Era sets: one codebase, a modern game and a 1950s game](110-era-sets.md) | M15 Two eras | 105, 86, 87, 90, 96, 97, 98, 24, 36, 51, 53, 25, 67 | todo |
+| 111 | [Period boat: Classic 30 wooden sloop and pram dinghy](111-classic-sloop-pram.md) | M15 Two eras | 110, 86, 87, 88, 96, 98, 12, 68, 71, 33 | todo |
+| 112 | [Period gear: radiotelephone, barometer, radio direction finder, brass lamps](112-period-gear.md) | M15 Two eras | 110, 96, 97, 111, 40, 13, 41, 21, 38, 66, 37, 30, 60, 26, 68 | todo |
+| 113 | [Period traffic and harbours](113-period-traffic-docks.md) | M15 Two eras | 110, 92, 36, 101, 112, 18, 66, 54, 68 | todo |
+| 114 | [Period HUD skin: paper charts and brass instruments](114-period-hud-skin.md) | M15 Two eras | 110, 11, 76, 93, 20, 21, 38, 112, 52, 68 | todo |
 | 88 | [Boat type: Day sailer 26](88-day-sailer-26.md) | M13 Boats and liveries | 86, 87, 12, 68, 71 | todo |
 | 89 | [Boat type: Cruiser 40](89-cruiser-40.md) | M13 Boats and liveries | 86, 87, 12, 24, 68, 71 | todo |
 | 90 | [Boatyard: buy boats, repaint and rename at a marina](90-boatyard.md) | M13 Boats and liveries | 23, 24, 25, 86, 87, 88, 89 | todo |
