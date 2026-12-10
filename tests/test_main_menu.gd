@@ -183,6 +183,41 @@ func test_continue_hidden_without_a_save_and_shown_with_one() -> void:
 	assert_false(_menu_button(&"load").disabled)
 
 
+func test_home_screen_plays_the_seaside_evening_soundtrack() -> void:
+	_make_menu()
+	var m := _menu.get_node("MenuMusic") as MenuMusic
+	assert_not_null(m)
+	var p: AudioStreamPlayer = m.current()
+	assert_eq(p.bus, &"Music")
+	assert_eq(p.stream.resource_path, "res://audio/music/menu_seaside_evening.ogg")
+	assert_false((p.stream as AudioStreamOggVorbis).loop, "MenuMusic loops it by crossfading")
+	assert_true(p.playing)
+	assert_lt(p.volume_db, -20.0, "it starts quiet")
+	await wait_seconds(MenuMusic.FADE_IN_S + 0.3)
+	assert_almost_eq(p.volume_db, 0.0, 0.01, "and fades in to full")
+
+
+func test_soundtrack_loops_with_an_equal_power_crossfade() -> void:
+	var len_s: float = MenuMusic.STREAM.get_length()
+	assert_false(MenuMusic.should_crossfade(len_s - MenuMusic.XFADE_S - 0.1, len_s))
+	assert_true(MenuMusic.should_crossfade(len_s - MenuMusic.XFADE_S, len_s))
+	var m := MenuMusic.new()
+	add_child_autofree(m)
+	m.fade = 1.0
+	var a: AudioStreamPlayer = m.current()
+	m.crossfade()
+	var b: AudioStreamPlayer = m.current()
+	assert_ne(a, b, "the other player takes the next pass")
+	assert_true(b.playing)
+	m._process(MenuMusic.XFADE_S * 0.5)
+	assert_almost_eq(db_to_linear(a.volume_db), sqrt(0.5), 0.01, "halfway: equal power")
+	assert_almost_eq(db_to_linear(b.volume_db), sqrt(0.5), 0.01)
+	m._process(MenuMusic.XFADE_S * 0.5)
+	assert_false(m.crossfading())
+	assert_false(a.playing, "the old pass stops")
+	assert_almost_eq(b.volume_db, 0.0, 0.01)
+
+
 func test_unreadable_save_greys_continue_with_the_reason() -> void:
 	DirAccess.make_dir_recursive_absolute(SLOT_DIR)
 	var f := FileAccess.open(SaveSlots.path(&"slot1"), FileAccess.WRITE)

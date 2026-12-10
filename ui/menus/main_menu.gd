@@ -12,6 +12,7 @@ extends Control
 ## LoadingScreen.BG_PATH for the loading screen's background.
 ## Ticket 57: Learn opens the course screen (also after a lesson's Lessons / Quit lesson, through
 ## LearnProgress.return_course, and from the first launch's "Yes, teach me").
+## #29: the soundtrack, "Seaside Evening" (MenuMusic), plays while the menu is open.
 
 const WORLD_SCENE := "res://world/world.tscn"
 const NEW_GAME_SCENE := preload("res://ui/menus/new_game.tscn")
@@ -40,6 +41,7 @@ var background: MenuBackground
 var list: MenuList
 var screen: Control  # the open sub-screen (New game, first launch, credits, settings), or null
 var graphics: GraphicsApplier  # ticket 52: graphics and display settings, applied live
+var music: MenuMusic  # #29
 
 var _return_focus: StringName = &"cruise"
 
@@ -66,6 +68,7 @@ func _ready() -> void:
 	graphics = GraphicsApplier.new()
 	graphics.name = "GraphicsApplier"
 	add_child(graphics)
+	_start_music()
 	if background_enabled:
 		background = MenuBackground.new()
 		background.name = "Background"
@@ -87,6 +90,13 @@ func _ready() -> void:
 		open_learn(c)
 	else:
 		focus_default.call_deferred()
+
+
+## #29: the home screen's soundtrack.
+func _start_music() -> void:
+	music = MenuMusic.new()
+	music.name = "MenuMusic"
+	add_child(music)
 
 
 func _exit_tree() -> void:

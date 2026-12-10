@@ -1,4 +1,14 @@
 {
+ "audio/music/menu_seaside_evening.ogg": {
+  "md5": "8e1b5cff1f822dd09e5e01e038b585f8",
+  "loop": false,
+  "seconds": 189.2,
+  "peak_dbfs": -4.0,
+  "edge_rms_first": 0.0015,
+  "edge_rms_last": 0.0011,
+  "seam_step": 0.0072,
+  "p99_step": 0.0238
+ },
  "audio/music/music_calm.ogg": {
   "md5": "beeaab72074a380094b80358e5f4e683",
   "loop": true,

@@ -2,6 +2,7 @@
 """Generates every v1 sound effect and the two placeholder music pads procedurally (ticket 26).
 
     tools/audio/.venv/bin/python tools/audio/synth.py         # writes audio/sfx/*.ogg, audio/music/*.ogg
+    tools/audio/.venv/bin/python tools/audio/synth.py --measure audio/music/x.ogg  # a supplied file
     tools/audio/.venv/bin/python tools/audio/synth.py --only whale_blow,marine_splash
                                                     # just these (keeps the other files as they are)
 
@@ -33,6 +34,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 SFX = os.path.join(ROOT, "audio", "sfx")
 MUSIC = os.path.join(ROOT, "audio", "music")
 LEVELS = os.path.join(ROOT, "audio", "levels.json")
+## Supplied recordings (not generated here; #29): `synth.py --measure <path>` records their
+## levels, and a full run keeps their entries.
+RECORDED = ("audio/music/menu_seaside_evening.ogg",)
 PEAK_DBFS = -3.0  # every file is normalised to this peak (the mix sets the levels)
 EDGE_MS = 10.0
 
@@ -759,12 +763,26 @@ def write(folder: str, name: str, x: np.ndarray, loop: bool, levels: dict) -> No
 
 def main() -> int:
     only = None
+    if len(sys.argv) > 2 and sys.argv[1] == "--measure":
+        with open(LEVELS) as f:
+            levels = json.load(f)
+        for path in sys.argv[2:]:
+            rel = os.path.relpath(os.path.abspath(path), ROOT).replace(os.sep, "/")
+            levels[rel] = measure(os.path.join(ROOT, rel), False)
+            print(f"{rel}: {levels[rel]['seconds']} s, peak {levels[rel]['peak_dbfs']} dBFS")
+        with open(LEVELS, "w") as f:
+            json.dump(dict(sorted(levels.items())), f, indent=1)
+            f.write("\n")
+        return 0
     if len(sys.argv) > 2 and sys.argv[1] == "--only":
         only = set(sys.argv[2].split(","))
     levels: dict = {}
+    with open(LEVELS) as f:
+        old = json.load(f)
     if only is not None:
-        with open(LEVELS) as f:
-            levels = json.load(f)
+        levels = old
+    else:
+        levels = {k: v for k, v in old.items() if k in RECORDED}
     want = lambda name: only is None or name in only
     for name, (fn, seconds) in LOOPS.items():
         if want(name):
