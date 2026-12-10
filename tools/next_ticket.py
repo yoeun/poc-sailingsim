@@ -8,7 +8,7 @@ Run from the main checkout after `git pull --ff-only origin main`:
 
 Rules: open issue labelled `ticket`, not labelled `in progress`, `blocked` or `needs design`,
 every issue in its "Depends on:" line closed, and its spec file present in this checkout.
-Order: priority label `P0: now`, then `P1: next`, `P2: later`, `P3: someday`, then no P label;
+Order: priority label `P0`, then `P1`, `P2`, `P3`, then no P label;
 within one priority, the lowest ticket number (the T number in the title).
 Output for the pick: `<issue number> <ticket number> <spec path> <title>` (tab separated).
 Exit status 0 with a pick, 1 when nothing is buildable. Needs `gh` logged in to GitHub.
@@ -59,7 +59,7 @@ def parse(issue: dict) -> dict:
     }
 
 
-PRIORITIES = ["P0: now", "P1: next", "P2: later", "P3: someday"]
+PRIORITIES = ["P0", "P1", "P2", "P3"]
 
 
 def prio(labels: set[str]) -> int:
