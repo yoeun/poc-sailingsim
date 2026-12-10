@@ -4,24 +4,36 @@ Every ticket in this folder is a complete spec. Build exactly what it says. If a
 
 The design source these tickets were written from is the "Sailing sim requirements" doc, Implementation spec tab (https://claude.ai/artifact/8Fk33xrnFQeYg7o4gKJdib). You never need to open it: every rule you need is copied into the ticket.
 
+## Where the backlog lives (Yoeun, 2026-12-10)
+
+Open tickets are GitHub issues in `yoeun/poc-sailingsim` labelled `ticket`, titled `T<NN> <Ticket title>`: https://github.com/yoeun/poc-sailingsim/issues?q=is%3Aopen+label%3Aticket. The spec stays in `plans/issues/NN-name.md`; the issue links to it and holds the status. Mac and cloud sessions share this one queue.
+
+- Status is labels: `in progress` (a session claimed it), `blocked` (reason in a comment), `needs design` (no spec yet). Done = the issue is closed.
+- Priority is labels named exactly `P0` (now), `P1` (next), `P2` (later). Yoeun sets them. Use only the labels listed here (`ticket`, `in progress`, `blocked`, `needs design`, `has plans`, `P0`–`P2`); never create, rename or delete labels.
+- The issue body's `Depends on:` line lists the issues that must be closed first (tickets that were already done are listed under `Already done:`).
+- GitHub issue numbers are not ticket numbers. Write `T88` for ticket 88; `#N` always means GitHub issue N.
+- Never commit status changes on `main`. The table at the bottom of this file is an archive of tickets finished before the move; it is no longer updated.
+- New ticket (planning sessions): add the spec file on a branch and open a pull request, and create its issue (label `ticket`, a P label, body in the same format as the others: `Spec:` link, `Depends on:`, `Already done:`). Step 1 skips an issue until its spec file is on `main`.
+
 ## How to build a ticket (Claude Code, Sonnet)
 
-1. Pick the lowest-numbered ticket in the table below whose status is `todo` and whose dependencies are all `done`. If that ticket's file does not exist yet, it has not been written: stop and tell Yoeun that the next milestone's tickets are needed.
-2. Set its status to `doing` in this table.
-2a. Planning updates: Claude (the planning thread) adds and edits ticket files directly in the main checkout without committing. Before creating the worktree, run `git status --porcelain plans CLAUDE.md` in the main checkout; if anything is new or changed there (including step 2's status change), commit it on `main` first: `git add plans CLAUDE.md && git commit -m "Planning: ticket updates"`. Re-read the README table afterwards (it may have new rows or tickets).
-3. Work in a git worktree, never in the main checkout (Yoeun, 2026-12-05). From the main checkout (`~/src/poc-sailingsim`, always on `main`): `git worktree add ../poc-sailingsim-wt/issue-NN-short-name -b issue/NN-short-name main` and `cd` into it. Run `godot --headless --path . --import` once there (each worktree has its own `.godot/` cache). Exception: ticket 01 runs in the main checkout on `main`, because the repo has no commits before it (a worktree needs one).
-4. Work through the ticket's **Steps** in order, inside the worktree. Commit as often as you like on the branch. Step 2's `doing` is made in the main checkout and committed with step 2a; step 8's `done` is made in the worktree's copy and reaches `main` with the merge.
+`gh` must be logged in to GitHub (`gh auth status`).
+
+1. In the main checkout (`~/src/poc-sailingsim`, always on `main`): `git status --porcelain` must print nothing (never leave changes in main; if it is not clean, stop and tell Yoeun what is there). Then `git pull --ff-only origin main`. Then `python3 tools/next_ticket.py`: it prints the next buildable ticket as `<issue> <NN> <spec path> <title>` (`--all` shows every open ticket and why it waits). If it prints nothing, stop and tell Yoeun nothing is buildable.
+2. Claim it: `gh issue edit <issue> --add-label "in progress"` and `gh issue comment <issue> --body "Started by <which session: Mac orchestrator, or the thread name>"`.
+3. Work in a git worktree, never in the main checkout (Yoeun, 2026-12-05): `git worktree add ../poc-sailingsim-wt/issue-NN-short-name -b issue/NN-short-name main` and `cd` into it. Run `godot --headless --path . --import` once there (each worktree has its own `.godot/` cache).
+4. Work through the ticket's **Steps** in order, inside the worktree. Commit as often as you like on the branch.
 5. Run `tools/check.sh` (the full check: everything in parallel, ≈ 5 min; logs in `tests/out/check/`). It must end in `CHECK PASSED`, with no warnings from gdlint and no failing tests. While working, `tools/check.sh --changed` runs only what the branch's changes can affect (rules in `tools/check_map.txt`; it ends in `CHECK PASSED (changed only)`); it never replaces the full check before the merge. `--jobs N` (or `CHECK_JOBS`) limits the parallel Godot processes. A new GUT test file goes into a shard list at the top of `tools/check.sh` (unlisted files still run, with a warning).
-6. If the ticket has a **Quality gates** section, run `tools/quality.sh <scenarios named in the ticket>` (the judge step uses the `claude` CLI and your existing Claude login; no API key). The gate must pass. If it fails, read `tests/quality/out/report.html` (metrics and judge reasons), change the tuning knobs the ticket names or fix the code, and run it again. After 5 failed rounds, stop and write what is failing at the bottom of the ticket under `## Blocked`, set status `blocked`, and move on to the next ticket that does not depend on it.
+6. If the ticket has a **Quality gates** section, run `tools/quality.sh <scenarios named in the ticket>` (the judge step uses the `claude` CLI and your existing Claude login; no API key). The gate must pass. If it fails, read `tests/quality/out/report.html` (metrics and judge reasons), change the tuning knobs the ticket names or fix the code, and run it again. After 5 failed rounds, stop: commit the work on the branch and push the branch (`git push -u origin issue/NN-short-name`) so it is kept, write what is failing as a comment on the issue (start it with `Blocked:` and name the branch), swap the labels (`gh issue edit <issue> --remove-label "in progress" --add-label blocked`), remove the worktree, and go to step 1.
 7. Tick every box in the ticket's **Done when** list.
-8. Set the ticket's status to `done` in this table.
-9. Back in the main checkout: `git merge --squash issue/NN-short-name && git commit -m "#NN <Ticket title>"`. Then clean up: `git worktree remove ../poc-sailingsim-wt/issue-NN-short-name`, `git branch -D issue/NN-short-name`, `git worktree prune`. Never leave a merged worktree or branch behind. Finally run `godot --headless --path . --import` in the main checkout, so its `.godot/` class and import cache knows the merged scripts and assets (otherwise running from source in main fails with "Could not find type …").
-10. Push `main` to `origin` after each completed ticket's squash merge (Yoeun, 2026-12-09; replaces the 2026-12-05 never-push rule). Only the orchestrator (or a single-ticket session) pushes, from the main checkout, and only `main`: never push issue branches, never force-push, no pull requests, no GitHub Actions. Ticket subagents never push.
-11. Go back to step 1 for the next ticket, unless Yoeun asked for only one. Stop when a ticket is blocked with nothing else buildable, or the next ticket's file does not exist yet.
+8. If you changed the spec (a ticket that was wrong or incomplete), that change is on the branch and reaches `main` with the merge.
+9. Back in the main checkout: `git pull --ff-only origin main`, then `git merge --squash issue/NN-short-name && git commit -m "TNN <Ticket title>" -m "Closes #<issue>"`. Then clean up: `git worktree remove ../poc-sailingsim-wt/issue-NN-short-name`, `git branch -D issue/NN-short-name`, `git worktree prune`. Never leave a merged worktree or branch behind. Finally run `godot --headless --path . --import` in the main checkout, so its `.godot/` class and import cache knows the merged scripts and assets (otherwise running from source in main fails with "Could not find type …").
+10. Push `main` right after the squash merge: `git push origin main`. The `Closes #<issue>` line closes the issue. If the push is rejected because `origin/main` moved, run `git pull --rebase origin main` (it only replays your own unpushed squash commit) and push again; never force-push. Only the session that merged pushes, only `main` (and a blocked ticket's branch, step 6). No GitHub Actions.
+11. Go back to step 1 for the next ticket, unless Yoeun asked for only one. Stop when nothing is buildable.
 
 ## Running many tickets in one session (orchestrator)
 
-When asked to build several tickets, the main session is only an orchestrator, so its context stays small: it never reads ticket bodies or code itself. Loop: do steps 1, 2 and 2a; then launch ONE subagent (Agent tool, general-purpose) with the prompt "Build ticket NN (plans/issues/NN-name.md) following plans/issues/README.md steps 3 to 9 exactly: own worktree, tools/check.sh, tools/quality.sh if the ticket has quality gates, squash-merge into main, remove the worktree and branch. Reply in at most 8 lines: merged or blocked, what changed, anything the next tickets should know." Wait for it; confirm with `git log --oneline -1` and `git worktree list` that it merged and cleaned up (if blocked, check the ticket's `## Blocked` note and status). Then the next ticket. One ticket at a time, because each merges into `main`.
+When asked to build several tickets, the main session is only an orchestrator, so its context stays small: it never reads ticket bodies or code itself. Loop: do steps 1 and 2; then launch ONE subagent (Agent tool, general-purpose) with the prompt "Build ticket NN (plans/issues/NN-name.md, GitHub issue #<issue>) following plans/issues/README.md steps 3 to 10 exactly: own worktree, tools/check.sh, tools/quality.sh if the ticket has quality gates, squash-merge into main with `Closes #<issue>`, push main, remove the worktree and branch. Reply in at most 8 lines: merged or blocked, what changed, anything the next tickets should know." Wait for it; confirm with `git log --oneline -1`, `git worktree list` and `gh issue view <issue>` that it merged, cleaned up and closed the issue (if blocked, check the issue's `Blocked:` comment and labels). Then the next ticket. One ticket at a time, because each merges into `main`.
 
 Reference files for tickets live in `ref/` (approved HUD mockup images, a Python check of the boat model). They are inputs, not code to ship.
 
@@ -37,9 +49,9 @@ Rules that apply to every ticket:
 - The PoC is kept in `poc/` (ignored by Godot). You may read it for look and feel; do not import from it.
 - Format with `gdformat`, lint with `gdlint` (config in `.gdlintrc`).
 
-## Tickets
+## Done tickets (archive)
 
-Status: `todo`, `doing`, `done`, `blocked`.
+Tickets finished before the backlog moved to GitHub issues on 2026-12-10. Open tickets (todo, in progress, blocked) are GitHub issues now; see "Where the backlog lives" above. This table is not updated any more.
 
 | # | Ticket | Milestone | Depends on | Status |
 |---|---|---|---|---|
@@ -64,7 +76,6 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 72 | [Art pass: water and horizon](72-art-water-horizon.md) | M1 Core sailing | 02, 68, 71, 73, 15, 82, 83, 84 | done |
 | 73 | [Art pass: wake, spray, flag and Windex](73-art-wake-spray-flag.md) | M5 Feel and wildlife | 05, 27, 68, 71 | done |
 | 74 | [Art pass: birds](74-art-birds.md) | M5 Feel and wildlife | 28, 54, 68, 71 | done |
-| 75 | [Art pass: first-person helm view](75-art-first-person.md) | M7 First person | 33, 68, 71 | blocked |
 | 76 | [Fix: HUD readable at night](76-hud-night.md) | M2 Weather and sky | 11, 13, 14 | done |
 | 77 | [Always-on frame rate counter](77-fps-counter.md) | M1 Core sailing | 11, 67, 76 | done |
 | 78 | [Fix: rain performance and sky look](78-rain-performance.md) | M2 Weather and sky | 15, 16, 72, 77 | done |
@@ -78,21 +89,8 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 86 | [Boat types: one data file per boat (Sloop 32 first)](86-boat-types-data.md) | M13 Boats and liveries | 04, 05, 06, 07, 08, 12, 23, 25, 30, 33, 65, 79 | done |
 | 87 | [Boat livery: hull, trim and sail colours and the boat's name](87-boat-livery.md) | M13 Boats and liveries | 86, 25, 30, 73 | done |
 | 100 | [Closer islands (priority: next after 87)](100-closer-islands.md) | M3 Islands and navigation | 18, 22, 23, 24, 25, 29, 36, 37, 39, 43, 44, 54, 55, 63, 64, 66, 85, 93 | done |
-| 101 | [Things along the way: leg encounters (priority: after 100)](101-leg-encounters.md) | M5 Feel and wildlife | 08, 13, 14, 21, 23, 28, 29, 30, 36, 37, 43, 44, 54, 55, 57, 66, 67, 68, 74, 100 | blocked |
-| 102 | [Icebergs: calving ice in Glacier Inlet that can hole the boat (priority: after 101)](102-icebergs.md) | M9 Other locations | 08, 14, 20, 21, 23, 25, 26, 36, 39, 40, 43, 44, 54, 55, 56, 57, 62, 65, 67, 68, 85, 100, 101 | todo |
-| 88 | [Boat type: Day sailer 26](88-day-sailer-26.md) | M13 Boats and liveries | 86, 87, 12, 68, 71 | todo |
-| 89 | [Boat type: Cruiser 40](89-cruiser-40.md) | M13 Boats and liveries | 86, 87, 12, 24, 68, 71 | todo |
-| 90 | [Boatyard: buy boats, repaint and rename at a marina](90-boatyard.md) | M13 Boats and liveries | 23, 24, 25, 86, 87, 88, 89 | todo |
-| 96 | [Boat upgrades: buy deck and cockpit details at the boatyard](96-boat-upgrades-deck.md) | M13 Boats and liveries | 25, 33, 86, 87, 88, 89, 90 | todo |
-| 97 | [Boat upgrades: gear that changes how the boat sails](97-boat-upgrades-gear.md) | M13 Boats and liveries | 05, 07, 20, 21, 36, 58, 60, 62, 68, 96 | todo |
-| 98 | [Boat upgrade: dinghy on davits, going ashore from an anchorage](98-dinghy-davits.md) | M13 Boats and liveries | 07, 14, 23, 24, 30, 54, 58, 68, 96 | todo |
-| 91 | [Fix: the boat cannot hold a beat in a storm](91-storm-beat-stall.md) | M1 Core sailing | 04, 05, 08, 12, 41 | todo |
-| 92 | [Northern Sound traffic: ferry and fishing boats](92-northern-sound-traffic.md) | M9 Other locations | 36, 39, 44, 66 | todo |
 | 93 | [Fix: overlapping chart labels and a pill off the screen edge](93-hud-overlaps.md) | M3 Islands and navigation | 20, 21, 37, 52, 66 | done |
 | 94 | [Fix: docking scenario fails the horizon image check](94-docking-horizon-check.md) | M4 Cargo loop | 23, 52, 58, 66, 68 | done |
-| 95 | [Fix: blocky light on the water and missing pass lights at night (priority: unblocks 101)](95-night-light-glitches.md) | M3 Islands and navigation | 30, 52, 62, 66, 94 | done |
-| 115 | [Art pass: seals, orcas and whales (priority: after 95, unblocks 101)](115-art-marine-mammals.md) | M5 Feel and wildlife | 29, 44, 54, 68, 71, 73, 74, 79 | doing |
-| 99 | [Time warp and a faster day clock](99-time-warp.md) | M3 Islands and navigation | 01, 10, 11, 14, 17, 20, 21, 23, 24, 25, 26, 35, 36, 41, 52, 53, 55, 56, 60, 61, 62, 67, 68 | todo |
 | 13 | [Weather kinds and weather plan](13-weather.md) | M2 Weather and sky | 02, 03, 68 | done |
 | 14 | [Day/night, sun, moon, skip time](14-day-night.md) | M2 Weather and sky | 01, 13 | done |
 | 15 | [Sky shader and clouds](15-sky.md) | M2 Weather and sky | 14 | done |
@@ -119,8 +117,6 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 28 | [Birds](28-birds.md) | M5 Feel and wildlife | 18 | done |
 | 29 | [Fish and dolphins](29-fish-dolphins.md) | M5 Feel and wildlife | 02, 54 | done |
 | 30 | [Navigation lights](30-nav-lights.md) | M5 Feel and wildlife | 13, 14 | done |
-| 31 | [Export presets: Steam Deck and Mac](31-export.md) | M6 Steam Deck | 01 | blocked |
-| 32 | [Performance pass on Steam Deck](32-performance.md) | M6 Steam Deck | 31 | todo |
 | 33 | [First person helm view](33-first-person.md) | M7 First person | 09 | done |
 | 34 | [Heaving to and helm lock](34-heaving-to.md) | M8 ASA 103 skills | 08, 57 | done |
 | 35 | [Crew overboard practice](35-crew-overboard.md) | M8 ASA 103 skills | 08, 57 | done |
@@ -133,7 +129,6 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 42 | [Cruise skills logbook rules](42-skills-logbook.md) | M8 ASA 103 skills | 34–41, 57 | done |
 | 43 | [Region data format for more regions](43-region-format.md) | M9 Other locations | 14, 54 | done |
 | 44 | [Second region: cold-water archipelago](44-second-region.md) | M9 Other locations | 43, 39 | done |
-| 45 | [Ocean upgrade evaluation](45-ocean-upgrade.md) | M10 Ocean upgrade | 02, 32, 54, 68 | blocked |
 | 57 | [Learn framework, progress file, logbook screen](57-learn-framework.md) | M12 Learn mode | 08, 33, 51 | done |
 | 58 | [Manual docking, slips and moorings](58-manual-docking.md) | M12 Learn mode | 06, 18, 65, 57 | done |
 | 59 | [Crew command wheel](59-command-wheel.md) | M12 Learn mode | 57 | done |
@@ -145,4 +140,3 @@ Status: `todo`, `doing`, `done`, `blocked`.
 
 Milestone M11 (v2 real-world sailing, issues 46–49) is not ticketed yet; it stays out of v1.
 
-Tickets 13 onward are being written; until a ticket file exists, its row is a placeholder.
