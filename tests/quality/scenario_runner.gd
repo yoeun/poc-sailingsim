@@ -385,6 +385,7 @@ func _capture_still() -> void:
 				"t": snappedf(Clock.sim_time, 0.01),
 				"camera": String(_shot.get("camera", "chase")),
 				"checks": String(_shot.get("checks", "")),  # ticket 66: "light_points"
+				"light_min": int(_shot.get("light_min", 4)),  # ticket 95: lamps it needs
 			}
 		)
 	)

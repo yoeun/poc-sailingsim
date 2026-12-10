@@ -292,6 +292,7 @@ void fragment() {
 
 void light() {
 	float ndl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
-	float att = mix(1.0, ATTENUATION, shadow_strength);
+	// Only the sun's shadow is softened; other lights keep their distance falloff (ticket 95).
+	float att = LIGHT_IS_DIRECTIONAL ? mix(1.0, ATTENUATION, shadow_strength) : ATTENUATION;
 	DIFFUSE_LIGHT += LIGHT_COLOR * att * ndl / PI;
 }

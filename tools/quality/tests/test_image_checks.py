@@ -105,6 +105,7 @@ def test_light_points():
         img[300:304, 200 + k * 100:204 + k * 100] = col
     r = I.check_light_points(img)
     assert r["passed"] and r["value"] == 4
+    assert not I.check_light_points(img, 5)["passed"]  # a still's own light_min (ticket 95)
     img[0:400, 0:1280] = 1.0  # a big bright bloom does not count
     assert I.count_light_points(img) == 0
     day = np.full((800, 1280, 3), 0.6, dtype=np.float32)  # a bright patch by day is no lamp

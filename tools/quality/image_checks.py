@@ -238,8 +238,9 @@ def count_light_points(img: np.ndarray) -> int:
     return n
 
 
-def check_light_points(img: np.ndarray) -> dict:
+def check_light_points(img: np.ndarray, min_points: int = LIGHT_MIN_POINTS) -> dict:
+    """At least min_points lamps (a still's "light_min" key, ticket 95)."""
     n = count_light_points(img)
-    ok = n >= LIGHT_MIN_POINTS
+    ok = n >= min_points
     return {"check": "light_points", "value": n, "passed": ok,
-            "detail": "" if ok else f"{n} bright red/green/white points (needs {LIGHT_MIN_POINTS})"}
+            "detail": "" if ok else f"{n} bright red/green/white points (needs {min_points})"}

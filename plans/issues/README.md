@@ -90,7 +90,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 92 | [Northern Sound traffic: ferry and fishing boats](92-northern-sound-traffic.md) | M9 Other locations | 36, 39, 44, 66 | todo |
 | 93 | [Fix: overlapping chart labels and a pill off the screen edge](93-hud-overlaps.md) | M3 Islands and navigation | 20, 21, 37, 52, 66 | done |
 | 94 | [Fix: docking scenario fails the horizon image check](94-docking-horizon-check.md) | M4 Cargo loop | 23, 52, 58, 66, 68 | done |
-| 95 | [Fix: blocky light on the water and missing pass lights at night (priority: unblocks 101)](95-night-light-glitches.md) | M3 Islands and navigation | 30, 52, 62, 66, 94 | doing |
+| 95 | [Fix: blocky light on the water and missing pass lights at night (priority: unblocks 101)](95-night-light-glitches.md) | M3 Islands and navigation | 30, 52, 62, 66, 94 | done |
 | 115 | [Art pass: seals, orcas and whales (priority: after 95, unblocks 101)](115-art-marine-mammals.md) | M5 Feel and wildlife | 29, 44, 54, 68, 71, 73, 74, 79 | todo |
 | 99 | [Time warp and a faster day clock](99-time-warp.md) | M3 Islands and navigation | 01, 10, 11, 14, 17, 20, 21, 23, 24, 25, 26, 35, 36, 41, 52, 53, 55, 56, 60, 61, 62, 67, 68 | todo |
 | 13 | [Weather kinds and weather plan](13-weather.md) | M2 Weather and sky | 02, 03, 68 | done |
