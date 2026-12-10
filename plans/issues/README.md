@@ -80,6 +80,9 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 100 | [Closer islands (priority: next after 87)](100-closer-islands.md) | M3 Islands and navigation | 18, 22, 23, 24, 25, 29, 36, 37, 39, 43, 44, 54, 55, 63, 64, 66, 85, 93 | done |
 | 101 | [Things along the way: leg encounters (priority: after 100)](101-leg-encounters.md) | M5 Feel and wildlife | 08, 13, 14, 21, 23, 28, 29, 30, 36, 37, 43, 44, 54, 55, 57, 66, 67, 68, 74, 100 | blocked |
 | 102 | [Icebergs: calving ice in Glacier Inlet that can hole the boat (priority: after 101)](102-icebergs.md) | M9 Other locations | 08, 14, 20, 21, 23, 25, 26, 36, 39, 40, 43, 44, 54, 55, 56, 57, 62, 65, 67, 68, 85, 100, 101 | todo |
+| 103 | [Sailing core addon: foundation, clock, input source, guard](103-sailing-core-foundation.md) | M14 Reusable sailing core | 88, 89, 90, 91, 92, 95, 96, 97, 98, 99, 100, 101, 102 | todo |
+| 104 | [Sailing core addon: water, wind, seabed, weather and sky](104-sailing-core-sim-water-weather.md) | M14 Reusable sailing core | 103 | todo |
+| 105 | [Sailing core addon: boat, autopilot, camera and sandbox](105-sailing-core-boat-camera.md) | M14 Reusable sailing core | 104 | todo |
 | 88 | [Boat type: Day sailer 26](88-day-sailer-26.md) | M13 Boats and liveries | 86, 87, 12, 68, 71 | todo |
 | 89 | [Boat type: Cruiser 40](89-cruiser-40.md) | M13 Boats and liveries | 86, 87, 12, 24, 68, 71 | todo |
 | 90 | [Boatyard: buy boats, repaint and rename at a marina](90-boatyard.md) | M13 Boats and liveries | 23, 24, 25, 86, 87, 88, 89 | todo |
