@@ -3,21 +3,25 @@ extends Node
 ## The home screen's soundtrack (#29): "Seaside Evening" on the Music bus, faded in over
 ## FADE_IN_S when the menu opens and looped with an equal-power crossfade: XFADE_S before the
 ## track ends a second player starts it again from the top while the first fades out. The
-## stream itself does not loop (its import has loop=false). Freed with the menu, so it stops when
-## the menu's scene is left.
+## stream itself does not loop (its import has loop=false). #32: leaving the menu calls
+## fade_out_and_free(), which moves it to the tree root so it outlives the menu's scene, fades it
+## out over FADE_OUT_S and frees it.
 
 const STREAM := preload("res://audio/music/menu_seaside_evening.ogg")
 const XFADE_S: float = 4.0
 const FADE_IN_S: float = 2.0
+const FADE_OUT_S: float = 1.5
 const SILENT_DB: float = -80.0
 
-## The menu-open fade-in, 0..1 (tweened).
+## The menu-open fade-in and the leaving fade-out, 0..1 (tweened).
 var fade: float = 0.0
 var players: Array[AudioStreamPlayer] = []
 
 var _gain: Array[float] = [1.0, 0.0]  # per player, the crossfade's linear gain
 var _cur: int = 0  # the player that carries the track (the incoming one during a crossfade)
 var _xfade_t: float = -1.0  # seconds into the crossfade, -1 = none
+var _fade_tween: Tween
+var _leaving: bool = false
 
 
 func _ready() -> void:
@@ -30,8 +34,27 @@ func _ready() -> void:
 		add_child(p)
 		players.append(p)
 	players[0].play()
-	create_tween().tween_property(self, "fade", 1.0, FADE_IN_S)
+	_fade_tween = create_tween()
+	_fade_tween.tween_property(self, "fade", 1.0, FADE_IN_S)
 	_apply()
+
+
+## #32: fades out over FADE_OUT_S and frees itself, surviving the scene change it is called before.
+func fade_out_and_free() -> void:
+	if _leaving or not is_inside_tree():
+		return
+	_leaving = true
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	reparent(get_tree().root)
+	if _fade_tween != null:
+		_fade_tween.kill()
+	_fade_tween = create_tween()
+	_fade_tween.tween_property(self, "fade", 0.0, FADE_OUT_S)
+	_fade_tween.tween_callback(queue_free)
+
+
+func leaving() -> bool:
+	return _leaving
 
 
 ## True when a player at `pos` (s) into a track `length` s long should hand over.

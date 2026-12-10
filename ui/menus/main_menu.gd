@@ -12,7 +12,8 @@ extends Control
 ## LoadingScreen.BG_PATH for the loading screen's background.
 ## Issue #82: Learn opens the course screen (also after a lesson's Lessons / Quit lesson, through
 ## LearnProgress.return_course, and from the first launch's "Yes, teach me").
-## #29: the soundtrack, "Seaside Evening" (MenuMusic), plays while the menu is open.
+## #29: the soundtrack, "Seaside Evening" (MenuMusic), plays while the menu is open; #32: it
+## fades out when the menu changes scene.
 
 const WORLD_SCENE := "res://world/world.tscn"
 const NEW_GAME_SCENE := preload("res://ui/menus/new_game.tscn")
@@ -292,6 +293,9 @@ func _set_menu_shown(on: bool) -> void:
 
 func _change(path: String) -> void:
 	InputRouter.request_context(InputRouter.Context.MENUS, false)
+	if music != null:
+		music.fade_out_and_free()  # #32: fades out across the scene change
+		music = null
 	if change_scene.is_valid():
 		change_scene.call(path)
 	else:

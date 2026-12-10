@@ -197,6 +197,28 @@ func test_home_screen_plays_the_seaside_evening_soundtrack() -> void:
 	assert_almost_eq(p.volume_db, 0.0, 0.01, "and fades in to full")
 
 
+func test_leaving_the_menu_fades_the_soundtrack_out() -> void:
+	_make_menu()
+	var m := _menu.get_node("MenuMusic") as MenuMusic
+	await wait_seconds(0.5)
+	var start: float = m.fade
+	assert_gt(start, 0.0)
+	_menu._change(LoadingScreen.SCENE_PATH)
+	assert_true(m.leaving())
+	assert_eq(m.get_parent(), get_tree().root, "it outlives the menu's scene")
+	_menu.free()
+	assert_true(is_instance_valid(m))
+	assert_true(m.current().playing, "still playing after the menu is gone")
+	var last: float = start
+	for i: int in 4:
+		await wait_seconds(MenuMusic.FADE_OUT_S / 5.0)
+		assert_true(is_instance_valid(m))
+		assert_lt(m.fade, last, "fading out")
+		last = m.fade
+	await wait_seconds(MenuMusic.FADE_OUT_S / 5.0 + 0.3)
+	assert_false(is_instance_valid(m), "freed once silent")
+
+
 func test_soundtrack_loops_with_an_equal_power_crossfade() -> void:
 	var len_s: float = MenuMusic.STREAM.get_length()
 	assert_false(MenuMusic.should_crossfade(len_s - MenuMusic.XFADE_S - 0.1, len_s))
