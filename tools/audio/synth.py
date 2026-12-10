@@ -34,9 +34,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 SFX = os.path.join(ROOT, "audio", "sfx")
 MUSIC = os.path.join(ROOT, "audio", "music")
 LEVELS = os.path.join(ROOT, "audio", "levels.json")
-## Supplied recordings (not generated here; #29): `synth.py --measure <path>` records their
-## levels, and a full run keeps their entries.
-RECORDED = ("audio/music/menu_seaside_evening.ogg",)
+## Supplied recordings (not generated here; #29): tools/audio/add_sound.py (or `synth.py --measure
+## <path>`) records their levels and lists them here, and a full run keeps their entries.
+RECORDED = (
+    "audio/music/menu_seaside_evening.ogg",
+)
 PEAK_DBFS = -3.0  # every file is normalised to this peak (the mix sets the levels)
 EDGE_MS = 10.0
 

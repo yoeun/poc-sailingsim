@@ -63,6 +63,11 @@ done
 explain tools/quality/metrics.py
 expect "quality" "SELECT full=0 triangle=0 pytest=1"
 
+# Audio tools python (#30): pytest and the audio tests.
+explain tools/audio/add_sound.py
+expect "audio tool" "SELECT full=0 triangle=0 pytest=1"
+expect "audio tool" "SELECT gut tests/test_audio.gd"
+
 # A triangle scenario: races.
 explain tests/quality/scenarios/triangle_12.tres
 expect "scenario" "SELECT full=0 triangle=1 pytest=0"

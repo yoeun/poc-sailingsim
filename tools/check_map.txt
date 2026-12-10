@@ -3,7 +3,7 @@
 # changed path, relative to the repo root. TARGET is one of:
 #   FULL      any match runs the full check instead
 #   TRIANGLE  any match runs the triangle races (known-issue conditions skipped in --changed)
-#   PYTEST    any match runs the quality loop unit tests (pytest)
+#   PYTEST    any match runs the Python unit tests (pytest: quality loop and audio tools)
 #   a GUT test file path (tests/...): any match runs that test file
 # Besides these rules, a GUT test file also runs when it changed itself, or when it names a changed
 # script's class_name or autoload name, or a changed file's res:// path (a plain grep).
@@ -29,6 +29,7 @@ TRIANGLE  ^data/weather/
 
 PYTEST    ^tools/quality/
 PYTEST    ^tools/quality\.sh$
+PYTEST    ^tools/audio/
 
 tests/test_triangle.gd       ^tests/helpers/
 tests/test_triangle.gd       ^tests/quality/scenarios/triangle_12\.tres$

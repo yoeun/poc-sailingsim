@@ -343,6 +343,12 @@ add_pytest_job() {
 	else
 		echo "(pytest skipped: tools/quality/.venv is set up by the first tools/quality.sh run)"
 	fi
+	# #30: the audio tools (add_sound.py) have their own venv (tools/audio/requirements.txt).
+	if [ -x tools/audio/.venv/bin/python ]; then
+		add_job pytest_audio plain 0 "tools/audio/.venv/bin/python -m pytest -q -p no:cacheprovider tools/audio/tests"
+	else
+		echo "(audio pytest skipped: python3 -m venv tools/audio/.venv && tools/audio/.venv/bin/pip install -r tools/audio/requirements.txt)"
+	fi
 }
 
 rm -rf "$OUT"
@@ -393,7 +399,7 @@ else
 		echo "  GUT skipped: no test file selected"
 	fi
 	[ -s "$OUT/sel/gd" ] || echo "  gdformat, gdlint skipped: no .gd file changed"
-	[ $SEL_PYTEST = 1 ] || echo "  pytest skipped: no quality loop file changed"
+	[ $SEL_PYTEST = 1 ] || echo "  pytest skipped: no quality loop or audio tool file changed"
 fi
 
 N=${#J_NAME[@]}
