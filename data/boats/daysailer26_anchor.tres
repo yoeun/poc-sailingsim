@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="AnchorConfig" format=3]
+
+[ext_resource type="Script" path="res://sim/anchor_config.gd" id="1_ac"]
+
+[resource]
+script = ExtResource("1_ac")
+rode_total_m = 40.0
+max_speed_to_drop_mps = 1.0
+min_extra_depth_m = 0.5
+target_scope = 5.0
+set_time_s = 8.0
+set_min_scope = 1.5
+base_holding_n = 3000.0
+stretch_n_per_m = 2000.0
+damping_n_s_per_m = 1200.0
+drag_divisor_n = 2000.0
+drag_max_mps = 0.6
+drag_clear_s = 5.0
+let_out_step_m = 5.0
+windlass_mps = 0.8
+windlass_max_pull_n = 900.0
+windlass_max_boat_mps = 0.4
+breakout_scope = 1.05
+bow_x_m = 3.7
+bow_height_m = 0.9
+swing_margin_m = 5.0
+stall_hint_s = 20.0
+stall_give_up_s = 60.0

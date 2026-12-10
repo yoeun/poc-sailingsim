@@ -72,7 +72,12 @@ extends Resource
 @export var cockpit_z := Vector2.ZERO  # fore and aft ends of the cockpit
 @export var seat_x: float = 0.0
 @export var coaming_x: float = 0.0
-@export var pedestal_z: float = 0.0  # steering pedestal (wheel just aft)
+## How the boat is steered (issue #7): &"wheel" on a pedestal, or &"tiller" on the rudder head.
+@export var steering: StringName = &"wheel"
+@export var tiller_length_m: float = 0.0  # tiller: from the rudder head (pedestal_z) forward
+@export var pedestal_z: float = 0.0  # steering pedestal (wheel just aft) or the rudder head
+## First person eye, aft of pedestal_z (negative: forward of it, beside a tiller).
+@export var helm_eye_behind_m: float = 0.5
 @export var helm_x: float = 0.0  # helmsman's seat off the centreline (first person)
 @export var flag_hoist_y: float = 0.0  # top of the ensign's hoist on the backstay
 @export var pulpit_z: float = 0.0  # bow pulpit: the sidelights

@@ -21,11 +21,10 @@ const EASE_S := 0.25  # R3 tap / hold / release ease time
 const SIDE_HEEL := deg_to_rad(5)
 const SIDE_HOLD_S := 0.8  # heel past SIDE_HEEL on the new side this long before switching
 const SIDE_MOVE_S := 0.8  # eye crossing time
-## The helm: HELM_BEHIND_M aft of the boat type's wheel pedestal (boat local, aft is +Z) and
-## helm_x off the centreline toward the windward side (#110: per boat type): beside the
-## windward half of the wheel, far enough out that the line of sight to the jib luff telltales
-## clears the mast.
-const HELM_BEHIND_M: float = 0.5
+## The helm: the boat type's helm_eye_behind_m aft of its wheel pedestal or rudder head (boat
+## local, aft is +Z; issue #7: forward of it beside a tiller) and helm_x off the centreline toward
+## the windward side (#110: per boat type): beside the windward half of the wheel, far enough
+## out that the line of sight to the jib luff telltales clears the mast.
 const BOOM_CLEAR := 0.4  # nudge the eye down when the boom passes closer than this
 const BOOM_NUDGE := 0.2
 const NUDGE_RATE := 8.0  # 1/s, nudge easing
@@ -69,7 +68,9 @@ func boat_type_of() -> BoatType:
 func _eye(nudge: float) -> Vector3:
 	var t: BoatType = boat_type_of()
 	return Vector3(
-		_side_pos * t.helm_x, Wheel.sole_y(t) + EYE_HEIGHT - nudge, t.pedestal_z + HELM_BEHIND_M
+		_side_pos * t.helm_x,
+		Wheel.sole_y(t) + EYE_HEIGHT - nudge,
+		t.pedestal_z + t.helm_eye_behind_m
 	)
 
 

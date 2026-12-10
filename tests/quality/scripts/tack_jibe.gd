@@ -25,7 +25,7 @@ func setup(parent: Node) -> void:
 	open_water(parent, 0.0)
 	_up = best_upwind_twa()
 	boat.physics.heading = heading_for_twa(_up)
-	boat.physics.u = Polars.speed_kn(sc.wind_kn, _up) * KN
+	boat.physics.u = polar().speed_kn(sc.wind_kn, _up) * KN
 	boat.snap_visual()
 	target_heading = boat.physics.heading
 	helm_on = true

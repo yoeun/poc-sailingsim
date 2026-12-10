@@ -15,6 +15,8 @@ const SEAT_W: float = 0.42
 const SEAT_ABOVE_DECK: float = 0.42
 const COAMING_ABOVE_DECK: float = 0.62
 const COMPASS_ABOVE_HUB: float = 0.2
+const TILLER_COMPASS_BASE: float = 0.15  # tiller boats: the compass post's foot over the deck
+const TILLER_COMPASS_FWD: float = 0.2  # ... and aft of the cockpit's forward end
 const COMPASS_R: float = 0.11
 
 ## null = follow CloseLod.is_close, true / false = forced (tests).
@@ -79,10 +81,14 @@ func _winch(base: Vector3) -> Node3D:
 
 func _add_compass(t: BoatType) -> void:
 	var hub: float = Wheel.hub_y(t)
+	var compass_z: float = t.pedestal_z - 0.1
+	if t.steering == &"tiller":  # issue #7: on the cockpit's forward bulkhead, clear of the tiller
+		hub = t.deck_y + TILLER_COMPASS_BASE
+		compass_z = t.cockpit_z.x + TILLER_COMPASS_FWD
 	var compass_y: float = hub + COMPASS_ABOVE_HUB
 	var c := Node3D.new()
 	c.name = "Compass"
-	c.position = Vector3(0.0, compass_y, t.pedestal_z - 0.1)
+	c.position = Vector3(0.0, compass_y, compass_z)
 	add_child(c)
 	var post := BoxMesh.new()
 	post.size = Vector3(0.12, compass_y - hub, 0.12)

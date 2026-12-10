@@ -52,6 +52,7 @@ var _marks: Array[Vector2] = []
 var _polar_leg_s: Array[float] = []
 var _polar_lap_s: float = 0.0
 var _cfg_auto: AutoConfig
+var _polar: PolarTable
 # progress
 var _arrivals: int = 0
 var _done: bool = false
@@ -100,14 +101,23 @@ func _init(sc: Scenario, lap_count: int = -1) -> void:
 	var west: Vector2 = up.rotated(-PI * 0.5)  # 90 degrees left of upwind (west for a north wind)
 	_marks = [Vector2.ZERO, up * NM, up * NM + west * NM]
 	var tws: float = sc.wind_kn
-	var best_up: float = Polars.best_upwind_twa(tws)
-	var v_up: float = Polars.speed_kn(tws, best_up) * KN
+	_polar = BoatTypes.get_type(sc.boat_type).polar  # issue #7: this type's table
+	var best_up: float = _polar.best_upwind_twa(tws)
+	var v_up: float = _polar.speed_kn(tws, best_up) * KN
 	_polar_leg_s = [
 		NM / (v_up * cos(deg_to_rad(best_up))),
-		NM / (Polars.speed_kn(tws, 90.0) * KN),
-		LEG3_M / (Polars.speed_kn(tws, 135.0) * KN),
+		NM / (_polar.speed_kn(tws, 90.0) * KN),
+		LEG3_M / (_polar.speed_kn(tws, 135.0) * KN),
 	]
 	_polar_lap_s = _polar_leg_s[0] + _polar_leg_s[1] + _polar_leg_s[2]
+
+
+## Issue #7: the scenario's boat type for a World not yet in the tree (the default type is what
+## the World builds without this).
+static func apply_boat_type(world: Node, id: StringName) -> void:
+	if id == BoatTypes.DEFAULT_ID:
+		return
+	(world.get_node(^"PlayerBoat") as PlayerBoat).setup(BoatTypes.get_type(id), null)
 
 
 static func gustiness_for(weather: StringName) -> float:
@@ -137,6 +147,7 @@ static func setup_world(parent: Node, sc: Scenario, marks: Array[Vector2]) -> No
 	Waves.time = 0.0
 	var w: Node = (load(WORLD_SCENE) as PackedScene).instantiate()
 	w.set("region_path", "")  # open water: the course crosses where Port Calder stands
+	apply_boat_type(w, sc.boat_type)
 	parent.add_child(w)
 	lock_weather(w, sc.weather)
 	var from: float = deg_to_rad(sc.wind_from_deg)
@@ -355,7 +366,7 @@ func _on_arrived(_kind: StringName, _id: StringName) -> void:
 	var stw_kn: float = _leg_stw / n / KN
 	var twa: float = _leg_twa / n
 	var tws_kn: float = _leg_tws / n / KN
-	var polar_kn: float = Polars.speed_kn(tws_kn, twa)
+	var polar_kn: float = _polar.speed_kn(tws_kn, twa)
 	(
 		_legs
 		. append(

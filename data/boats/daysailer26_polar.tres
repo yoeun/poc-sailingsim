@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PolarTable" format=3]
+
+[ext_resource type="Script" path="res://sim/polar_table.gd" id="1_pt"]
+
+[resource]
+script = ExtResource("1_pt")
+tws_kn = Array[float]([6.0, 8.0, 10.0, 12.0, 16.0, 20.0])
+beat_twa = Array[float]([50.0, 47.0, 46.0, 46.0, 45.0, 45.0])
+beat_kn = Array[float]([3.15, 3.7, 4.2, 4.6, 4.9, 5.05])
+twa_cols = Array[float]([60.0, 90.0, 120.0, 150.0, 180.0])
+speed_rows = [[3.5, 3.9, 3.5, 2.85, 2.0], [4.3, 4.75, 4.4, 3.65, 2.7], [4.9, 5.3, 5.15, 4.4, 3.3], [5.3, 5.8, 5.6, 5.0, 3.85], [5.75, 6.35, 6.05, 5.8, 4.5], [5.95, 6.5, 6.45, 6.4, 4.95]]
+no_go_deg = 30.0

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="GroundingConfig" format=3]
+
+[ext_resource type="Script" path="res://boat/grounding_config.gd" id="1_gc"]
+
+[resource]
+script = ExtResource("1_gc")
+keel_x = 0.0
+keel_draft = 1.3
+bow_x = 3.7
+bow_draft = 0.4
+rudder_x = -3.6
+rudder_draft = 1.0
+hold_soft_n_per_m = 3500.0
+hold_hard_n_per_m = 7000.0
+yaw_lever_m = 1.6
+restitution_hard = 0.1
+clear_after_s = 1.0
+dmg_soft_per_mps = 4.0
+dmg_hard_per_mps = 12.0
+dmg_grind_per_s = 0.3
+moving_mps = 0.05
+shake_seconds = 0.3
+shake_amplitude_m = 0.15
+shake_min_severity = 0.1
+shake_cooldown_s = 0.5

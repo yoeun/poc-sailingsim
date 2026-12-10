@@ -3,7 +3,10 @@ extends Node3D
 ## Steering wheel on a pedestal at the aft end of the cockpit: it turns RATIO times the rudder
 ## angle (clockwise, seen from the helm behind it, for a positive rudder that turns the bow to
 ## starboard). Child of PlayerBoat (boat local: starboard +X, up +Y, forward -Z). #110:
-## the pedestal stands at its boat type's pedestal_z.
+## the pedestal stands at its boat type's pedestal_z. Issue #7: a boat type with steering
+## &"tiller" gets a tiller on the rudder head at pedestal_z instead: a wooden arm reaching
+## forward that swings to starboard for a positive rudder (the blade's trailing edge goes to
+## port and the bow turns to starboard); wheel_angle() is then its angle about the vertical.
 
 const RATIO: float = 3.0
 const SOLE_ABOVE_DECK: float = 0.06  # the cockpit sole (#110: the deck is the type's)
@@ -13,6 +16,8 @@ const RIM_TUBE: float = 0.025
 const SPOKES: int = 6
 const STEEL := Color(0.78, 0.79, 0.8)
 const BLACK := Color(0.12, 0.12, 0.13)
+const TILLER_ABOVE_DECK: float = 0.3  # the tiller arm's height over the deck
+const TILLER_WOOD := Color(0.55, 0.38, 0.2)
 
 var _wheel: Node3D
 
@@ -28,6 +33,9 @@ static func hub_y(t: BoatType) -> float:
 
 func _ready() -> void:
 	var t: BoatType = BoatTypes.of(self)
+	if t.steering == &"tiller":
+		_build_tiller(t)
+		return
 	var hub_at: float = hub_y(t)
 	var sole: float = sole_y(t)
 	var ped := BoxMesh.new()
@@ -57,14 +65,41 @@ func _ready() -> void:
 	_wheel.add_child(HullMesh.flat(hub, BLACK, Vector3.ZERO))
 
 
+func _build_tiller(t: BoatType) -> void:
+	var y: float = t.deck_y + TILLER_ABOVE_DECK
+	var sole: float = sole_y(t)
+	var head := BoxMesh.new()  # the rudder head the tiller fits over
+	head.size = Vector3(0.08, y - sole, 0.08)
+	add_child(HullMesh.flat(head, BLACK, Vector3(0.0, (y + sole) * 0.5, t.pedestal_z)))
+	_wheel = Node3D.new()
+	_wheel.name = "Tiller"
+	_wheel.position = Vector3(0.0, y, t.pedestal_z)
+	add_child(_wheel)
+	var arm := BoxMesh.new()
+	arm.size = Vector3(0.045, 0.045, t.tiller_length_m)
+	_wheel.add_child(HullMesh.flat(arm, TILLER_WOOD, Vector3(0.0, 0.0, -t.tiller_length_m * 0.5)))
+	var grip := BoxMesh.new()  # the tiller extension's hand grip at the forward end
+	grip.size = Vector3(0.05, 0.05, 0.22)
+	_wheel.add_child(HullMesh.flat(grip, BLACK, Vector3(0.0, 0.0, -t.tiller_length_m + 0.02)))
+
+
 ## Wheel angle (rad, about the boat's longitudinal axis) for a rudder angle.
 static func angle_for(rudder: float) -> float:
 	return -rudder * RATIO
 
 
+## Tiller angle (rad, about the vertical) for a rudder angle: the tiller points forward (-Z), so
+## swinging it to starboard (+X) is a negative rotation.
+static func tiller_angle_for(rudder: float) -> float:
+	return -rudder
+
+
 func set_rudder(rudder: float) -> void:
-	_wheel.rotation.z = angle_for(rudder)
+	if _wheel.name == &"Tiller":
+		_wheel.rotation.y = tiller_angle_for(rudder)
+	else:
+		_wheel.rotation.z = angle_for(rudder)
 
 
 func wheel_angle() -> float:
-	return _wheel.rotation.z
+	return _wheel.rotation.y if _wheel.name == &"Tiller" else _wheel.rotation.z

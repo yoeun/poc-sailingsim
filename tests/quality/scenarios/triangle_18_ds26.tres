@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"triangle_18_ds26"
+boat_type = &"daysailer26"
+weather = &"cloudy"
+wind_kn = 18.0
+requires_issue = 0
+issues = Array[int]([7])
+stills = Array[Dictionary]([{"name": "beat", "camera": &"chase", "at": "beat", "settle_s": 20.0}, {"name": "reach", "camera": &"side", "at": "leg2_mid", "settle_s": 20.0}, {"name": "leg3", "camera": &"top_down", "at": "leg3_mid", "settle_s": 20.0}])
+clip_at = "clip_jibe_m3"
+rubric = Array[String](["Boat details", "Boat motion", "Sails", "Overall"])
+judge_notes = "This is the Day sailer 26, a small 7.9 m open-cockpit sloop with a small cuddy and a tiller (no wheel, no cabin top), smaller sails than the Sloop 32. Boat details: the tiller, Windex, telltales and flag should behave plausibly."

@@ -59,6 +59,7 @@ func open_water(parent: Node, heading_deg: float, region: bool = false) -> void:
 	world = (load(WORLD_SCENE) as PackedScene).instantiate()
 	if not region:
 		world.set("region_path", "")
+	TriangleRun.apply_boat_type(world, sc.boat_type)  # issue #7
 	parent.add_child(world)
 	TriangleRun.lock_weather(world, sc.weather)
 	set_wind(sc.wind_kn, sc.wind_from_deg, TriangleRun.gustiness_for(sc.weather))
@@ -202,4 +203,9 @@ func drive() -> void:
 
 ## Best close-hauled TWA (deg) from the polar at the scenario's wind.
 func best_upwind_twa() -> float:
-	return Polars.best_upwind_twa(sc.wind_kn)
+	return polar().best_upwind_twa(sc.wind_kn)
+
+
+## The scenario's boat type's polar table (issue #7).
+func polar() -> PolarTable:
+	return BoatTypes.get_type(sc.boat_type).polar

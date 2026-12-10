@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="BoatConfig" format=3]
+
+[ext_resource type="Script" path="res://sim/boat_config.gd" id="1_bc"]
+
+[resource]
+script = ExtResource("1_bc")
+mass_kg = 1800.0
+lwl_m = 6.9
+loa_m = 7.9
+beam_m = 2.6
+draft_m = 1.3
+added_mass_surge = 2.2
+yaw_inertia = 6500.0
+roll_inertia = 3900.0
+main_area_m2 = 14.0
+jib_area_m2 = 10.0
+main_ce_height_m = 3.8
+main_ce_drop_per_reef_m = 0.35
+jib_ce_height_m = 3.3
+main_ce_x_m = -1.6
+jib_ce_x_m = 1.3
+heel_arm_below_wl_m = 0.6
+sail_lift_scale = 1.09
+sail_camber_deg = 9.0
+sail_height_m = 4.5
+keel_area_m2 = 0.75
+keel_cl_alpha = 3.6
+keel_x_m = 0.3
+rudder_area_m2 = 0.9
+rudder_x_m = -3.6
+wetted_area_m2 = 12.0
+residuary_scale = 1.4
+yaw_damp_lin = 600.0
+yaw_damp_quad = 1800.0
+roll_damping = 5700.0
+crossflow_area_m2 = 10.0
+windage_front_m2 = 2.5
+windage_side_m2 = 3.5
+windage_z_m = 2.0
+windage_ref_height_m = 7.0
+gz_scale = 0.6
+main_luff_m = 7.8
+vis_bow_x_m = 3.5
+vis_side_y_m = 1.15

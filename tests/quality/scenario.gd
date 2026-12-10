@@ -5,6 +5,8 @@ extends Resource
 
 @export var id: StringName
 @export var seed: String = "1234"
+## Issue #7: the player's boat type id (data/boats/index.tres); the runs and the polar rules use it.
+@export var boat_type: StringName = &"sloop32"
 @export var weather: StringName = &"partly_cloudy"  # sets wind speed and gustiness until #45
 @export var wind_kn: float = 12.0
 @export var wind_from_deg: float = 0.0

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"dock_smoke_ds26"
+boat_type = &"daysailer26"
+course = &"script"
+script_path = "res://tests/quality/scripts/dock_smoke.gd"
+requires_issue = 0
+issues = Array[int]([7])
+wind_kn = 12.0
+wind_from_deg = 75.0
+weather = &"sunny"
+rubric = Array[String](["HUD", "Docking", "Overall"])
+duration_s = 5400.0
+judge_notes = "Behaviour only (Day sailer 26): automatic docking at Palm Cay and at Port Calder's cargo quay, with cast off after each."
