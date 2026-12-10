@@ -79,6 +79,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 87 | [Boat livery: hull, trim and sail colours and the boat's name](87-boat-livery.md) | M13 Boats and liveries | 86, 25, 30, 73 | done |
 | 100 | [Closer islands (priority: next after 87)](100-closer-islands.md) | M3 Islands and navigation | 18, 22, 23, 24, 25, 29, 36, 37, 39, 43, 44, 54, 55, 63, 64, 66, 85, 93 | doing |
 | 101 | [Things along the way: leg encounters (priority: after 100)](101-leg-encounters.md) | M5 Feel and wildlife | 08, 13, 14, 21, 23, 28, 29, 30, 36, 37, 43, 44, 54, 55, 57, 66, 67, 68, 74, 100 | todo |
+| 102 | [Icebergs: calving ice in Glacier Inlet that can hole the boat (priority: after 101)](102-icebergs.md) | M9 Other locations | 08, 14, 20, 21, 23, 25, 26, 36, 39, 40, 43, 44, 54, 55, 56, 57, 62, 65, 67, 68, 85, 100, 101 | todo |
 | 88 | [Boat type: Day sailer 26](88-day-sailer-26.md) | M13 Boats and liveries | 86, 87, 12, 68, 71 | todo |
 | 89 | [Boat type: Cruiser 40](89-cruiser-40.md) | M13 Boats and liveries | 86, 87, 12, 24, 68, 71 | todo |
 | 90 | [Boatyard: buy boats, repaint and rename at a marina](90-boatyard.md) | M13 Boats and liveries | 23, 24, 25, 86, 87, 88, 89 | todo |
