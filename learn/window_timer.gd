@@ -1,6 +1,6 @@
 class_name WindowTimer
 extends RefCounted
-## "Held for X s with at least 80% good" (ticket 57): fed every tick with whether the condition
+## "Held for X s with at least 80% good" (#82): fed every tick with whether the condition
 ## holds; done once a full window of window_s has been seen whose good time is at least
 ## fraction x window_s. The window slides: only the last window_s seconds count. Stays done until
 ## reset().

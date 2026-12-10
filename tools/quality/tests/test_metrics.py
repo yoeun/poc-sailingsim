@@ -1,4 +1,4 @@
-"""Metrics on synthetic telemetry (ticket 68 section 7)."""
+"""Metrics on synthetic telemetry (#93 section 7)."""
 
 import math
 
@@ -87,7 +87,7 @@ def test_gusts_counted():
 
 def test_evaluate_marks_pass_and_fail():
     r = run(100, "standstill", {"markers": {}}, stw_kn=lambda t: t)
-    targets = [{"id": "g", "ticket": 19, "scenario": "x", "metric": "grounding_events",
+    targets = [{"id": "g", "issue": 0, "scenario": "x", "metric": "grounding_events",
                 "min": 0.0, "max": 0.0, "tolerance": 0.0}]
     runs = {"x": M.Run("x", r.cols, {"grounding_events": 1})}
     res = M.evaluate(targets, runs, {"x"})
@@ -97,7 +97,7 @@ def test_evaluate_marks_pass_and_fail():
 
 
 def weather_run(jump: bool = False) -> M.Run:
-    """Two kinds, 600 s each: sunny 11 kn then rain 18 kn, ideal ramps (ticket 13)."""
+    """Two kinds, 600 s each: sunny 11 kn then rain 18 kn, ideal ramps (#45)."""
     n = 12000
     t = np.arange(n) * 0.1
     kinds = [

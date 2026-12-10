@@ -1,7 +1,7 @@
 class_name WavesState
 extends RefCounted
-## The save view of the Waves sea state (ticket 25): Waves is all static, so SaveGame registers
-## this stand-in. The wave clock follows Clock.sim_time and the tide follows the clock (39).
+## The save view of the Waves sea state (#57): Waves is all static, so SaveGame registers
+## this stand-in. The wave clock follows Clock.sim_time and the tide follows the clock (#69).
 
 
 func to_dict() -> Dictionary:

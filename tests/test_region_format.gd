@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 43: the region index and picker, seabed patches (Seabed and the sea floor mesh), the
+## Issue #73: the region index and picker, seabed patches (Seabed and the sea floor mesh), the
 ## sun from the region's latitude, the regional data fields, and no region id in code.
 
 const SAMPLES: int = 100
@@ -252,7 +252,7 @@ func test_seabed_mesh_builds_the_patch_at_1_m() -> void:
 	assert_eq(holed, 1)
 
 
-## Ticket 82: the patch's floor shader reads the patch's own maps and draws its coral as solid
+## Issue #106: the patch's floor shader reads the patch's own maps and draws its coral as solid
 ## heads (the map holds them); the region's chunks draw heads with rubble between.
 func test_seabed_patch_material_reads_the_patch_maps() -> void:
 	var mesh := SeabedMesh.new()
@@ -287,7 +287,7 @@ func test_seabed_patch_material_reads_the_patch_maps() -> void:
 	assert_almost_eq(float(chunk_mat.get_shader_parameter(&"map_px")), _r.px_m, 1e-6)
 
 
-## Ticket 82: every seabed_look key names a sea floor shader knob.
+## Issue #106: every seabed_look key names a sea floor shader knob.
 func test_seabed_look_keys_are_shader_uniforms() -> void:
 	var names: Array[String] = []
 	for u: Dictionary in SeabedMesh.SHADER.get_shader_uniform_list():
@@ -359,11 +359,11 @@ func test_region_passes_come_from_data() -> void:
 
 
 func test_new_fields_have_their_defaults() -> void:
-	assert_eq(_r.start_dock_id, &"port_calder_visitor", "ticket 51: a new game starts docked")
+	assert_eq(_r.start_dock_id, &"port_calder_visitor", "#76: a new game starts docked")
 	assert_true(_r.docks.any(func(d: DockData) -> bool: return d.id == _r.start_dock_id))
-	assert_true(_r.economy is EconomyConfig, "ticket 24: the region's markets")
+	assert_true(_r.economy is EconomyConfig, "#56: the region's markets")
 	assert_false((_r.economy as EconomyConfig).markets.is_empty())
-	assert_true(_r.traffic is TrafficFleet, "ticket 36: the fleet")
+	assert_true(_r.traffic is TrafficFleet, "#66: the fleet")
 	assert_almost_eq(_r.origin_lat_deg, 15.0, 1e-6)
 
 

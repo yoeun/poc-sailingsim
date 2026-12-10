@@ -1,6 +1,6 @@
 class_name Autosave
 extends Node
-## Autosave (ticket 53, spec section 20 and I25), always to the `auto` slot, only in a Cruise
+## Autosave (#78, spec section 20 and I25), always to the `auto` slot, only in a Cruise
 ## game (never in Learn or the main menu's attract World). Triggers: docking (Events.docked),
 ## the anchor becoming SET, every INTERVAL_S of play (sim time, pause not counted), quitting to
 ## the main menu or the desktop, and the window losing focus (Deck suspend). A trigger only marks

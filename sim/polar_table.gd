@@ -1,7 +1,7 @@
 class_name PolarTable
 extends Resource
-## Target boat speeds of one boat type (kn) by true wind speed and angle (ticket 86; the numbers
-## came from ticket 12's Polars). Never used by the physics; used by auto-sail, the HUD and
+## Target boat speeds of one boat type (kn) by true wind speed and angle (#110; the numbers
+## came from #44's Polars). Never used by the physics; used by auto-sail, the HUD and
 ## tests. A boat type's polar lives in data/boats/<id>_polar.tres.
 
 ## True wind speed rows, kn.

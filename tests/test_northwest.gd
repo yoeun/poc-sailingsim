@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 44: the second region, the Northern Sound (a cold-water archipelago): its data through
+## Issue #74: the second region, the Northern Sound (a cold-water archipelago): its data through
 ## the index, docks with marks and anchorages, the big tide and the Cedar Pass current, the cold
 ## bottoms (no coral, kelp along the rocky shores), the island builders, the sea breeze, the
 ## greyer sky, the region's species and seasons, and a snapshot that loads back into it.
@@ -13,7 +13,7 @@ const DT: float = 1.0 / 60.0
 const SEED: int = 7
 const ISLANDS: Array[StringName] = [&"harlow", &"cedar", &"otter", &"madrona", &"shaw", &"glacier"]
 const DOCKS: Array[StringName] = [&"cedar_dock", &"otter_dock", &"ice_bay_dock"]
-const CEDAR_PASS := Vector2(-557.0, -1399.0)  # ticket 100: moved with Cedar and Otter
+const CEDAR_PASS := Vector2(-557.0, -1399.0)  # #114: moved with Cedar and Otter
 
 var _r: RegionData
 var _clock: Dictionary
@@ -95,7 +95,7 @@ func test_every_dock_has_a_light_an_anchorage_and_water_at_lowest_tide() -> void
 		var d: float = Seabed.depth_below_lat(dd.position)
 		assert_gte(d, 3.8, "%s: %.2f m at the T-head at the lowest tide" % [dd.id, d])
 	for m: MarkData in _r.marks:
-		if Mark.is_floating(m.kind):  # ticket 66: day beacons stand on their rocks
+		if Mark.is_floating(m.kind):  # #91: day beacons stand on their rocks
 			var d: float = Seabed.depth_below_lat(m.position)
 			assert_gt(d, 2.0, "buoy %s %s in water (%.1f m)" % [m.label, m.position, d])
 	for a: AnchorageData in _r.anchorages:

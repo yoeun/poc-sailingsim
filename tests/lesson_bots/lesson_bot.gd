@@ -1,6 +1,6 @@
 class_name LessonBot
 extends RefCounted
-## Tests only (ticket 64): the base of every scripted lesson player (tests/lesson_bots/<id>_bot.gd).
+## Tests only (#89): the base of every scripted lesson player (tests/lesson_bots/<id>_bot.gd).
 ## step(world, tick) returns one tick of input for InputScript: stick, triggers, held keys and
 ## routed commands, so the lesson is played exactly as by a player. Subclasses override
 ## _drive() (called every tick with `t` seconds since Start), faults() (fault name -> the fail
@@ -117,7 +117,7 @@ func go(next_phase: int) -> void:
 	phase = next_phase
 
 
-## Ticket 100: a position written for the layout before the islands moved closer (layout 1),
+## Issue #114: a position written for the layout before the islands moved closer (layout 1),
 ## mapped into the lesson region's current layout (LayoutMap); unchanged without a region.
 func old_layout(pos: Vector2) -> Vector2:
 	var r: RegionData = Seabed.region

@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 39: tides (Tide), the tide in Seabed.depth and the sea surface, the tidal current map
+## Issue #69: tides (Tide), the tide in Seabed.depth and the sea surface, the tidal current map
 ## (CurrentField through Waves.current), the anchor's low tide warning and the skip time stop.
 
 const WORLD_SCENE: String = "res://world/world.tscn"

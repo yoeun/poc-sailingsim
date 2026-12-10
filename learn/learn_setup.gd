@@ -1,9 +1,9 @@
 class_name LearnSetup
 extends RefCounted
-## World's Learn setup from a LessonData (ticket 57, "Learn world setup"): the clock and seed,
+## World's Learn setup from a LessonData (#82, "Learn world setup"): the clock and seed,
 ## the region, the locked weather and wind, the boat's start state (position, speed, sails,
 ## engine, anchor), auto-sail off with every assist, the camera view and the LessonRunner.
-## Dock zones (23), passage chips (55), saving (25), the tow (56) and hurricanes (41) already
+## Dock zones (#55), passage chips (#80), saving (#57), the tow (#81) and hurricanes (#71) already
 ## stay out of Learn by Game.mode.
 
 const KN: float = 0.514444
@@ -39,7 +39,7 @@ static func apply(world: Node, lesson: LessonData, show_ui: bool = true) -> Less
 	var boat: PlayerBoat = world.call(&"boat") as PlayerBoat
 	_apply_boat(boat, lesson)
 	var md: ManualDocking = world.get(&"manual_docking") as ManualDocking
-	if lesson.start_berth != &"" and md != null:  # ticket 58
+	if lesson.start_berth != &"" and md != null:  # #83
 		md.place_at_berth(lesson.start_berth)
 	var rig: CameraRig = world.get_node_or_null(^"CameraRig") as CameraRig
 	if rig != null:
@@ -65,7 +65,7 @@ static func _apply_weather(world: Node, lesson: LessonData) -> void:
 		wx.set_kind_now(lesson.weather_kind, from_deg)
 		wx.locked = true
 	var fog: FogOverlay = world.get(&"fog") as FogOverlay
-	if fog != null and lesson.fog:  # ticket 62: a fog lesson starts in full fog
+	if fog != null and lesson.fog:  # #87: a fog lesson starts in full fog
 		fog.set_active(true, true)
 		if wx != null:
 			wx.tick(0.0)
@@ -121,7 +121,7 @@ static func _apply_boat(boat: PlayerBoat, lesson: LessonData) -> void:
 			}
 		)
 	)
-	if boat.systems != null:  # ticket 60: defaults, or the lesson's `systems` param (ticket 64)
+	if boat.systems != null:  # #85: defaults, or the lesson's `systems` param (#89)
 		boat.systems.apply_lesson(lesson.checker_params.get("systems", {}) as Dictionary)
 	var ap: Autopilot = boat.autopilot
 	if ap.enabled:

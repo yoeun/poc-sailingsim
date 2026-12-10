@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 34: the helm lock, heaving to (drift, HUD line, getting going again), the auto-sail
+## Issue #64: the helm lock, heaving to (drift, HUD line, getting going again), the auto-sail
 ## hand-over and HoveToChecker.
 
 const KN: float = 0.514444

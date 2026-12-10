@@ -46,7 +46,7 @@ func update_tint() -> void:
 func _make_exhaust() -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	p.name = "Exhaust"
-	p.position = BoatTypes.of(self).exhaust  # ticket 86: per boat type
+	p.position = BoatTypes.of(self).exhaust  # #110: per boat type
 	p.emitting = false
 	p.lifetime = PUFF_LIFE_S
 	p.amount = ceili(PUFF_LIFE_S / PUFF_EVERY_S)  # one new puff every PUFF_EVERY_S
@@ -88,7 +88,7 @@ func _make_foam() -> CPUParticles3D:
 	var mesh := QuadMesh.new()
 	mesh.size = Vector2(FOAM_SIZE_M, FOAM_SIZE_M)
 	mesh.orientation = PlaneMesh.FACE_Y
-	mesh.material = Spray.lit_soft_material()  # ticket 73: soft round foam, lit by the scene
+	mesh.material = Spray.lit_soft_material()  # #98: soft round foam, lit by the scene
 	p.mesh = mesh
 	p.color_ramp = _fade(FOAM_COLOR)
 	return p
@@ -98,7 +98,7 @@ func _material() -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.vertex_color_use_as_albedo = true
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.roughness = 1.0  # lit by the scene, so it dims at night (ticket 73)
+	m.roughness = 1.0  # lit by the scene, so it dims at night (#98)
 	return m
 
 

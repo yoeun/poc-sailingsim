@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 21: the full chart's context, snapping, destinations, land refusal and zoom limits;
+## Issue #53: the full chart's context, snapping, destinations, land refusal and zoom limits;
 ## the clock keeps running while it is open; the objective pill's text.
 
 const W: int = 80
@@ -30,7 +30,7 @@ func before_each() -> void:
 	dock.position = Vector2(300, 300)
 	dock.heading_deg = 90.0
 	_r.docks = [dock] as Array[DockData]
-	var nun := MarkData.new()  # ticket 37: the info panel's mark text
+	var nun := MarkData.new()  # #67: the info panel's mark text
 	nun.id = &"test_isle_red_nun_1"
 	nun.kind = MarkData.Kind.RED_NUN
 	nun.position = Vector2(-600, 600)
@@ -93,7 +93,7 @@ func test_snap_within_25_px() -> void:
 	assert_eq(_chart.hover_name(), "Test Isle dock")
 
 
-## Ticket 37: snapped to a mark, the info panel says what it is and what it means.
+## Issue #67: snapped to a mark, the info panel says what it is and what it means.
 func test_mark_info_lines() -> void:
 	_chart.set_cursor_px(_chart.chart.world_to_view(Vector2(-600, 600)))
 	assert_eq(_chart.hover_name(), "Red nun 4")
@@ -197,13 +197,13 @@ func test_objective_pill_text() -> void:
 func test_wheel_forecast_toggles_the_forecast_board() -> void:
 	assert_false(_chart.forecast.visible)
 	_wheel_choose(&"forecast")
-	assert_true(_chart.forecast.visible, "ticket 38: the wheel's Forecast shows the board")
+	assert_true(_chart.forecast.visible, "#68: the wheel's Forecast shows the board")
 	assert_eq(_chart.forecast.layout, ForecastBoard.Layout.LIST)
 	_wheel_choose(&"forecast")
 	assert_false(_chart.forecast.visible)
 
 
-## Ticket 38: Y opens the wheel, A chooses the picked entry.
+## Issue #68: Y opens the wheel, A chooses the picked entry.
 func _wheel_choose(id: StringName) -> void:
 	InputRouter.command.emit(&"chart_tools")
 	assert_true(_chart.wheel.visible, "Y opens the tool wheel")

@@ -2,7 +2,7 @@
 class_name Flora
 extends RefCounted
 ## Low poly palms, broadleaf trees, bushes and rocks, and the cold-water firs and madrones of
-## ticket 44 (ported from the proof of concept). Each
+## Issue #74 (ported from the proof of concept). Each
 ## builder makes one mesh variant at the origin; islands place many copies with MultiMesh.
 
 const C_TRUNK := Color("#8a6a45")

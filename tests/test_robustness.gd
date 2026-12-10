@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 53 robustness (spec I25): a 2 s frame hitch advances the simulation by at most 8
+## Issue #78 robustness (spec I25): a 2 s frame hitch advances the simulation by at most 8
 ## physics steps of at most 0.1 s; a controller disconnect pauses both clocks with the message
 ## (also over the loading screen and menus), reconnect + A resumes; focus loss pauses; a corrupt
 ## settings.cfg gives the defaults. WorldLoader: progress in increasing order ending at 1.0, and

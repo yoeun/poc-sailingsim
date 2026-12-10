@@ -1,6 +1,6 @@
 class_name FireSmoke
 extends Node3D
-## Fire smoke pouring from the companionway (ticket 61): soft grey puffs (camera-facing quads with
+## Fire smoke pouring from the companionway (#86): soft grey puffs (camera-facing quads with
 ## a round, feathered texture) rising from the hatch and spreading, thicker and darker as
 ## `density` goes 0 → 1 (Emergencies: the fire's burning time over 60 s). boat/fx/smoke.tscn is
 ## this node; PlayerBoat's Emergencies adds it at the companionway. The puffs live in the boat's

@@ -1,6 +1,6 @@
 class_name ScenarioRunner
 extends Node
-## Runs one quality scenario (ticket 68) and quits. Arguments after `--`:
+## Runs one quality scenario (#93) and quits. Arguments after `--`:
 ##   --scenario=<id>        tests/quality/scenarios/<id>.tres
 ##   --mode=telemetry       headless, as fast as the CPU allows: out/<id>.csv (10 Hz Telemetry)
 ##                          and out/<id>.json (events, markers, the course result)
@@ -10,13 +10,13 @@ extends Node
 ##                          saves out/<id>/<name>.png, then one more frame with Clock.paused for
 ##                          the z-fighting check (out/<id>/zfight/<name>.png); the clip saves
 ##                          clip_s x 30 frames to out/<id>/clip/0001.png ...
-##   --mode=audio           headless with --audio-driver Dummy (ticket 26): fast-forwards to
+##   --mode=audio           headless with --audio-driver Dummy (#58): fast-forwards to
 ##                          audio_start_s, then runs in real time and records the Master bus for
 ##                          audio_s seconds to out/<id>/audio.wav (AudioCapture)
 ##   --mode=describe        writes out/scenarios.json with every scenario's fields
 ## The render run replays the telemetry run's simulation exactly (same seed, same 1/60 s steps),
 ## so the markers the telemetry run wrote (tack start, leg 3, ...) place the stills.
-## Ticket 94: every mode runs on its own settings (a scratch file, every key at its default, the
+## Issue #113: every mode runs on its own settings (a scratch file, every key at its default, the
 ## graphics preset QUALITY_PRESET), never the player's user://settings.cfg, so a settings default
 ## or a preset picked in the game cannot change the pictures. QUALITY_PRESET=<low|medium|high|deck>
 ## in the environment overrides the preset for a manual comparison run.
@@ -45,9 +45,9 @@ const BOW_DIST_M: float = 20.0
 const LOOK_UP_M: float = 2.0
 const CAM_CLEARANCE_M: float = 1.5
 const QUIT_DELAY_FRAMES: int = 3
-## The graphics preset of every quality run (ticket 94). High: the same render scale (1.0), 4x
-## MSAA, ocean grid, clouds and rain as the look before ticket 52, which the stored baselines
-## were rendered with (ticket 52 added only SSAO and a 2048 shadow atlas, where Godot's default
+## The graphics preset of every quality run (#113). High: the same render scale (1.0), 4x
+## MSAA, ocean grid, clouds and rain as the look before #77, which the stored baselines
+## were rendered with (#77 added only SSAO and a 2048 shadow atlas, where Godot's default
 ## had been 4096).
 const QUALITY_PRESET: StringName = &"high"
 const SETTINGS_DIR: String = "user://quality/"
@@ -182,7 +182,7 @@ func _run_telemetry() -> void:
 	_quit(0)
 
 
-## Ticket 12's course run (with its fail rules and the save/load check), then markers for the
+## Issue #44's course run (with its fail rules and the save/load check), then markers for the
 ## stills: the beat at 300 s, mid-reach, mid leg 3 and the first jibe at M3, all in lap 1.
 func _run_triangle(t0: int) -> void:
 	var run := TriangleRun.new(sc)
@@ -245,7 +245,7 @@ func _start_render() -> void:
 	get_window().mode = Window.MODE_WINDOWED  # never a window mode left in the player's file
 	get_window().borderless = false
 	get_window().size = SHOT_SIZE
-	FpsCounter.clean_render = true  # no FPS counter in stills (ticket 77)
+	FpsCounter.clean_render = true  # no FPS counter in stills (#101)
 	var tele: Dictionary = _read_json(OUT_DIR + String(sc.id) + ".json")
 	markers = tele.get("markers", {})
 	_plan_shots()
@@ -384,8 +384,8 @@ func _capture_still() -> void:
 				"name": name,
 				"t": snappedf(Clock.sim_time, 0.01),
 				"camera": String(_shot.get("camera", "chase")),
-				"checks": String(_shot.get("checks", "")),  # ticket 66: "light_points"
-				"light_min": int(_shot.get("light_min", 4)),  # ticket 95: lamps it needs
+				"checks": String(_shot.get("checks", "")),  # #91: "light_points"
+				"light_min": int(_shot.get("light_min", 4)),  # #12: lamps it needs
 			}
 		)
 	)
@@ -418,7 +418,7 @@ func _save(path: String) -> void:
 
 func _finish_render() -> void:
 	_phase = Phase.DONE
-	# Extra images a script renders itself (ticket 20: the chart atlas and the full chart).
+	# Extra images a script renders itself (#52: the chart atlas and the full chart).
 	if driver != null:
 		var extra: Array = await driver.render_extras(self, _dir())
 		for e: Variant in extra:
@@ -433,7 +433,7 @@ func _finish_render() -> void:
 	_quit(0)
 
 
-# --- audio (ticket 26) ---
+# --- audio (#58) ---
 
 
 ## --audio-s=N and --audio-start=T override the scenario's audio_s / audio_start_s (manual checks
@@ -484,7 +484,7 @@ func _set_camera(kind: StringName) -> void:
 	var rig: CameraRig = _rig()
 	match kind:
 		&"chase", &"chase_low":
-			var north: bool = bool(_shot.get("north_up", false))  # ticket 20's HUD still
+			var north: bool = bool(_shot.get("north_up", false))  # #52's HUD still
 			rig.set_view_mode(CameraRig.ViewMode.NORTH_UP if north else CameraRig.ViewMode.BOAT_UP)
 			rig.yaw_offset = deg_to_rad(float(_shot.get("yaw_deg", 0.0)))
 			rig.zoom_scale = float(_shot.get("zoom", 1.0))
@@ -492,7 +492,7 @@ func _set_camera(kind: StringName) -> void:
 			rig.pitch = CHASE_LOW_PITCH if kind == &"chase_low" else CameraRig.DEFAULT_PITCH
 			rig.camera.current = true
 		&"scene":
-			pass  # the scene's own camera (ticket 51: the main menu's orbit)
+			pass  # the scene's own camera (#76: the main menu's orbit)
 		&"first_person", &"first_person_telltales":
 			rig.set_view_mode(CameraRig.ViewMode.FIRST_PERSON)
 			rig.camera.current = true
@@ -532,7 +532,7 @@ func _place_camera() -> void:
 			)
 		&"look":
 			# Near the stern, 4.5 m up, looking along a compass bearing (still: bearing_deg,
-			# pitch_deg) with the boat small in the foreground: the sky and the horizon (ticket 17).
+			# pitch_deg) with the boat small in the foreground: the sky and the horizon (#49).
 			var br: float = deg_to_rad(float(_shot.get("bearing_deg", 0.0)))
 			var pt: float = deg_to_rad(float(_shot.get("pitch_deg", 8.0)))
 			var dir := Vector3(sin(br), 0.0, -cos(br))

@@ -1,7 +1,7 @@
 class_name WeatherPlan
 extends RefCounted
-## The weather of the next game day (ticket 13), rolled ahead from the seed so the forecast
-## (ticket 40) can show it and a save reproduces it. Each step is one TimeConfig
+## The weather of the next game day (#45), rolled ahead from the seed so the forecast
+## (#70) can show it and a save reproduces it. Each step is one TimeConfig
 ## weather_step_game_h block: { "at_game_time": float, "kind": StringName,
 ## "wind_from_deg": float }.
 ##
@@ -30,7 +30,7 @@ var mix: PackedFloat32Array = PackedFloat32Array()  # by ORDER index, sums to 1
 var prevailing_from_deg: float = 75.0
 var stay_p: float = 0.6  # a roll that is neither a jump nor a rung attempt
 var rung_p: float = 0.35  # a roll that tries a rung move
-## Ticket 41: Learn never has hurricanes (a rolled one becomes Stormy, as in the first days).
+## Issue #71: Learn never has hurricanes (a rolled one becomes Stormy, as in the first days).
 var no_hurricanes: bool = false
 
 
@@ -121,7 +121,7 @@ func append_next(step_s: float, fallback_kind: StringName, fallback_at: float) -
 	return s
 
 
-## What ticket 40 shows: the plan from from_step on, where each block has a seeded
+## What #70 shows: the plan from from_step on, where each block has a seeded
 ## forecast_off_chance of showing one rung off (never a hurricane: those are always forecast
 ## right, and never a false one).
 func forecast(from_step: int) -> Array[Dictionary]:

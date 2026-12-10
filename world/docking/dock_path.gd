@@ -1,6 +1,6 @@
 class_name DockPath
 extends RefCounted
-## Docking and cast-off curves (ticket 23), in world x, z. Each curve is a Curve2D of cubic
+## Docking and cast-off curves (#55), in world x, z. Each curve is a Curve2D of cubic
 ## segments through its points: the ends leave and arrive along the given headings, interior
 ## points take the bisector of their two chords, and handles are 0.35 of the chord (at most
 ## DockingConfig.handle_m, 12 m). sample() turns a curve into points every 0.5 m.
@@ -116,7 +116,7 @@ static func sample(c: Curve2D) -> PackedVector2Array:
 	return out
 
 
-## Smallest distance (m) from any of the points to a contact shape (ticket 65), INF with none
+## Smallest distance (m) from any of the points to a contact shape (#90), INF with none
 ## near; a point in water shallower than min_depth_m counts as 0.
 static func clearance(points: PackedVector2Array) -> float:
 	var best: float = INF

@@ -1,6 +1,6 @@
 class_name Traffic
 extends Node
-## AI traffic (ticket 36, spec section 26): the region's fleet (RegionData.traffic, a
+## AI traffic (#66, spec section 26): the region's fleet (RegionData.traffic, a
 ## TrafficFleet) lies in its home berths and leaves on the game clock; Traffic keeps the
 ## timetables, steps the boats (World.sim_step, before the player's boat, so the contact layer
 ## sees them where they are), applies the rules of the road between every pair of vessels
@@ -19,7 +19,7 @@ const HOME_MATCH_M: float = 1.0
 const STOPPED_MPS: float = 0.3
 const HARBOUR_CENTRE_AB := Vector2(95.0, 0.0)  # MarinaShape (a, b) of the slow zone's centre
 const ENCOUNTER_GAP_S: float = 60.0  # a pair's next encounter starts at least this long after
-## Learn encounter kinds (ticket 64 K5/C12).
+## Learn encounter kinds (#89 K5/C12).
 const KINDS: Array[StringName] = [
 	&"head_on_power",
 	&"crossing_power_starboard",
@@ -46,7 +46,7 @@ var last_resolved: Dictionary = {}
 var ai_contacts: int = 0  # AI boats overlapping each other (should stay 0)
 var ai_groundings: int = 0  # AI boats in water shallower than their draft (should stay 0)
 var fleet_spawned: bool = false
-## Ticket 62: safe speed in Learn's fog (AiFogSignals sets 5 kn; INF = no cap): every boat's
+## Issue #87: safe speed in Learn's fog (AiFogSignals sets 5 kn; INF = no cap): every boat's
 ## speed_cap, and spawned encounters run no faster.
 var speed_cap_mps: float = INF
 
@@ -584,7 +584,7 @@ func _player_pos() -> Vector2:
 	return Vector2.ZERO
 
 
-## Passage mode's alarm (ticket 55): the warning's text, or "".
+## Passage mode's alarm (#80): the warning's text, or "".
 func alarm_text() -> String:
 	return warning.text if warning.active else ""
 
@@ -723,7 +723,7 @@ static func _find(list: Array[Dictionary], id: StringName) -> Dictionary:
 	return {}
 
 
-# --- save (ticket 25: "ai_boats") ---
+# --- save (#57: "ai_boats") ---
 
 
 func to_dict() -> Dictionary:
@@ -735,7 +735,7 @@ func to_dict() -> Dictionary:
 
 
 func from_dict(d: Dictionary) -> void:
-	if bool(d.get("stale_layout", false)):  # ticket 100: saved in an older layout of the region
+	if bool(d.get("stale_layout", false)):  # #114: saved in an older layout of the region
 		for b: AiBoat in _boats:  # the fleet stands as for a new game at this game time
 			if not b.encounter:
 				b.next_depart = _first_departure(b.data)

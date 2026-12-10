@@ -1,6 +1,6 @@
 class_name Rain
 extends GPUParticles3D
-## Rain (ticket 16): a box of falling streaks 60 x 30 x 60 m following the camera's look point
+## Rain (#48): a box of falling streaks 60 x 30 x 60 m following the camera's look point
 ## (top 25 m above the water), tilted by the apparent wind at the boat (drop velocity = (0, -9, 0)
 ## + apparent wind x 0.8), plus rings spreading on the water within 40 m of the boat. How much
 ## falls follows Weather.main.rain: the particle amount stays fixed (a change restarts a
@@ -9,7 +9,7 @@ extends GPUParticles3D
 ## The rings are a CPU pool (a MultiMesh), because each sits at Waves.height.
 ## Child of World; `boat` and `look` are set by world.gd.
 
-## Drops at rain = 1 by graphics preset (ticket 52 stores "graphics/preset"; High until then).
+## Drops at rain = 1 by graphics preset (#77 stores "graphics/preset"; High until then).
 const DROPS: Dictionary = {&"high": 6000, &"medium": 4000, &"low": 2000, &"deck": 3000}
 const DEFAULT_PRESET: StringName = &"high"
 const BOX := Vector3(60.0, 30.0, 60.0)
@@ -90,7 +90,7 @@ func _exit_tree() -> void:
 		Settings.changed.disconnect(_on_settings_changed)
 
 
-## Drops at rain = 1: Settings graphics/rain_drops (ticket 52), else by the stored preset name.
+## Drops at rain = 1: Settings graphics/rain_drops (#77), else by the stored preset name.
 static func setting_drops() -> int:
 	var preset := StringName(str(Settings.get_value("graphics", "preset", String(DEFAULT_PRESET))))
 	return maxi(int(Settings.get_value("graphics", "rain_drops", drops_for_preset(preset))), 1)

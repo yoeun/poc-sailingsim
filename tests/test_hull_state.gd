@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 56: hull leak, bilge pumps, the water's effect on the boat, repair.
+## Issue #81: hull leak, bilge pumps, the water's effect on the boat, repair.
 
 const KN: float = 0.514444
 const DT: float = 1.0 / 60.0

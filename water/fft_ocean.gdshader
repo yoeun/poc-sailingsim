@@ -1,8 +1,8 @@
-// FFT ocean surface (ticket 45). Adapted from GodotOceanWaves' water.gdshader (MIT, Ethan
+// FFT ocean surface (#5). Adapted from GodotOceanWaves' water.gdshader (MIT, Ethan
 // Truong; addons/ocean_waves/PINNED.txt): same displacement/normal cascades, GGX lighting and
 // bicubic normal filtering. Changes: plain (not global) uniforms, the tile turned by tile_rot
 // to Waves.sea_dir, waves shrink over shallow water and in lagoons (depth_tex, shelter_tex,
-// ticket 54), our depth colours, see-through shallow water.
+// #79), our depth colours, see-through shallow water.
 // Displacement at world rest point p must match FftBackend.full_displacement(p).
 shader_type spatial;
 render_mode world_vertex_coords, shadows_disabled, cull_disabled, depth_draw_always;
@@ -31,7 +31,7 @@ uniform sampler2D depth_tex : filter_linear, repeat_disable;
 uniform vec4 depth_rect = vec4(0.0, 0.0, 1.0, 1.0); // x, z, width, height (m)
 uniform float outside_depth = 60.0; // beyond depth_rect (Seabed.OUTSIDE_DEPTH_M)
 uniform float datum_m = 0.0; // LAT below MSL; depth_tex (R16): r * 655.35 = depth below LAT + 10 m
-uniform float tide_m = 0.0; // tide above MSL (ticket 39)
+uniform float tide_m = 0.0; // tide above MSL (#69)
 uniform bool shelter_tex_enabled = false;
 uniform sampler2D shelter_tex : filter_linear, repeat_disable; // lagoon shelter, 0..1
 uniform vec4 shelter_rect = vec4(0.0, 0.0, 1.0, 1.0);

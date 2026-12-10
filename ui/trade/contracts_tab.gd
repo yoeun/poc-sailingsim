@@ -1,6 +1,6 @@
 class_name ContractsTab
 extends TradePage
-## The Contracts tab (ticket 24): today's offers at this dock (A accepts: the shipper loads the
+## The Contracts tab (#56): today's offers at this dock (A accepts: the shipper loads the
 ## cargo free) and the player's active contracts with their deadlines ("Day 3, 18:00 · 41 min").
 
 var offer_buttons: Array[Button] = []

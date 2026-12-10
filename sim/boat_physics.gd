@@ -4,7 +4,7 @@ extends RefCounted
 ## horizontal plane plus heel. Headless; the PlayerBoat scene steps it and draws it.
 ## Frames: forward f = (sin h, -cos h), starboard s = (cos h, sin h); + angles = starboard.
 
-signal boom_crossed(angular_speed: float)  # ticket 05 uses it for crash jibe
+signal boom_crossed(angular_speed: float)  # #37 uses it for crash jibe
 
 const _SAVE_FLOATS: Array[String] = [
 	"heading",
@@ -44,7 +44,7 @@ const _SAVE_FLOATS: Array[String] = [
 ]
 
 var cfg: BoatConfig
-var boat_type: BoatType  # ticket 86: the type PlayerBoat built (BoatTypes.of_physics)
+var boat_type: BoatType  # #110: the type PlayerBoat built (BoatTypes.of_physics)
 # state (world)
 var pos: Vector2 = Vector2.ZERO  # x, z metres
 var heading: float = 0.0  # radians, compass
@@ -59,14 +59,14 @@ var boom_rate: float = 0.0
 var jib_angle: float = 0.0  # radians, + clew to starboard
 var jib_rate: float = 0.0
 var last_boom_hit_speed: float = 0.0  # rad/s of the boom when it last hit the sheet limit
-# controls (targets set by ticket 05/06/08, read here)
+# controls (targets set by #37/#38/#40, read here)
 var rudder_target: float = 0.0
 var main_sheet: float = 0.0  # 0 hard in .. 1 fully eased
 var jib_sheet: float = 0.0
 var jib_furl: float = 1.0  # 0 furled .. 1 fully out
 var main_hoist: float = 1.0  # 0 down .. 1 up
 var reef: int = 0  # 0, 1, 2
-var main_lift_enabled: bool = true  # false during a reef change (ticket 05)
+var main_lift_enabled: bool = true  # false during a reef change (#37)
 var jib_side_mode: int = 0  # 0 = leeward (auto), +1 / -1 = held on that side
 var jib_poled: bool = false
 ## Heave, pitch and wave roll filters (visual only, no forces). Headless test runs that only
@@ -75,32 +75,32 @@ var visuals: bool = true
 ## Each Callable(bp: BoatPhysics, water_vel_boat: Vector2) -> Vector4(F_u, F_w, N_yaw, M_roll).
 ## Called at the start of every sub-step, before the boat's own forces.
 var external_forces: Array[Callable] = []
-var rudder_inflow_extra: float = 0.0  # m/s of prop wash over the rudder (ticket 06)
-## Ticket 60: multiplies the rudder's lift and drag (the emergency tiller: BoatSystems sets 0.6).
+var rudder_inflow_extra: float = 0.0  # m/s of prop wash over the rudder (#38)
+## Issue #85: multiplies the rudder's lift and drag (the emergency tiller: BoatSystems sets 0.6).
 var rudder_authority: float = 1.0
-## Ticket 61: the rudder stays at rudder_jam_angle whatever rudder_target says (the helm still
+## Issue #86: the rudder stays at rudder_jam_angle whatever rudder_target says (the helm still
 ## turns on screen). BoatSystems saves both; the rigged emergency tiller clears the jam.
 var rudder_jammed: bool = false
 var rudder_jam_angle: float = 0.0
-## Ticket 61: the mast is gone (rigging failure): no sail area at all.
+## Issue #86: the mast is gone (rigging failure): no sail area at all.
 var dismasted: bool = false
-## Ground contact (ticket 19). Each func(h: float) -> Vector2(F_max N, N_max N·m), called once
+## Ground contact (#51). Each func(h: float) -> Vector2(F_max N, N_max N·m), called once
 ## per sub-step before integration: Coulomb friction against the ground that can only slow the
 ## boat, never push it.
 var friction_limits: Array[Callable] = []
 ## Each func(vel: Vector2, h: float) -> Vector2: the velocity over ground in world (x, z), called
 ## once per sub-step after integration and before the position update (impacts, the land wall).
 var velocity_filters: Array[Callable] = []
-var hull_damage: float = 0.0  # 0..100 (tickets 19, 56, 65)
-## Ticket 23: true while automatic docking drives the boat along its curve or holds it at a
+var hull_damage: float = 0.0  # 0..100 (#51, #81, #90)
+## Issue #55: true while automatic docking drives the boat along its curve or holds it at a
 ## berth: step() integrates no forces (the visual heave, pitch and roll filters still follow
 ## the water) and the docking sequence sets pos, heading, u and yaw_rate itself.
 var sleeping: bool = false
-## Bilge water (ticket 56, HullState): kg added to the surge and sway inertia, and a factor on
+## Bilge water (#81, HullState): kg added to the surge and sway inertia, and a factor on
 ## hull friction and residuary resistance. 0 and 1.0 with a dry bilge.
 var extra_mass_kg: float = 0.0
 var resistance_factor: float = 1.0
-## Cargo in the hold (ticket 24, Economy): kg added to the surge and sway inertia (mass only).
+## Cargo in the hold (#56, Economy): kg added to the surge and sway inertia (mass only).
 var cargo_mass_kg: float = 0.0
 # outputs, updated every sub-step
 var sog: float = 0.0
@@ -113,7 +113,7 @@ var aws: float = 0.0
 var awa: float = 0.0  # signed, + = wind from starboard
 var main_aoa: float = 0.0
 var jib_aoa: float = 0.0
-var main_camber_deg: float = 0.0  # camber shift in use (ticket 71; 0 = free sail)
+var main_camber_deg: float = 0.0  # camber shift in use (#96; 0 = free sail)
 var jib_camber_deg: float = 0.0
 var main_luffing: bool = false
 var jib_luffing: bool = false
@@ -253,7 +253,7 @@ func _substep(h: float) -> void:
 	heading = wrapf(heading + h * yaw_rate, 0.0, TAU)
 	heel_rate += h * (_m_heel - m_right - cfg.roll_damping * heel_rate) / cfg.roll_inertia
 	heel += h * heel_rate
-	# Ticket 41, knockdown: with the mast in the water the rig and sails stop the roll there.
+	# #71, knockdown: with the mast in the water the rig and sails stop the roll there.
 	var knock: float = deg_to_rad(cfg.knockdown_heel_deg)
 	if absf(heel) > knock:
 		heel = signf(heel) * knock
@@ -373,7 +373,7 @@ func _sails(h: float, beta: float, va: float) -> void:
 	main_force = _sail_force(q * main_area, cl_m, cd_m, beta, fh, cfg.main_ce_x_m - heel_aft, z_m)
 
 	var cj: Vector2 = SailCoeffs.cl_cd(jib_aoa, cfg.jib_cl_max, jib_camber_deg)
-	if jib_angle * side < 0.0 and not jib_poled:  # held aback: pushed to leeward (ticket 34)
+	if jib_angle * side < 0.0 and not jib_poled:  # held aback: pushed to leeward (#64)
 		cj = SailCoeffs.held_backed_cl_cd(b + absf(jib_angle), cfg.jib_cl_max)
 	var cl_j: float = cj.x * cfg.sail_lift_scale
 	var cd_j: float = cj.y + cl_j * cl_j * k_ind
@@ -474,7 +474,7 @@ func _windage(a10: Vector2) -> void:
 	_fu += force.x
 	_fw += force.y
 	_n += cfg.windage_x_m * force.y
-	# Ticket 41: heeled, the rig and topsides show less side area and the arm shortens, as the
+	# #71: heeled, the rig and topsides show less side area and the arm shortens, as the
 	# sails' cos^2 (without it bare poles in hurricane gusts rolled the boat over and over).
 	_m_heel += force.y * cfg.windage_z_m * cos(heel) * cos(heel)
 

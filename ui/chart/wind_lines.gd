@@ -1,6 +1,6 @@
 class_name WindLines
 extends RefCounted
-## Chart overlay (ticket 21): short arrows along the wind on a 70 px screen grid, so lighter
+## Chart overlay (#53): short arrows along the wind on a 70 px screen grid, so lighter
 ## wind behind islands shows. Each cell's arrow starts at the cell centre and points downwind
 ## (Wind.main.velocity_at: gusts and shadows included), 10-30 px long for 0-25 kn, 1.5 px
 ## #2b4a6a at opacity 0.45 with a 5 px head. Positions are recomputed every REFRESH_S and when

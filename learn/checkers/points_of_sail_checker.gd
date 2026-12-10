@@ -1,6 +1,6 @@
 class_name PointsOfSailChecker
 extends LogbookChecker
-## Logbook rule "points_of_sail" (ticket 42, spec 34.1 K2): hold close-hauled (TWA 40-55 deg),
+## Logbook rule "points_of_sail" (#72, spec 34.1 K2): hold close-hauled (TWA 40-55 deg),
 ## close reach (55-80), beam reach (80-100), broad reach (100-150) and run (150-180) for hold_s
 ## (params, default 30 s) each, by hand, with the trim held: both sails' angle of attack within 5
 ## deg of best (LearnMath.trim_ok) for trim_fraction (default 80%) of the window. The points may

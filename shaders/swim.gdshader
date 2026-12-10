@@ -1,4 +1,4 @@
-// Swimming in the vertex shader (ticket 29): a travelling sine wave bends the body along its
+// Swimming in the vertex shader (#61): a travelling sine wave bends the body along its
 // length (mode 0: side to side, fish and sharks; mode 1: up and down, dolphins and whales), or
 // the wings and flippers flap about their roots (mode 2: mantas, turtles). Meshes are
 // world/wildlife/meshes/marine_mesh.gd: nose at z = -body_len / 2, tail at +body_len / 2.

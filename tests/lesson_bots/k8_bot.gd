@@ -1,5 +1,5 @@
 extends MarinaBot
-## K8 Leaving and returning (ticket 64): start in neutral, cast off, back out of the slip, motor
+## K8 Leaving and returning (#89): start in neutral, cast off, back out of the slip, motor
 ## out of the entrance, hoist the main and unfurl the jib, round the two practice marks under
 ## power and sail, come back, furl and drop, then motor into visitor slip 3 and secure. Faults:
 ## "touch" casts off and drives hard ahead into the finger; "slow" waits out a short limit.

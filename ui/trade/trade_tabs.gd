@@ -1,6 +1,6 @@
 class_name TradeTabs
 extends RefCounted
-## Ticket 24's trade screen tabs, registered with TradeScreen.register_tab by World.
+## Issue #56's trade screen tabs, registered with TradeScreen.register_tab by World.
 
 const MARKET := preload("res://ui/trade/market_tab.tscn")
 const CONTRACTS := preload("res://ui/trade/contracts_tab.tscn")

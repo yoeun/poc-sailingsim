@@ -1,9 +1,9 @@
 class_name GroundingConfig
 extends Resource
-## Grounding contact model (ticket 19). Values per boat type: data/boats/<id>_grounding.tres (ticket 86).
+## Grounding contact model (#51). Values per boat type: data/boats/<id>_grounding.tres (#110).
 
 @export var keel_x: float = 0.0  # sample positions, metres forward of CoG (boat frame)
-@export var keel_draft: float = 0.0  # the boat type's draft (ticket 86: no default)
+@export var keel_draft: float = 0.0  # the boat type's draft (#110: no default)
 @export var bow_x: float = 4.6
 @export var bow_draft: float = 0.5
 @export var rudder_x: float = -4.2
@@ -17,7 +17,7 @@ extends Resource
 @export var dmg_hard_per_mps: float = 12.0  # coral/rock/land
 @export var dmg_grind_per_s: float = 0.3  # coral/rock while still moving in contact
 @export var moving_mps: float = 0.05  # below this the boat counts as stopped
-@export var shake_seconds: float = 0.3  # camera shake on an impact (ticket 70), spec 0.3 s
+@export var shake_seconds: float = 0.3  # camera shake on an impact (#95), spec 0.3 s
 @export var shake_amplitude_m: float = 0.15  # at severity 1 (spec 0.15 m); x lerp(0.4, 1, severity)
 @export var shake_min_severity: float = 0.1  # gentler touches don't shake
 @export var shake_cooldown_s: float = 0.5  # one shake per impact, not per bounce

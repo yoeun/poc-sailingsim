@@ -1,6 +1,6 @@
 class_name MooringPennant
 extends Node3D
-## The pick-up float and pennant of a mooring ball in Learn (ticket 58): an 8 m white line from
+## The pick-up float and pennant of a mooring ball in Learn (#83): an 8 m white line from
 ## the ball to a small white float that drifts downwind of the ball on the surface (ball + 8 m
 ## along the surface current plus 3% of the wind, eased over about 5 s; it bobs on the waves).
 ## While a boat is moored to it (attach) the line runs from the ball to the bow cleat and the

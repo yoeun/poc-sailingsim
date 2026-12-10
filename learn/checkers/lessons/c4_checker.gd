@@ -1,5 +1,5 @@
 extends LessonChecker
-## Lesson C4 Compass course (ticket 64): steer the magnetic course from the pc_clear spot toward
+## Lesson C4 Compass course (#89): steer the magnetic course from the pc_clear spot toward
 ## open_south (rounded to 5 degrees, NavUtil's variation) for 5 minutes. Out-of-band time
 ## (|heading - course| over 5 degrees) is added up over the window; the step passes at 300 s with
 ## 10 s or less out of band. More than 10 s off restarts the window with a hint. Only the time

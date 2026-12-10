@@ -1,6 +1,6 @@
 class_name SurfaceBreathe
 extends AnimalBehaviour
-## Sea turtles (ticket 29): swim slowly around where they were found, surface to breathe every
+## Sea turtles (#61): swim slowly around where they were found, surface to breathe every
 ## 40–90 s (head out for 4 s), dive when the boat comes within 15 m, and after a few minutes swim
 ## off along the bottom and are gone.
 

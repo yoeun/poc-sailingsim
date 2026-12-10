@@ -1,6 +1,6 @@
 class_name SurfBand
 extends MeshInstance3D
-## The animated reef surf strip of an atoll (ticket 66): shaders/surf_band.gdshader scrolls and
+## The animated reef surf strip of an atoll (#91): shaders/surf_band.gdshader scrolls and
 ## pulses it and fades it out in the lee in light wind; this node feeds it the wind and the
 ## sim clock each frame.
 

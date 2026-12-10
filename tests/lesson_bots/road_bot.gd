@@ -1,6 +1,6 @@
 class_name RoadBot
 extends LessonBot
-## Tests only (ticket 64): shared driving for the rules-of-the-road bots (K5, C12): hold the base
+## Tests only (#89): shared driving for the rules-of-the-road bots (K5, C12): hold the base
 ## course with the sails trimmed; when the running EncounterJudge makes us give way, alter 35
 ## degrees at once (to starboard under power, AutoTraffic's sail_give_way under sail) and hold
 ## it until the encounter resolves; as stand-on hold course and trim.

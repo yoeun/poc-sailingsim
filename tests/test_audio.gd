@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 26: every cue fires on its event (spec I29), the continuous layer targets follow the
+## Issue #58: every cue fires on its event (spec I29), the continuous layer targets follow the
 ## simulation, alarms duck Music and Ambience, passage mode keeps only Ambience, muting a bus
 ## mutes only that bus, the voice limit, captions, and the sound files themselves (seamless
 ## loops, peaks under -1 dBFS, every file credited).

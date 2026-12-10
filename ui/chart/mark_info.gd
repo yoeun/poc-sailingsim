@@ -1,6 +1,6 @@
 class_name MarkInfo
 extends RefCounted
-## What a mark is and what it means (ticket 37), for the full chart's info panel when the cursor
+## What a mark is and what it means (#67), for the full chart's info panel when the cursor
 ## is snapped to a mark: "Red nun 2 · Fl R 4s: flashes red every 4 seconds · Keep to starboard
 ## when returning from sea"; "Lighthouse · Fl W 10s · range 12 nm".
 

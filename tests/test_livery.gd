@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 87: the boat livery. The palette and its presets, names, the default livery, every
+## Issue #111: the boat livery. The palette and its presets, names, the default livery, every
 ## preset applied to the player's boat (hull regions, sails, cover and the name on the transom;
 ## nav lights untouched), and a save round trip that keeps the livery.
 

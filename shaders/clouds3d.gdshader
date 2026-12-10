@@ -1,4 +1,4 @@
-// Low-poly 3D cloud puffs (ticket 15): flat shaded, lit by the sun's colour on the side that
+// Low-poly 3D cloud puffs (#47): flat shaded, lit by the sun's colour on the side that
 // faces it, a cool shade on the other, and an unshaded rim light when the sun is behind the
 // cloud. Not fogged (the sea haze lies far below them). Driven by world/sky/clouds3d.gd.
 shader_type spatial;

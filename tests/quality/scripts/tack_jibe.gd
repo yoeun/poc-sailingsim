@@ -1,8 +1,8 @@
 extends QualityScript
-## tack_jibe (ticket 68): 12 kn. Close-hauled on starboard 120 s; tack with 25 deg of rudder held
+## tack_jibe (#93): 12 kn. Close-hauled on starboard 120 s; tack with 25 deg of rudder held
 ## until the bow is well through the wind, then close-hauled on port 90 s; bear away to TWA 150,
-## 60 s; jibe, 60 s. Close-hauled is the polar's best beat angle (45 deg at 12 kn, ticket 71).
-## The coast measurement moved to its own scenario, coast.gd (8 kn, ticket 71).
+## 60 s; jibe, 60 s. Close-hauled is the polar's best beat angle (45 deg at 12 kn, #96).
+## The coast measurement moved to its own scenario, coast.gd (8 kn, #96).
 ## Markers: tack_start, tack_through, turn_end (heading within 5 deg of the new close-hauled
 ## course), bear_away, jibe_start, end.
 

@@ -1,5 +1,5 @@
 extends LessonBot
-## K3 Tacking and jibing (ticket 64): four called tacks from close-hauled to close-hauled, then
+## K3 Tacking and jibing (#89): four called tacks from close-hauled to close-hauled, then
 ## four called jibes from broad reach to broad reach with the main sheeted in first. Faults:
 ## "nocall" tacks without calls; "stall" stops the turn at 40 degrees with the sails let go;
 ## "crash" jibes with the main out (0.7); "loose" jibes with the main at 0.4; "nojibecall" jibes

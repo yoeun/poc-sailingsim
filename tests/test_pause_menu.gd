@@ -204,8 +204,8 @@ func test_auto_sail_page_trim_toggle() -> void:
 
 
 func test_auto_sail_hidden_in_learn_and_learn_items_exact() -> void:
-	# Stand-ins for items later tickets register: Settings (52) shows in Learn, Save (25) and
-	# Call for a tow (56) do not.
+	# Stand-ins for items later tickets register: Settings (#77) shows in Learn, Save (#57) and
+	# Call for a tow (#81) do not.
 	PauseMenu.register_item(&"settings", "PAUSE_CONTROLS", 40, _count)
 	PauseMenu.register_item(&"test_save", "PAUSE_RESUME", 20, _count)
 	PauseMenu.register_item(&"test_tow", "PAUSE_RESUME", 80, _count)
@@ -230,7 +230,7 @@ func test_auto_sail_hidden_in_learn_and_learn_items_exact() -> void:
 func test_controls_opens_help_and_close_releases_it() -> void:
 	_menu.open()
 	_top_button(&"controls").pressed.emit()
-	assert_not_null(_menu.settings_screen, "ticket 52: Settings > Controls")
+	assert_not_null(_menu.settings_screen, "#77: Settings > Controls")
 	assert_true(_menu.settings_screen.button_map)
 	_menu.settings_screen._input(_pad_x())
 	assert_true(InputRouter.help_open(), "X: the button map (help overlay)")

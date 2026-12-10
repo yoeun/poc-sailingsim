@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 24: contract pay, deadlines, delivery, lateness, failure, limits and offers.
+## Issue #56: contract pay, deadlines, delivery, lateness, failure, limits and offers.
 
 const NM: float = 1852.0
 
@@ -67,7 +67,7 @@ func test_deadline() -> void:
 	)
 
 
-## Ticket 100: a fixed 10 real minute allowance on top of the straight-line deadline.
+## Issue #114: a fixed 10 real minute allowance on top of the straight-line deadline.
 func test_deadline_allowance() -> void:
 	assert_eq(_econ.cfg.contract_allowance_real_min, 10.0, "data/economy.tres")
 	var a: DockData = DockData.new()

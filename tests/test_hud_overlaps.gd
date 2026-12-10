@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 93: every HUD piece stays inside the safe area (HudStyle.SAFE from each edge) and clear
+## Issue #112: every HUD piece stays inside the safe area (HudStyle.SAFE from each edge) and clear
 ## of the others at every supported size and HUD text size, with the longest strings of
 ## data/text/en.csv; the round chart's labels never overlap each other, the boat icon or the
 ## depth number.
@@ -110,7 +110,7 @@ func after_each() -> void:
 ## Lays the HUD out at a size and text scale with every top piece showing its longest text.
 func _lay_out(vs: Vector2, scale: float, objective: StringName, lesson_card: bool) -> void:
 	# The lesson card runs with the anchor up: at 150% the anchor panel, the tide line and the
-	# FPS counter leave it no rows (LessonCard's own limit, ticket 64; see the ticket's notes).
+	# FPS counter leave it no rows (LessonCard's own limit, #89; see the ticket's notes).
 	_boat.anchor.state = Anchor.State.UP if lesson_card else Anchor.State.SET
 	_hud.screen_override = vs
 	_hud.set_text_scale(scale)  # refreshes every box from the boat

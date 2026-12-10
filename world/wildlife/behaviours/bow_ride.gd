@@ -1,6 +1,6 @@
 class_name BowRide
 extends AnimalBehaviour
-## Dolphins (ticket 29): the pod approaches the bow, rides the bow wave 30–90 s (2 m ahead of
+## Dolphins (#61): the pod approaches the bow, rides the bow wave 30–90 s (2 m ahead of
 ## the stem and 1 m down, each in its own slot, weaving and rolling a little, porpoising out to
 ## breathe every few seconds: an arc that shows the head, then the back and fin, then the
 ## flukes), leaps 1–3 times between them, then peels off, dives and is gone.

@@ -1,6 +1,6 @@
 class_name FirstPersonRig
 extends Node3D
-## First-person helm view (ticket 33). The eye is fixed behind the wheel, 1.65 m above the
+## First-person helm view (#63). The eye is fixed behind the wheel, 1.65 m above the
 ## cockpit sole, on the windward side; it crosses over 0.8 s after a tack or jibe (once the
 ## heel has been past 5 deg on the new side for 0.8 s). The right stick (or right mouse drag)
 ## turns the head only. R3 tap eases back to ahead; R3 hold looks at the jib's middle telltale
@@ -22,7 +22,7 @@ const SIDE_HEEL := deg_to_rad(5)
 const SIDE_HOLD_S := 0.8  # heel past SIDE_HEEL on the new side this long before switching
 const SIDE_MOVE_S := 0.8  # eye crossing time
 ## The helm: HELM_BEHIND_M aft of the boat type's wheel pedestal (boat local, aft is +Z) and
-## helm_x off the centreline toward the windward side (ticket 86: per boat type): beside the
+## helm_x off the centreline toward the windward side (#110: per boat type): beside the
 ## windward half of the wheel, far enough out that the line of sight to the jib luff telltales
 ## clears the mast.
 const HELM_BEHIND_M: float = 0.5

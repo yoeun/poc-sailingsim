@@ -1,6 +1,6 @@
 class_name NavUtil
 extends RefCounted
-## Navigation helpers (ticket 21): true and magnetic bearings, distances in nautical miles, VMG
+## Navigation helpers (#53): true and magnetic bearings, distances in nautical miles, VMG
 ## toward a point, ETA in real seconds and the game clock time of arrival, and the display
 ## names of destinations. Code stays in true radians; magnetic degrees are for display only.
 
@@ -76,7 +76,7 @@ static func format_distance(m: float) -> String:
 
 
 ## Whole real minutes for an ETA (ceil), -1 for none. eta_real is sim seconds; during a passage
-## (ticket 55) a real minute holds Clock.passage_factor of them.
+## (#80) a real minute holds Clock.passage_factor of them.
 static func eta_minutes(eta_real: float) -> int:
 	if is_inf(eta_real) or is_nan(eta_real):
 		return -1

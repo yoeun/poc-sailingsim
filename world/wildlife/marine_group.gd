@@ -1,6 +1,6 @@
 class_name MarineGroup
 extends RefCounted
-## One group of marine animals of a species (ticket 29): a dolphin pod, a pair of turtles, a
+## One group of marine animals of a species (#61): a dolphin pod, a pair of turtles, a
 ## whale and her calf. MarineLife spawns and despawns whole groups; the behaviours share pod
 ## timing (ride end, leaps) through `shared`.
 

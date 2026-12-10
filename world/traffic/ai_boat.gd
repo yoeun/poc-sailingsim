@@ -1,6 +1,6 @@
 class_name AiBoat
 extends Node3D
-## One AI boat (ticket 36, spec section 26 and M11): a cheap kinematic model, not the player's
+## One AI boat (#66, spec section 26 and M11): a cheap kinematic model, not the player's
 ## physics. Sloops sail at the polar speed for their wind angle, beat and run in tacks and
 ## jibes, and motor in harbours and calms; motorboats and the freighter run at their speed
 ## toward the route's waypoints, slowing in marinas. The boat follows its route out to a stop
@@ -24,7 +24,7 @@ const ROUTE_TAIL_M: float = 25.0  # speed ramps down over the last metres to a s
 const PROBE_EVERY_S: float = 0.5
 const TACK_COOLDOWN_S: float = 15.0
 const BEAR_AWAY_MAX_DEG: float = 165.0
-## Saved by name (ticket 25 style).
+## Saved by name (#57 style).
 const SAVE_KEYS: Array[String] = [
 	"heading",
 	"speed",
@@ -50,7 +50,7 @@ var data: AiBoatData
 var cfg: TrafficConfig
 var id: StringName
 var type: Type = Type.SLOOP
-## Ticket 36's interface (world x, z; compass rad; m/s along the heading, negative astern).
+## Issue #66's interface (world x, z; compass rad; m/s along the heading, negative astern).
 var pos: Vector2 = Vector2.ZERO
 var heading: float = 0.0
 var speed: float = 0.0
@@ -93,7 +93,7 @@ var force_channel: bool = false
 var in_channel: bool = false
 var in_harbour: bool = false
 var contacts: int = 0  # contact episodes with this boat (tests)
-var speed_cap: float = INF  # m/s; ticket 62: Traffic.speed_cap_mps (safe speed in fog)
+var speed_cap: float = INF  # m/s; #87: Traffic.speed_cap_mps (safe speed in fog)
 
 var _push: Vector2 = Vector2.ZERO  # contact push velocity (decays)
 var _probe_t: float = 0.0
@@ -133,7 +133,7 @@ func setup(d: AiBoatData, c: TrafficConfig, seed_value: int) -> void:
 	_update_visual()
 
 
-## Ticket 36's vessel dict for Colregs.
+## Issue #66's vessel dict for Colregs.
 func vessel() -> Dictionary:
 	var kind: Colregs.Kind = Colregs.Kind.POWER
 	if type == Type.SLOOP and sailing:
@@ -159,13 +159,13 @@ func is_moving() -> bool:
 	return state == State.LEAVING or state == State.UNDERWAY
 
 
-## Stop and wait (ticket 36: after any contact).
+## Stop and wait (#66: after any contact).
 func hold_after_contact() -> void:
 	hold_t = cfg.hold_s
 	speed = 0.0
 
 
-## Hull contact (ticket 65): the reaction force of one player sub-step (world, N).
+## Hull contact (#90): the reaction force of one player sub-step (world, N).
 func add_contact_force(force: Vector2, _at: Vector2) -> void:
 	if hold_t <= 0.0:
 		contacts += 1

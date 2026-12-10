@@ -1,6 +1,6 @@
 class_name CourseData
 extends Resource
-## A Learn course (ticket 57): its lessons in the recommended order. Files: data/courses/<id>.tres.
+## A Learn course (#82): its lessons in the recommended order. Files: data/courses/<id>.tres.
 
 const DIR := "res://data/courses/"
 const IDS: Array[StringName] = [&"keelboat", &"coastal", &"test"]
@@ -9,7 +9,7 @@ const IDS: Array[StringName] = [&"keelboat", &"coastal", &"test"]
 @export var title_key: String  # "COURSE_KEELBOAT" = "Keelboat", "COURSE_COASTAL" = "Coastal Cruising"
 @export var lesson_ids: Array[StringName] = []  # in order; files data/lessons/<course>/<id>.tres
 @export var hidden: bool = false  # true for the test course (shown only with the debug menu)
-## Ticket 64: parent lesson id -> its child lesson ids in order (C13's emergency scenarios). The
+## Issue #89: parent lesson id -> its child lesson ids in order (C13's emergency scenarios). The
 ## children's files sit beside the parent's; the parent passes when every child has passed.
 @export var sub_lessons: Dictionary = {}
 

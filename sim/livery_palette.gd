@@ -1,7 +1,7 @@
 class_name LiveryPalette
 extends Resource
-## The livery colours (ticket 87): data/liveries/palette.tres. Every colour has an id (its text
-## key is LIVERY_COLOR_<ID> in data/text/en.csv, for the boatyard, ticket 90); each livery slot
+## The livery colours (#111): data/liveries/palette.tres. Every colour has an id (its text
+## key is LIVERY_COLOR_<ID> in data/text/en.csv, for the boatyard, #9); each livery slot
 ## lists the ids it may use (stripes and the name: any palette colour). `presets` are whole
 ## colour schemes (their names are empty: a preset keeps the boat's name), cycled by the F2
 ## debug menu and the livery quality scenario.

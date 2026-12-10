@@ -2,7 +2,7 @@ class_name AnchorVisual
 extends Node3D
 ## Anchor visuals: the rode as a sagging line from the bow roller to the anchor, a small
 ## low-poly anchor on the bottom, an orange buoy with its trip line above it, and while SET a
-## black anchor ball in the foretriangle by day (the anchor light is NavLights', ticket 30).
+## black anchor ball in the foretriangle by day (the anchor light is NavLights', #62).
 ## Child of PlayerBoat, so its local space is the boat's (starboard +X, up +Y, forward -Z);
 ## the rode, anchor and buoy live in a top-level child in world space.
 
@@ -14,7 +14,7 @@ const BUOY_COLOR := Color(1.0, 0.45, 0.05)
 const BUOY_RADIUS_M: float = 0.22
 const BALL_COLOR := Color(0.03, 0.03, 0.03)
 const BALL_RADIUS_M: float = 0.3
-const NIGHT_ELEV_DEG: float = -6.0  # night: the sun 6 degrees below the horizon (ticket 14)
+const NIGHT_ELEV_DEG: float = -6.0  # night: the sun 6 degrees below the horizon (#46)
 const SEABED_CLEAR_M: float = 0.05
 
 var anchor: Anchor
@@ -56,7 +56,7 @@ func _ready() -> void:
 	_ball = MeshInstance3D.new()
 	_ball.mesh = ball_mesh
 	_ball.material_override = _material(BALL_COLOR, false)
-	_ball.position = BoatTypes.of(self).anchor_ball  # in the foretriangle (ticket 86)
+	_ball.position = BoatTypes.of(self).anchor_ball  # in the foretriangle (#110)
 	add_child(_ball)
 	refresh()
 

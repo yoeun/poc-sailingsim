@@ -1,6 +1,6 @@
 class_name WorldLoader
 extends RefCounted
-## Builds a World in steps for the loading screen (ticket 53, spec section 20): the World is
+## Builds a World in steps for the loading screen (#78, spec section 20): the World is
 ## added staged (World.staged), then World.build_next runs one step per frame, so the bar moves:
 ## region data and Seabed (10%), the islands one by one (to 60%), the sea floor mesh (75%, waits
 ## for its worker), the chart bake (85%), marks, docks and every system (90%), the save if any

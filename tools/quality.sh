@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Quality loop (ticket 68): scenarios, behaviour metrics, renders, image checks, the Claude judge
+# Quality loop (#93): scenarios, behaviour metrics, renders, image checks, the Claude judge
 # (Claude Code CLI, the logged-in account; no API key), baseline comparison, HTML report.
-# Usage: tools/quality.sh [scenario ...] [--ticket NN] [--no-judge] [--only behaviour]
+# Usage: tools/quality.sh [scenario ...] [--issue N] [--no-judge] [--only behaviour]
 #                         [--judge-dry-run] [--reuse] [--accept]
 # Exit 0 = gate passed, 1 = failed. Report: tests/quality/out/report.html
 set -euo pipefail
@@ -21,7 +21,7 @@ if [ ! -x "$VENV/bin/python" ]; then
 	"$VENV/bin/pip" install -q -r tools/quality/requirements.txt
 fi
 if ! "$VENV/bin/python" -c "import pyloudnorm, scipy" >/dev/null 2>&1; then
-	echo "== installing the audio check's packages (ticket 26)"
+	echo "== installing the audio check's packages (#58)"
 	"$VENV/bin/pip" install -q -r tools/quality/requirements.txt
 fi
 

@@ -1,6 +1,6 @@
 class_name SquallConfig
 extends Resource
-## Squall tuning (ticket 17). Change data/squall_config.tres, not formulas.
+## Squall tuning (#49). Change data/squall_config.tres, not formulas.
 
 ## Game minutes between squalls (uniform) in Rain, and in Stormy and Hurricane.
 @export var rain_interval_game_min: Vector2 = Vector2(60, 120)  # 5-10 real minutes at day rate 12

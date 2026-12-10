@@ -1,5 +1,5 @@
 extends QualityScript
-## lesson_k3_tack (ticket 64): lesson K3 Tacking and jibing in a Learn World with its real HUD
+## lesson_k3_tack (#89): lesson K3 Tacking and jibing in a Learn World with its real HUD
 ## lesson card, started at once (no brief), played by the K3 bot (tests/lesson_bots/k3_bot.gd)
 ## through InputRouter.playback. Marker tack3: the third tack's "Hard alee", with two tacks ticked
 ## (checklist 2 of 8); the still comes a moment later, mid-tack. Progress goes to a scratch file.

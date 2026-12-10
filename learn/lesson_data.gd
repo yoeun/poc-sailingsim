@@ -1,7 +1,7 @@
 class_name LessonData
 extends Resource
-## One Learn lesson (ticket 57): its brief, its checker and the start state of the World. Lesson
-## files are data/lessons/<course>/<id>.tres; ticket 64 writes the real ones, T1 (course test)
+## One Learn lesson (#82): its brief, its checker and the start state of the World. Lesson
+## files are data/lessons/<course>/<id>.tres; #89 writes the real ones, T1 (course test)
 ## is the framework's own test lesson.
 
 @export var id: StringName  # &"K1".. &"K9", &"C1".. &"C15", &"T1"
@@ -17,25 +17,25 @@ extends Resource
 ## K1 (3D boat orbit), K9 and C15 (quiz only): no sailing World needed (lesson_menu_stage.tscn).
 @export var menu_only: bool = false
 @export var seed: String = "lesson"  # fixed, so every attempt is the same
-## Ticket 64: a child lesson's parent (C13's scenarios: &"C13"). Children show in a sub-list under
+## Issue #89: a child lesson's parent (C13's scenarios: &"C13"). Children show in a sub-list under
 ## their parent row (CourseData.sub_lessons); the parent passes when every child has passed.
 @export var parent: StringName = &""
 # start state (ignored when menu_only)
-## A RegionIndex id (set in each lesson file: code never names a region id, ticket 44);
+## A RegionIndex id (set in each lesson file: code never names a region id, #74);
 ## &"" = open water with no islands (the test course).
 @export var region: StringName = &""
 @export var start_pos: Vector2  # world x, z; ignored when start_berth is set
-## Ticket 64: a LessonSpots id (data/lessons/spots.tres): its position and heading replace
+## Issue #89: a LessonSpots id (data/lessons/spots.tres): its position and heading replace
 ## start_pos and start_heading_deg. Ignored when start_berth is set.
 @export var start_spot: StringName = &""
 @export var start_heading_deg: float = 0.0
 @export var start_stw_kn: float = 0.0
-## "<dock_id>#<berth index>" or a mooring mark id: the boat starts secured there (ticket 58,
+## "<dock_id>#<berth index>" or a mooring mark id: the boat starts secured there (#83,
 ## ManualDocking.place_at_berth).
 @export var start_berth: StringName = &""
 @export var time_of_day_h: float = 10.0
 @export var weather_kind: StringName = &"sunny"
-@export var fog: bool = false  # ticket 62: starts in full fog (World.fog, FogOverlay)
+@export var fog: bool = false  # #87: starts in full fog (World.fog, FogOverlay)
 @export var wind_kn: float = 12.0
 ## If set (not NAN), the wind comes from the start heading + this; else wind_from_deg.
 @export var wind_twa_deg: float = NAN
@@ -48,7 +48,7 @@ extends Resource
 @export var jib_sheet: float = 0.4
 @export var engine_running: bool = false
 @export var throttle_step: int = 2  # MotorConfig.steps index, 2 = neutral
-@export var ai_traffic: bool = false  # region AI boats (ticket 36); encounters come from checkers
+@export var ai_traffic: bool = false  # region AI boats (#66); encounters come from checkers
 @export var view: StringName = &"first_person"  # or &"boat_up" (K1's orbit uses its own camera)
 
 
@@ -69,11 +69,11 @@ func start_heading() -> float:
 	return LessonSpots.heading_deg(start_spot) if start_spot != &"" else start_heading_deg
 
 
-## Whether this lesson can be played yet (a berth start needs ticket 58's Secure).
+## Whether this lesson can be played yet (a berth start needs #83's Secure).
 func playable() -> bool:
 	return start_berth == &"" or LessonData.berths_supported()
 
 
-## True since ticket 58: a boat can start secured at a berth or on a mooring (ManualDocking).
+## True since #83: a boat can start secured at a berth or on a mooring (ManualDocking).
 static func berths_supported() -> bool:
 	return true

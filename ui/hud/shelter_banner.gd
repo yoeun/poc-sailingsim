@@ -1,8 +1,8 @@
 class_name ShelterBanner
 extends HudBox
-## The red "Seek shelter" banner under the compass (ticket 13, in the HUD's objective slot):
+## The red "Seek shelter" banner under the compass (#45, in the HUD's objective slot):
 ## shown from a hurricane warning until the hurricane arrives, unless the boat is docked; with
-## the time left (ticket 41).
+## the time left (#71).
 
 const BANNER_H: float = 34.0
 const TEXT_PX: float = 16.0
@@ -23,7 +23,7 @@ func _exit_tree() -> void:
 		Events.cast_off.disconnect(_on_cast_off)
 
 
-## "Seek shelter · Hurricane in 7 h" (ticket 41): the hours left, rounded up.
+## "Seek shelter · Hurricane in 7 h" (#71): the hours left, rounded up.
 func label() -> String:
 	var t: String = tr("BANNER_SEEK_SHELTER")
 	if Weather.main == null or not Weather.main.warning_active():
@@ -32,7 +32,7 @@ func label() -> String:
 	return t + " · " + tr("BANNER_HURRICANE_IN") % h
 
 
-## The label shortened to fit max_w (ticket 93).
+## The label shortened to fit max_w (#112).
 func _shown() -> String:
 	return fit(label(), &"bold", TEXT_PX, max_w - PAD * 2.0 if max_w != INF else INF)
 

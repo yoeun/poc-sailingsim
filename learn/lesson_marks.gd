@@ -1,6 +1,6 @@
 class_name LessonMarks
 extends RefCounted
-## Temporary lesson objects (ticket 64): yellow practice marks to round (ticket 66's practice mark
+## Temporary lesson objects (#89): yellow practice marks to round (#91's practice mark
 ## look, a MarkData of kind PRACTICE in the world's MarksLayer so it bobs and lights like the
 ## region's own) and white numbered spot floats (C8's anchoring spots). Both live under the
 ## World, so they go with the lesson's World.

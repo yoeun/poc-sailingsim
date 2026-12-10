@@ -1,6 +1,6 @@
 class_name AutoTraffic
 extends RefCounted
-## Auto-sail and the rules of the road (ticket 36): with auto-sail steering, the player's boat
+## Auto-sail and the rules of the road (#66): with auto-sail steering, the player's boat
 ## acts on the most urgent encounter as the AI boats do. Give way (TCPA <= act_tcpa_s): under
 ## power 30 deg to starboard, under sail bear away 30 deg (head up for a boat abaft the beam);
 ## as stand-on it holds its course. The

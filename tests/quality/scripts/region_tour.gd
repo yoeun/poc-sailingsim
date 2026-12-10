@@ -1,18 +1,18 @@
 extends QualityScript
-## region_tour (tickets 54, 68): auto-sail in the Calder Islands region from the start off Port Calder
+## region_tour (#79, #93): auto-sail in the Calder Islands region from the start off Port Calder
 ## to Palm Cay, to off Blue Lagoon's pass, to Saltwind, through deep-water waypoints. Markers:
 ## stop_<n> when auto-sail arrives at each named stop, over_lagoon when the boat is closest to
-## the atoll's pass. The run ends at Saltwind. Ticket 37: result() reports the lateral marks
+## the atoll's pass. The run ends at Saltwind. #67: result() reports the lateral marks
 ## passed (the World's ChannelChecker) and how many went by on the wrong side.
 
-## [x, z, name]: name "" = a turning point, otherwise a stop with stills. Ticket 100: written for
+## [x, z, name]: name "" = a turning point, otherwise a stop with stills. #114: written for
 ## the layout before the islands moved closer, mapped with old_layout() (LayoutMap).
 ## Checked against the depth map (min depth along each leg 7-20 m); with the wind from 220 deg
 ## every leg is a reach or a run, so auto-sail does not tack off the line.
 const ROUTE: Array = [
 	[-700.0, -800.0, ""],
 	[1000.0, -1500.0, ""],
-	[1916.7, -2166.7, "palm_cay"],  # ticket 100: maps to 460 m NW of Palm Cay, the island ahead to port
+	[1916.7, -2166.7, "palm_cay"],  # #114: maps to 460 m NW of Palm Cay, the island ahead to port
 	[2500.0, -300.0, ""],
 	[2650.0, 300.0, "blue_lagoon_pass"],
 	[2250.0, 1500.0, ""],

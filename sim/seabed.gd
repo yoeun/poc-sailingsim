@@ -1,6 +1,6 @@
 class_name Seabed
 extends RefCounted
-## Seabed queries (ticket 54): depth, bottom type and lagoon shelter from the region's baked
+## Seabed queries (#79): depth, bottom type and lagoon shelter from the region's baked
 ## images (tools/bake_region.gd). The one source of truth for grounding, anchoring, wave damping,
 ## water colour, the depth sounder, auto-sail's avoidance and the charts.
 ##
@@ -8,7 +8,7 @@ extends RefCounted
 ## LAT = MSL − Σ(tide amplitudes). The depth image stores (depth below LAT + 10 m) in centimetres
 ## (16-bit), pixel (0, 0) at the north-west corner, x east, rows south, `px_m` metres per pixel.
 ## Bottom image codes: CODE_*. Shelter image: 0–255 → 0..1, SHELTER_CELL_M per cell.
-## Ticket 43: a region's SeabedPatch images (finer, same datum and codes) replace the region's
+## Issue #73: a region's SeabedPatch images (finer, same datum and codes) replace the region's
 ## images inside their rectangles (depth bilinear, bottom nearest).
 
 enum Bottom { SAND, MUD, CORAL, ROCK, WEED, LAND }
@@ -30,7 +30,7 @@ const SHELTER_CELL_M: float = 64.0
 ## Test and scenario hooks: when valid, depth()/bottom() return these instead.
 static var depth_override: Callable = Callable()  # func(p: Vector2) -> float
 static var bottom_override: Callable = Callable()  # func(p: Vector2) -> Seabed.Bottom
-## Ticket 39: func(game_time: float) -> float, metres above MSL; empty = 0.
+## Issue #69: func(game_time: float) -> float, metres above MSL; empty = 0.
 static var tide_fn: Callable = Callable()
 
 static var region: RegionData  # the loaded region, or null
@@ -113,7 +113,7 @@ static func patch_rects() -> Array[Rect2]:
 
 
 ## The loaded patches' maps ({ "rect", "w", "h", "px", "depth" (below LAT), "bottom" }; the
-## sea floor shader, ticket 82). A copy of the list: a reload may replace it meanwhile.
+## sea floor shader, #106). A copy of the list: a reload may replace it meanwhile.
 static func patch_maps() -> Array[Dictionary]:
 	return _patches.duplicate()
 
@@ -197,7 +197,7 @@ static func datum_m() -> float:
 	return _datum
 
 
-## Tide height above MSL now (0 until ticket 39 sets tide_fn).
+## Tide height above MSL now (0 until #69 sets tide_fn).
 static func tide_m() -> float:
 	if not tide_fn.is_valid():
 		return 0.0

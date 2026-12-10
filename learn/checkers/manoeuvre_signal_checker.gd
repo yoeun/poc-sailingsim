@@ -1,7 +1,7 @@
 class_name ManoeuvreSignalChecker
 extends SkillChecker
-## Manoeuvring signals (ticket 62, COLREGs Rule 34(a); used by the lessons that ask for them,
-## ticket 64). While the player is power-driven (engine RUNNING and in gear), not in fog, and
+## Manoeuvring signals (#87, COLREGs Rule 34(a); used by the lessons that ask for them,
+## Issue #89). While the player is power-driven (engine RUNNING and in gear), not in fog, and
 ## another vessel is within IN_SIGHT_M: an alteration of course (a heading change of TURN_DEG
 ## or more within TURN_WITHIN_S) to starboard needs `short`, to port `two_short`; engaging
 ## astern while making way ahead needs `three_short`; each within WINDOW_S before or after the

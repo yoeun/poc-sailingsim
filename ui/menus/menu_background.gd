@@ -1,6 +1,6 @@
 class_name MenuBackground
 extends Node
-## The main menu's background (ticket 51, "attract" mode): a World in the index's first region at
+## The main menu's background (#76, "attract" mode): a World in the index's first region at
 ## sunset (seed "1234", Partly cloudy, the clock held at 17:30), the boat sailing itself round
 ## Little Cay at 600 m, the HUD hidden, ambience only, no saving, no messages, no input to the
 ## boat, and a slow camera orbit (one turn per 120 s, pitch 0.22, 40 m out).
@@ -10,7 +10,7 @@ const SEED_TEXT := "1234"
 const WEATHER: StringName = &"partly_cloudy"
 const START_H: float = 17.5
 const ISLAND_ID: StringName = &"cay_a"  # Little Cay
-const ROUTE_RADIUS_M: float = 420.0  # ticket 100: Port Calder is 940 m from Little Cay now
+const ROUTE_RADIUS_M: float = 420.0  # #114: Port Calder is 940 m from Little Cay now
 const ROUTE_POINTS: int = 8
 const START_SPEED_MPS: float = 3.0
 const ORBIT_S: float = 120.0  # one camera turn

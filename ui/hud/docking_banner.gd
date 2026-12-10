@@ -1,6 +1,6 @@
 class_name DockingBanner
 extends HudBox
-## The docking banner at the top centre (ticket 23, in the HUD's objective slot; it replaces the
+## The docking banner at the top centre (#55, in the HUD's objective slot; it replaces the
 ## objective pill while it shows): "A Dock", "A Pick up mooring", "Docking… B Cancel",
 ## "Casting off…", "A Trade · Hold A Cast off" while docked, and at a marina the berth picker
 ## "◀ Cargo quay · Fuel dock · Visitor slip ▶" with the choice highlighted (also under the

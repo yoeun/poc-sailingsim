@@ -1,6 +1,6 @@
 class_name SkyController
 extends Node
-## The sky (ticket 15): the World Environment's background is a Sky with shaders/sky.gdshader
+## The sky (#47): the World Environment's background is a Sky with shaders/sky.gdshader
 ## (gradient by sun elevation and weather, sunset glow, sun and phased moon, stars, a cloud deck)
 ## plus the 3D cloud puffs (Clouds3D). It takes over the background from Weather and hands the
 ## horizon colour back as the fog colour (Weather._apply_environment asks fog_color_for), so the
@@ -46,7 +46,7 @@ var star_alpha: float = 0.0
 var horizon_now: Color = Color("#a9d6f2")
 var zenith_now: Color = Color("#2f6fd0")
 var clouds: Clouds3D
-## Ticket 44: the region's sky greyness (RegionData.sky_palette "grey", 0..1): the clear-sky
+## Issue #74: the region's sky greyness (RegionData.sky_palette "grey", 0..1): the clear-sky
 ## keyframes mixed this far toward the overcast greys, the fog with them. World sets it.
 var grey: float = 0.0
 
@@ -197,7 +197,7 @@ func _update_puffs(
 	lit = lit.lerp(grey, overcast * 0.75) * Color(dim, dim, dim)
 	shade = shade.lerp(grey * 0.8, overcast * 0.75) * Color(dim, dim, dim)
 	var rim: Color = sun * (1.0 - overcast) * day
-	# Ticket 62: the 3D clouds are not fogged (they float above the haze): Learn's thick fog
+	# #87: the 3D clouds are not fogged (they float above the haze): Learn's thick fog
 	# hides them as it closes in.
 	var wx: Weather = Weather.main
 	clouds.set_cover(cover * (1.0 - (wx.fog_overlay if wx != null else 0.0)))

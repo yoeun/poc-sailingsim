@@ -1,6 +1,6 @@
 class_name AutoChannel
 extends RefCounted
-## Auto-sail through marked channels (ticket 37): when a leg to the destination would cross a
+## Auto-sail through marked channels (#67): when a leg to the destination would cross a
 ## channel's gates, Channels.route_via gives waypoints on the channel's centreline (lead-in,
 ## each gate's centre, lead-out); auto-sail steers at the next one until the boat is past it
 ## (across the line through it, square to the leg in) or within REACH_M, then at the destination.

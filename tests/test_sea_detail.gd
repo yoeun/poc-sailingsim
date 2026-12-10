@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 83: the calm sea's ripple texture and the wind field the cat's-paws read.
+## Issue #107: the calm sea's ripple texture and the wind field the cat's-paws read.
 
 
 func _cfg() -> WaterConfig:

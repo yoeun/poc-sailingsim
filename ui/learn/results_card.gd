@@ -1,6 +1,6 @@
 class_name ResultsCard
 extends Control
-## The end of a lesson (ticket 57). Pass: "Passed" (green), every step ticked, "Time 6:41 · Best
+## The end of a lesson (#82). Pass: "Passed" (green), every step ticked, "Time 6:41 · Best
 ## 5:58", Next lesson (A; hidden after the course's last), Retry (X), Lessons (B). Fail: "Not
 ## yet" (amber), the reason in large type, the steps with their ticks so far, Retry (A),
 ## Brief (Y), Lessons (B); behind it the replay of the last 10 s from above (ReplayView) with a

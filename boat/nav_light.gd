@@ -1,6 +1,6 @@
 class_name NavLight
 extends Node3D
-## One navigation lamp (ticket 30): a small emissive lens and a camera-facing glow sprite, both
+## One navigation lamp (#62): a small emissive lens and a camera-facing glow sprite, both
 ## drawn by shaders/nav_light.gdshader only while the camera is inside the lamp's horizontal
 ## arc, plus (High graphics preset only) a short-range OmniLight3D of the same colour. Child
 ## of NavLights, unrotated, so its frame is the boat's (forward -Z, starboard +X).

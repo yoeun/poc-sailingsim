@@ -2,7 +2,7 @@ class_name InputMapTable
 extends RefCounted
 ## The one input table, as data: every action with its default pad and keyboard bindings,
 ## its help label and its hold time. Read by InputSetup, the help overlay, the controls
-## screen (ticket 52) and the Steam Input template (ticket 31).
+## screen (#77) and the Steam Input template (#3).
 ##
 ## Row: { action: StringName, label_key: String, pad: Array[InputEvent], keys: Array[InputEvent],
 ##        hold_s: float (0 = none), deadzone: float, hint: Array[StringName] (glyphs shown in help
@@ -21,9 +21,9 @@ const SHARED_OK: Array = [
 	[&"jib_furl", &"chart_tools"],
 	[&"throttle_up", &"passage_factor_up"],
 	[&"throttle_down", &"passage_factor_down"],
-	[&"auto_mode", &"command_wheel"],  # ticket 59: L3 is the command wheel in Learn only
+	[&"auto_mode", &"command_wheel"],  # #84: L3 is the command wheel in Learn only
 ]
-## Ticket 59 (Learn): the direct keys for the wheel's slots 0-11 (1-9, 0, minus, equal).
+## Issue #84 (Learn): the direct keys for the wheel's slots 0-11 (1-9, 0, minus, equal).
 const COMMAND_KEYS: Array[Key] = [
 	KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0, KEY_MINUS, KEY_EQUAL
 ]
@@ -110,7 +110,7 @@ static func rows() -> Array[Dictionary]:
 	return out
 
 
-## Ticket 59: a row shown in the Controls screen's Learn group.
+## Issue #84: a row shown in the Controls screen's Learn group.
 static func _learn(r: Dictionary) -> Dictionary:
 	r["group"] = &"learn"
 	return r

@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 21: bearings, magnetic conversion, distance, VMG and ETA (real and game time at both
+## Issue #53: bearings, magnetic conversion, distance, VMG and ETA (real and game time at both
 ## day rates).
 
 var _rate: float

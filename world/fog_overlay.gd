@@ -1,6 +1,6 @@
 class_name FogOverlay
 extends Node
-## Thick fog for Learn (ticket 62, lesson C12): about 200 m of visibility. Child of every Learn
+## Thick fog for Learn (#87, lesson C12): about 200 m of visibility. Child of every Learn
 ## World (never Cruise); on when the lesson starts with `fog`, or when a checker calls
 ## set_active(true) mid-lesson. It fades over FADE_S and hands its weight to Weather, which
 ## uses DENSITY instead of the kind's fog density (fog colour DAY_COLOR by day, NIGHT_COLOR at

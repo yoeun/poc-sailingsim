@@ -1,6 +1,6 @@
 class_name AutoTuning
 extends RefCounted
-## Ticket 86: points an Autopilot at its boat type's polar table and auto-sail tuning (the
+## Issue #110: points an Autopilot at its boat type's polar table and auto-sail tuning (the
 ## type's auto_overrides over data/auto_config.tres). Kept out of autopilot.gd (file size).
 
 

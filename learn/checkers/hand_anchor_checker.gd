@@ -1,6 +1,6 @@
 class_name HandAnchorChecker
 extends LogbookChecker
-## Logbook rule "anchoring" (ticket 42, spec 34.1 C8): anchor by hand (the drop was the player's:
+## Logbook rule "anchoring" (#72, spec 34.1 C8): anchor by hand (the drop was the player's:
 ## auto-sail off or the anchor handed over, not auto-anchoring) with a scope of min_scope (params,
 ## default 5:1) or more, and hold hold_s (default 600 s) set without dragging. Dragging, raising
 ## or a shorter scope starts the 10 minutes again.

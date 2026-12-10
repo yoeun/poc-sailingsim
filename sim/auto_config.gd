@@ -1,10 +1,10 @@
 class_name AutoConfig
 extends Resource
-## Auto-sail (ticket 08). Change data/auto_config.tres, not formulas.
+## Auto-sail (#40). Change data/auto_config.tres, not formulas.
 
 @export var kp: float = 1.3
 @export var kd: float = 1.6
-@export var ki: float = 0.3  # helm integral (ticket 12): trims out the steady weather-helm error
+@export var ki: float = 0.3  # helm integral (#44): trims out the steady weather-helm error
 @export var helm_i_band_deg: float = 8.0  # integrate only this close to the target heading
 @export var helm_i_max_deg: float = 10.0  # most rudder the integral may add
 @export var main_aoa_deg: float = 15.0
@@ -26,7 +26,7 @@ extends Resource
 @export var jib_half_furl_at_reef2: float = 0.5
 @export var jib_furl_kn: float = 28.0
 @export var jib_unfurl_kn: float = 24.0
-## Ticket 41 (boat/auto_heavy.gd): at reef 2 the jib goes to the storm jib above storm_jib_kn
+## Issue #71 (boat/auto_heavy.gd): at reef 2 the jib goes to the storm jib above storm_jib_kn
 ## (30 s mean TWS) and back to jib_half_furl_at_reef2 under storm_jib_off_kn.
 @export var storm_jib_kn: float = 25.0
 @export var storm_jib_off_kn: float = 23.0
@@ -51,14 +51,14 @@ extends Resource
 @export var avoid_max_deg: float = 90.0
 @export var hoist_throttle: float = 0.66
 @export var irons_throttle: float = 0.33
-@export var channel_throttle: float = 0.66  # ticket 37: motoring up a channel against the wind
+@export var channel_throttle: float = 0.66  # #67: motoring up a channel against the wind
 @export var irons_boost_s: float = 15.0  # still in irons after this: irons_boost_throttle
 @export var irons_boost_throttle: float = 0.66
 @export var heel_ease_deg: float = 25.0  # main eased beyond its trim above this heel
 @export var heel_ease_per_deg: float = 0.03  # sheet per degree over heel_ease_deg
 @export var bear_ease_deg: float = 10.0  # main eased when the bow is this far above target
 @export var bear_ease_per_deg: float = 0.03
-# Gust rules (ticket 71, boat/auto_gust.gd): ease the main, reef if the gust lasts, recover.
+# Gust rules (#96, boat/auto_gust.gd): ease the main, reef if the gust lasts, recover.
 @export var gust_heel_deg: float = 22.0  # heel over this eases the main
 @export var gust_full_over_deg: float = 4.0  # degrees over gust_heel_deg for the full ease rate
 @export var gust_ease_rate: float = 0.5  # main sheet per s at the full rate
@@ -86,7 +86,7 @@ extends Resource
 @export var anchor_payout_mps: float = 0.5  # sternway kept under this while paying out
 @export var anchor_check_throttle: float = -0.5
 @export var anchor_check_s: float = 10.0
-## Ticket 85 (boat/auto_clear.gd): before the hoisting turn auto-sail motors until it is this far
+## Issue #109 (boat/auto_clear.gd): before the hoisting turn auto-sail motors until it is this far
 ## from every contact shape, over water deeper than the shallow alarm out to clear_deep_m all
 ## round, with the turn's swept
 ## circle (radius clear_turn_radius_m) free; a motoring path keeps clear_path_half_m off shapes

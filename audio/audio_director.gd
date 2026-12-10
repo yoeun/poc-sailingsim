@@ -1,6 +1,6 @@
 class_name AudioDirector
 extends Node
-## The continuous sound of the World (ticket 26): wind, water, sails, engine, anchor chain and
+## The continuous sound of the World (#58): wind, water, sails, engine, anchor chain and
 ## windlass, rain, surf, gulls and music, each a looping player whose volume follows a target
 ## computed from simulation values (apparent wind, STW, heel, sea state, luff, throttle, rain)
 ## with 0.3 s smoothing; the mix rules (alarms duck Music and Ambience, the chart and menus
@@ -36,11 +36,11 @@ const FLOG_GAP_S := Vector2(0.2, 0.6)
 const WINCH_CLICK_S: float = 0.15
 const FURLER_GAP_S: float = 1.1
 const ACTIVE_HOLD_S: float = 0.25  # a sheet, the rode or the windlass counts as moving this long
-## Engine: pitch 0.8-1.4 over idle..max rpm, volume by throttle. Ticket 61: a fouled propeller
+## Engine: pitch 0.8-1.4 over idle..max rpm, volume by throttle. #86: a fouled propeller
 ## labours (EmergencyConfig labour_pitch and labour_gain).
 const ENGINE_PITCH := Vector2(0.8, 1.4)
 const ENGINE_IDLE_GAIN: float = 0.55
-## Ticket 61: the fire's crackle from the companionway, louder as the smoke thickens.
+## Issue #86: the fire's crackle from the companionway, louder as the smoke thickens.
 const FIRE_GAIN := Vector2(0.45, 1.0)
 const FIRE_PITCH: float = 0.55
 const GULL_RANGE_M: float = 80.0
@@ -97,10 +97,10 @@ var squalls: Squalls
 var full_chart: FullChart
 var pause_menu: PauseMenu
 ## (boat pos Vector2) -> Vector3: the nearest point of any reef surf band, Vector3.INF = none.
-## Ticket 66 provides the surf bands; until then there is no surf.
+## Issue #91 provides the surf bands; until then there is no surf.
 var surf_source: Callable = Callable()
-var passage: bool = false  # passage mode (ticket 55 calls set_passage on started / stopped)
-var ambience_only: bool = false  # ticket 51: the main menu's background plays only Ambience
+var passage: bool = false  # passage mode (#80 calls set_passage on started / stopped)
+var ambience_only: bool = false  # #76: the main menu's background plays only Ambience
 
 var _targets: Dictionary = {}  # layer -> target dB
 var _levels: Dictionary = {}  # layer -> smoothed linear gain (of the full level)
@@ -487,7 +487,7 @@ func _listener() -> Vector3:
 
 
 ## A boat-local point in world space (INF = play 2D when there is no boat).
-## Where the boat's sounds come from (boat local), from its boat type (ticket 86): bow, mid,
+## Where the boat's sounds come from (boat local), from its boat type (#110): bow, mid,
 ## stern, cabin (the companionway), main and jib.
 func _points() -> Dictionary:
 	return (
@@ -586,7 +586,7 @@ func _update_mix(dt: float) -> void:
 
 
 ## The director's gain sits in the bus's first effect (an AudioEffectAmplify, "MixGain"), so the
-## bus faders stay free for the volume settings (ticket 52).
+## bus faders stay free for the volume settings (#77).
 static func _apply_offset(bus: StringName, db: float) -> void:
 	var idx: int = AudioServer.get_bus_index(bus)
 	if idx < 0 or AudioServer.get_bus_effect_count(idx) == 0:

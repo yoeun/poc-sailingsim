@@ -1,5 +1,5 @@
 extends MobBot
-## K7 Person overboard under sail (ticket 64): sail the broad reach until the dummy drops, call
+## K7 Person overboard under sail (#89): sail the broad reach until the dummy drops, call
 ## "Man overboard" by its number key, then the figure-8 recovery. Faults: no call, too fast
 ## (straight into the dummy at speed), the engine started, the 4 minutes running out.
 

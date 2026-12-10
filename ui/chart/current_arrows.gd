@@ -1,6 +1,6 @@
 class_name CurrentArrows
 extends RefCounted
-## Chart overlay (ticket 39): tidal current arrows over the passes, shown with the wind lines.
+## Chart overlay (#69): tidal current arrows over the passes, shown with the wind lines.
 ## Arrows every 70 px along each atoll pass (at its centre and outward while the baked jet is
 ## strong) and on a 70 px grid (offset half a cell from the wind arrows) wherever the baked
 ## current at peak flood is over PEAK_MIN_MPS. Each points where the water flows now

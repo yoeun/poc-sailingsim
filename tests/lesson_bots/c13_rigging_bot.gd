@@ -1,5 +1,5 @@
 extends EmergBot
-## C13_rigging (ticket 64): beat on port tack; when the windward shroud parts, tack at once so it
+## C13_rigging (#89): beat on port tack; when the windward shroud parts, tack at once so it
 ## is to leeward, then tuck in reef 1. Fault "no_tack": hold on (dismasted).
 
 

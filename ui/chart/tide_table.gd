@@ -1,6 +1,6 @@
 class_name TideTable
 extends Control
-## The full chart's tide table panel (ticket 39; ticket 38 moves it into the chart tool wheel as
+## The full chart's tide table panel (#69; #68 moves it into the chart tool wheel as
 ## "Tide table"): today's highs and lows with their game times and heights above chart datum.
 ## Bottom right of the chart, shown while the region has a tide.
 

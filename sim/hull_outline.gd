@@ -1,7 +1,7 @@
 class_name HullOutline
 extends RefCounted
-## The hull's waterline outline for contact (ticket 65): points in the boat frame, x forward
-## of the centre of gravity and y to starboard, metres. Ticket 86: each boat type has its own
+## The hull's waterline outline for contact (#90): points in the boat frame, x forward
+## of the centre of gravity and y to starboard, metres. #110: each boat type has its own
 ## (BoatType.outline); AI boats scale the default type's to their length.
 
 

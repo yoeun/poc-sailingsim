@@ -1,5 +1,5 @@
 extends QualityScript
-## lesson_c8_spots (ticket 64): lesson C8 (Anchoring) in its Learn World with the real HUD and
+## lesson_c8_spots (#89): lesson C8 (Anchoring) in its Learn World with the real HUD and
 ## lesson card, the boat under power 180 m downwind of spot 1 (engine running, jib rolled away),
 ## played by the C8 test bot (tests/lesson_bots/c8_bot.gd) through InputRouter.playback; marker
 ## "spots" when the bow is 45 m from spot 1, with the three numbered spot floats ahead. Progress

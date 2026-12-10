@@ -1,6 +1,6 @@
 class_name HullContact
 extends RefCounted
-## Hull contact (ticket 65): the boat touching docks, pilings, pontoons, moored boats and other
+## Hull contact (#90): the boat touching docks, pilings, pontoons, moored boats and other
 ## moving boats. A spring and damper with fender friction at each penetrating point, computed in
 ## the boat's own sub-step through BoatPhysics.external_forces (no physics engine). Contact
 ## episodes give the impact speed: a soft touch, a hard "Bump!" or, above a walking pace, hull
@@ -23,7 +23,7 @@ const DAMAGE_PCT_PER_MPS: float = 10.0
 const _FACE_NORMALS: Array[Vector2] = [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]
 
 var outline: PackedVector2Array
-## Ticket 23: false inside a marina's breakwater in Cruise: contact still pushes, never damages.
+## Issue #55: false inside a marina's breakwater in Cruise: contact still pushes, never damages.
 var damage_enabled: bool = true
 var in_contact: bool = false  # any point penetrating this sub-step
 var penetration: float = 0.0  # deepest penetration this sub-step, metres
@@ -52,7 +52,7 @@ var _fu: float = 0.0
 var _fw: float = 0.0
 var _n: float = 0.0
 var _closing_max: float = 0.0
-## Ticket 36: the moving boat touched this sub-step, and the one the episode is with.
+## Issue #66: the moving boat touched this sub-step, and the one the episode is with.
 var _touch_boat: Object = null
 var _episode_boat: Object = null
 
@@ -79,7 +79,7 @@ func reset() -> void:
 	penetration = 0.0
 
 
-## Ticket 25: the contact episode (SaveGame keeps the other timers exactly; the held contact
+## Issue #57: the contact episode (SaveGame keeps the other timers exactly; the held contact
 ## directions name shapes and are found again on the next contact).
 func to_dict() -> Dictionary:
 	return {"episode_active": episode_active, "last_impact_mps": last_impact_mps}
@@ -349,7 +349,7 @@ func _episode(h: float) -> void:
 func _report(speed: float) -> void:
 	last_impact_mps = speed
 	var boat: Object = _episode_boat if is_instance_valid(_episode_boat) else null
-	if boat != null:  # ticket 36: Learn fails any contact with an AI boat
+	if boat != null:  # #66: Learn fails any contact with an AI boat
 		Events.boat_contact.emit(StringName(str(boat.get("id"))), speed)
 	if speed <= HARD_MPS:
 		Events.hull_contact.emit(speed, false, 0.0)
@@ -363,8 +363,8 @@ func _report(speed: float) -> void:
 		dmg = _physics.hull_damage - before
 	Events.hull_contact.emit(speed, true, dmg)
 	if Game.mode == &"learn":
-		return  # the lesson fails on the event (tickets 57, 58)
-	if boat != null:  # ticket 36: a hard touch with another boat
+		return  # the lesson fails on the event (#82, #83)
+	if boat != null:  # #66: a hard touch with another boat
 		if dmg > 0.0:
 			Events.message.emit(tr("MSG_COLLISION_DAMAGE") % roundi(_physics.hull_damage), &"alarm")
 		else:

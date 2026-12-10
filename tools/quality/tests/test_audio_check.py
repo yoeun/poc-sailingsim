@@ -1,4 +1,4 @@
-"""Ticket 26: the audio check's loudness and true peak rows."""
+"""#58: the audio check's loudness and true peak rows."""
 
 import os
 
@@ -32,7 +32,7 @@ def test_a_sine_in_range_passes(tmp_path):
     assert abs(by["audio_loudness"]["value"] - (-16.0)) < 1.0
     assert by["audio_loudness"]["passed"]
     assert by["audio_true_peak"]["passed"]
-    assert by["audio_true_peak"]["ticket"] == 26
+    assert by["audio_true_peak"]["issue"] == 0
 
 
 def test_too_quiet_and_too_hot_fail(tmp_path):

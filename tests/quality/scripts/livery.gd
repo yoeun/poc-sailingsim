@@ -1,5 +1,5 @@
 extends QualityScript
-## livery (tickets 87, 68): 12 kn from the west, a beam reach north on starboard tack (the sun
+## livery (#111, #93): 12 kn from the west, a beam reach north on starboard tack (the sun
 ## to windward in the evening, so the side still is front lit). The boat wears the navy preset
 ## (navy hull, red name "Calder Wind") until SWITCH_S, then the cream preset (cream hull, tan
 ## bark sails, dark green name "Marlin Bay") with the clock set to golden hour (GOLDEN_H before

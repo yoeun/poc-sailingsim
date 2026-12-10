@@ -1,5 +1,5 @@
 extends NavBot
-## C9 Mooring (ticket 64): motor slowly head to wind up to the nearest ball's pick-up float, in
+## C9 Mooring (#89): motor slowly head to wind up to the nearest ball's pick-up float, in
 ## neutral for the last metres, pick it up, lie 30 s, drop it, back away astern clear. Faults:
 ## "over_ball" motors straight over the ball at speed; "prop" crosses the pennant line at the
 ## float in gear.

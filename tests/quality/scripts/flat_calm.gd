@@ -1,5 +1,5 @@
 extends QualityScript
-## flat_calm (ticket 68): no wind, sea_scale 0.15, the boat at rest. At 10 s the heel is set to
+## flat_calm (#93): no wind, sea_scale 0.15, the boat at rest. At 10 s the heel is set to
 ## 10 deg and released (roll period); at 40 s the pitch gets an impulse (pitch period).
 
 const HEEL_AT_S: float = 10.0

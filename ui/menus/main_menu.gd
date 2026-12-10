@@ -1,16 +1,16 @@
 class_name MainMenu
 extends Control
-## The main menu (ticket 51, spec section 20), the project's main scene: the title top left, a
+## The main menu (#76, spec section 20), the project's main scene: the title top left, a
 ## left column of items (Continue, Cruise, Learn, Load, Settings, Credits, Quit; 22 px, a gold
 ## focus bar) over the sunset attract scene (MenuBackground), the version in the corner. Gamepad
 ## first (D-pad / stick, A, B); mouse and keyboard work too. The first launch asks "New to
 ## sailing?" once. New game, the first-launch card and the credits open over the scene.
 ## Debug: `-- --world` or `-- --region=<id>` skips the menu and starts the World directly (the
 ## old main scene; `godot --path . res://world/world.tscn` does the same).
-## Ticket 53: Continue loads the newest slot (SaveSlots.newest), Load opens the slot screen; both
+## Issue #78: Continue loads the newest slot (SaveSlots.newest), Load opens the slot screen; both
 ## and a new game go through the loading screen. The attract scene is rendered once into
 ## LoadingScreen.BG_PATH for the loading screen's background.
-## Ticket 57: Learn opens the course screen (also after a lesson's Lessons / Quit lesson, through
+## Issue #82: Learn opens the course screen (also after a lesson's Lessons / Quit lesson, through
 ## LearnProgress.return_course, and from the first launch's "Yes, teach me").
 ## #29: the soundtrack, "Seaside Evening" (MenuMusic), plays while the menu is open.
 
@@ -19,9 +19,9 @@ const NEW_GAME_SCENE := preload("res://ui/menus/new_game.tscn")
 const FIRST_LAUNCH_SCENE := preload("res://ui/menus/first_launch.tscn")
 const CREDITS_SCENE := preload("res://ui/menus/credits.tscn")
 const SETTINGS_SCENE := preload("res://ui/menus/settings_screen.tscn")
-const SAVE_LOAD_SCENE := preload("res://ui/menus/save_load_screen.tscn")  # ticket 53
-const COURSE_SCENE := preload("res://ui/learn/course_screen.tscn")  # ticket 57
-const BG_CAPTURE_S: float = 6.0  # the attract scene has settled (ticket 53)
+const SAVE_LOAD_SCENE := preload("res://ui/menus/save_load_screen.tscn")  # #78
+const COURSE_SCENE := preload("res://ui/learn/course_screen.tscn")  # #82
+const BG_CAPTURE_S: float = 6.0  # the attract scene has settled (#78)
 const VERSION_PATH := "res://data/version.txt"
 const HINT_GLYPH_PX: int = 28
 const ITEM_IDS: Array[StringName] = [
@@ -30,7 +30,7 @@ const ITEM_IDS: Array[StringName] = [
 
 ## Build the attract World behind the menu (tests turn it off for speed).
 var background_enabled: bool = true
-## Ticket 53: render the attract scene into LoadingScreen.BG_PATH once, when it is missing.
+## Issue #78: render the attract scene into LoadingScreen.BG_PATH once, when it is missing.
 var capture_loading_bg: bool = true
 ## Changes the scene (tests record the call instead).
 var change_scene: Callable = Callable()
@@ -40,7 +40,7 @@ var quit_game: Callable = Callable()
 var background: MenuBackground
 var list: MenuList
 var screen: Control  # the open sub-screen (New game, first launch, credits, settings), or null
-var graphics: GraphicsApplier  # ticket 52: graphics and display settings, applied live
+var graphics: GraphicsApplier  # #77: graphics and display settings, applied live
 var music: MenuMusic  # #29
 
 var _return_focus: StringName = &"cruise"
@@ -206,7 +206,7 @@ func open_credits() -> void:
 	_open_screen(c, &"credits")
 
 
-## Ticket 57: the Learn course screen (course: the tab to show, default Keelboat).
+## Issue #82: the Learn course screen (course: the tab to show, default Keelboat).
 func open_learn(course: StringName = &"keelboat") -> void:
 	var c := COURSE_SCENE.instantiate() as CourseScreen
 	c.course = course
@@ -214,7 +214,7 @@ func open_learn(course: StringName = &"keelboat") -> void:
 	_open_screen(c, &"learn")
 
 
-## Ticket 52: the settings screen over the menu scene.
+## Issue #77: the settings screen over the menu scene.
 func open_settings() -> void:
 	var s := SETTINGS_SCENE.instantiate() as SettingsScreen
 	s.back_requested.connect(close_screen)
@@ -227,7 +227,7 @@ func open_first_launch() -> void:
 	_open_screen(f, &"cruise")
 
 
-## Starts a Cruise game with the New game screen's options (World applies them, ticket 51).
+## Starts a Cruise game with the New game screen's options (World applies them, #76).
 func start_game(options: Dictionary) -> void:
 	Game.new_game_options = options.duplicate()
 	Game.mode = &"cruise"

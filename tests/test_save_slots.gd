@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 53: save slots. A docked game saved to slot2 shows its day, money and place; an
+## Issue #78: save slots. A docked game saved to slot2 shows its day, money and place; an
 ## overwrite keeps the previous file as .bak; a damaged slot loads its .bak; both damaged is
 ## "damaged"; another build's save is greyed with its text; newest() is the latest save; a crash
 ## before or between the renames leaves the old save loadable.

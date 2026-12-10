@@ -1,6 +1,6 @@
 class_name ClockPill
 extends HudBox
-## Top right (ticket 14), left of the weather pill and never inside it: the game time "14:20"
+## Top right (#46), left of the weather pill and never inside it: the game time "14:20"
 ## (24 h, Barlow Semi Condensed Bold 18 px) with "Day 3" under it (11 px, muted), panel style.
 
 const TIME_PX: float = 18.0

@@ -3,9 +3,9 @@ extends Node
 ## The auxiliary inboard diesel: start/stop state machine, six-step throttle lever, thrust and
 ## prop walk (a BoatPhysics external force), prop wash over the rudder, fuel and engine hours.
 ## Child of PlayerBoat, ticked before physics.step. Numbers come from MotorConfig.
-## Ticket 60: a start needs the battery on and the fuel shut-off open (BoatSystems, `systems`);
+## Issue #85: a start needs the battery on and the fuel shut-off open (BoatSystems, `systems`);
 ## the raw-water and fuel stops call stop_now().
-## Ticket 61: a fouled propeller (`prop_fouled`: no thrust, any gear stalls a restarted engine)
+## Issue #86: a fouled propeller (`prop_fouled`: no thrust, any gear stalls a restarted engine)
 ## and a failed engine (`failed`: every start cranks, then gives up). Emergencies sets them.
 
 signal state_changed(state: State)
@@ -22,13 +22,13 @@ var throttle: float = 0.0  # actual, follows the lever at lever_rate
 var fuel_l: float = 80.0
 var engine_hours: float = 0.0  # sim seconds / 3600
 var input_enabled: bool = true  # false while an automated sequence owns the boat
-var systems: BoatSystems  # ticket 60 (PlayerBoat sets it); null = no interlocks
-var prop_fouled: bool = false  # ticket 61: a line round the propeller: no thrust
-var failed: bool = false  # ticket 61: the engine won't start
-## Ticket 61: the line has just wrapped and the engine labours on in gear (the stall rule waits
+var systems: BoatSystems  # #85 (PlayerBoat sets it); null = no interlocks
+var prop_fouled: bool = false  # #86: a line round the propeller: no thrust
+var failed: bool = false  # #86: the engine won't start
+## Issue #86: the line has just wrapped and the engine labours on in gear (the stall rule waits
 ## until the engine has stopped once); the sound reads it.
 var labouring: bool = false
-var stall_s: float = 0.0  # ticket 61: seconds in gear with the propeller fouled
+var stall_s: float = 0.0  # #86: seconds in gear with the propeller fouled
 
 var _state_t: float = 0.0
 var _thrust: Callable
@@ -39,7 +39,7 @@ func _init() -> void:
 	use_config(BoatTypes.default_type().motor)
 
 
-## Ticket 86: the boat type's motor (a full tank, lever in neutral).
+## Issue #110: the boat type's motor (a full tank, lever in neutral).
 func use_config(c: MotorConfig) -> void:
 	cfg = c if c != null else MotorConfig.new()
 	fuel_l = cfg.tank_l
@@ -79,7 +79,7 @@ func cmd_toggle() -> void:
 				_msg("MSG_FUEL_SHUT_OFF", &"warning")
 				Events.engine_start_refused.emit(&"fuel_off")
 			elif absf(lever()) > 1e-6:
-				# Ticket 60: lesson C2 fails on a start tried in gear (ticket 06 refuses it).
+				# #85: lesson C2 fails on a start tried in gear (#38 refuses it).
 				Events.systems_changed.emit(&"engine_started_in_gear", true)
 				_msg("MSG_THROTTLE_NEUTRAL", &"warning")
 			elif fuel_l <= 0.0:
@@ -153,7 +153,7 @@ func tick(dt: float) -> void:
 				_stall_tick(dt)
 
 
-## Ticket 61: a fouled propeller stalls a (re)started engine in any gear.
+## Issue #86: a fouled propeller stalls a (re)started engine in any gear.
 func _stall_tick(dt: float) -> void:
 	if not prop_fouled or labouring or absf(lever()) < 1e-6:
 		stall_s = 0.0
@@ -164,7 +164,7 @@ func _stall_tick(dt: float) -> void:
 		stop_now("MSG_ENGINE_STALLED")
 
 
-## Ticket 60: the engine stops at once (overheated, fuel starved), with message key.
+## Issue #85: the engine stops at once (overheated, fuel starved), with message key.
 func stop_now(key: String) -> void:
 	if state == State.OFF:
 		return

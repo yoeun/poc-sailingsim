@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 76: moon icons while the sun is down, and a visible edge on every HUD box at night.
+## Issue #100: moon icons while the sun is down, and a visible edge on every HUD box at night.
 ## Headless runs have no pixels, so the edge test composites the style boxes' colours by hand.
 
 const SCENE_NIGHT := Color(0.02, 0.03, 0.05)

@@ -1,17 +1,17 @@
 class_name BoatSystems
 extends Node
-## The boat's systems (ticket 60): battery switch, DC breakers, VHF and its radio check, the
+## The boat's systems (#85): battery switch, DC breakers, VHF and its radio check, the
 ## electric and manual bilge pumps, five seacocks, the fuel shut-off, the emergency tiller and two
 ## fire extinguishers. Child of PlayerBoat, ticked first in its sim_step (before the motor and the
 ## physics), so its effects land in the same step: the pump flags on HullState (World sets
 ## `hull`), the raw-water and fuel stops on the Motor, the tiller's rudder authority on the
 ## physics. NavLights, the HUD speed box, the depth chart and the shallow alarm read powered().
-## The Systems overlay (ui/systems) is its panel; ticket 61's emergencies build on it.
+## The Systems overlay (ui/systems) is its panel; #86's emergencies build on it.
 ## Every change emits `changed` and Events.systems_changed (what = the switch, breaker or seacock
 ## id). Numbers come from BoatSystemsConfig (data/boat_systems_config.tres).
 
 signal changed(what: StringName, value: Variant)
-## An extinguisher finished its discharge (ticket 61's fire decides the outcome).
+## An extinguisher finished its discharge (#86's fire decides the outcome).
 signal extinguisher_emptied(kind: StringName)
 
 enum Battery { OFF, ONE, TWO, BOTH }
@@ -31,7 +31,7 @@ const EXTINGUISHERS: Array[StringName] = [&"b", &"abc"]
 var cfg: BoatSystemsConfig
 var physics: BoatPhysics
 var motor: Motor
-var hull: HullState  # World sets it (ticket 56); null = no bilge
+var hull: HullState  # World sets it (#81); null = no bilge
 var battery: Battery = Battery.BOTH
 var breakers: Dictionary = {}  # id → bool; Cruise default all true
 var seacocks: Dictionary = {}  # id → true = open; default all open
@@ -51,7 +51,7 @@ var overheat_s: float = 0.0
 var fuel_lines_s: float = 0.0  # seconds the engine has run with the fuel shut-off closed
 var radio_reply: String = ""  # the last radio check's reply (the overlay shows it)
 var radio_pending: bool = false
-## Ticket 61: returns true while a fire burns (it then handles extinguisher_emptied itself).
+## Issue #86: returns true while a fire burns (it then handles extinguisher_emptied itself).
 var fire_burning: Callable = Callable()
 
 var _radio_t: float = 0.0
@@ -105,7 +105,7 @@ func reset_defaults() -> void:
 		physics.rudder_authority = 1.0
 
 
-## Learn (ticket 64): the defaults, then a lesson's `systems` checker param: any to_dict() keys
+## Learn (#89): the defaults, then a lesson's `systems` checker param: any to_dict() keys
 ## (battery as an int or its name, "breakers" / "seacocks" by id) plus "all_breakers": bool.
 func apply_lesson(d: Dictionary) -> void:
 	reset_defaults()
@@ -242,7 +242,7 @@ func _cancel_radio() -> void:
 
 
 ## STOWED → RIGGING (tiller_rig_s) → RIGGED; RIGGED → STOWED at once (refused while the wheel
-## steering is jammed). Also the command wheel's "Rig emergency tiller" (ticket 59).
+## steering is jammed). Also the command wheel's "Rig emergency tiller" (#84).
 func rig_emergency_tiller() -> void:
 	match tiller:
 		Tiller.STOWED:
@@ -425,7 +425,7 @@ func _make_cloud() -> CPUParticles3D:
 	c.emitting = false
 	c.amount = 48
 	c.lifetime = 1.6
-	c.position = BoatTypes.of_physics(physics).companionway  # ticket 86
+	c.position = BoatTypes.of_physics(physics).companionway  # #110
 	c.direction = Vector3(0.0, 1.0, 0.0)
 	c.spread = 35.0
 	c.initial_velocity_min = 0.6

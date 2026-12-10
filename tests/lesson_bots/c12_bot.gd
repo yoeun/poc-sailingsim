@@ -1,5 +1,5 @@
 extends RoadBot
-## C12 Rules of the road: day, night, fog (ticket 64): sail the whole lesson, give way at once
+## C12 Rules of the road: day, night, fog (#89): sail the whole lesson, give way at once
 ## when the rules say so, stand on otherwise; name every vessel by its lights; in the fog roll
 ## the jib away, keep under 4 kn and sound one prolonged and two short every 115 s. After
 ## the day's three it gybes onto starboard tack (course 300) for the night. Faults:

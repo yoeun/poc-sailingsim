@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 86: boat types. The index and lookups, the Sloop 32's numbers (unchanged from before
+## Issue #110: boat types. The index and lookups, the Sloop 32's numbers (unchanged from before
 ## the move: hull mesh, contact outline), saves without a type id, and a test-only type scaled
 ## 0.8x that builds, sails, touches and lights without errors.
 
@@ -36,7 +36,7 @@ const BOAT_AREAS: Array[StringName] = [
 	&"windage_front_m2",
 	&"windage_side_m2",
 ]
-## Recorded on main before the move (ticket 86); ticket 87's sheer stripe and cove line add
+## Recorded on main before the move (#110); #111's sheer stripe and cove line add
 ## vertices on the same topsides (the AABB is unchanged).
 const HULL_VERTS: int = 2190
 const HULL_AABB := AABB(Vector3(-1.752963, -0.6214815, -4.9), Vector3(3.505926, 1.8414814, 9.75))
@@ -77,7 +77,7 @@ func test_sloop_particulars() -> void:
 	assert_almost_eq(Polars.speed_kn(12.0, 90.0), 6.7, 1e-9)
 
 
-## Recorded on main before the move (ticket 86): the hull mesh and the contact outline.
+## Recorded on main before the move (#110): the hull mesh and the contact outline.
 func test_hull_and_outline_unchanged() -> void:
 	var root := Node3D.new()
 	add_child_autofree(root)
@@ -102,7 +102,7 @@ func test_save_without_type_loads_the_sloop() -> void:
 	assert_eq(SaveGame.boat_type_id({}), &"sloop32")
 	assert_eq(SaveGame.boat_type_id({"boat_type": ""}), &"sloop32")
 	assert_eq(SaveGame.boat_type_id({"boat_type": "sloop32"}), &"sloop32")
-	assert_eq(SaveGame.SAVE_VERSION, 4)  # 86: 2, 87: 3, 100: 4
+	assert_eq(SaveGame.SAVE_VERSION, 4)  # #110: 2, #111: 3, #114: 4
 
 
 func test_capture_saves_the_type() -> void:

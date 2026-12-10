@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 23: picking up a mooring ball in Cruise, lying to it, casting off.
+## Issue #55: picking up a mooring ball in Cruise, lying to it, casting off.
 
 const KN: float = 0.514444
 const DT: float = 1.0 / 60.0
@@ -102,7 +102,7 @@ func test_swings_into_the_wind_and_stays_near() -> void:
 	var from: float = Wind.main.speed_from_at(_p.pos).y
 	var off: float = absf(rad_to_deg(angle_difference(_p.heading, from)))
 	# 30 deg: the hull's yaw damping (boat_config yaw_damp_*) makes the last part of the swing
-	# slow; 45 deg off swings to about 27 deg in 60 s and keeps closing (ticket 23 notes).
+	# slow; 45 deg off swings to about 27 deg in 60 s and keeps closing (#55 notes).
 	assert_lt(off, 30.0, "points into the wind within 60 s (%.1f deg off)" % off)
 	assert_lt(far, 6.0, "stays within 6 m of the ball (%.2f)" % far)
 

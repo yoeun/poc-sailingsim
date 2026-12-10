@@ -1,6 +1,6 @@
 class_name HudStyle
 extends RefCounted
-## HUD colours, sizes and fonts (spec section I, ticket 11). Sizes are px at the 1280 x 800
+## HUD colours, sizes and fonts (spec section I, #43). Sizes are px at the 1280 x 800
 ## reference canvas and text scale 1.0.
 
 const KN: float = 0.514444
@@ -30,7 +30,7 @@ const TRUE_WIND_ON_FACE := Color("#2f6fd0")
 const APP_WIND_ON_FACE := Color("#c98a00")
 const SHADOW := Color(0.0, 0.0, 0.0, 0.55)
 
-## Night (ticket 76): below this sun elevation (the sunrise and sunset rule) the HUD boxes get a
+## Night (#100): below this sun elevation (the sunrise and sunset rule) the HUD boxes get a
 ## thin light edge and the clear-sky weather icons turn to the moon.
 const NIGHT_ELEV_DEG: float = 90.0 - SunCalc.ZENITH_RISE_DEG
 const NIGHT_EDGE := Color(1.0, 1.0, 1.0, 0.2)
@@ -40,7 +40,7 @@ const RADIUS: int = 14
 const CHIP_RADIUS: int = 4
 const CHIP_PX: float = 10.0
 const EDGE: float = 24.0  # left / right / top margin
-const SAFE: float = 16.0  # ticket 93: nothing of the HUD comes nearer the screen edge than this
+const SAFE: float = 16.0  # #112: nothing of the HUD comes nearer the screen edge than this
 const MIN_PILL_W: float = 80.0  # a pill never shrinks below this to fit
 const OBJECTIVE_MAX_H: float = 80.0  # the objective slot's row (its tallest box at 150%)
 const EVENTS_MAX_H: float = 3.0 * 38.0  # the event bar's row (3 lines at 150%)

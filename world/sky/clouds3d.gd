@@ -1,6 +1,6 @@
 class_name Clouds3D
 extends Node3D
-## Low-poly 3D cloud puffs (ticket 15): 40 clusters of 3-7 flat shaded icospheres (2
+## Low-poly 3D cloud puffs (#47): 40 clusters of 3-7 flat shaded icospheres (2
 ## subdivisions), one MultiMesh draw call, wrapped around the camera within +-900 m (a cluster
 ## leaving the box re-enters on the other side, shrunk to nothing at the edge so it never pops),
 ## 600-1,200 m up, 80-250 m across, drifting with the wind. The visible cluster count is
@@ -21,7 +21,7 @@ const DRIFT_FACTOR: float = 0.5  # of the 10 m wind (they move slower than the s
 const SEED_VALUE: int = 15
 const SHADER: Shader = preload("res://shaders/clouds3d.gdshader")
 
-## Settings presets (ticket 52) cap the visible clusters: 20, 30, 40 or 30.
+## Settings presets (#77) cap the visible clusters: 20, 30, 40 or 30.
 var max_clusters: int = CLUSTERS
 
 var _mmi: MultiMeshInstance3D
@@ -54,7 +54,7 @@ func _on_settings_changed(section: String, _key: String, _value: Variant) -> voi
 		_apply_setting()
 
 
-## Settings graphics/clouds (ticket 52): the most clusters shown.
+## Settings graphics/clouds (#77): the most clusters shown.
 func _apply_setting() -> void:
 	max_clusters = clampi(int(Settings.get_value("graphics", "clouds", CLUSTERS)), 0, CLUSTERS)
 

@@ -1,5 +1,5 @@
 extends NavBot
-## K6 Aids to navigation (ticket 64): sail in along the pass's centreline on a beam reach, on to
+## K6 Aids to navigation (#89): sail in along the pass's centreline on a beam reach, on to
 ## the anchorage marker, tack round and sail out along the centreline, then the marks quiz.
 ## Faults: "wrong" comes up from the south just west of the pass and leaves the green can 1 to
 ## starboard; "quiz" answers 7 of 10.

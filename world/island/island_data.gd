@@ -1,7 +1,7 @@
 @tool
 class_name IslandData
 extends Resource
-## The few numbers an island is built from (ticket 18). Region files (ticket 54) list these.
+## The few numbers an island is built from (#50). Region files (#79) list these.
 
 enum Type { HARBOR, CAY, HIGH, ATOLL, MARINA, ROCKY_FIR, FJORD }  # ATOLL, MARINA: 66; ROCKY_FIR, FJORD: 44
 
@@ -15,12 +15,12 @@ enum Type { HARBOR, CAY, HIGH, ATOLL, MARINA, ROCKY_FIR, FJORD }  # ATOLL, MARIN
 ## (FJORD: the inlet's heading from its mouth to its head)
 @export var dock_angle_deg: float = 0.0
 @export var peak_height_m: float = 14.0  # 0–40 (HIGH up to 120)
-@export var palm_count: int = 48  # ROCKY_FIR and FJORD: the fir count (ticket 44)
+@export var palm_count: int = 48  # ROCKY_FIR and FJORD: the fir count (#74)
 @export var village: bool = true  # cottages and beach bar (HARBOR)
-## Ticket 44: extra depth (m) dredged at the T-head and in the marina basin, for a big tide (the
-## T-head must keep water at the lowest tide); 0 keeps ticket 18's depths.
+## Issue #74: extra depth (m) dredged at the T-head and in the marina basin, for a big tide (the
+## T-head must keep water at the lowest tide); 0 keeps #50's depths.
 @export var dredge_m: float = 0.0
-## Ticket 66 (ATOLL): a lighthouse on the northern motu with its keeper's hut (otherwise an
+## Issue #91 (ATOLL): a lighthouse on the northern motu with its keeper's hut (otherwise an
 ## isolated-danger mark off the most exposed point of the reef), and the three yellow practice
 ## marks in the lagoon (Learn lessons).
 @export var lighthouse: bool = false

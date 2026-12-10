@@ -1,6 +1,6 @@
 class_name CompassCourseChecker
 extends LogbookChecker
-## Logbook rule "compass_course" (ticket 42, spec 34.1 C4): steer by hand within tolerance_deg
+## Logbook rule "compass_course" (#72, spec 34.1 C4): steer by hand within tolerance_deg
 ## (params, default 5 deg) of a steady heading for hold_s (default 300 s). The heading is any:
 ## the one the boat has when the run starts; going outside the tolerance starts a new run from
 ## the heading then. The boat must be making way (STW min_stw_kn, default 1 kn: a boat lying

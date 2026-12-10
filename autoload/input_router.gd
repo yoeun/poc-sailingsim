@@ -67,7 +67,7 @@ const BUTTONS: Array[StringName] = [
 	&"command_11",
 	&"command_12",
 ]
-## Ticket 59 (Learn): the command wheel's buttons. They do something only while a CommandWheel is
+## Issue #84 (Learn): the command wheel's buttons. They do something only while a CommandWheel is
 ## in the tree (wheel_enabled) and in WHEEL_CONTEXTS: L3 / Z gives wheel_open on press and
 ## wheel_release on release; command_N gives command_N.
 const WHEEL_ACTIONS: Array[StringName] = [
@@ -114,7 +114,7 @@ const SAILING_ROUTES: Dictionary = {
 ## Per-context overrides of SAILING_ROUTES; [] = ignored. Actions not listed keep their Sailing
 ## meaning, except in EXCLUSIVE contexts where they are ignored.
 const CONTEXT_ROUTES: Dictionary = {
-	Context.DOCK_PROMPT: {&"engine": [&"dock", &"dock_hold"]},  # hold: cast off (ticket 23)
+	Context.DOCK_PROMPT: {&"engine": [&"dock", &"dock_hold"]},  # hold: cast off (#55)
 	Context.MARINA_APPROACH: {&"anchor": [&"prev_berth"], &"helm_lock": [&"next_berth"]},
 	Context.AUTOMATED:
 	{
@@ -130,15 +130,15 @@ const CONTEXT_ROUTES: Dictionary = {
 	{
 		&"engine": [&"chart_select"],
 		&"reef_in": [&"passage"],
-		&"jib_furl": [&"chart_tools"],  # ticket 38: the tool wheel
+		&"jib_furl": [&"chart_tools"],  # #68: the tool wheel
 		&"throttle_up": [&"passage_factor_up"],
 		&"throttle_down": [&"passage_factor_down"],
-		&"reef_out": [&"chart_back"],  # ticket 38: wheel, Clear plot, tool, then the chart
+		&"reef_out": [&"chart_back"],  # #68: wheel, Clear plot, tool, then the chart
 		&"view": [&"chart_close"],
 		&"chart": [&"chart_close"],
 	},
 	Context.LEARN_ALONGSIDE: {&"engine": [&"engine_toggle", &"secure"]},
-	# Ticket 59: steering and trimming stay live; face buttons and the D-pad do nothing, but A
+	# #84: steering and trimming stay live; face buttons and the D-pad do nothing, but A
 	# confirms and B goes back on the wheel's horn and extinguisher pages.
 	Context.COMMAND_WHEEL:
 	{
@@ -154,7 +154,7 @@ const CONTEXT_ROUTES: Dictionary = {
 		&"view": [],
 		&"cam_reset": [],
 	},
-	# Ticket 60: the Systems overlay. The D-pad moves and changes rows, A toggles (fires on press;
+	# #85: the Systems overlay. The D-pad moves and changes rows, A toggles (fires on press;
 	# the overlay polls the hold for the manual pump), B or Menu closes; X and Y do nothing.
 	# Sticks, triggers and bumpers keep steering and trimming.
 	Context.SYSTEMS:
@@ -177,23 +177,23 @@ const CONTEXT_ROUTES: Dictionary = {
 	Context.MENUS: {},
 }
 const EXCLUSIVE: Array[Context] = [Context.AUTOMATED, Context.MENUS]
-## Ticket 52, accessibility "Hold to toggle": a second tap within this time does the hold.
+## Issue #77, accessibility "Hold to toggle": a second tap within this time does the hold.
 const DOUBLE_TAP_S := 0.4
 const HELP_SCENE := preload("res://ui/help_overlay.tscn")
 const LOST_SCENE := preload("res://ui/controller_lost.tscn")
 
-## Ticket 59: a CommandWheel is in the tree (Learn): L3 opens it instead of toggling auto-sail.
+## Issue #84: a CommandWheel is in the tree (Learn): L3 opens it instead of toggling auto-sail.
 var wheel_enabled: bool = false
-## Ticket 52: every hold is done by a double tap instead (Settings accessibility/hold_to_toggle).
+## Issue #77: every hold is done by a double tap instead (Settings accessibility/hold_to_toggle).
 var hold_to_toggle: bool = false
-## Ticket 57 (lesson tests): when set, every getter returns the recording's value for the current
+## Issue #82 (lesson tests): when set, every getter returns the recording's value for the current
 ## sim tick, its commands are emitted on their tick (playback_tick) and live devices are ignored.
 var playback: InputRecording = null:
 	set(v):
 		playback = v
 		if v != null:
 			v.start_playback()
-## Ticket 57 (F7 in Learn): when set, record_tick(self) runs every sim tick (sim_tick).
+## Issue #82 (F7 in Learn): when set, record_tick(self) runs every sim tick (sim_tick).
 var recorder: InputRecording = null:
 	set = _set_recorder
 var _active: Dictionary = {}  # Context -> true
@@ -207,7 +207,7 @@ var _active_pad: int = -1
 var _lost: CanvasLayer
 var _lost_shown: bool = false
 var _lost_paused: bool = false
-var _lost_back: bool = false  # ticket 53: the pad is back; A (or a key) resumes
+var _lost_back: bool = false  # #78: the pad is back; A (or a key) resumes
 var _help: CanvasLayer
 var _help_open: bool = false
 var _help_paused: bool = false
@@ -302,7 +302,7 @@ func is_context_active(ctx: Context) -> bool:
 
 
 ## False in AUTOMATED, CHART and MENUS: boat controls hold their last values. True in
-## COMMAND_WHEEL (ticket 59): the left stick keeps steering and the triggers keep trimming.
+## COMMAND_WHEEL (#84): the left stick keeps steering and the triggers keep trimming.
 func boat_input_active() -> bool:
 	return boat_input_active_in(_context)
 
@@ -356,7 +356,7 @@ func held_time(action: StringName) -> float:
 func look_stick() -> Vector2:
 	if playback != null:
 		return playback.value(&"look_stick") as Vector2
-	if _context in [Context.MENUS, Context.CHART, Context.COMMAND_WHEEL]:  # 38, 59: theirs
+	if _context in [Context.MENUS, Context.CHART, Context.COMMAND_WHEEL]:  # #68, #84: theirs
 		return Vector2.ZERO
 	return Input.get_vector(
 		&"cam_left", &"cam_right", &"cam_up", &"cam_down", InputMapTable.STICK_DEADZONE
@@ -370,7 +370,7 @@ func look_stick_raw() -> Vector2:
 	return Input.get_vector(&"cam_left", &"cam_right", &"cam_up", &"cam_down", 0.0)
 
 
-## Ticket 59: the right stick, raw, while the command wheel is open (it picks a wedge).
+## Issue #84: the right stick, raw, while the command wheel is open (it picks a wedge).
 func wheel_stick() -> Vector2:
 	if _context != Context.COMMAND_WHEEL or playback != null:
 		return Vector2.ZERO
@@ -385,7 +385,7 @@ func chart_stick() -> Vector2:
 	)
 
 
-## Ticket 38: the right stick in the chart (the tool wheel, the plotter's line).
+## Issue #68: the right stick in the chart (the tool wheel, the plotter's line).
 func chart_look() -> Vector2:
 	if _context != Context.CHART:
 		return Vector2.ZERO
@@ -394,7 +394,7 @@ func chart_look() -> Vector2:
 	)
 
 
-## Ticket 38: the bumpers in the chart (fine-tune by 1 degree): +1 right (main ease), -1 left
+## Issue #68: the bumpers in the chart (fine-tune by 1 degree): +1 right (main ease), -1 left
 ## (jib ease), 0 for none or both.
 func chart_bumpers() -> int:
 	if _context != Context.CHART:
@@ -444,7 +444,7 @@ func _input(event: InputEvent) -> void:
 		_hide_lost()
 		get_viewport().set_input_as_handled()
 		return
-	if _lost_shown:  # ticket 53: nothing else gets through; A resumes once the pad is back
+	if _lost_shown:  # #78: nothing else gets through; A resumes once the pad is back
 		if (
 			_lost_back
 			and event is InputEventJoypadButton
@@ -458,7 +458,7 @@ func _input(event: InputEvent) -> void:
 		return  # a playback ignores live devices
 	for action: StringName in BUTTONS:
 		if action == &"auto_mode" and wheel_enabled and event.is_action(&"command_wheel"):
-			continue  # ticket 59: in Learn, L3 is the command wheel
+			continue  # #84: in Learn, L3 is the command wheel
 		if event.is_action_pressed(action):
 			_press(action)
 		elif event.is_action_released(action):
@@ -606,7 +606,7 @@ func controller_lost_shown() -> bool:
 	return _lost_shown
 
 
-## Ticket 53: the lost pad is connected again: the screen asks for A before play resumes.
+## Issue #78: the lost pad is connected again: the screen asks for A before play resumes.
 func reconnected() -> void:
 	if not _lost_shown:
 		return

@@ -1,11 +1,11 @@
 class_name QuizImage
 extends RefCounted
-## Builds the 480 x 270 picture for a quiz question (ticket 63):
+## Builds the 480 x 270 picture for a quiz question (#88):
 ## - boat_part: the display boat (PartTags.build_boat, the menu stage's model) in its own small
 ##   world, the camera framed on the part, the part glowing gold (PartTags.highlight);
 ## - chart: a live ChartView centred on a chart spot (data/quiz/chart_spots.tres), the spot's
 ##   mark ringed in gold;
-## - mark / day_shape: a mark kind of ticket 66 (Mark) on calm water from a 3/4 view by day; a
+## - mark / day_shape: a mark kind of #91 (Mark) on calm water from a 3/4 view by day; a
 ##   "_night" arg shows it at night with its light on (mid-flash); day shapes hang in the
 ##   rigging of a plain boat;
 ## - lights: the baked night-lights PNG (tools/quiz/render_lights.tscn);

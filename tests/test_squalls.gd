@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 17: squall cells (wind jump and veer, spawn rules and intervals, rain and darkness
+## Issue #49: squall cells (wind jump and veer, spawn rules and intervals, rain and darkness
 ## boost, the warning), the gust pill, auto-sail's pre-emptive reef, skip time and save / load.
 
 const KN: float = 0.514444

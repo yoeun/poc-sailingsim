@@ -1,6 +1,6 @@
 class_name ForecastBoard
 extends Control
-## The harbour forecast board (ticket 40, spec section 25): the next 24 game hours as 8 blocks
+## The harbour forecast board (#70, spec section 25): the next 24 game hours as 8 blocks
 ## of 3 game hours from the current block, each with the time range, a weather icon and name,
 ## the wind's compass word and arrow (where it blows to), its speed range in knots, the gusts and
 ## "squalls likely" for rain and worse. Title "Forecast · issued 15:00"; while a hurricane is
@@ -8,11 +8,11 @@ extends Control
 ##
 ## Values come only from the weather plan (WeatherPlan.forecast_step: the plan's kind or, seeded
 ## per block, one rung off), the weather table (each kind's wind and gustiness, tuning in
-## WeatherConfig.forecast_*) and the region's afternoon sea breeze (ticket 44); never from what
+## WeatherConfig.forecast_*) and the region's afternoon sea breeze (#74); never from what
 ## actually happens beyond the plan.
 ##
 ## Two layouts: GRID (two rows of 4 cards; the trade screen's Services tab, 760 px modal) and
-## LIST (8 rows on a panel; the full chart's right side). Ticket 64's Learn C11 start screen
+## LIST (8 rows on a panel; the full chart's right side). #89's Learn C11 start screen
 ## shows one and asks about blocks() (the same data the board draws).
 
 enum Layout { GRID, LIST }
@@ -151,7 +151,7 @@ static func make_block(w: Weather, f: Dictionary, s: float) -> Dictionary:
 	}
 
 
-## The loaded region's afternoon sea breeze (ticket 44) averaged over the block, in knots.
+## The loaded region's afternoon sea breeze (#74) averaged over the block, in knots.
 static func breeze_kn(start: float, s: float) -> float:
 	var r: RegionData = RegionLoader.region()
 	if r == null or r.diurnal_boost_kn <= 0.0:

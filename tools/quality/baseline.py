@@ -1,4 +1,4 @@
-"""Baseline comparison and acceptance for the quality loop (ticket 68).
+"""Baseline comparison and acceptance for the quality loop (#93).
 
 tests/quality/baseline/<scenario>/metrics.json ({target id: value}), scores.json ({line: score})
 and the stills (640 px JPEGs) are the last accepted run. A metric that moved by more than its target's

@@ -1,6 +1,6 @@
 class_name QuizLessonChecker
 extends SkillChecker
-## A menu-only quiz lesson (ticket 64: K1, K9, C15 and C13's quiz): one step, one quiz from
+## A menu-only quiz lesson (#89: K1, K9, C15 and C13's quiz): one step, one quiz from
 ## QuizHost. params: "bank", "count", "pass" (right answers needed), "step_key" (the step text,
 ## formatted with count and pass). Passes on enough right answers, else fails "%d of %d right:
 ## %d needed".

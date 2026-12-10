@@ -1,6 +1,6 @@
 class_name TrackRecorder
 extends RefCounted
-## The boat's recent track for the charts (ticket 20): a point every SPACING_M, the last MAX_M of
+## The boat's recent track for the charts (#52): a point every SPACING_M, the last MAX_M of
 ## track kept. World owns one and updates it every physics tick; a new game or a tow clears it.
 
 const SPACING_M := 20.0
@@ -37,7 +37,7 @@ func clear() -> void:
 	length_m = 0.0
 
 
-## Ticket 25: the track as [x, z] pairs.
+## Issue #57: the track as [x, z] pairs.
 func to_dict() -> Dictionary:
 	var pts: Array = []
 	for p: Vector2 in points:

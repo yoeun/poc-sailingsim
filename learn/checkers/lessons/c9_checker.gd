@@ -1,5 +1,5 @@
 extends LessonChecker
-## Lesson C9 Mooring (ticket 64): pick up a mooring (the secured event with a mooring id), lie
+## Lesson C9 Mooring (#89): pick up a mooring (the secured event with a mooring id), lie
 ## to it for params "lie_s" (30) still MOORED, then cast off and motor clear (CoG params
 ## "clear_m" (30) from that ball). Fails: a ball under the hull with SOG over 0.3 m/s ("Ran over
 ## the mooring ball"); the throttle out of neutral while the prop is within 2 m of a pennant

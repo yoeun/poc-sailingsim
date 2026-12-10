@@ -1,6 +1,6 @@
 class_name Tide
 extends RefCounted
-## Tides (ticket 39): the loaded region's harmonic tide, in game time. Height above mean sea
+## Tides (#69): the loaded region's harmonic tide, in game time. Height above mean sea
 ## level h(t) = Σ amp_i × cos(2π × t_h / period_i − phase_i), t_h in game hours since day 1
 ## 00:00. RegionLoader sets the harmonics (RegionData.tide_harmonics) and hooks Seabed.tide_fn,
 ## so Seabed.depth carries the tide everywhere; Waves.tide_m lifts the visible and physical sea.

@@ -1,6 +1,6 @@
 class_name LessonCard
 extends Control
-## The HUD lesson card and live checklist (ticket 57, spec I16): top left under the mode chip
+## The HUD lesson card and live checklist (#82, spec I16): top left under the mode chip
 ## (below the FPS counter when it shows), 300 px wide, the HUD's dark panel. Line 1 the lesson
 ## id and title, line 2 the timer ("3:12 / 15:00", amber with 60 s left), then one row per step:
 ## an empty box, or a green tick when done; the active step white, later steps 60% grey (with
@@ -24,7 +24,7 @@ const LATER := Color(0.6, 0.6, 0.6, 1.0)
 const AMBER_LEFT_S: float = 60.0
 
 var runner: LessonRunner
-var fps_counter: Control  # ticket 77's counter, or null
+var fps_counter: Control  # #101's counter, or null
 var text_scale: float = 1.0
 
 var _box: VBoxContainer
@@ -103,7 +103,7 @@ func refresh_steps(flash: bool) -> void:
 		var centre: int = active if active >= 0 else 0
 		first = clampi(centre - floori(cap * 0.5), 0, c.steps.size() - cap)
 		last = first + cap - 1
-	# Ticket 64: a long step wraps to two lines; the window holds `cap` lines, not rows, so
+	# #89: a long step wraps to two lines; the window holds `cap` lines, not rows, so
 	# the card never grows down into the speed box (rows drop from the end furthest from the
 	# active step).
 	var lines: int = 0
@@ -211,7 +211,7 @@ func _process(_delta: float) -> void:
 	_keep_above_left_column(hud)
 
 
-## Ticket 64: long checklists (wrapped rows) must not run down over the speed box: show fewer
+## Issue #89: long checklists (wrapped rows) must not run down over the speed box: show fewer
 ## rows (still centred on the active step) until the card ends above the left column.
 func _keep_above_left_column(hud: Hud) -> void:
 	var slot := get_parent() as Control

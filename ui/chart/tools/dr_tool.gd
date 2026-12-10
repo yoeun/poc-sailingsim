@@ -1,6 +1,6 @@
 class_name DrTool
 extends PlotTool
-## Dead reckoning (ticket 38): A starts a DR track from the newest fix along the boat's current
+## Dead reckoning (#68): A starts a DR track from the newest fix along the boat's current
 ## heading (magnetic, whole degrees) at its current speed through the water (0.1 kn); the track
 ## (PlotLayer) runs on real elapsed time from the fix and is drawn dashed with a tick and the
 ## time every 5 minutes. A again restarts it from the newest fix. With no fix yet the tool asks

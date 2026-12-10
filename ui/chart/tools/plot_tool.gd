@@ -1,6 +1,6 @@
 class_name PlotTool
 extends RefCounted
-## Base of the full chart's plotting tools (ticket 38): the tool wheel makes one active and it
+## Base of the full chart's plotting tools (#68): the tool wheel makes one active and it
 ## stays active until B. The chart hands it A (press), the right stick's x (turn), the bumpers
 ## (fine) and the mouse position (aim); the tool draws its previews on the chart (draw) and
 ## fills the tool panel at the bottom of the chart (title, lines, hints).

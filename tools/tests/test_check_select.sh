@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Selection rules of `tools/check.sh --changed` (ticket 81), through `tools/check.sh --explain`.
-# Exit 0 when every case selects what ticket 81 section 5 says, 1 otherwise.
+# Selection rules of `tools/check.sh --changed` (#105), through `tools/check.sh --explain`.
+# Exit 0 when every case selects what #105 section 5 says, 1 otherwise.
 set -uo pipefail
 
 cd "$(dirname "$0")/../.."
@@ -73,7 +73,7 @@ explain tests/quality/scenarios/triangle_12.tres
 expect "scenario" "SELECT full=0 triangle=1 pytest=0"
 
 # Docs only: nothing.
-explain plans/issues/README.md
+explain docs/building.md
 expect "docs" "SELECT full=0 triangle=0 pytest=0"
 reject "docs" "SELECT (gut|lint) .*"
 

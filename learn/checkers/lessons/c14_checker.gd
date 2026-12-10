@@ -1,7 +1,7 @@
 extends LessonChecker
-## Lesson C14 Returning to the slip (ticket 64): "Come alongside slip 3" (the CoG within 3 m of
+## Lesson C14 Returning to the slip (#89): "Come alongside slip 3" (the CoG within 3 m of
 ## the named berth's marker, lined up within 20 degrees, under 0.3 kn), then "Secure" (the
-## `secured` event at that dock and berth: ticket 58's rule, within 1.0 m, parallel within 10
+## `secured` event at that dock and berth: #83's rule, within 1.0 m, parallel within 10
 ## degrees, under 0.2 m/s). A secure anywhere else ticks nothing: the hint "That's not your
 ## slip" (cast off and try again). Fails: the common ones (a hard touch over 0.3 m/s).
 

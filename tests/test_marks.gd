@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 66: the navigation marks of the default region, the Calder Islands (MarkPlacer, baked
+## Issue #91: the navigation marks of the default region, the Calder Islands (MarkPlacer, baked
 ## into the region file), their meshes, and their lights (Mark, MarksLayer).
 
 const NM: float = 1852.0

@@ -1,6 +1,6 @@
 class_name MarineLife
 extends Node3D
-## Marine life (ticket 29): static reef fish schools placed at region load, and mobile groups
+## Marine life (#61): static reef fish schools placed at region load, and mobile groups
 ## (dolphins, sea turtles, mantas, reef sharks, humpbacks) spawned by rule as the boat sails.
 ## Every game minute, for each mobile species, while the boat is in water that suits it (depth,
 ## a bottom within reach, distance from land, time of day, weather at most max_weather, season),
@@ -124,7 +124,7 @@ func setup() -> void:
 	_build_meshes()
 
 
-## Ticket 43: the loaded region lists the species (RegionData.species_ids; empty, or no region:
+## Issue #73: the loaded region lists the species (RegionData.species_ids; empty, or no region:
 ## every species).
 static func region_allows(id: StringName) -> bool:
 	var r: RegionData = Seabed.region
@@ -222,7 +222,7 @@ func allowed_now(sp: SpeciesData) -> bool:
 
 
 ## The seasons sp appears in: the loaded region's override (RegionData.species_seasons, ticket
-## 44: humpbacks in a northern summer) or the species row's; empty = all year.
+## #74: humpbacks in a northern summer) or the species row's; empty = all year.
 static func species_seasons(sp: SpeciesData) -> PackedStringArray:
 	var r: RegionData = Seabed.region
 	if r != null and r.species_seasons.has(String(sp.id)):

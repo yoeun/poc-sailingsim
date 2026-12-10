@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 28: seabirds circling the islands, following the boat, roosting at night and in storms.
+## Issue #60: seabirds circling the islands, following the boat, roosting at night and in storms.
 
 const DT: float = 1.0 / 30.0
 
@@ -142,7 +142,7 @@ func test_followers_near_land_only() -> void:
 
 
 func test_followers_behind_the_stern_after_a_teleport() -> void:
-	# Ticket 74: the boat jumps (teleport, load) to within 2 km of land; the followers come along
+	# #99: the boat jumps (teleport, load) to within 2 km of land; the followers come along
 	# and sit behind and above the stern at once, not after a long flight from the old place.
 	var b: Birds = _birds(Vector3(6000.0, 0.0, -6000.0))
 	_run(b, 5.0)
@@ -238,7 +238,7 @@ func test_meshes() -> void:
 func test_display_scale_from_species() -> void:
 	var b: Birds = _birds()
 	for kind: int in [BirdMesh.Kind.GULL, BirdMesh.Kind.BOOBY]:
-		assert_gt(b.display_scale(kind), 1.0, "drawn larger than life (ticket 74)")
+		assert_gt(b.display_scale(kind), 1.0, "drawn larger than life (#99)")
 
 
 func test_region_budget() -> void:

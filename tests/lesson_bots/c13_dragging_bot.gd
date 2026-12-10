@@ -1,9 +1,9 @@
 extends EmergBot
-## C13_dragging (ticket 64): anchored at 3:1 in 18 kn; when the anchor drags, motor up to it while
+## C13_dragging (#89): anchored at 3:1 in 18 kn; when the anchor drags, motor up to it while
 ## the windlass raises it, motor on up wind over the anchorage's sand, stop, let go, fall back
 ## until it sets, then let out 5 m at a time to 7:1. Fault "stay": do nothing (time).
 
-## The new spot: this far up wind of the dragged anchor, on the anchorage's flat sand (ticket 100:
+## The new spot: this far up wind of the dragged anchor, on the anchorage's flat sand (#114:
 ## the shelf beyond it, where the first layout's spot was, is now deeper than 55 m of rode
 ## allows at 7:1).
 const SPOT_UPWIND_M: float = 40.0

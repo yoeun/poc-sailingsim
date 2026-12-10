@@ -1,6 +1,6 @@
 class_name LearnMath
 extends RefCounted
-## Static helpers the lesson and logbook checkers share (ticket 57): trim held, irons, point of
+## Static helpers the lesson and logbook checkers share (#82): trim held, irons, point of
 ## sail, bow point. WindowTimer (learn/window_timer.gd) is the "held for X s" timer.
 
 const TRIM_TOLERANCE_DEG := 5.0
@@ -16,7 +16,7 @@ static var _auto: AutoConfig
 ## The bow in world x, z (the boat type's bow_point_x forward of its reference point).
 static func bow_point(physics: BoatPhysics) -> Vector2:
 	var h: float = physics.heading
-	var bow_x: float = BoatTypes.of_physics(physics).bow_point_x  # ticket 86
+	var bow_x: float = BoatTypes.of_physics(physics).bow_point_x  # #110
 	return physics.pos + bow_x * Vector2(sin(h), -cos(h))
 
 
@@ -44,7 +44,7 @@ static func trim_ok(physics: BoatPhysics, which: StringName) -> bool:
 	return absf(rad_to_deg(physics.main_aoa) - cfg.main_aoa_deg) <= TRIM_TOLERANCE_DEG
 
 
-## Ticket 64: on a broad reach or a run the best angle lies beyond the sheet's reach (the boom
+## Issue #89: on a broad reach or a run the best angle lies beyond the sheet's reach (the boom
 ## stops at 90 degrees, the jib at 65): a sail eased all the way out is as trimmed as it gets.
 static func _eased_past_reach(want_deg: float, max_deg: float, sheet: float) -> bool:
 	return want_deg > max_deg and sheet >= EASED_SHEET

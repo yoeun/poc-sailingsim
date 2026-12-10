@@ -1,6 +1,6 @@
 class_name SquallCell
 extends RefCounted
-## One squall cell (ticket 17): a disc of dark cloud and heavy rain that travels with the wind.
+## One squall cell (#49): a disc of dark cloud and heavy rain that travels with the wind.
 ## Inside it the wind is stronger (x 1 + boost); at its leading (downwind) edge the speed jumps
 ## across front_m and the direction veers clockwise by `veer`, a shift that stays through the
 ## front half of the cell and fades out towards its centre.

@@ -1,6 +1,6 @@
 class_name WeatherKind
 extends Resource
-## One weather kind (ticket 13): what it does to the wind, the sea (through the wind), the
+## One weather kind (#45): what it does to the wind, the sea (through the wind), the
 ## light, the fog and the rain. The six kinds live in data/weather/; `index` is the kind's rung
 ## on the Markov ladder (0 sunny ... 5 hurricane).
 

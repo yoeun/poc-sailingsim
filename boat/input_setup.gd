@@ -1,7 +1,7 @@
 class_name InputSetup
 extends RefCounted
 ## Builds the InputMap from InputMapTable (defaults), then applies the player's rebinding from
-## user://settings.cfg section [controls] (ticket 52): key "pad/<action>" or "keys/<action>",
+## user://settings.cfg section [controls] (#77): key "pad/<action>" or "keys/<action>",
 ## value an event description (Remap.to_dict). A rebinding replaces that list's default events
 ## of the action (gamepad: buttons, triggers, D-pad; keyboard: keys and mouse buttons).
 

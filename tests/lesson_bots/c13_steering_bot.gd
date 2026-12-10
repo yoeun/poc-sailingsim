@@ -1,5 +1,5 @@
 extends EmergBot
-## C13_steering (ticket 64): sail the reach; when the wheel jams call "Rig emergency tiller" by
+## C13_steering (#89): sail the reach; when the wheel jams call "Rig emergency tiller" by
 ## its number key, wait for the tiller, then steer to the yellow mark. Fault "no_call": never
 ## call for the tiller.
 

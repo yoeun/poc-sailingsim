@@ -1,6 +1,6 @@
 class_name ShallowAlarm
 extends RefCounted
-## The two shallow-water alarms (ticket 20, spec section 13 and M4). Three depth rules differ on
+## The two shallow-water alarms (#52, spec section 13 and M4). Three depth rules differ on
 ## purpose: auto-sail avoids 5 m at 60 m ahead, this HUD alarm is 4 m within 150 m, passage mode
 ## uses its own rule.
 ## - Under the keel: depth under the keel below Settings hud/shallow_alarm_m (default 3 m).
@@ -27,8 +27,8 @@ var under_keel_active: bool = false
 var ahead_active: bool = false
 var depth_m: float = NAN  # depth under the keel at the last tick
 var anchor: Anchor  # silent while SET; null = never anchored
-var docked: bool = false  # silent while docked (ticket 23 sends Events.docked / cast_off)
-var instruments_on: bool = true  # ticket 60: silent with the instruments breaker off
+var docked: bool = false  # silent while docked (#55 sends Events.docked / cast_off)
+var instruments_on: bool = true  # #85: silent with the instruments breaker off
 
 var _armed: Dictionary = {&"under_keel": true, &"ahead": true}
 var _false_s: Dictionary = {&"under_keel": 0.0, &"ahead": 0.0}

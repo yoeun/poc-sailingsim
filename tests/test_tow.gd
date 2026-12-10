@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 56: tow conditions, the auto-offer, the tow itself and the hurricane rescue.
+## Issue #81: tow conditions, the auto-offer, the tow itself and the hurricane rescue.
 
 const KN: float = 0.514444
 const WORLD_SCENE: String = "res://world/world.tscn"
@@ -209,14 +209,14 @@ func test_docked_boat_lies_at_the_berth_until_cast_off() -> void:
 	_boat.physics.pos = Vector2(BERTH.x, BERTH.z + 500.0)
 	_tow.do_tow()
 	var seq: DockingSequence = _world.get("docking")
-	assert_eq(seq.state, DockingSequence.State.DOCKED, "ticket 23 owns the docked state")
+	assert_eq(seq.state, DockingSequence.State.DOCKED, "#55 owns the docked state")
 	assert_true(_boat.physics.sleeping)
 	Clock.paused = false
 	_boat.physics.pos += Vector2(5.0, 0.0)
 	_world.call("sim_step", 1.0 / 60.0)
 	assert_almost_eq(_boat.physics.pos.x, BERTH.x, 1e-3, "held at the berth")
 	assert_eq(_boat.physics.u, 0.0)
-	_boat.physics.main_hoist = 0.1  # a sail no longer casts off (ticket 56's stopgap)
+	_boat.physics.main_hoist = 0.1  # a sail no longer casts off (#81's stopgap)
 	_world.call("sim_step", 1.0 / 60.0)
 	assert_true(_tow.is_docked())
 	(_world.get("trade_screen") as TradeScreen).close()

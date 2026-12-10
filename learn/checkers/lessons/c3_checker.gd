@@ -1,5 +1,5 @@
 extends LessonChecker
-## Lesson C3 Piloting out (ticket 64): from the fuel dock out of Port Calder; the full chart opens
+## Lesson C3 Piloting out (#89): from the fuel dock out of Port Calder; the full chart opens
 ## once at Start. In order: "Leave the dock" (cast off and 20 m from the berth), "Every mark on
 ## its correct side to the safe-water buoy" (a ChannelChecker on the entrance channel, leaving:
 ## its first wrong side fails the lesson), "Reach the safe-water buoy" (within 50 m). A chart

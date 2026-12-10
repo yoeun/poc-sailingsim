@@ -1,10 +1,10 @@
 # Credits
 
 - [GUT](https://github.com/bitwes/Gut) (Godot Unit Test) by Butch Wesley and contributors, MIT licence. Used for tests, in `addons/gut/`.
-- [Barlow and Barlow Semi Condensed](https://github.com/jpt/barlow) fonts by Jeremy Tribby (The Barlow Project Authors), SIL Open Font License 1.1, from Google Fonts. In `ui/fonts/` with the licence in `ui/fonts/OFL.txt` (HUD, ticket 11).
-- [GodotOceanWaves](https://github.com/2Retr0/GodotOceanWaves) by Ethan Truong (2Retr0), MIT licence. FFT ocean compute shaders and `render_context.gd` in `addons/ocean_waves/` (pinned commit in `PINNED.txt`, licence in `LICENSE`); `water/fft_ocean.gdshader` is adapted from its water shader (ticket 45).
+- [Barlow and Barlow Semi Condensed](https://github.com/jpt/barlow) fonts by Jeremy Tribby (The Barlow Project Authors), SIL Open Font License 1.1, from Google Fonts. In `ui/fonts/` with the licence in `ui/fonts/OFL.txt` (HUD, #43).
+- [GodotOceanWaves](https://github.com/2Retr0/GodotOceanWaves) by Ethan Truong (2Retr0), MIT licence. FFT ocean compute shaders and `render_context.gd` in `addons/ocean_waves/` (pinned commit in `PINNED.txt`, licence in `LICENSE`); `water/fft_ocean.gdshader` is adapted from its water shader (#5).
 
-## Audio (ticket 26)
+## Audio (#58)
 
 Every sound in `audio/` is generated procedurally by `tools/audio/synth.py` (this project's own code, under the project licence, `LICENSE`); no recordings or third-party sounds are used. Regenerate with `tools/audio/.venv/bin/python tools/audio/synth.py`. Any recorded replacement must be CC0 or explicitly licensed and listed here with its source and licence.
 

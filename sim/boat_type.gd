@@ -1,6 +1,6 @@
 class_name BoatType
 extends Resource
-## One boat type (ticket 86): every boat-specific number in one data file, data/boats/<id>.tres,
+## One boat type (#110): every boat-specific number in one data file, data/boats/<id>.tres,
 ## listed in data/boats/index.tres (BoatTypes). The physics, motor, ground tackle, grounding
 ## probes and polar are their own resources next to it (data/boats/<id>_*.tres); the geometry
 ## below is in the boat's local frame unless a comment says otherwise: metres, x to starboard,
@@ -10,9 +10,9 @@ extends Resource
 @export var id: StringName = &""
 ## Display name key in data/text/en.csv (BOAT_<ID>).
 @export var name_key: String = ""
-## Purchase price at a boatyard (ticket 90), dollars.
+## Purchase price at a boatyard (#9), dollars.
 @export var price: int = 0
-## The livery a new boat of this type gets (ticket 87; Livery.for_type copies it).
+## The livery a new boat of this type gets (#111; Livery.for_type copies it).
 @export var default_livery: Livery
 
 @export_group("Systems")
@@ -45,7 +45,7 @@ extends Resource
 @export var rudder_z: float = 0.0  # rudder stock
 @export var rudder_blade_size := Vector3.ZERO
 @export var rudder_blade_pos := Vector3.ZERO  # from the stock
-## Waterline outline for contact (ticket 65, HullOutline): boat frame x forward, y starboard.
+## Waterline outline for contact (#90, HullOutline): boat frame x forward, y starboard.
 @export var outline := PackedVector2Array()
 ## Starboard hull side points that lie against a dock face (manual docking), boat frame as the
 ## outline; mirrored for port.
@@ -141,7 +141,7 @@ func half_beam(z: float) -> float:
 	return st[st.size() - 1].y
 
 
-## Berth needs (ticket 90): length overall, beam and draft, metres.
+## Berth needs (#9): length overall, beam and draft, metres.
 func berth_length_m() -> float:
 	return physics.loa_m
 

@@ -1,7 +1,7 @@
 class_name MobBot
 extends LessonBot
-## Tests only (ticket 64): crew-overboard recoveries for K7 and C10's bots. Under sail a
-## figure-8 (as ticket 35's test: reach off, tack, come back below the dummy, a close-reach
+## Tests only (#89): crew-overboard recoveries for K7 and C10's bots. Under sail a
+## figure-8 (as #65's test: reach off, tack, come back below the dummy, a close-reach
 ## approach easing the sheets, shooting up to brake); under power a turn back to a point
 ## downwind of the dummy, then slowly into the wind with the gear in neutral for the last metres.
 ## `rush` (a bad run) keeps the speed on into the dummy.

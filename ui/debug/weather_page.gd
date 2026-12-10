@@ -1,6 +1,6 @@
 class_name DebugWeatherPage
 extends MenuList
-## Pause menu > Debug weather (ticket 67's page, ticket 13's content; debug builds): the six
+## Pause menu > Debug weather (#92's page, #45's content; debug builds): the six
 ## weather kinds (each blends there with Weather.set_kind), "Next step now" (the next plan step
 ## happens at once) and "Force hurricane warning" (the step 24 game hours ahead becomes a
 ## hurricane, with its warning). A line on top shows the kind now and the next planned step.

@@ -1,6 +1,6 @@
 class_name BoatSystemsConfig
 extends Resource
-## Tunables of the boat's systems (ticket 60, BoatSystems): timers, the emergency tiller, the
+## Tunables of the boat's systems (#85, BoatSystems): timers, the emergency tiller, the
 ## pumps' switch-on level and the VHF. Boat-specific numbers live here (boat types, 86-89).
 
 ## Engine raw-water seacock closed while running: the warning, then the engine stops (s).

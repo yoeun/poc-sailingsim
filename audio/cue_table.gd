@@ -1,6 +1,6 @@
 class_name CueTable
 extends Resource
-## Every sound of the game by name (ticket 26): cue name -> streams, bus, volume, pitch range,
+## Every sound of the game by name (#58): cue name -> streams, bus, volume, pitch range,
 ## 3D or not, caption key. Tune levels here (audio/cue_table.tres).
 
 @export var cues: Array[CueDef] = []

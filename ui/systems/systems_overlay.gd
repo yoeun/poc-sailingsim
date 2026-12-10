@@ -1,6 +1,6 @@
 class_name SystemsOverlay
 extends Control
-## The Systems overlay (ticket 60): one panel over the HUD's left column with the boat's
+## The Systems overlay (#85): one panel over the HUD's left column with the boat's
 ## switches in groups (Electrical, Radio, Water, Seacocks, Engine, Steering, Safety). Menu held
 ## 0.6 s (`systems_overlay`) or the pause menu's "Systems" opens it in Cruise and Learn; B or
 ## Menu closes it. Time keeps running and the boat keeps its sticks, triggers and bumpers

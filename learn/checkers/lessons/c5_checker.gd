@@ -1,8 +1,8 @@
 extends LessonChecker
-## Lesson C5 Sails and trim (ticket 64): hoist, unfurl and trim at 8 kn; the wind then rises to 15
+## Lesson C5 Sails and trim (#89): hoist, unfurl and trim at 8 kn; the wind then rises to 15
 ## kn (reef 1, jib 75% or less, a minute under 25 degrees of heel), to 22 kn (reef 2, another
 ## minute) and drops to 10 kn (shake out both reefs, unfurl fully). Each new wind starts when the
-## step before it completes: Wind.main.set_target (the 90 s ramp, ticket 03), from the lesson's
+## step before it completes: Wind.main.set_target (the 90 s ramp, #35), from the lesson's
 ## direction. Only the common fails (knockdown) apply.
 
 const TRIM_S: float = 30.0

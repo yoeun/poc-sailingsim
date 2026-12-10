@@ -1,15 +1,15 @@
 class_name ServicesTab
 extends TradePage
-## The Services tab (ticket 24): fuel ("Fill up (32 L, $64)", "+10 L") and hull repair ("Repair
+## The Services tab (#56): fuel ("Fill up (32 L, $64)", "+10 L") and hull repair ("Repair
 ## hull (18%): $54", greyed at 0%) where the dock lists them, and at every dock the harbour
-## office's forecast board (ticket 40's ForecastBoard, two rows of 4 blocks: the next 24 game
+## office's forecast board (#70's ForecastBoard, two rows of 4 blocks: the next 24 game
 ## hours from the weather plan).
-## Ticket 61: "Breakdown repairs $X" at every dock while something is broken (Emergencies).
+## Issue #86: "Breakdown repairs $X" at every dock while something is broken (Emergencies).
 
 var fill_button: Button
 var add_button: Button
 var repair_button: Button
-var breakdown_button: Button  # ticket 61
+var breakdown_button: Button  # #86
 var board: ForecastBoard
 
 var _fuel_l: Label

@@ -1,6 +1,6 @@
 class_name RegionPicker
 extends VBoxContainer
-## The new game screen's region choice (ticket 43; ticket 51 puts it on its screen): the region's
+## The new game screen's region choice (#73; #76 puts it on its screen): the region's
 ## name between arrows and its one-line description under it. D-pad or arrow keys left/right
 ## (ui_left / ui_right) step through the unlocked regions of data/regions/index.tres.
 

@@ -1,6 +1,6 @@
 class_name TackJibeChecker
 extends LogbookChecker
-## Logbook rule "tack_jibe" (ticket 42, spec 34.1 K3): tacks (default 4) and jibes (default 4)
+## Logbook rule "tack_jibe" (#72, spec 34.1 K3): tacks (default 4) and jibes (default 4)
 ## steered by hand with no crash jibe, in one session. A crash jibe is the boom crossing while the
 ## wind is aft of the beam with the main sheet eased more than crash_sheet (default 0.5): it
 ## starts both counts again (the jibe it belongs to does not count). Hears the tacked, jibed and

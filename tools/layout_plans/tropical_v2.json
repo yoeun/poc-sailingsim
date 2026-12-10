@@ -61,6 +61,6 @@
     "res://data/quiz/chart_spots.tres"
   ],
   "notes": [
-    "Hand fixes made after the run (spots.tres edited to match, ticket 100): open_south back out to 2.5-3.5 km south of Port Calder's entrance in deep water (ticket 64's constraint); open_east 700 m west of Blue Lagoon's pass (the 1.5 km of ticket 64 is now Port Calder); palm_bay_approach moves with Palm Cay (900 m at 255 deg from palm_cay_lee); lee_shore_line onto Mount Ashby's new 5 m contour (the shelf_run_m change steepened it)."
+    "Hand fixes made after the run (spots.tres edited to match, #114): open_south back out to 2.5-3.5 km south of Port Calder's entrance in deep water (#89's constraint); open_east 700 m west of Blue Lagoon's pass (the 1.5 km of #89 is now Port Calder); palm_bay_approach moves with Palm Cay (900 m at 255 deg from palm_cay_lee); lee_shore_line onto Mount Ashby's new 5 m contour (the shelf_run_m change steepened it)."
   ]
 }

@@ -1,12 +1,12 @@
 class_name ManualDocking
 extends Node
-## Manual docking in Learn (ticket 58): the player brings the boat alongside a dock edge (a
+## Manual docking in Learn (#83): the player brings the boat alongside a dock edge (a
 ## ContactShape box with secure_edge) under power and holds A to secure it: the boat eases to
 ## the fender gap, parallel to the face, and lies there asleep with fenders and lines out. Hold
 ## A again casts off. Near a mooring ball (its MooringPennant) hold A picks up the pennant: a
 ## line constraint at the bow, the boat swings to it like at anchor. Lesson starts put the boat
 ## at a berth or on a ball (place_at_berth). Child of World in Learn mode only; World ticks it
-## after the boat step. Cruise keeps its automatic docking (DockingSequence, ticket 23).
+## after the boat step. Cruise keeps its automatic docking (DockingSequence, #55).
 
 signal state_changed(state: State)
 
@@ -53,7 +53,7 @@ var _side: float = 1.0
 var _far_dt: float = 0.0
 
 
-## The boat type of the boat (ticket 86: bow point, propeller, hull side and outline).
+## The boat type of the boat (#110: bow point, propeller, hull side and outline).
 func _type() -> BoatType:
 	return BoatTypes.of_physics(boat.physics if boat != null else null)
 

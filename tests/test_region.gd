@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 54: the default region file (Calder Islands), its baked maps and the harbour/anchorage layout.
+## Issue #79: the default region file (Calder Islands), its baked maps and the harbour/anchorage layout.
 
 const NM: float = 1852.0
 const OPEN_SEA := Vector2(3800.0, -3800.0)  # nothing within 2 km upwind
@@ -22,14 +22,14 @@ func test_region_loads() -> void:
 	assert_eq(_r.id, RegionIndex.default_id())
 	assert_eq(_r.islands.size(), 11)
 	assert_gte(_r.docks.size(), 4)
-	assert_eq(_r.anchorages.size(), 7, "ticket 66 added Calder Roads by Port Calder")
+	assert_eq(_r.anchorages.size(), 7, "#91 added Calder Roads by Port Calder")
 	assert_eq(_r.generator_version, IslandShapes.VERSION, "re-bake: tools/bake_region.gd")
 	assert_almost_eq(_r.datum_m(), 0.47, 1e-6)
 	assert_true(Waves.shelter_fn.is_valid())
 
 
 func test_island_table() -> void:
-	# Ticket 100: every centre 0.6 x its first position (the default region's plan in tools/layout_plans/).
+	# #114: every centre 0.6 x its first position (the default region's plan in tools/layout_plans/).
 	var expect: Dictionary = {
 		&"port_calder": [IslandData.Type.MARINA, Vector2(0, 0), 350.0],
 		&"palm_cay": [IslandData.Type.HARBOR, Vector2(1560, -1080), 120.0],

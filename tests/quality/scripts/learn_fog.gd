@@ -1,5 +1,5 @@
 extends QualityScript
-## learn_fog (ticket 62): Learn's thick fog seen from the helm (first person) by day. The boat
+## learn_fog (#87): Learn's thick fog seen from the helm (first person) by day. The boat
 ## lies still in light wind (sails down, engine off) in a Learn World with the FogOverlay on at
 ## full density; a red nun lies NUN_M ahead, a little to starboard, and an AI motorboat comes
 ## slowly toward the boat from AI_M off the starboard bow with its lights on (restricted visibility,

@@ -1,11 +1,11 @@
 class_name MobChecker
 extends SkillChecker
-## The crew-overboard rule (ticket 35, spec sections 25 and 34.1 K7): after the dummy drops, stop
+## The crew-overboard rule (#65, spec sections 25 and 34.1 K7): after the dummy drops, stop
 ## with the bow (BOW_M forward of the CoG) within STOP_RADIUS_M of it at under STOP_SPEED_MPS
 ## SOG, within LIMIT_S of the drop. Fails: any part of the hull's centreline passing within
 ## TOO_FAST_RADIUS_M of the dummy at over STOP_SPEED_MPS ("Too fast: you'd hit them"); the engine
 ## used (started, running or its lever out of neutral) unless allow_engine; the time running out;
-## in Learn with require_command, no "Man overboard" call (ticket 59's command event) within
+## in Learn with require_command, no "Man overboard" call (#84's command event) within
 ## COMMAND_WINDOW_S of the drop.
 ##
 ## Nothing runs until the dummy has dropped (dummy.dropped): a lesson may make the checker first.
@@ -26,7 +26,7 @@ const STERN_M := 4.85  # the transom, aft of the CoG (the too-fast check spans b
 const ARM_M := 3.0
 const SKILL_ID: StringName = &"mob"
 const COMMAND_ID: StringName = &"man_overboard"
-## fail_reason keys -> short ids (tests, ticket 64's bad runs).
+## fail_reason keys -> short ids (tests, #89's bad runs).
 const REASONS: Dictionary = {
 	"MOB_FAIL_TOO_FAST": &"too_fast",
 	"MOB_FAIL_ENGINE": &"engine",
@@ -35,7 +35,7 @@ const REASONS: Dictionary = {
 }
 
 var allow_engine: bool = false  # C10 run 1 allows it
-var require_command: bool = false  # Learn: "Man overboard" on the wheel within 5 s (ticket 59)
+var require_command: bool = false  # Learn: "Man overboard" on the wheel within 5 s (#84)
 var dummy: DummyOverboard
 var physics: BoatPhysics  # optional: set instead of a world
 var motor: Motor  # null = no engine to check

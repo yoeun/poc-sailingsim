@@ -1,6 +1,6 @@
 class_name AutosaveSpinner
 extends Control
-## The small "Saving…" mark bottom-right while an autosave is written (ticket 53): a turning arc
+## The small "Saving…" mark bottom-right while an autosave is written (#78): a turning arc
 ## and the word, no message. Autosave shows it for Autosave.SPINNER_S.
 
 const MARGIN_PX: float = 24.0

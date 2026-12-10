@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the 8 knot pictures of the quiz (ticket 63) as SVG line art:
+"""Draws the 8 knot pictures of the quiz (#88) as SVG line art:
 
     python3 tools/quiz/knots.py
 

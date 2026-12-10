@@ -1,6 +1,6 @@
 class_name AiBoatData
 extends Resource
-## One AI boat of a region's fleet (ticket 36): its type and size, its home berth, its routes
+## One AI boat of a region's fleet (#66): its type and size, its home berth, its routes
 ## and its timetable. Routes are polylines (world x, z) from the home berth out to a stop: the
 ## first point is the berth, the second the point the boat reverses out to (a slip) or the
 ## first turn (the freighter); the last is where it stops (off a dock or at an anchorage). The

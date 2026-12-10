@@ -1,6 +1,6 @@
 class_name CloseSails
 extends MeshInstance3D
-## Close-up sails (ticket 33): SailRig hands each sail's grid here in close-up. One surface per
+## Close-up sails (#63): SailRig hands each sail's grid here in close-up. One surface per
 ## sail with UVs (u along the chord from the luff, v up the sail) and shaders/sail_close.gdshader:
 ## luff curl along the front 15% when the luff factor is above 0 (amplitude by the factor) and
 ## leech flutter on the back 10% when AoA > 20 deg or luffing, from the same AoA and luff values

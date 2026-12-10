@@ -1,7 +1,7 @@
 GodotOceanWaves by Ethan Truong (2Retr0), MIT licence (LICENSE in this folder).
 Source: https://github.com/2Retr0/GodotOceanWaves
 Pinned commit: a171446f8174348895aaafc426576c26261058b9 (2024-09-27, "Add cascade normal/displacement strength option")
-Vendored for ticket 45 (ocean upgrade evaluation).
+Vendored for #5 (ocean upgrade evaluation).
 
 Files kept, unchanged:
   render_context.gd              (assets/render_context.gd)

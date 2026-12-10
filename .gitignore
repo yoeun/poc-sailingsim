@@ -4,18 +4,15 @@ tests/quality/out/
 .DS_Store
 export/
 
-# planning scratch (Claude)
-plans/issues/ref/.readme_fix_tmp.py
-
-# export builds (ticket 31)
+# export builds (#3)
 build/
 
-# quality loop (ticket 68)
+# quality loop (#93)
 tools/quality/.venv/
 __pycache__/
 
-# check logs (ticket 81)
+# check logs (#105)
 tests/out/
 
-# audio synth (ticket 26)
+# audio synth (#58)
 tools/audio/.venv/

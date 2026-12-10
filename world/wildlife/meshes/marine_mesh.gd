@@ -1,7 +1,7 @@
 class_name MarineMesh
 extends RefCounted
-## Low-poly marine animal meshes built in code (ticket 29): reef fish (two colour variants),
-## dolphin, sea turtle, manta, blacktip reef shark and humpback; ticket 44 adds the harbour
+## Low-poly marine animal meshes built in code (#61): reef fish (two colour variants),
+## dolphin, sea turtle, manta, blacktip reef shark and humpback; #74 adds the harbour
 ## seal and the orca. Bodies are lofted rings (nose
 ## toward −Z at z = −length / 2, tail at +length / 2, Y up), fins and wings are flat panels.
 ## Colours are vertex colours (stored linear); shaders/swim.gdshader shades the faces flat and
@@ -409,7 +409,7 @@ static func _humpback(st: SurfaceTool, p: Dictionary) -> void:
 		_tri(st, c, trail1, notch, top)
 
 
-## Harbour seal (ticket 44): a plump spindle, fore flippers, the hind flippers as a fan.
+## Harbour seal (#74): a plump spindle, fore flippers, the hind flippers as a fan.
 static func _seal(st: SurfaceTool, p: Dictionary) -> void:
 	var length: float = p["length"]
 	_loft(st, p, SEAL_RINGS, 8, 0.0, 0.9)
@@ -431,7 +431,7 @@ static func _seal(st: SurfaceTool, p: Dictionary) -> void:
 		)
 
 
-## Orca (ticket 44): the dolphin's body, black above and white below, a tall dorsal fin.
+## Orca (#74): the dolphin's body, black above and white below, a tall dorsal fin.
 static func _orca(st: SurfaceTool, p: Dictionary) -> void:
 	var length: float = p["length"]
 	_loft(st, p, DOLPHIN_RINGS, 10, 0.0, 0.97)

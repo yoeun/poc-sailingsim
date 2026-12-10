@@ -1,58 +1,59 @@
 class_name Scenario
 extends Resource
-## One quality scenario (ticket 12 made the triangle ones; ticket 68's quality loop runs them
+## One quality scenario (#44 made the triangle ones; #93's quality loop runs them
 ## all through tests/quality/scenario_runner.tscn and tools/quality.sh).
 
 @export var id: StringName
 @export var seed: String = "1234"
-@export var weather: StringName = &"partly_cloudy"  # sets wind speed and gustiness until ticket 13
+@export var weather: StringName = &"partly_cloudy"  # sets wind speed and gustiness until #45
 @export var wind_kn: float = 12.0
 @export var wind_from_deg: float = 0.0
 @export var time_of_day_h: float = 10.0
-## &"triangle" (ticket 12's course, TriangleRun) or &"script" (script_path drives the run).
+## &"triangle" (#44's course, TriangleRun) or &"script" (script_path drives the run).
 @export var course: StringName = &"triangle"
 @export var laps: int = 3
 @export var duration_s: float = 0.0  # 0 = until the laps are done (script: until it says done)
 ## Each still: { name: String, t: float (sim s) or at: String (a marker the telemetry run
 ## wrote), camera: StringName (&"chase", &"chase_low", &"top_down", &"side", &"bow",
 ## &"first_person", &"first_person_telltales", &"look" (behind the boat, looking along bearing_deg
-## with pitch_deg up), &"scene" (the scene's own camera, ticket 51)), game_time_h: float
+## with pitch_deg up), &"scene" (the scene's own camera, #76)), game_time_h: float
 ## (optional), settle_s: float
 ## (optional, default 3), hud: bool (optional, default true; false hides the HUD), yaw_deg: float
 ## (optional, chase cameras: orbit the camera this many degrees from behind the boat), north_up:
 ## bool (optional, chase cameras: the rig in north-up view), zoom: float (optional, chase
 ## cameras: CameraRig.zoom_scale, < 1 closer), fov_deg: float (optional, any camera: a narrower
-## field of view, a telephoto still; ticket 29), back_m: float (optional, look camera: metres
+## field of view, a telephoto still; #61), back_m: float (optional, look camera: metres
 ## behind the boat along the bearing, default 16; < 0 puts it ahead, the boat out of view) }.
 @export var stills: Array[Dictionary] = []
-## Non-empty: a known shortfall (ticket 12 notes). Its failures are printed but do not fail
+## Non-empty: a known shortfall (#44 notes). Its failures are printed but do not fail
 ## the --ci run; clear it once the tuning makes the scenario pass.
 @export var known_issue: String = ""
-## Ticket 68: skipped (reported "not yet") until that ticket's status is done in the README.
-@export var requires_ticket: int = 0
+## GitHub issue number (0 = none): the scenario is skipped (reported "not yet") until that issue
+## is closed or labelled `in progress` (tools/quality/run.py reads the issue states with gh).
+@export var requires_issue: int = 0
 @export_file("*.gd") var script_path: String = ""  # scripted inputs; empty = auto-sail course
 @export var clip_start_s: float = -1.0  # -1 = no clip; the clip is clip_s at 30 fps
 @export var clip_at: String = ""  # instead of clip_start_s: a marker from the telemetry run
 @export var clip_offset_s: float = 0.0  # added to the clip_at marker
 @export var clip_s: float = 20.0
 @export var clip_camera: StringName = &"chase"
-## Ticket 17: > 0 = a squall forms upwind of the boat every this many sim seconds (the weather is
+## Issue #49: > 0 = a squall forms upwind of the boat every this many sim seconds (the weather is
 ## locked, so none form by themselves); the triangle course (TriangleRun) places them.
 @export var squall_every_s: float = 0.0
-@export var tickets: Array[int] = []  # tickets whose targets and rubric lines this measures
-## Rubric headings to score; empty = every line whose tickets meet `tickets`, plus Overall.
+@export var issues: Array[int] = []  # GitHub issues whose targets and rubric lines this measures
+## Rubric headings to score; empty = every line whose `(#N)` issues meet `issues`, plus Overall.
 @export var rubric: Array[String] = []
 ## Extra text for the judge (what the stills show, classification tasks).
 @export_multiline var judge_notes: String = ""
 ## Stills the judge must classify without seeing their labels: still name -> right label
 ## (first_person: the three jib trims). Every one must be right for the gate.
 @export var classify: Dictionary = {}
-## Labels offered for the classification (ticket 63: the 8 knots for one sheet); empty = the
+## Labels offered for the classification (#88: the 8 knots for one sheet); empty = the
 ## values of `classify`, each used once.
 @export var classify_labels: Array[String] = []
-## Environment variables for both runs, e.g. SAILSIM_WAVES=fft (ticket 45's ocean_fft).
+## Environment variables for both runs, e.g. SAILSIM_WAVES=fft (#5's ocean_fft).
 @export var env: Dictionary = {}
-## Ticket 26: > 0 = the audio check records the Master bus for this many real seconds, from
+## Issue #58: > 0 = the audio check records the Master bus for this many real seconds, from
 ## audio_start_s of sim time, and measures loudness and true peak (tools/quality/audio_check.py).
 @export var audio_s: float = 0.0
 @export var audio_start_s: float = 240.0

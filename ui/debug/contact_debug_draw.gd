@@ -1,6 +1,6 @@
 class_name ContactDebugDraw
 extends MeshInstance3D
-## F3 (ticket 65): the hull contact shapes near the boat and the boat's contact outline, drawn
+## F3 (#90): the hull contact shapes near the boat and the boat's contact outline, drawn
 ## as yellow lines just above the water. Debug builds only (DebugRoot creates it).
 
 const COLOR := Color(1.0, 0.9, 0.1)

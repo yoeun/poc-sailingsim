@@ -1,6 +1,6 @@
 class_name WindMap
 extends RefCounted
-## Island wind effects (ticket 22): a map baked once per region (tools/bake_wind.gd) of speed
+## Island wind effects (#54): a map baked once per region (tools/bake_wind.gd) of speed
 ## factor, direction offset and lee weight for 16 wind directions, read through Wind.extra_fields
 ## so every wind reader (boat, auto-sail, HUD, chart wind lines, sea state) sees the shadows,
 ## the speed-ups around headlands and gaps, and the slow eddies in the lee.

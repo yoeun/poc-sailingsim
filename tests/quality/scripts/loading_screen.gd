@@ -1,5 +1,5 @@
 extends QualityScript
-## loading_screen (ticket 53): the loading screen as a load reaches the islands: its background
+## loading_screen (#78): the loading screen as a load reaches the islands: its background
 ## is the main menu's attract scene rendered once (here into a scratch file, as the menu does
 ## into user://loading_bg.png), the region name, a tip and the bar at 45% "Building the islands".
 ## The attract World keeps running under it (the runner needs one); the screen covers it.

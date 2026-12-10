@@ -1,16 +1,16 @@
-"""Automatic image checks for the quality loop (ticket 68).
+"""Automatic image checks for the quality loop (#93).
 
 - black or white frame: mean luminance under 0.03 or over 0.97 fails;
 - horizon: the strongest vertical luminance gradient in the centre 200 columns must lie in the
-  band for the camera (chase y 120-420, chase_low 250-500; other cameras: not checked). Ticket 94:
+  band for the camera (chase y 120-420, chase_low 250-500; other cameras: not checked). #113:
   a frame whose horizon line is occluded (a HUD panel, a dock, land or buildings over one of the
   sampled strips: under HORIZON_MIN_VISIBLE of that strip's column groups show the step) is
   skipped, not failed;
 - z-fighting: a still and one more frame rendered with Clock.paused must not differ by more
   than 8/255 on over 0.5% of the pixels.
-- chart atlas (ticket 20): the baked chart base layer has every depth-band colour and both land
+- chart atlas (#52): the baked chart base layer has every depth-band colour and both land
   colours, each on at least 0.5% of its pixels; its bake time is under 500 ms.
-- light points (ticket 66): a night still shows at least 4 separate bright red, green or white
+- light points (#91): a night still shows at least 4 separate bright red, green or white
   points (navigation lights), each a small blob, not a big bloom.
 """
 
@@ -26,7 +26,7 @@ HORIZON_BANDS = {"chase": (120, 420), "chase_low": (250, 500)}
 # Rows searched for the horizon: below the HUD's top strip, above its bottom boxes.
 HORIZON_SEARCH = (60, 700)
 STEP_ROWS = 30
-# Occlusion rule (ticket 94): each horizon strip is cut into groups of HORIZON_GROUP_COLS columns;
+# Occlusion rule (#113): each horizon strip is cut into groups of HORIZON_GROUP_COLS columns;
 # a group shows the horizon line when its own step at the found row has the same sign and at
 # least HORIZON_GROUP_SHARE of the strips' step. A sea horizon crosses both strips; when either
 # strip has under HORIZON_MIN_VISIBLE of its groups showing it, the line is the edge of something
@@ -87,7 +87,7 @@ def _step_at(prof: np.ndarray, y: int) -> float:
 
 def horizon_visible(img: np.ndarray, y: int) -> float:
     """Share of the column groups that show the line at row y, in the strip that shows less of it
-    (ticket 94): a group shows it when its own luminance step at y has the two strips' sign and at
+    (#113): a group shows it when its own luminance step at y has the two strips' sign and at
     least HORIZON_GROUP_SHARE of their step's size. Near 1.0 for an open sea horizon (it crosses
     both strips); low when the line is the edge of a HUD panel, a dock or land over one strip."""
     lum = luminance(img)
@@ -239,7 +239,7 @@ def count_light_points(img: np.ndarray) -> int:
 
 
 def check_light_points(img: np.ndarray, min_points: int = LIGHT_MIN_POINTS) -> dict:
-    """At least min_points lamps (a still's "light_min" key, ticket 95)."""
+    """At least min_points lamps (a still's "light_min" key, #12)."""
     n = count_light_points(img)
     ok = n >= min_points
     return {"check": "light_points", "value": n, "passed": ok,

@@ -1,6 +1,6 @@
 class_name AiLights
 extends Node3D
-## An AI boat's navigation lights (ticket 36, reusing ticket 30's NavLight lamps and
+## An AI boat's navigation lights (#66, reusing #62's NavLight lamps and
 ## NavLights.lamps_for): sloops under sail sidelights and stern light, under power the steaming
 ## light too, at anchor the all-round white; motorboats the power set; the freighter two
 ## masthead lights (forward lower, aft higher), sidelights and stern light. On from sunset to
@@ -71,7 +71,7 @@ func lamp(id: StringName) -> NavLight:
 	return _lamps.get(id) as NavLight
 
 
-## Night (the sun below the horizon), heavy weather or ticket 62's fog (Rule 20(c)).
+## Night (the sun below the horizon), heavy weather or #87's fog (Rule 20(c)).
 static func lights_time() -> bool:
 	if SunCalc.elevation_deg(Clock.game_time) < NavLights.NIGHT_ELEV_DEG:
 		return true
@@ -82,7 +82,7 @@ func _add(id: StringName, pos: Vector3, col: Color, center: float, half: float) 
 	var l := NavLight.new()
 	add_child(l.setup(id, pos, col, center, half, false))
 	# Seen from hundreds of metres, not from the cockpit: a bigger, brighter point than ticket
-	# 30's own lamps.
+	# #62's own lamps.
 	for n: Node in l.get_children():
 		var mi := n as MeshInstance3D
 		var mat := mi.material_override as ShaderMaterial if mi != null else null

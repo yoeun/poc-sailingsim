@@ -1,12 +1,12 @@
 class_name SeabedMesh
 extends Node3D
-## The visible sea floor (ticket 54), built from Seabed's depth and bottom images at load so it
+## The visible sea floor (#79), built from Seabed's depth and bottom images at load so it
 ## matches Seabed exactly: 500 m chunks, each a grid at 10 m with LOD grids at 20 m and 40 m
 ## (switched at 400 m and 1,200 m from the camera). Chunks deeper than 30 m everywhere are
 ## skipped (never seen through the water). Coloured by bottom type, no shadows.
-## Later diving and fishing build on this mesh and on Seabed. Ticket 43: each seabed patch is
+## Later diving and fishing build on this mesh and on Seabed. #73: each seabed patch is
 ## its own grid at PATCH_SPACING_M (with a skirt); the region grids leave out the cells inside it.
-## Ticket 82: the shader gets the region's (and each patch's) depth and bottom maps as textures,
+## Issue #106: the shader gets the region's (and each patch's) depth and bottom maps as textures,
 ## for smooth normals and per-pixel bottom blending (no 10 m grid shows); the vertex colours stay
 ## as the fallback without maps. RegionData.seabed_look overrides the shader's look knobs.
 
@@ -31,7 +31,7 @@ static var _index_cache: Dictionary = {}  # n -> PackedInt32Array (_indices)
 
 var build_ms: float = 0.0  # wall time of the last build (worker + main thread)
 var chunk_count: int = 0  # chunks drawn (not skipped)
-var patch_count: int = 0  # seabed patches drawn (ticket 43)
+var patch_count: int = 0  # seabed patches drawn (#73)
 
 var _task: int = -1
 var _arrays: Array = []  # per chunk: [centre: Vector3, lod arrays: Array[Array]]
@@ -56,7 +56,7 @@ func build_now() -> void:
 	_finish()
 
 
-## True while the worker is still computing (ticket 53: the loading screen waits for it).
+## True while the worker is still computing (#78: the loading screen waits for it).
 func is_busy() -> bool:
 	return _task != -1
 
@@ -186,7 +186,7 @@ static func _map_images(
 	}
 
 
-## The floor material for one map ({} : vertex colours and flat normals, as ticket 54).
+## The floor material for one map ({} : vertex colours and flat normals, as #79).
 func _material(m: Dictionary, fine: bool) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER

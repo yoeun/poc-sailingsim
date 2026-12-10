@@ -53,7 +53,7 @@ Each moving node carries a `motion` note in glTF extras (Godot imports it as met
 | Jib | ~67 m², self-tacking | 59 m² |
 | Engine | | 110 hp diesel, 230 L fuel, 760 L water |
 
-## BoatType numbers (ticket 86 fields)
+## BoatType numbers (#110 fields)
 
 For a `data/boats/cruiser55.tres`, in the same axes:
 

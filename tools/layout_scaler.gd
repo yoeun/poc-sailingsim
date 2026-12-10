@@ -1,13 +1,13 @@
 class_name LayoutScaler
 extends RefCounted
-## Ticket 100: moves a region's layout toward its centre by a plan (tools/layout_plans/*.json)
+## Issue #114: moves a region's layout toward its centre by a plan (tools/layout_plans/*.json)
 ## and rewrites the region file and the satellite files that hold world positions. The CLI is
 ## tools/scale_region.gd; tests call run() on copies. The mapping rule is LayoutMap's; this adds
 ## the plan's groups, hand moves (`moves`), owner overrides (`owners`) and relative points
 ## (`relative`). Generated docks and marks are left alone: the bake makes them again from the
 ## moved islands. See docs/making-a-region.md, "Moving a layout".
 
-const GRID_M: float = 40.0  # seabed patches stay on this grid from the region corner (ticket 43)
+const GRID_M: float = 40.0  # seabed patches stay on this grid from the region corner (#73)
 
 var region: RegionData
 var plan: Dictionary

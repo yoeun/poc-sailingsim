@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 18: island kit, docks and the island's height function.
+## Issue #50: island kit, docks and the island's height function.
 
 var _islands: Array[Island] = []
 

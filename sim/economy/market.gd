@@ -1,6 +1,6 @@
 class_name Market
 extends RefCounted
-## One island market (ticket 24, spec I7): per good a role, a target stock, the stock now and a
+## One island market (#56, spec I7): per good a role, a target stock, the stock now and a
 ## local base price. price = local_base × (1 + price_slope × (target − stock)), clamped to
 ## price_clamp × local_base; buying takes 1 stock per unit, selling adds 1; the stock drifts back
 ## toward its target by stock_recover_per_game_h of the gap per game hour.

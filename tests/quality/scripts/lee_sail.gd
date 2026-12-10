@@ -1,6 +1,6 @@
 extends QualityScript
-## lee_sail (ticket 22): the Calder Islands region, 15 kn from 075 deg. Auto-sail takes the boat from
-## 900 m east-north-east of Mount Ashby's shore south on a reach (ticket 100: kept north of Palm
+## lee_sail (#54): the Calder Islands region, 15 kn from 075 deg. Auto-sail takes the boat from
+## 900 m east-north-east of Mount Ashby's shore south on a reach (#114: kept north of Palm
 ## Cay and its lee, now that the islands are closer) (the open-water leg, OPEN_START_S until
 ## the first waypoint), west around the island's south side, through its lee (300 m off the
 ## shore at bearings 235-275 deg from the centre), to 600 m off its west shore and on to 2 km west of
@@ -16,7 +16,7 @@ const LEE_HALF_DEG: float = 40.0
 const LEE_OFF_M: float = 600.0
 const OPEN_START_S: float = 60.0
 const START_OFF_M: float = 900.0
-const START_BEARING_DEG: float = 60.0  # ticket 100: north of Palm Cay, now 1.9 km from Ashby
+const START_BEARING_DEG: float = 60.0  # #114: north of Palm Cay, now 1.9 km from Ashby
 const START_SPEED_MPS: float = 3.0
 const CHART_M_PER_PX: float = 3.0
 const CHART_HOLD_S: float = 6.0

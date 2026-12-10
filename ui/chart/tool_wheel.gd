@@ -1,6 +1,6 @@
 class_name ToolWheel
 extends Control
-## The full chart's tool wheel (ticket 38, spec I17): Y opens it over the chart; the right stick
+## The full chart's tool wheel (#68, spec I17): Y opens it over the chart; the right stick
 ## (or the left stick, or the mouse) picks an entry, A chooses, B (or Y) closes. Entries, clockwise
 ## from the top: the five plotting tools, the wind lines, forecast and tide table toggles, and
 ## Clear plot. Toggle entries show On / Off; an entry with nothing to show is greyed out.

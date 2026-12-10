@@ -1,6 +1,6 @@
 class_name GraphicsApplier
 extends Node
-## Applies the graphics and display settings live (ticket 52): the viewport's 3D scale (FSR 1.0
+## Applies the graphics and display settings live (#77): the viewport's 3D scale (FSR 1.0
 ## below 1) and MSAA, the directional shadow atlas size and the sun's shadows, SSAO in the
 ## World's Environment, the frame cap, the window mode and size. One sits in the World and one
 ## in the main menu; the Settings autoload applies the static parts once at start. The ocean

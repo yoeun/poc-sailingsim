@@ -1,13 +1,13 @@
 class_name Squalls
 extends Node
-## Squalls (ticket 17): in Rain, Stormy and Hurricane, dark cells form upwind of the boat and
+## Squalls (#49): in Rain, Stormy and Hurricane, dark cells form upwind of the boat and
 ## travel down on it with the wind. Each is a SquallCell; the wind field below (appended to
 ## Wind.extra_fields) gives the speed jump and the veer, Weather takes the rain and darkness
 ## boost from rain_boost_at / darkness_boost_at, SquallVisual draws the cloud base and the rain
 ## curtain, and the HUD, auto-sail and skip time ask for the cell ahead. Ticked from
 ## World.sim_step (real seconds); created by world.gd; reachable as Squalls.main.
 
-signal warned(bearing_deg: int)  # the HUD warning for a cell was given (the bell, ticket 26)
+signal warned(bearing_deg: int)  # the HUD warning for a cell was given (the bell, #58)
 
 const CONFIG_PATH := "res://data/squall_config.tres"
 const DARKNESS_BOOST: float = 0.25  # sky darkness + this x inside
@@ -255,7 +255,7 @@ func _warn() -> void:
 			warned.emit(deg)
 
 
-## Skip time (ticket 14): the squalls live on through the skipped game time, and a squall within
+## Skip time (#46): the squalls live on through the skipped game time, and a squall within
 ## skip_stop_m of the boat stops the skip. Appended to World.skip_checks.
 func skip_check() -> String:
 	var game_s: float = clampf(Clock.game_time - _last_game_time, 0.0, MAX_SKIP_DT_S)

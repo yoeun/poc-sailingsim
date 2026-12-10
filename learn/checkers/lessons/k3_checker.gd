@@ -1,5 +1,5 @@
 extends LessonChecker
-## Lesson K3 Tacking and jibing (ticket 64): "Tack 1".."Tack 4" then "Jibe 1".."Jibe 4" in order.
+## Lesson K3 Tacking and jibing (#89): "Tack 1".."Tack 4" then "Jibe 1".."Jibe 4" in order.
 ## A tack (the tacked event) needs "Ready about" then "Hard alee" given in the 10 s before it, and
 ## the boat back above 2 kn within 20 s; it counts while a tack step is current. A jibe (the boom
 ## crossing with the wind aft of the beam) needs "Ready to jibe" then "Jibe ho" in the 10 s before

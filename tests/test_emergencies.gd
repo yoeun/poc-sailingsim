@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 61: emergencies and breakdowns in a Cruise World (open water): taking on water behind a
+## Issue #86: emergencies and breakdowns in a Cruise World (open water): taking on water behind a
 ## seacock, steering failure and the emergency tiller, the fouled propeller, engine failure, the
 ## parted shroud and dismasting (with the tow offer), the engine and electrical fires and their
 ## extinguishers, the dragging anchor, Cruise random breakdowns (Off / Rare, seeded), auto-sail

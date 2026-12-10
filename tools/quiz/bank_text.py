@@ -1,4 +1,4 @@
-"""Question text for the quiz banks (ticket 63).
+"""Question text for the quiz banks (#88).
 
 Original multiple-choice questions written fresh for this game. In every
 question options[0] is the right answer; the game shuffles the options.

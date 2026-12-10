@@ -1,6 +1,6 @@
 class_name Contract
 extends RefCounted
-## A delivery contract (ticket 24): carry `qty` units of `good` from one dock to another by the
+## A delivery contract (#56): carry `qty` units of `good` from one dock to another by the
 ## deadline. Offered at a market dock (rolled once per game day), accepted into Economy.active.
 
 var id: StringName

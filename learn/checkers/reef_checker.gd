@@ -1,6 +1,6 @@
 class_name ReefChecker
 extends LogbookChecker
-## Logbook rule "reefing" (ticket 42, spec 34.1 C5): tuck in a reef by hand, then shake a reef out
+## Logbook rule "reefing" (#72, spec 34.1 C5): tuck in a reef by hand, then shake a reef out
 ## by hand (reefing the player's task: auto-sail off, its reef assist off, or reef handed over).
 ## A reef tucked in by auto-sail does not count; the main back to full reef 0 by auto-sail
 ## forgets the hand reef.

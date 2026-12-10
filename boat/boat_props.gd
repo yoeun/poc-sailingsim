@@ -1,14 +1,14 @@
 class_name BoatProps
 extends Node3D
-## Fenders and dock lines (ticket 23), shown while docked: three white fenders hanging on the
+## Fenders and dock lines (#55), shown while docked: three white fenders hanging on the
 ## berth side and a bow and a stern line from the boat's cleats to the nearest points of the dock,
 ## simple stretched boxes, no animation. On a mooring: the pendant from the bow to the ball, kept
 ## on it every frame as the boat swings. Child of PlayerBoat (boat-local: −Z bow, +X starboard).
-## Ticket 86: fender stations and heights and the cleats come from the boat type.
+## Issue #110: fender stations and heights and the cleats come from the boat type.
 
 const FENDER_R: float = 0.16
 const FENDER_LEN: float = 0.75
-## Fender centre off the hull side (ticket 58: they hug the topsides; the hull narrows forward).
+## Fender centre off the hull side (#83: they hug the topsides; the hull narrows forward).
 const HULL_SIDE_GAP_M: float = 0.02
 const LINE_W: float = 0.05
 const WHITE := Color(0.95, 0.95, 0.93)

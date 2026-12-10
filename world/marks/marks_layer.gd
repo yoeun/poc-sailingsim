@@ -1,6 +1,6 @@
 class_name MarksLayer
 extends Node3D
-## Every navigation mark of the loaded region (ticket 66): one Mark per RegionData.marks entry,
+## Every navigation mark of the loaded region (#91): one Mark per RegionData.marks entry,
 ## made at region load. Each frame it decides whether lamps are lit (the sun below
 ## MarksConfig.lit_below_sun_deg, or Stormy or worse by day) and ticks every mark: buoys bob,
 ## lamps flash with their characteristics on Clock.sim_time.
@@ -11,7 +11,7 @@ var cfg: MarksConfig
 var marks: Array[Mark] = []
 ## Overrides the lit decision (tests, preview): -1 = automatic, 0 = off, 1 = on.
 var force_lit: int = -1
-var _colour_blind: bool = false  # ticket 52: letters on the lateral marks
+var _colour_blind: bool = false  # #77: letters on the lateral marks
 
 
 ## One Mark per mark of region r. height_fn(p: Vector2) -> float gives the ground height under a

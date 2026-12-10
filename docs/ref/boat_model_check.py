@@ -1,7 +1,7 @@
-"""Throwaway Python check of the ticket 04 boat model (written while planning).
+"""Throwaway Python check of the #36 boat model (written while planning).
 Steady state with ideal trim (AoA 15/14 deg) and a PD helm holding heading 0.
 Run: python3 boat_model_check.py  -> prints kn, heel, rudder, leeway per case.
-Not part of the game. The GDScript in ticket 04 is the source of truth; use this only
+Not part of the game. The GDScript in #36 is the source of truth; use this only
 to see roughly what the starting constants give before tuning in Godot.
 """
 import math

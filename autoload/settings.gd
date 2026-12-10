@@ -1,6 +1,6 @@
 extends Node
 ## Player settings stored in user://settings.cfg; every change is saved at once and announced
-## with `changed` (ticket 52). DEFAULTS holds every key the settings screen shows. At start the
+## with `changed` (#77). DEFAULTS holds every key the settings screen shows. At start the
 ## file is loaded (a corrupt or missing file is replaced by defaults) and the display, frame
 ## cap, audio volumes and the root viewport's graphics are applied before the first scene shows.
 
@@ -94,7 +94,7 @@ const DEFAULTS: Dictionary = {
 		"trim_bands": true,
 		"show_fps": true,
 		"text_scale": 1.0,
-		"shallow_alarm_m": 3.0,  # shown under Gameplay; ticket 20 reads it here
+		"shallow_alarm_m": 3.0,  # shown under Gameplay; #52 reads it here
 	},
 	"controls": {},
 	"accessibility":

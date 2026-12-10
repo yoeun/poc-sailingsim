@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 37: the marked channels of the Calder Islands (MarkData.channel_id / channel_order),
+## Issue #67: the marked channels of the Calder Islands (MarkData.channel_id / channel_order),
 ## red right returning (Channels), the pass check (ChannelChecker: Cruise warning, logbook tick,
 ## Learn fail), auto-sail's route through the channels (Channels.route_via, AutoChannel) and the
 ## chart's mark text (MarkInfo).

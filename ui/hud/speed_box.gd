@@ -32,7 +32,7 @@ func refresh() -> void:
 	if p == null:
 		return
 	var has_dest: bool = hud.has_destination()
-	if not hud.instruments_on():  # ticket 60: the instruments breaker is off
+	if not hud.instruments_on():  # #85: the instruments breaker is off
 		sog_text = "—"
 		vmg_text = "—"
 	else:

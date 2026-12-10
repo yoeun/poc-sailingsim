@@ -1,6 +1,6 @@
 class_name EmergBot
 extends LessonBot
-## Tests only (ticket 64): the base of C13's scenario bots: the C13 checker, and the Systems
+## Tests only (#89): the base of C13's scenario bots: the C13 checker, and the Systems
 ## overlay worked through its routed commands (open, D-pad up / down to a row, left / right /
 ## A, close), one command a tick, as a player on the pad.
 

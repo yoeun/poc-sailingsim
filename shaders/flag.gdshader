@@ -1,7 +1,7 @@
-// Flag cloth (tickets 27, 73): the flag mesh lies in the node's XY plane, hoist along x = 0, fly
+// Flag cloth (#59, #98): the flag mesh lies in the node's XY plane, hoist along x = 0, fly
 // toward +x (0..flag_w), y from 0 down to -flag_h. The node is turned so +x points downwind;
 // here the flag droops toward the hoist in light air (lift 0..1) and travelling waves run along
-// it with phase advanced by the CPU (frequency grows with apparent wind speed). Ticket 73: two
+// it with phase advanced by the CPU (frequency grows with apparent wind speed). #98: two
 // waves, the second shorter and skewed down the cloth, plus a flutter at the fly end, so the
 // cloth ripples and streams instead of swinging as a stiff block; the fly end is pulled in a
 // little as the ripples take up cloth.

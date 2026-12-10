@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 63: every quiz bank loads and meets the ticket's minimum size; every question has 4
+## Issue #88: every quiz bank loads and meets the ticket's minimum size; every question has 4
 ## distinct non-empty options, an explanation, a source and text keys in quiz_en.csv; short
 ## enough stems (120) and options (50); its picture exists (boat part in PartTags, lights PNG,
 ## knot SVG, mark kind, chart spot); the generators make valid questions.

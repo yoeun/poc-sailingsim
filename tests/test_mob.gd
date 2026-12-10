@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 35: the crew-overboard dummy (drop, drift), MobChecker (the K7 rule: pass, time,
+## Issue #65: the crew-overboard dummy (drop, drift), MobChecker (the K7 rule: pass, time,
 ## too fast, engine, the Learn call), the Cruise practice (pause item, auto-sail off, the drop
 ## 5-30 s later, the skill tick, the MOB pill and its text) and a sailed figure-8 recovery.
 

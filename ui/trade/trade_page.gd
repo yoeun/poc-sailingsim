@@ -1,6 +1,6 @@
 class_name TradePage
 extends Control
-## Base of the trade screen's tabs (ticket 24): the dock, Economy.main, focusable buttons in the
+## Base of the trade screen's tabs (#56): the dock, Economy.main, focusable buttons in the
 ## menu style (a visible focus ring), a status line for refusals, and the hold-to-repeat of A
 ## (and X, the page's alt action) on a focused button marked with set_repeat().
 

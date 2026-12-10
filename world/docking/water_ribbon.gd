@@ -1,7 +1,7 @@
 class_name WaterRibbon
 extends MeshInstance3D
 ## A thin flat ribbon along a polyline whose vertices ride the water (Waves.height), drawn with
-## shaders/dock_ring.gdshader (ticket 23): the dock zone ring, the marina gate line, the docking
+## shaders/dock_ring.gdshader (#55): the dock zone ring, the marina gate line, the docking
 ## path and the berth outline. Parts over land are hidden (vertex alpha 0). rebuild() every
 ## frame while visible.
 

@@ -1,12 +1,12 @@
 class_name SquallReefChecker
 extends LogbookChecker
-## Logbook rule "squall_reef" (ticket 41, spec 34.1 C11): a squall warning was given for a cell
-## ahead (Squalls, ticket 17, SquallCell.warned) and the player had reef 1 or more in, tucked in
+## Logbook rule "squall_reef" (#71, spec 34.1 C11): a squall warning was given for a cell
+## ahead (Squalls, #49, SquallCell.warned) and the player had reef 1 or more in, tucked in
 ## by hand, when the cell's leading edge reached the boat. Each warned cell is judged once, when
 ## the boat first gets inside it; a reef made after that does not count.
 ##
-## A SkillChecker (ticket 42): Logbook runs it in Cruise (mode logbook: the pass ticks
-## LearnProgress "squall_reef"); Learn C11 (ticket 64) runs it with its scripted 25 kn gust front.
+## A SkillChecker (#72): Logbook runs it in Cruise (mode logbook: the pass ticks
+## LearnProgress "squall_reef"); Learn C11 (#89) runs it with its scripted 25 kn gust front.
 ## Each tick judges `squalls` (default Squalls.main) against the boat (physics, controls,
 ## autopilot: reefing by hand is LogbookChecker.task_by_hand(&"reef")); judge() is the same check
 ## with the state given (tests).

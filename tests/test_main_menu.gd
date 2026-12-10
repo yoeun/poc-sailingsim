@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 51: the main menu, the New game screen, the first-launch card and a new game's World.
+## Issue #76: the main menu, the New game screen, the first-launch card and a new game's World.
 
 const MENU_SCENE := preload("res://ui/menus/main_menu.tscn")
 const WORLD_SCENE := preload("res://world/world.tscn")
@@ -136,7 +136,7 @@ func test_every_item_reachable_with_dpad_and_a_activates() -> void:
 	assert_false(Game.pending_load.is_empty())
 	assert_false(Game.pending_load.has("error"))
 	var learn: Button = _menu_button(&"learn")
-	assert_false(learn.disabled, "Learn is open (ticket 57)")
+	assert_false(learn.disabled, "Learn is open (#82)")
 	_menu.list.focus_item(&"learn")
 	_joy(JOY_BUTTON_A)
 	assert_true(_menu.screen is CourseScreen, "A on Learn opens the course screen")
@@ -144,7 +144,7 @@ func test_every_item_reachable_with_dpad_and_a_activates() -> void:
 	assert_null(_menu.screen, "B closes it")
 	_menu.list.focus_item(&"settings")
 	_joy(JOY_BUTTON_A)
-	assert_true(_menu.screen is SettingsScreen, "A on Settings opens the settings (ticket 52)")
+	assert_true(_menu.screen is SettingsScreen, "A on Settings opens the settings (#77)")
 	_joy(JOY_BUTTON_B)
 	assert_null(_menu.screen, "B closes the settings")
 
@@ -230,7 +230,7 @@ func test_unreadable_save_greys_continue_with_the_reason() -> void:
 	assert_false(_menu_button(&"load").disabled, "Load opens the slots (the damaged one greyed)")
 
 
-## Ticket 53: Continue loads the newest slot through the loading screen; Load opens the slots.
+## Issue #78: Continue loads the newest slot through the loading screen; Load opens the slots.
 func test_continue_loads_the_newest_slot() -> void:
 	_write_save(&"slot1")
 	_write_save(&"slot3")
@@ -407,7 +407,7 @@ func test_attract_background() -> void:
 	var rig: CameraRig = w.get_node("CameraRig") as CameraRig
 	assert_almost_eq(rig.distance(), MenuBackground.ORBIT_DISTANCE_M, 0.01)
 	# No physics frames here: a World stepped in this process before test_save_game makes its
-	# file round trip differ in the last digit (some unsaved global state; see ticket 51 notes).
+	# file round trip differ in the last digit (some unsaved global state; see #76 notes).
 	Clock.game_time += 3600.0
 	bg._physics_process(1.0 / 60.0)
 	assert_almost_eq(Clock.time_of_day(), MenuBackground.START_H, 1e-6, "the light stays at sunset")

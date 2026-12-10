@@ -1,9 +1,9 @@
 class_name TradeScreen
 extends CanvasLayer
-## The trade screen shell (ticket 23): opens when the boat docks. A centred 760 × 560 modal (it
+## The trade screen shell (#55): opens when the boat docks. A centred 760 × 560 modal (it
 ## clears both HUD columns), dark panel #10202cee with a 1 px #e2b33c border; a header with the
-## dock's name and the player's money (ticket 24's money_text), tabs from register_tab switched
-## with L1 / R1 (ticket 24: Market, Contracts, Services; a page with applies_to(dock) returning
+## dock's name and the player's money (#56's money_text), tabs from register_tab switched
+## with L1 / R1 (#56: Market, Contracts, Services; a page with applies_to(dock) returning
 ## false is left out, and with no page left one "Dock" tab says so), and the footer
 ## "Y Stay docked · B Cast off". Gamepad focus on every control; mouse and keyboard work too.
 ## While open the input context is MENUS but the clocks run (spec I19: the boat lies docked).
@@ -15,12 +15,12 @@ const BG := Color("#10202cee")
 const BORDER := Color("#e2b33c")
 const GLYPH_PX: int = 22
 
-## Registered tabs (ticket 24: Market, Contracts, Services): {id, title_key, order, scene}.
+## Registered tabs (#56: Market, Contracts, Services): {id, title_key, order, scene}.
 static var _tabs: Array[Dictionary] = []
 
 var dock: DockData
 var tab_index: int = 0
-## Ticket 24 sets this to return the money text ("$1,240"); empty = "—".
+## Issue #56 sets this to return the money text ("$1,240"); empty = "—".
 var money_text: Callable = Callable()
 
 var _open: bool = false
@@ -82,7 +82,7 @@ func open(d: DockData) -> void:
 	_stay.call_deferred(&"grab_focus")
 
 
-## The money in the header (ticket 24 calls it when the money changes).
+## The money in the header (#56 calls it when the money changes).
 func refresh_header() -> void:
 	if _money != null:
 		_money.text = str(money_text.call()) if money_text.is_valid() else tr("TRADE_MONEY_NONE")

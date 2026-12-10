@@ -1,6 +1,6 @@
 class_name PassageChips
 extends Control
-## Passage mode's chips on the full chart (ticket 55). The row (bottom centre, in FullChart's
+## Passage mode's chips on the full chart (#80). The row (bottom centre, in FullChart's
 ## chips_row): the start button's glyph and "Passage", then one chip per speed (×2 ×4 ×8 ×16),
 ## the selected one filled purple. The factor chip (top centre, `top` true): "×8", 15 px bold,
 ## white on purple, shown only while a passage runs. Hidden outside Cruise and when

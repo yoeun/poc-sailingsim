@@ -115,7 +115,7 @@ func _main_state(p: BoatPhysics, c: BoatControls) -> Array:
 	}
 	if BUSY.has(c.main_state):
 		return [tr(BUSY[c.main_state]), HudStyle.MUTED]
-	if HelmLock.is_hove_to(c, p):  # ticket 34 (spec I16)
+	if HelmLock.is_hove_to(c, p):  # #64 (spec I16)
 		return [tr("HUD_HOVE_TO"), HudStyle.GREEN]
 	if hud.hand_task(&"main"):
 		return [tr("HUD_MAIN_HAND"), HudStyle.MUTED]

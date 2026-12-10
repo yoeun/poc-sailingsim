@@ -1,5 +1,5 @@
 extends LessonChecker
-## Lesson K6 Aids to navigation (ticket 64): in through Blue Lagoon's pass with every mark on its
+## Lesson K6 Aids to navigation (#89): in through Blue Lagoon's pass with every mark on its
 ## correct side (a ChannelChecker on params "channel", returning), to the anchorage marker
 ## (within params "marker_m" of params "marker"), out through the pass again (a fresh
 ## ChannelChecker, leaving), then the marks quiz (params "bank", "count", "pass"). The first mark

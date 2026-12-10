@@ -1,6 +1,6 @@
 class_name Telltales
 extends RefCounted
-## Telltale behaviour from a sail's angle of attack (ticket 27, refining ticket 05): both
+## Telltale behaviour from a sail's angle of attack (#59, refining #37): both
 ## stream aft in the 8-18 deg groove; the windward one lifts and flutters below 6 deg; the
 ## leeward one stalls (droops and curls) above 22 deg. Between those bands they still stream,
 ## with more flutter. SailRig draws them.

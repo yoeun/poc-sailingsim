@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 23: the dock zone at Palm Cay, automatic docking, cancel, cast off and the trade screen.
+## Issue #55: the dock zone at Palm Cay, automatic docking, cancel, cast off and the trade screen.
 
 const KN: float = 0.514444
 const DT: float = 1.0 / 60.0
@@ -313,7 +313,7 @@ func test_trade_screen_shell() -> void:
 	var want: Array[String] = []
 	for t: Dictionary in TradeScreen.tabs():
 		want.append(tr(String(t["title_key"])))
-	assert_eq(ts.tab_titles(), want, "ticket 24's tabs at a market dock")
+	assert_eq(ts.tab_titles(), want, "#56's tabs at a market dock")
 	var r: Rect2 = ts.panel_rect()
 	assert_almost_eq(r.size.x, 760.0, 1.0)
 	assert_almost_eq(r.size.y, 560.0, 1.0)

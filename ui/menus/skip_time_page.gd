@@ -1,6 +1,6 @@
 class_name SkipTimePage
 extends MenuList
-## Pause menu > Skip time (ticket 14): one row per TimeConfig.skip_targets with its computed
+## Pause menu > Skip time (#46): one row per TimeConfig.skip_targets with its computed
 ## time ("Sunset (18:11)"); choosing one closes the menu and runs the skip (World.start_skip).
 
 const LABEL_KEYS: Dictionary = {

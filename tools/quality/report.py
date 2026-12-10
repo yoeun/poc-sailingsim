@@ -1,4 +1,4 @@
-"""HTML report of a quality run (ticket 68): tests/quality/out/report.html."""
+"""HTML report of a quality run (#93): tests/quality/out/report.html."""
 
 from __future__ import annotations
 
@@ -25,6 +25,15 @@ border:1px solid #d5dbe1} figcaption{font-size:12px;color:#4a5562}
 
 def _e(x) -> str:
     return html.escape(str(x))
+
+
+def _issue(m: dict) -> str:
+    return _e(f"#{m['issue']}") if m.get("issue") else ""
+
+
+def _group_order(key: str) -> tuple:
+    """Gate groups: issues ("#N") by number, then scenario ids by name."""
+    return (0, int(key[1:]), "") if key.startswith("#") else (1, 0, key)
 
 
 def _v(x) -> str:
@@ -70,10 +79,10 @@ def write(path: str, run: dict) -> None:
     if gate.get("known"):
         h.append("<p>Known issues (reported, not gating):</p><ul>"
                  + "".join(f"<li class=known>{_e(r)}</li>" for r in gate["known"]) + "</ul>")
-    h.append("<h3>Gate per ticket</h3><table><tr><th>ticket</th><th>targets</th>"
+    h.append("<h3>Gate per issue</h3><table><tr><th>issue</th><th>targets</th>"
              "<th>image checks</th><th>rubric average</th><th>lowest line</th><th>result</th></tr>")
-    for t in sorted(run["tickets"], key=int):
-        r = run["tickets"][t]
+    for t in sorted(run["issues"], key=_group_order):
+        r = run["issues"][t]
         avg = _v(r["avg"]) if r["avg"] is not None else "not scored"
         low = f"{r['low_line']} {r['low']}" if r.get("low") is not None else ""
         h.append(f"<tr><td>{_e(t)}</td><td>{r['targets_passed']}/{r['targets']}</td>"
@@ -83,7 +92,7 @@ def write(path: str, run: dict) -> None:
     h.append("</table>")
     if run["skipped"]:
         h.append("<p class=skip>Not yet: " + ", ".join(
-            f"{_e(s)} (needs ticket {_e(n)})" for s, n in run["skipped"].items()) + "</p>")
+            f"{_e(s)} (needs issue #{_e(n)})" for s, n in run["skipped"].items()) + "</p>")
 
     for sid in run["order"]:
         res = run["results"][sid]
@@ -108,13 +117,13 @@ def write(path: str, run: dict) -> None:
                 f"<a href='{_e(rel(p))}'><img src='{_e(rel(p))}'></a>" for p in res["plots"])
                 + "</div>")
         if res.get("metrics"):
-            h.append("<h3>Behaviour</h3><table><tr><th>target</th><th>ticket</th><th>value</th>"
+            h.append("<h3>Behaviour</h3><table><tr><th>target</th><th>issue</th><th>value</th>"
                      "<th>range</th><th>result</th><th>baseline</th><th>delta</th>"
                      "<th>what</th></tr>")
             for m in res["metrics"]:
                 cls = "reg" if m.get("regression") else ""
                 ok = "pass" if m["passed"] else ("FAIL" + (f" ({m['error']})" if m.get("error") else ""))
-                h.append(f"<tr class='{cls}'><td>{_e(m['id'])}</td><td>{_e(m['ticket'])}</td>"
+                h.append(f"<tr class='{cls}'><td>{_e(m['id'])}</td><td>{_issue(m)}</td>"
                          f"<td>{_v(m.get('value'))} {_e(m.get('unit', ''))}</td>"
                          f"<td>{m['min']:g} – {m['max']:g}</td>"
                          f"<td class={'pass' if m['passed'] else 'fail'}>{_e(ok)}</td>"

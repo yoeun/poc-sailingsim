@@ -1,11 +1,11 @@
 class_name ContactWorld
 extends RefCounted
-## Registry of the ContactShapes in the tree (ticket 65), hashed in CELL_M square cells so a boat
+## Registry of the ContactShapes in the tree (#90), hashed in CELL_M square cells so a boat
 ## only tests the shapes near it, and the outlines of moving boats.
 
 const CELL_M: float = 16.0
 
-## Moving boats (AI traffic, ticket 36): objects with pos: Vector2, heading: float (compass rad),
+## Moving boats (AI traffic, #66): objects with pos: Vector2, heading: float (compass rad),
 ## vel: Vector2 (world x, z, m/s), outline: PackedVector2Array (HullOutline frame), mass: float
 ## (kg); optional yaw_rate: float and add_contact_force(force: Vector2, at: Vector2) (world).
 static var moving: Array = []

@@ -1,12 +1,12 @@
 extends Node3D
-## Ocean backend bench and GPU check (ticket 45). Needs a GPU window, so not part of check.sh:
+## Ocean backend bench and GPU check (#5). Needs a GPU window, so not part of check.sh:
 ##   godot --path . res://tools/ocean_bench.tscn -- --backend=fft --scale=7 --shot=/tmp/a.png
 ## V-sync off: prints the mean frame time over 300 frames, the viewport GPU time and the FFT
 ## compute timestamps where the driver has timestamps (Metal on the Mac reports 0), and, for
 ## the FFT backend, compares GPU displacement texels with the CPU copy of the spectrum
 ## (FftBackend.full_cascade). --no-compute skips the FFT compute pass; --repeat=N runs it N
 ## times a frame (cost per pass by difference); --map=N sets the FFT map size; --cam_y and
-## --pitch place the camera. Results: plans/issues/ref/ocean_upgrade_report.md.
+## --pitch place the camera. Results: docs/ref/ocean_upgrade_report.md.
 
 const WARMUP_FRAMES: int = 60
 const FRAMES: int = 300

@@ -1,6 +1,6 @@
 class_name QuizBank
 extends Resource
-## A bank of quiz questions (ticket 63): data/quiz/<id>.tres. A generator script (a class with
+## A bank of quiz questions (#88): data/quiz/<id>.tres. A generator script (a class with
 ## a static or instance `make(count, rng, ctx) -> Array[QuizQuestion]`) builds questions from
 ## the lesson's data (points of sail, the forecast board, chart spots); with fixed questions as
 ## well, the generated ones come first.

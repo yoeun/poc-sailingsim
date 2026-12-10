@@ -1,5 +1,5 @@
 extends MobBot
-## C10 Person overboard (ticket 64): run 1 motoring with the sails down (turn back, approach
+## C10 Person overboard (#89): run 1 motoring with the sails down (turn back, approach
 ## into the wind, neutral for the last metres), run 2 under sail (the figure-8). Faults: "gear"
 ## keeps the prop turning into the dummy in run 1; "too_fast" rushes the dummy in run 2.
 

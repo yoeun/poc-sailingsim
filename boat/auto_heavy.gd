@@ -1,10 +1,10 @@
 class_name AutoHeavy
 extends RefCounted
-## Auto-sail in heavy weather (ticket 41): with reef 2 in, the jib goes to the storm jib
+## Auto-sail in heavy weather (#71): with reef 2 in, the jib goes to the storm jib
 ## (AutoConfig.storm_jib_furl, 0.25) when the 30 s mean TWS tops storm_jib_kn and back to
 ## jib_half_furl_at_reef2 once it falls under storm_jib_off_kn (the jib already at storm size is
 ## the hysteresis state, so nothing extra is saved). Fully furled above jib_furl_kn stays the
-## autopilot's own rule (ticket 08). And a storm reaches reef 2 without waiting out the reef
+## autopilot's own rule (#40). And a storm reaches reef 2 without waiting out the reef
 ## interval after reef 1 (reef2_due).
 
 

@@ -6,7 +6,7 @@ extends Node3D
 ## the camera (always in first person) the sails get 4x the triangles and the close-up sail
 ## shader (boat/close_lod/close_sails.gd), and the telltales are drawn larger.
 ## Geometry in the boat frame (x forward of CoG, y up from the waterline, w to starboard),
-## mapped to the node's local space (starboard +X, up +Y, forward -Z). Ticket 86: the rig's
+## mapped to the node's local space (starboard +X, up +Y, forward -Z). #110: the rig's
 ## sizes come from the boat type (BoatTypes.of).
 
 const CLOTH := Color(0.957, 0.945, 0.918)  # #f4f1ea
@@ -19,7 +19,7 @@ const SPAR := Color(0.75, 0.76, 0.78)
 const PORT_RED := Color(0.85, 0.12, 0.1)
 const STBD_GREEN := Color(0.1, 0.7, 0.25)
 const VANE := Color(0.12, 0.12, 0.14)
-const WINDEX_FIN := Color(0.95, 0.55, 0.12)  # the vane and tabs (ticket 73: readable)
+const WINDEX_FIN := Color(0.95, 0.55, 0.12)  # the vane and tabs (#98: readable)
 const WINDEX_SCALE: float = 2.2
 const ROPE := Color(0.25, 0.22, 0.18)
 
@@ -36,7 +36,7 @@ const BUNDLE_R: Array[float] = [0.0, 0.12, 0.18]
 const BUNDLE_DOWN_R: float = 0.24
 const FURL_R0: float = 0.03
 const FURL_R1: float = 0.12
-## The furled genoa's sacrificial UV strip (ticket 41): the rolled sail on the forestay shows
+## The furled genoa's sacrificial UV strip (#71): the rolled sail on the forestay shows
 ## navy, so a part-furled (storm) jib reads as a sliver of white beside its roll.
 const UV_COVER := Color(0.16, 0.22, 0.38)
 const DRUM_TURNS: float = 4.0
@@ -52,7 +52,7 @@ const LAZY_SAG: float = 0.4
 
 ## Jib luff telltale pair centres (local space) for TELLTALE_V, empty while furled.
 var jib_telltales := PackedVector3Array()
-## Ticket 87: the livery's sail cloth and sail cover (the stowed main's cover and the furled
+## Issue #111: the livery's sail cloth and sail cover (the stowed main's cover and the furled
 ## jib's UV strip); PlayerBoat.apply_livery sets them.
 var cloth: Color = CLOTH
 var cover: Color = UV_COVER
@@ -348,7 +348,7 @@ func _telltale(q: Vector3, d: Vector3, curl: Vector3, color: Color, face: Vector
 	SailMesh.ribbon(_cloth, PackedVector3Array([q, m, e]), w, face, color)
 
 
-## Windex at the masthead: the arrow points into the apparent wind. Ticket 73: WINDEX_SCALE
+## Windex at the masthead: the arrow points into the apparent wind. #98: WINDEX_SCALE
 ## times the real size (about 0.8 m), with a light vane on a dark arrow, so the wind direction
 ## reads from the chase camera 15 m back.
 func _windex(p: BoatPhysics) -> void:

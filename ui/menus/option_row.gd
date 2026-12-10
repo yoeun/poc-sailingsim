@@ -1,6 +1,6 @@
 class_name OptionRow
 extends PanelContainer
-## A menu row that steps through a list of choices (ticket 51's New game screen; settings, 52):
+## A menu row that steps through a list of choices (#76's New game screen; settings, #77):
 ## a small caption over the choice between arrows. D-pad or arrow keys left / right step it
 ## (wraps); A, Enter or a click steps forward. A gold bar on the left marks focus (the menu
 ## theme's MenuRowFocus).

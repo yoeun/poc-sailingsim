@@ -1,10 +1,10 @@
 class_name ChartData
 extends RefCounted
-## What the chart prints besides its base layer (ticket 20), built once per region load on the
+## What the chart prints besides its base layer (#52), built once per region load on the
 ## CPU from the loaded Seabed maps and the region file: soundings at three cell sizes, the mark,
 ## anchorage and dock symbols and the island names.
 
-const FLAT_DEEP_M: float = 30.0  # ticket 100: soundings thinned in flat water this deep ...
+const FLAT_DEEP_M: float = 30.0  # #114: soundings thinned in flat water this deep ...
 const FLAT_TOL_M: float = 1.0  # ... where the neighbours are within this ...
 const FLAT_EVERY: int = 3  # ... to every third cell each way
 
@@ -21,7 +21,7 @@ var soundings_960m: Array[Dictionary] = []
 ## (marks), "heading": float (docks, rad) }
 var symbols: Array[Dictionary] = []
 ## Island names: { "text": String, "p": Vector2, "size": int, "radius": float, "harbour": bool }
-## (harbour: a HARBOR or MARINA island; its name gives way to the other islands' names, ticket 93)
+## (harbour: a HARBOR or MARINA island; its name gives way to the other islands' names, #112)
 var labels: Array[Dictionary] = []
 var build_ms: float = 0.0
 ## Per sounding level: { "origin": Vector2, "cell_m": float, "w": int, "h": int,
@@ -242,7 +242,7 @@ static func _coarsen(cells: Array[Dictionary], f: int) -> Array[Dictionary]:
 	return out
 
 
-## The entries without their cells. Ticket 100: in flat deep water (a sounding over FLAT_DEEP_M
+## The entries without their cells. #114: in flat deep water (a sounding over FLAT_DEEP_M
 ## with its four neighbours within FLAT_TOL_M of it) only every FLAT_EVERY-th cell each way keeps
 ## its sounding, so the open sea round a deep shelf is not a wall of the same number.
 static func _strip(cells: Array[Dictionary]) -> Array[Dictionary]:

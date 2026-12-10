@@ -1,6 +1,6 @@
 class_name ResourceEditor
 extends VBoxContainer
-## Debug (ticket 67): a generic live editor for any Resource, one row per exported script
+## Debug (#92): a generic live editor for any Resource, one row per exported script
 ## property. Edits write straight into the live instance the game systems hold, so a change
 ## takes effect on their next read (next physics step). Supported: float, int, bool, String,
 ## StringName, Array[float] / Array[int] / PackedFloat32Array / PackedInt32Array ("a, b, c"),

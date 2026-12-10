@@ -1,4 +1,4 @@
-# Changed-files rules for `tools/check.sh --changed` (ticket 81).
+# Changed-files rules for `tools/check.sh --changed` (#105).
 # One rule per line: TARGET  REGEX. REGEX is an extended regular expression matched against the
 # changed path, relative to the repo root. TARGET is one of:
 #   FULL      any match runs the full check instead
@@ -61,6 +61,6 @@ tests/test_mob.gd            ^(world/mob/|learn/checkers/mob_checker\.gd$|ui/hud
 tests/test_traffic.gd        ^(world/traffic/|sim/(colregs|hull_contact)\.gd$|boat/(auto_traffic|autopilot)\.gd$|learn/checkers/give_way_checker\.gd$|data/traffic|data/regions/tropical\.tres$|world/passage\.gd$)
 tests/test_logbook.gd        ^(learn/|data/logbook\.tres$|ui/menus/(logbook_screen|pause_menu|main_menu)\.|world/world\.gd$|world/traffic/traffic\.gd$|boat/(boat_controls|helm_lock|anchor|autopilot|heavy_weather)\.gd$|autoload/learn_progress\.gd$|data/text/en\.csv$)
 tests/test_boat_systems.gd   ^(boat/|sim/(boat_physics|boat_systems_config)\.gd$|ui/systems/|ui/hud/|learn/|world/world\.gd$|autoload/|data/(boat_systems_config|logbook)\.tres$|data/text/en\.csv$)
-# Ticket 100: moving a layout (region files, plans, the tool) and relocating old saves.
+# #114: moving a layout (region files, plans, the tool) and relocating old saves.
 tests/test_scale_region.gd   ^(data/regions/|tools/layout_plans/|tools/(scale_region|layout_scaler|layout_checks)\.gd$|world/region/layout_map\.gd$|data/lessons/|data/quiz/chart_spots)
 tests/test_save_relocate.gd  ^(data/regions/|tools/layout_plans/|world/region/layout_map\.gd$|world/save/|tests/fixtures/saves/|world/traffic/traffic\.gd$)

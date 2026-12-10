@@ -1,4 +1,4 @@
-// Close-up sail cloth (ticket 33): luff curl along the front 15% of the sail (amplitude by the
+// Close-up sail cloth (#63): luff curl along the front 15% of the sail (amplitude by the
 // luff factor) and leech flutter on the back 10% (when AoA > 20 deg or luffing). UV.x runs
 // from the luff (0) to the leech (1), UV.y from the foot (0) to the head (1). Vertex colour is
 // the cloth colour; flat shaded from screen-space derivatives, double sided.

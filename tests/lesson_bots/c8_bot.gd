@@ -1,5 +1,5 @@
 extends NavBot
-## C8 Anchoring (ticket 64): engine on, jib in, main sheeted hard, motor to 60 m downwind of
+## C8 Anchoring (#89): engine on, jib in, main sheeted hard, motor to 60 m downwind of
 ## spot 1, then head to wind up to it, braking to a stop; "Prepare to anchor" on the way, "Let
 ## go" when stopped with the bow over the spot; drift back to 5:1, half astern 20 s, raise,
 ## motor off at 2 kn. Faults: "coral" anchors on spot 2; "short_scope" stops the rode short

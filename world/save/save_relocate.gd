@@ -1,6 +1,6 @@
 class_name SaveRelocate
 extends RefCounted
-## Ticket 100: a save made in an older layout of its region (save "layout" < the region's
+## Issue #114: a save made in an older layout of its region (save "layout" < the region's
 ## layout_version) is moved into the current layout after SaveGame.apply, through LayoutMap:
 ## 1. docked or moored: DockingSequence.from_dict already put the boat on the same berth or ball
 ##    by id, from the new region;

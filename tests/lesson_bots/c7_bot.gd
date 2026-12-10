@@ -1,5 +1,5 @@
 extends LessonBot
-## C7 Heaving to (ticket 64): close-hauled on starboard, tacks with L2 held (the jib backed),
+## C7 Heaving to (#89): close-hauled on starboard, tacks with L2 held (the jib backed),
 ## eases the main to 0.41, puts the helm 30 degrees to windward and locks it, lies hove to; then
 ## unlocks, lets the jib cross, lets the main go until the bow is off and sails away on a beam
 ## reach. Faults: "jibe" unlocks during the hove-to minutes and jibes (main in); "noease" never

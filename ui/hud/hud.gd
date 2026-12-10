@@ -3,19 +3,19 @@ extends CanvasLayer
 ## The HUD frame: a left column (panel slot, speed, heel, depth chart slot), a right column
 ## (Main, Reef and Jib boxes, wind rose, caption), the top strip (compass tape, objective slot,
 ## mode chip, top-right and gust slots, event messages) and the engine pill at the bottom centre.
-## Ticket 13 adds the weather pill (top right) and the "Seek shelter" banner (objective slot).
-## Ticket 14 adds the clock pill (top right, left of the weather pill).
-## Ticket 21 adds the objective pill (objective slot) and, while the full chart is open
+## Issue #45 adds the weather pill (top right) and the "Seek shelter" banner (objective slot).
+## Issue #46 adds the clock pill (top right, left of the weather pill).
+## Issue #53 adds the objective pill (objective slot) and, while the full chart is open
 ## (chart_open), hides everything but the top strip and the top-right pills.
-## Ticket 35 adds the MOB pill (objective slot), which replaces the pill and banners there.
-## Ticket 58 adds the alongside prompt (objective slot, Learn): Secure, pick up, cast off.
-## Ticket 60: the Systems overlay hides the left column while open (systems_open); with the
+## Issue #65 adds the MOB pill (objective slot), which replaces the pill and banners there.
+## Issue #83 adds the alongside prompt (objective slot, Learn): Secure, pick up, cast off.
+## Issue #85: the Systems overlay hides the left column while open (systems_open); with the
 ## instruments breaker off (BoatSystems) SOG, VMG and the depth read "—".
 ## Nothing but the top strip and the engine pill enters the middle third of the screen. Boxes
 ## draw themselves; this script reads settings, refreshes them and lays them out every frame.
 
 const SECTION := "hud"
-const TIDE_GAP: float = 4.0  # depth chart to tide widget (ticket 39)
+const TIDE_GAP: float = 4.0  # depth chart to tide widget (#69)
 ## Hold command -> the box its progress ring sits on.
 const HOLD_TARGETS: Dictionary = {
 	&"main_hoist_drop": &"main",
@@ -29,7 +29,7 @@ const HOLD_TARGETS: Dictionary = {
 const TOP_STRIP: Array[StringName] = [
 	&"compass", &"mode_chip", &"events", &"shelter", &"objective", &"docking", &"alongside", &"mob"
 ]
-## Boxes that stay over the full chart (ticket 21): the top strip and the top-right pills.
+## Boxes that stay over the full chart (#53): the top strip and the top-right pills.
 const CHART_KEEP: Array[StringName] = [
 	&"compass",
 	&"mode_chip",
@@ -49,7 +49,7 @@ const OBJECTIVE_PILL := preload("res://ui/hud/objective_pill.tscn")
 const DOCKING_BANNER := preload("res://ui/hud/docking_banner.tscn")
 const ALONGSIDE_PROMPT := preload("res://ui/hud/alongside_prompt.tscn")
 
-## Ticket 64: the top of the left column (its panel boxes, else the speed box); the lesson card
+## Issue #89: the top of the left column (its panel boxes, else the speed box); the lesson card
 ## stays above it.
 var left_column_top: float = INF
 var boat: Node  # PlayerBoat (physics, controls, motor, anchor, autopilot)
@@ -57,18 +57,18 @@ var rig: CameraRig  # for boat-up / north-up; null = boat-up
 var screen_override: Vector2 = Vector2.ZERO  # tests: lay out for this size
 var text_scale: float = 1.0
 var show_rose: bool = true
-var show_depth_chart: bool = true  # ticket 52: HUD > Depth chart
+var show_depth_chart: bool = true  # #77: HUD > Depth chart
 var show_compass: bool = true
 var show_events: bool = true
 var trim_bands_on: bool = true
-var chart_open: bool = false  # the full chart is open (ticket 21): only the top strip shows
-var systems_open: bool = false  # ticket 60: the Systems overlay covers the left column
-## Ticket 57: "K3 Getting out of irons" in a Learn lesson (the mode chip shows it); "" otherwise.
+var chart_open: bool = false  # the full chart is open (#53): only the top strip shows
+var systems_open: bool = false  # #85: the Systems overlay covers the left column
+## Issue #82: "K3 Getting out of irons" in a Learn lesson (the mode chip shows it); "" otherwise.
 var lesson_text: String = ""
-## Ticket 93: room kept right of the objective slot for a chip beside it (passage mode's factor
+## Issue #112: room kept right of the objective slot for a chip beside it (passage mode's factor
 ## chip and its gap); 0 = none.
 var objective_side_w: float = 0.0
-## Ticket 77's frame rate counter under the mode chip (World sets it; null = none): the top
+## Issue #101's frame rate counter under the mode chip (World sets it; null = none): the top
 ## strip keeps clear of it.
 var fps_counter: Control
 
@@ -82,7 +82,7 @@ var caption: CaptionBox
 var compass: CompassTape
 var mode_chip: ModeChip
 var engine_pill: EnginePill
-var captions: Captions  # ticket 26: sound captions above the engine pill
+var captions: Captions  # #58: sound captions above the engine pill
 var anchor_panel: AnchorPanel
 var event_bar: EventBar
 var hold_ring: HoldRing
@@ -91,15 +91,15 @@ var clock_pill: ClockPill
 var weather_pill: WeatherPill
 var shelter_banner: ShelterBanner
 var gust_pill: GustPill
-var depth_chart: DepthChart  # ticket 20, in slot_depth_chart
-var tide_widget: TideWidget  # ticket 39, under the depth chart (not in _boxes)
-var objective_pill: ObjectivePill  # ticket 21, in slot_objective
-var docking_banner: DockingBanner  # ticket 23, in slot_objective
-var alongside_prompt: AlongsidePrompt  # ticket 58 (Learn), in slot_objective
-var mob_pill: MobPill  # ticket 35, in slot_objective; World sets its source
-var docking: DockingSequence  # ticket 23 (World sets it); null = no docking banner
-var manual_docking: ManualDocking  # ticket 58 (World sets it in Learn); null = no prompt
-## Ticket 20: World's shallow-water alarms and track (the depth chart shows them).
+var depth_chart: DepthChart  # #52, in slot_depth_chart
+var tide_widget: TideWidget  # #69, under the depth chart (not in _boxes)
+var objective_pill: ObjectivePill  # #53, in slot_objective
+var docking_banner: DockingBanner  # #55, in slot_objective
+var alongside_prompt: AlongsidePrompt  # #83 (Learn), in slot_objective
+var mob_pill: MobPill  # #65, in slot_objective; World sets its source
+var docking: DockingSequence  # #55 (World sets it); null = no docking banner
+var manual_docking: ManualDocking  # #83 (World sets it in Learn); null = no prompt
+## Issue #52: World's shallow-water alarms and track (the depth chart shows them).
 var shallow_alarm: ShallowAlarm:
 	set(v):
 		shallow_alarm = v
@@ -114,12 +114,12 @@ var track: TrackRecorder:
 var _boxes: Dictionary = {}  # StringName -> HudBox
 
 # slots later tickets fill (empty Control nodes positioned by the frame)
-@onready var slot_objective: Control = $Root/SlotObjective  # under the compass tape (ticket 21)
-@onready var slot_top_right: HBoxContainer = $Root/SlotTopRight  # clock, weather (13, 14)
-@onready var slot_gust: Control = $Root/SlotGust  # under the top-right pills (ticket 17)
+@onready var slot_objective: Control = $Root/SlotObjective  # under the compass tape (#53)
+@onready var slot_top_right: HBoxContainer = $Root/SlotTopRight  # clock, weather (#45, #46)
+@onready var slot_gust: Control = $Root/SlotGust  # under the top-right pills (#49)
 @onready var slot_left_panel: Control = $Root/SlotLeftPanel  # anchor panel, Learn checklist
-@onready var slot_depth_chart: Control = $Root/SlotDepthChart  # 200 px (ticket 20)
-@onready var slot_lesson_card: Control = $Root/SlotLessonCard  # under the mode chip (ticket 57)
+@onready var slot_depth_chart: Control = $Root/SlotDepthChart  # 200 px (#52)
+@onready var slot_lesson_card: Control = $Root/SlotLessonCard  # under the mode chip (#82)
 @onready var _root: Control = $Root
 
 
@@ -190,7 +190,7 @@ func _on_settings_changed(_section: String = "", _key: String = "", _value: Vari
 	apply_settings()
 
 
-## Reads the `hud` settings section (the screen is ticket 52).
+## Reads the `hud` settings section (the screen is #77).
 func apply_settings() -> void:
 	show_rose = bool(Settings.get_value(SECTION, "wind_rose", true))
 	show_depth_chart = bool(Settings.get_value(SECTION, "depth_chart", true))
@@ -275,7 +275,7 @@ func heading() -> float:
 	return p.heading if p != null else 0.0
 
 
-## Ticket 60: the instruments breaker is powered (true without BoatSystems).
+## Issue #85: the instruments breaker is powered (true without BoatSystems).
 func instruments_on() -> bool:
 	var s: BoatSystems = boat.get(&"systems") as BoatSystems if boat != null else null
 	return s == null or s.powered(&"instruments")
@@ -411,7 +411,7 @@ func _layout() -> void:
 	var vs: Vector2 = screen_size()
 	var e: float = HudStyle.EDGE
 	var g: float = HudStyle.GAP
-	# top strip (ticket 93: every box fits between its neighbours; free text shortens)
+	# top strip (#112: every box fits between its neighbours; free text shortens)
 	_size(compass)
 	compass.position = Vector2(roundf((vs.x - compass.size.x) * 0.5), HudStyle.COMPASS_TOP)
 	var cx: float = vs.x * 0.5
@@ -425,7 +425,7 @@ func _layout() -> void:
 	var tr_h: float = maxf(slot_top_right.size.y, 40.0)
 	gust_pill.max_w = maxf(vs.x - e - (mid_r + g), HudStyle.MIN_PILL_W)
 	_fit_child(gust_pill)
-	# a plain Control's minimum ignores its children: size it to the pill (ticket 93: the pill
+	# a plain Control's minimum ignores its children: size it to the pill (#112: the pill
 	# hung half off the right edge)
 	slot_gust.size = _children_size(slot_gust)
 	slot_gust.position = Vector2(vs.x - e - slot_gust.size.x, e + tr_h + 8.0)
@@ -453,7 +453,7 @@ func _layout() -> void:
 	var lcx: float = e + HudStyle.COL_W * 0.5
 	var y: float = vs.y - HudStyle.LEFT_BOTTOM
 	var dc: float = HudStyle.DEPTH_CHART_PX
-	if tide_widget.visible:  # ticket 39: the tide line sits under the depth chart
+	if tide_widget.visible:  # #69: the tide line sits under the depth chart
 		_size(tide_widget)
 		var th: float = maxf(tide_widget.reserved_h(), tide_widget.size.y) + TIDE_GAP
 		y = minf(y, vs.y - HudStyle.SAFE - th)
@@ -487,7 +487,7 @@ func _layout() -> void:
 
 
 ## Event messages under the objective slot (lower when a tall objective needs the room), as
-## wide as the space between the left and right pieces they pass allows (ticket 93).
+## wide as the space between the left and right pieces they pass allows (#112).
 func _layout_events(vs: Vector2) -> void:
 	var ev_top: float = HudStyle.EVENTS_TOP
 	if _slot_showing(slot_objective):
@@ -522,7 +522,7 @@ func _layout_top_right(vs: Vector2, left: float) -> void:
 	slot_top_right.notification(Container.NOTIFICATION_SORT_CHILDREN)
 
 
-## Ticket 93: the free x span (left, right) for a box centred in `row`: right of the top-left
+## Issue #112: the free x span (left, right) for a box centred in `row`: right of the top-left
 ## pieces (mode chip, lesson and hint cards) and left of the top-right ones (clock and weather
 ## pills, gust pill) that reach into the row, with a gap; the screen edges otherwise.
 func _free_span(row: Rect2, vs: Vector2) -> Vector2:
@@ -573,7 +573,7 @@ func _fit_child(b: HudBox) -> void:
 		b.queue_redraw()
 
 
-## Ticket 93: where a chip right of the objective slot goes (passage mode's factor chip): beside
+## Issue #112: where a chip right of the objective slot goes (passage mode's factor chip): beside
 ## the slot when it shows, else centred at `top`. Set objective_side_w to its width plus the
 ## gap so the objective pill leaves room for it.
 func objective_side_position(chip: Vector2, gap: float, top: float) -> Vector2:
@@ -616,7 +616,7 @@ func _stack(b: HudBox, cx: float, bottom: float, vs: Vector2) -> float:
 	return b.position.y
 
 
-## Stacks the left panel slot's visible children bottom up above the speed box. Ticket 93: when
+## Stacks the left panel slot's visible children bottom up above the speed box. #112: when
 ## they would reach the mode chip (or the FPS counter under it), boxes that can leave parts out
 ## do so, one level at a time.
 func _layout_left_panel(cx: float, bottom: float, vs: Vector2) -> void:

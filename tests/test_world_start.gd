@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 80: a World started as the game opens at TimeConfig.start_time_game_h (08:00, day 1,
+## Issue #104: a World started as the game opens at TimeConfig.start_time_game_h (08:00, day 1,
 ## sun up); a World whose caller already set the clock keeps that time.
 
 const WORLD_SCENE: String = "res://world/world.tscn"

@@ -1,6 +1,6 @@
 class_name AutoGust
 extends RefCounted
-## Auto-sail gust rules (ticket 71): when a gust heels the boat past gust_heel_deg, ease the main
+## Auto-sail gust rules (#96): when a gust heels the boat past gust_heel_deg, ease the main
 ## first (as a crew dumps the traveller and mainsheet), reef if the gust lasts, then recover:
 ## the ease comes back in once the heel is under gust_recover_deg. Autopilot adds `ease` to its
 ## main sheet target and asks want_reef() in its reef rules; the knobs are in AutoConfig.
@@ -25,7 +25,7 @@ func want_reef(cfg: AutoConfig) -> bool:
 	return over_s >= cfg.gust_reef_s
 
 
-## The reef a squall ahead calls for (0, 1 or 2), tuck it in before the front arrives (ticket 17):
+## The reef a squall ahead calls for (0, 1 or 2), tuck it in before the front arrives (#49):
 ## a cell about to reach the boat (Squalls.incoming_boost) would push the TWS to `tws_kn` x
 ## (1 + its boost); that against the reef thresholds. The main's normal reef-in interval is skipped.
 func squall_reef(physics: BoatPhysics, tws_kn: float, cfg: AutoConfig) -> int:

@@ -1,5 +1,5 @@
 extends Node
-## CPU cost of the wave backends' physics queries (ticket 45 criterion: 32 queries a frame in
+## CPU cost of the wave backends' physics queries (#5 criterion: 32 queries a frame in
 ## at most 0.5 ms). Headless:
 ##   godot --headless --path . res://tools/ocean_cpu_bench.tscn -- --components=96,128
 ## For each backend and sea state, times 200 frames of 32 height() queries around a boat.

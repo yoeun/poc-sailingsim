@@ -1,35 +1,35 @@
 extends Node3D
 ## Play scene. Owns the simulation step (sim_step: clock, waves, wind, boat systems, physics in
 ## a fixed order), holds the player boat and its grounding contact, the chase camera rig, the
-## HUD, the birds, the pause menu, the weather (ticket 13) and the sun and moon (ticket 14), loads
-## the region (ticket 54): islands, sea floor, depth and shelter maps, and runs skip time (ticket
-## 14: pause menu > Skip time while anchored), the full chart (ticket 21), the sound (ticket
-## 26: AudioDirector), the marine life (ticket 29: MarineLife, stepped in sim_step) and the hull
-## leak and towing (ticket 56: HullState and Tow, ticked in sim_step after the physics; ticket 41's
+## HUD, the birds, the pause menu, the weather (#45) and the sun and moon (#46), loads
+## the region (#79): islands, sea floor, depth and shelter maps, and runs skip time (ticket
+## #46: pause menu > Skip time while anchored), the full chart (#53), the sound (ticket
+## #58: AudioDirector), the marine life (#61: MarineLife, stepped in sim_step) and the hull
+## leak and towing (#81: HullState and Tow, ticked in sim_step after the physics; #71's
 ## HeavyWeather after them) and the
-## hull contact with docks, pilings and boats (ticket 65: HullContact, inside the physics) and
-## the region's navigation marks and lights (ticket 66: MarksLayer) and reef surf, and automatic
-## docking (ticket 23: DockingSequence with its dock zones, marina gates and mooring pickup,
-## ticked after the boat; the trade screen shell) and the economy (ticket 24: Economy, ticked
+## hull contact with docks, pilings and boats (#90: HullContact, inside the physics) and
+## the region's navigation marks and lights (#91: MarksLayer) and reef surf, and automatic
+## docking (#55: DockingSequence with its dock zones, marina gates and mooring pickup,
+## ticked after the boat; the trade screen shell) and the economy (#56: Economy, ticked
 ## after every clock change; its Market, Contracts and Services tabs on the trade screen) and
-## saving and loading (ticket 25: every system registers with SaveGame; Game.pending_load is
+## saving and loading (#57: every system registers with SaveGame; Game.pending_load is
 ## restored before the first sim_step; the pause menu's quick Save and Load) and the new game
-## setup and first-time hints (ticket 51: Game.new_game_options, Hints; the main menu's
+## setup and first-time hints (#76: Game.new_game_options, Hints; the main menu's
 ## background runs a World in attract mode) and the save slots, autosave and staged loading
-## (ticket 53: SaveItems in the pause menu, Autosave, build_steps for WorldLoader's loading
-## screen) and passage mode (ticket 55: Passage; sim_step repeats its inner step) and Learn
-## (ticket 57: in Learn mode with Game.pending_lesson, LearnSetup sets the lesson's start state
+## (#78: SaveItems in the pause menu, Autosave, build_steps for WorldLoader's loading
+## screen) and passage mode (#80: Passage; sim_step repeats its inner step) and Learn
+## (#82: in Learn mode with Game.pending_lesson, LearnSetup sets the lesson's start state
 ## and adds a LessonRunner, ticked at the end of every step; InputRouter.sim_tick first, for
-## input recordings and their playback) and the crew-overboard practice (ticket 35: MobPractice,
-## ticked after HeavyWeather; its MOB pill and chart symbols) and the AI traffic (ticket 36:
+## input recordings and their playback) and the crew-overboard practice (#65: MobPractice,
+## ticked after HeavyWeather; its MOB pill and chart symbols) and the AI traffic (#66:
 ## Traffic, stepped before the boat; its fleet in Cruise, the attract scene and Learn lessons
-## with ai_traffic) and the Cruise skills logbook (ticket 42: Logbook, ticked after HeavyWeather).
-## Ticket 58: Learn's manual docking (ManualDocking, ticked after DockingSequence; Learn only).
-## Ticket 60: the boat's systems (boat_systems, the PlayerBoat's BoatSystems, saved after the
+## with ai_traffic) and the Cruise skills logbook (#72: Logbook, ticked after HeavyWeather).
+## Issue #83: Learn's manual docking (ManualDocking, ticked after DockingSequence; Learn only).
+## Issue #85: the boat's systems (boat_systems, the PlayerBoat's BoatSystems, saved after the
 ## hull) and their Systems overlay over the HUD (Cruise and Learn).
-## Ticket 61: emergencies and breakdowns (emergencies, the PlayerBoat's Emergencies, ticked after
+## Issue #86: emergencies and breakdowns (emergencies, the PlayerBoat's Emergencies, ticked after
 ## the docking and before the hull; saved after the systems).
-## Ticket 62: Learn's thick fog (fog, a FogOverlay in every Learn World; stepped before the
+## Issue #87: Learn's thick fog (fog, a FogOverlay in every Learn World; stepped before the
 ## weather) and the AI boats' fog signals.
 
 const KN: float = 0.514444
@@ -40,7 +40,7 @@ const DEBUG_SPEED_STEP_MPS: float = 1.0
 const DEBUG_DIR_STEP_DEG: float = 10.0
 const DEBUG_SEABED_DEPTH_M: float = 6.0  # F9: test anchorage, 6 m of sand everywhere
 const MAX_DELTA: float = 0.1  # a long frame never advances the simulation more than this
-## Debug panels (ticket 67), loaded by path so release builds can leave ui/debug/ out.
+## Debug panels (#92), loaded by path so release builds can leave ui/debug/ out.
 const DEBUG_ROOT_SCENE := "res://ui/debug/debug_root.tscn"
 const FPS_LAYER: int = 11  # above the HUD (10), below the pause menu and debug panels
 const SKIP_STEP_S: float = 600.0  # skip time runs in 10 game-minute steps
@@ -56,76 +56,76 @@ const COMMAND_WHEEL_SCENE := preload("res://ui/hud/command_wheel.tscn")
 const COMMAND_CAPTION_SCENE := preload("res://ui/hud/command_caption.tscn")
 const SYSTEMS_OVERLAY_SCENE := preload("res://ui/systems/systems_overlay.tscn")
 
-## The region to sail in (RegionIndex.path_for(id); ticket 51's new game sets it); default the
+## The region to sail in (RegionIndex.path_for(id); #76's new game sets it); default the
 ## index's first region, or the one the F2 menu or a --region=<id> argument chose
-## (RegionIndex.play_path, ticket 44); empty = open water with no islands (headless course tests).
+## (RegionIndex.play_path, #74); empty = open water with no islands (headless course tests).
 @export_file("*.tres") var region_path: String = RegionIndex.play_path()
 ## Treat this World as the game start even when it is not the tree's current scene (tests).
 var force_game_start: bool = false
-## Ticket 51: the main menu's background (set before it enters the tree): no FPS counter, debug
+## Issue #76: the main menu's background (set before it enters the tree): no FPS counter, debug
 ## panels, quick save or hints; the menu hides the HUD and disables the pause menu itself.
 var attract: bool = false
 
 var region: RegionData  # null in open water
 var islands: Array[Island] = []
-var marks_layer: MarksLayer  # ticket 66: buoys, beacons, lighthouses and their lights
+var marks_layer: MarksLayer  # #91: buoys, beacons, lighthouses and their lights
 var seabed_mesh: SeabedMesh
-var grounding: Grounding  # the boat's ground contact; runs inside physics.step (ticket 19)
-var hull_contact: HullContact  # docks, pilings and boats (ticket 65); inside physics.step
-var weather: Weather  # ticket 13; also Weather.main
-var celestial: Celestial  # ticket 14: sun and moon; also Celestial.main
-var sky: SkyController  # ticket 15: sky shader and clouds; also SkyController.main
-var rain: Rain  # ticket 16: streaks and rings, follows Weather.main.rain
-var lightning: Lightning  # ticket 16: strikes at Weather.main.lightning_per_min
-var squalls: Squalls  # ticket 17: dark cells with a wind jump; also Squalls.main
-## Skip time stop checks (ticket 14), each () -> String: a non-empty message stops the skip
-## after the step it fires in. Tide (39), contract deadline (24) and squall (17) checks append.
+var grounding: Grounding  # the boat's ground contact; runs inside physics.step (#51)
+var hull_contact: HullContact  # docks, pilings and boats (#90); inside physics.step
+var weather: Weather  # #45; also Weather.main
+var celestial: Celestial  # #46: sun and moon; also Celestial.main
+var sky: SkyController  # #47: sky shader and clouds; also SkyController.main
+var rain: Rain  # #48: streaks and rings, follows Weather.main.rain
+var lightning: Lightning  # #48: strikes at Weather.main.lightning_per_min
+var squalls: Squalls  # #49: dark cells with a wind jump; also Squalls.main
+## Skip time stop checks (#46), each () -> String: a non-empty message stops the skip
+## after the step it fires in. Tide (#69), contract deadline (#56) and squall (#49) checks append.
 var skip_checks: Array[Callable] = []
-## Called with the step's game seconds on each skip step (tides, ticket 39).
+## Called with the step's game seconds on each skip step (tides, #69).
 var skip_hook: Callable = Callable()
 var skipping: bool = false  # a skip (with its fades) is running
-var fps_counter: FpsCounter  # ticket 77: always on, every build; null in clean renders
-var debug_root: CanvasLayer  # F2-F5 panels (ticket 67); null unless Game.debug_build
+var fps_counter: FpsCounter  # #101: always on, every build; null in clean renders
+var debug_root: CanvasLayer  # F2-F5 panels (#92); null unless Game.debug_build
 var sim_step_usec: int = 0  # wall-clock time of the last sim_step in play (F3 overlay only)
 var physics_ticks: int = 0  # sim_step calls from _physics_process so far (F3 overlay)
-var track := TrackRecorder.new()  # ticket 20: the boat's track for the charts
-var plot := PlotLayer.new()  # ticket 38: chart plotting (saved after the track)
-var shallow_alarm := ShallowAlarm.new()  # ticket 20: ticked every ALARM_EVERY sim steps
-var full_chart: FullChart  # ticket 21: View hold / G
-var audio: AudioDirector  # ticket 26: continuous layers, mix rules, one-shots on events
-var marine_life: MarineLife  # ticket 29: fish schools, dolphins, turtles, mantas, sharks, whales
-var hull_state: HullState  # ticket 56: leak, bilge water, pumps
-var boat_systems: BoatSystems  # ticket 60: the boat's BoatSystems (the command wheel calls it)
-var emergencies: Emergencies  # ticket 61: the boat's Emergencies (lesson C13 starts them)
-var systems_overlay: SystemsOverlay  # ticket 60: null in the attract scene
-var tow: Tow  # ticket 56: tow offers, the tow, the hurricane rescue
-var heavy_weather: HeavyWeather  # ticket 41: heel warnings, squall reef, shelter run
-var mob: MobPractice  # ticket 35: pause menu > Throw a dummy overboard
-var traffic: Traffic  # ticket 36: AI boats, the rules of the road, the collision warning
-var fog: FogOverlay  # ticket 62: Learn only (off until the lesson or a checker turns it on)
-## Ticket 42: the Cruise skills logbook and its checkers (ticket 37's channels, 38's fixes and
+var track := TrackRecorder.new()  # #52: the boat's track for the charts
+var plot := PlotLayer.new()  # #68: chart plotting (saved after the track)
+var shallow_alarm := ShallowAlarm.new()  # #52: ticked every ALARM_EVERY sim steps
+var full_chart: FullChart  # #53: View hold / G
+var audio: AudioDirector  # #58: continuous layers, mix rules, one-shots on events
+var marine_life: MarineLife  # #61: fish schools, dolphins, turtles, mantas, sharks, whales
+var hull_state: HullState  # #81: leak, bilge water, pumps
+var boat_systems: BoatSystems  # #85: the boat's BoatSystems (the command wheel calls it)
+var emergencies: Emergencies  # #86: the boat's Emergencies (lesson C13 starts them)
+var systems_overlay: SystemsOverlay  # #85: null in the attract scene
+var tow: Tow  # #81: tow offers, the tow, the hurricane rescue
+var heavy_weather: HeavyWeather  # #71: heel warnings, squall reef, shelter run
+var mob: MobPractice  # #65: pause menu > Throw a dummy overboard
+var traffic: Traffic  # #66: AI boats, the rules of the road, the collision warning
+var fog: FogOverlay  # #87: Learn only (off until the lesson or a checker turns it on)
+## Issue #72: the Cruise skills logbook and its checkers (#67's channels, #68's fixes and
 ## the other rules); null in Learn, the attract scene and other modes.
 var logbook: Logbook
-## Ticket 36: put the region's fleet on the water even when this is not the player's game
+## Issue #66: put the region's fleet on the water even when this is not the player's game
 ## (tests, quality scenarios); set before the World enters the tree.
 var ai_traffic: bool = false
-var docking: DockingSequence  # ticket 23: docking, the docked state, moorings
-var manual_docking: ManualDocking  # ticket 58: Learn only (secure by hand, moorings); else null
-var command_wheel: CommandWheel  # ticket 59: Learn only (crew calls and the horn); else null
-var trade_screen: TradeScreen  # ticket 23: opens when docked
-var economy: Economy  # ticket 24: money, hold, markets, contracts; also Economy.main
-## Ticket 55: passage mode (SaveRules reads `active`); null in the attract scene.
+var docking: DockingSequence  # #55: docking, the docked state, moorings
+var manual_docking: ManualDocking  # #83: Learn only (secure by hand, moorings); else null
+var command_wheel: CommandWheel  # #84: Learn only (crew calls and the horn); else null
+var trade_screen: TradeScreen  # #55: opens when docked
+var economy: Economy  # #56: money, hold, markets, contracts; also Economy.main
+## Issue #80: passage mode (SaveRules reads `active`); null in the attract scene.
 var passage: Passage = null
-var save_items: SaveItems  # ticket 53: pause menu Save / Load (the slot screen)
-var autosave: Autosave  # ticket 53: null in the attract scene and in Learn
-## Ticket 53: WorldLoader sets this before adding the World: _ready only reads the game to load
+var save_items: SaveItems  # #78: pause menu Save / Load (the slot screen)
+var autosave: Autosave  # #78: null in the attract scene and in Learn
+## Issue #78: WorldLoader sets this before adding the World: _ready only reads the game to load
 ## and the loader runs build_steps() one per frame (else _ready runs them all at once).
 var staged: bool = false
-var graphics: GraphicsApplier  # ticket 52: graphics and display settings, applied live
-var hints: Hints  # ticket 51: first-time hints (a game start in Cruise only); null otherwise
-var lesson: LessonData  # ticket 57: the Learn lesson this World runs, or null
-var lesson_runner: LessonRunner  # ticket 57: null outside a lesson
-## Ticket 57: LessonHarness builds a lesson World without its brief, cards and results.
+var graphics: GraphicsApplier  # #77: graphics and display settings, applied live
+var hints: Hints  # #76: first-time hints (a game start in Cruise only); null otherwise
+var lesson: LessonData  # #82: the Learn lesson this World runs, or null
+var lesson_runner: LessonRunner  # #82: null outside a lesson
+## Issue #82: LessonHarness builds a lesson World without its brief, cards and results.
 var lesson_ui: bool = true
 var _alarm_ticks: int = 0
 
@@ -146,16 +146,16 @@ var _fade: ColorRect
 @onready var _pause_menu: PauseMenu = $PauseMenu
 
 
-## Ticket 80: a World launched as the game (a direct child of the root: the main scene, or
+## Issue #104: a World launched as the game (a direct child of the root: the main scene, or
 ## later a scene change from the main menu; current_scene is not set yet in _enter_tree) opens
 ## at TimeConfig.start_time_game_h on day 1, unless a caller already chose the time
 ## (Clock.start_set: menu, lesson, loaded save). Runs in _enter_tree, before any child's _ready
 ## reads the clock. Scenario, triangle and headless runners, tools and tests add the World under
 ## their own scene, so it never applies to them and they keep the time they set.
-## Ticket 51: a new game from the main menu (Game.new_game_options) starts at its chosen hour.
+## Issue #76: a new game from the main menu (Game.new_game_options) starts at its chosen hour.
 func _enter_tree() -> void:
 	var load_d: Dictionary = Game.pending_load
-	if not load_d.is_empty():  # ticket 25: a loaded game keeps its saved time
+	if not load_d.is_empty():  # #57: a loaded game keeps its saved time
 		Clock.from_dict((load_d.get("systems", {}) as Dictionary).get("clock", {}))
 	elif is_new_game():
 		var h: float = float(Game.new_game_options.get("start_hour", 0.0))
@@ -175,7 +175,7 @@ func is_new_game() -> bool:
 	return not attract and not Game.new_game_options.is_empty() and _launched_as_game()
 
 
-## Ticket 53: the player's game (the scene tree's World, or a test's force_game_start), not a
+## Issue #78: the player's game (the scene tree's World, or a test's force_game_start), not a
 ## test, tool or quality World: only this one autosaves.
 func is_game_world() -> bool:
 	return not attract and _launched_as_game()
@@ -193,13 +193,13 @@ func _ready() -> void:
 	if _load_d.is_empty() and is_new_game() and lesson == null:
 		_new_game = Game.new_game_options
 	Game.new_game_options = {}
-	if lesson != null:  # ticket 57: the lesson's clock, seed and region
+	if lesson != null:  # #82: the lesson's clock, seed and region
 		region_path = LearnSetup.before_build(lesson)
-	elif not _load_d.is_empty():  # ticket 25: the save's region, seed and mode, then a new game
+	elif not _load_d.is_empty():  # #57: the save's region, seed and mode, then a new game
 		region_path = SaveGame.region_path(_load_d)
 		Game.set_seed(str(_load_d.get("seed_text", Game.seed_text)))
 		Game.mode = StringName(str(_load_d.get("game_mode", "cruise")))
-	elif not _new_game.is_empty():  # ticket 51: the New game screen's region and seed
+	elif not _new_game.is_empty():  # #76: the New game screen's region and seed
 		var rid := StringName(str(_new_game.get("region", RegionIndex.default_id())))
 		region_path = RegionIndex.path_for(rid)
 		Game.set_seed(str(_new_game.get("seed_text", Game.seed_text)))
@@ -213,7 +213,7 @@ func _ready() -> void:
 		pass
 
 
-## Ticket 53: runs the next build step and returns { "fraction": float (progress once it is
+## Issue #78: runs the next build step and returns { "fraction": float (progress once it is
 ## done), "label": String (tr key), "wait": Callable (-> bool: the step's background work is
 ## finished; WorldLoader waits frames until then; invalid = nothing to wait for), "done": bool
 ## (the World is complete) }. Steps: region data and Seabed, the islands one by one, marks and
@@ -276,7 +276,7 @@ func _seabed_ready() -> bool:
 ## docking, tow, economy, audio, debug, the save registry, autosave.
 func _build_systems() -> void:
 	var from_deg: float = START_WIND_FROM_DEG
-	grounding = Grounding.new(_boat.physics, _boat.boat_type.grounding)  # ticket 86
+	grounding = Grounding.new(_boat.physics, _boat.boat_type.grounding)  # #110
 	hull_contact = HullContact.new(_boat.physics)
 	Events.towed.connect(_on_towed)
 	if region != null:
@@ -285,7 +285,7 @@ func _build_systems() -> void:
 		Game.rng_seed(Game.RNG_WIND), deg_to_rad(from_deg), START_WIND_KN * KN, START_GUSTINESS
 	)
 	if region != null:
-		RegionLoader.attach_wind(Wind.main)  # ticket 22: island shadows, before squalls
+		RegionLoader.attach_wind(Wind.main)  # #54: island shadows, before squalls
 	_add_weather()
 	_rig.target = _boat
 	_ocean.set("follow_target", _rig.look_target)
@@ -341,7 +341,7 @@ func _build_systems() -> void:
 	_register_saves()
 
 
-## The save (ticket 25) or the new game (ticket 51), then the hints.
+## The save (#57) or the new game (#76), then the hints.
 func _apply_start() -> void:
 	if not _load_d.is_empty():
 		SaveGame.apply(self, _load_d)
@@ -375,9 +375,9 @@ func _add_weather() -> void:
 	celestial.update(Clock.game_time)
 	var we: WorldEnvironment = $WorldEnvironment
 	we.environment = we.environment.duplicate() as Environment
-	sky = SkyController.new()  # ticket 15: the background and the fog colour
+	sky = SkyController.new()  # #47: the background and the fog colour
 	if region != null:
-		sky.grey = clampf(float(region.sky_palette.get("grey", 0.0)), 0.0, 1.0)  # ticket 44
+		sky.grey = clampf(float(region.sky_palette.get("grey", 0.0)), 0.0, 1.0)  # #74
 	add_child(sky)
 	weather.sky = sky
 	sky.attach(we.environment)
@@ -455,7 +455,7 @@ func _physics_process(delta: float) -> void:
 
 
 ## One simulation tick (1/60 s in play). The only place the simulation advances, so a headless
-## run (tests/helpers/sim_runner.gd) is the same simulation as play. Passage mode (ticket 55)
+## run (tests/helpers/sim_runner.gd) is the same simulation as play. Passage mode (#80)
 ## runs the inner step Clock.passage_factor times: the same simulation, more of it per frame;
 ## its stop rules are checked after each inner step, and a stop ends the frame's loop.
 func sim_step(dt: float) -> void:
@@ -471,7 +471,7 @@ func sim_step(dt: float) -> void:
 
 ## The ×1 step: clock, weather, wind, waves, the boat and every system after it.
 func _inner_step(dt: float) -> void:
-	InputRouter.sim_tick()  # ticket 57: input playback and recording
+	InputRouter.sim_tick()  # #82: input playback and recording
 	Clock.advance(dt)
 	economy.tick()
 	celestial.update(Clock.game_time)
@@ -483,7 +483,7 @@ func _inner_step(dt: float) -> void:
 	weather.tick(dt)
 	lightning.tick(dt)
 	Waves.time = Clock.sim_time
-	Waves.tide_m = Seabed.tide_m()  # ticket 39: 0 in open water
+	Waves.tide_m = Seabed.tide_m()  # #69: 0 in open water
 	Wind.main.step(dt)
 	var sf: Vector2 = Wind.main.speed_from_at(_boat.physics.pos)
 	Waves.phase_anchor = _boat.physics.pos
@@ -509,7 +509,7 @@ func _inner_step(dt: float) -> void:
 	_alarm_ticks += 1
 	if _alarm_ticks >= ALARM_EVERY:
 		_alarm_ticks = 0
-		# Ticket 23: silent while the crew docks, casts off or the boat lies docked.
+		# #55: silent while the crew docks, casts off or the boat lies docked.
 		shallow_alarm.docked = (
 			(
 				docking.state != DockingSequence.State.NONE
@@ -528,11 +528,11 @@ func _on_towed(_dock_id: StringName, _cost: float, _free: bool) -> void:
 	hull_contact.reset()
 
 
-# --- skip time (ticket 14) ---
+# --- skip time (#46) ---
 
 
 ## Skip time is offered while anchored with the anchor SET and not dragging, docked or on a
-## mooring (ticket 23).
+## mooring (#55).
 func can_skip() -> bool:
 	if skipping:
 		return false
@@ -599,7 +599,7 @@ func skip_to(target: float) -> String:
 	return stop
 
 
-## Skip stop check (ticket 39, spec I6): the tide bringing the keel within TIDE_KEEL_M of the
+## Skip stop check (#69, spec I6): the tide bringing the keel within TIDE_KEEL_M of the
 ## bottom (still water at the boat).
 func _check_tide_keel() -> String:
 	if not Seabed.has_region() or not Seabed.tide_fn.is_valid():
@@ -611,7 +611,7 @@ func _check_tide_keel() -> String:
 
 
 ## Skip stop check: the weather turning Stormy or worse.
-## Ticket 41: docked (or moored), the storm does not stop the skip: the boat is in harbour.
+## Issue #71: docked (or moored), the storm does not stop the skip: the boat is in harbour.
 func _check_stormy() -> String:
 	if docking != null and docking.is_docked():
 		return ""
@@ -645,7 +645,7 @@ func ground_height(p: Vector2) -> float:
 	return h
 
 
-## Ticket 66: the nearest point of any atoll's reef surf band to p (Vector3.INF when none).
+## Issue #91: the nearest point of any atoll's reef surf band to p (Vector3.INF when none).
 func surf_point(p: Vector2) -> Vector3:
 	var best := Vector3.INF
 	var best_d: float = INF
@@ -676,7 +676,7 @@ func pause_menu() -> PauseMenu:
 	return _pause_menu
 
 
-## Ticket 29: after the region and the weather (it reads the Seabed and the weather kind).
+## Issue #61: after the region and the weather (it reads the Seabed and the weather kind).
 func _add_marine_life() -> void:
 	marine_life = MarineLife.new()
 	marine_life.boat = _boat.physics
@@ -688,7 +688,7 @@ func _add_marine_life() -> void:
 	marine_life.setup()
 
 
-## Ticket 23: the docking sequence (zones, gates, moorings) and the trade screen.
+## Issue #55: the docking sequence (zones, gates, moorings) and the trade screen.
 func _add_docking() -> void:
 	trade_screen = TRADE_SCREEN_SCENE.instantiate() as TradeScreen
 	add_child(trade_screen)
@@ -711,7 +711,7 @@ func _add_docking() -> void:
 	)
 
 
-## Ticket 58 (Learn): manual docking at the region's docks and the moorings' pennants.
+## Issue #83 (Learn): manual docking at the region's docks and the moorings' pennants.
 func _add_manual_docking() -> void:
 	manual_docking = ManualDocking.new()
 	manual_docking.name = "ManualDocking"
@@ -725,7 +725,7 @@ func _add_manual_docking() -> void:
 	_hud.manual_docking = manual_docking
 
 
-## Ticket 59 (Learn): the crew command wheel, its caption and the horn, over the HUD.
+## Issue #84 (Learn): the crew command wheel, its caption and the horn, over the HUD.
 func _add_command_wheel() -> void:
 	var cap := COMMAND_CAPTION_SCENE.instantiate() as CommandCaption
 	_hud.add_child(cap)
@@ -740,7 +740,7 @@ func _add_command_wheel() -> void:
 	_hud.add_child(command_wheel)
 
 
-## Ticket 60: the Systems overlay over the HUD (Menu held, or the pause menu's Systems).
+## Issue #85: the Systems overlay over the HUD (Menu held, or the pause menu's Systems).
 func _add_systems_overlay() -> void:
 	systems_overlay = SYSTEMS_OVERLAY_SCENE.instantiate() as SystemsOverlay
 	systems_overlay.systems = boat_systems
@@ -749,7 +749,7 @@ func _add_systems_overlay() -> void:
 	_hud.add_child(systems_overlay)
 
 
-## Ticket 24: the economy (after the docking and the hull, which its services use); its tabs
+## Issue #56: the economy (after the docking and the hull, which its services use); its tabs
 ## on the trade screen and the contract deadline skip check.
 func _add_economy() -> void:
 	economy = Economy.new()
@@ -769,7 +769,7 @@ func _add_economy() -> void:
 	skip_checks.append(economy.skip_check)
 
 
-## Ticket 25: every saved system in the save order (SaveGame); ticket 53: the pause menu's Save
+## Issue #57: every saved system in the save order (SaveGame); #78: the pause menu's Save
 ## and Load (SaveItems) and the autosave.
 ## exact = true: simulation systems whose every plain variable is saved too (bit-exact load).
 func _register_saves() -> void:
@@ -821,7 +821,7 @@ func after_load() -> void:
 	_rig.set("_snapped", false)
 
 
-## Ticket 51: a new Cruise game lies docked at the region's start dock (Port Calder's visitor
+## Issue #76: a new Cruise game lies docked at the region's start dock (Port Calder's visitor
 ## berth) with auto-sail and auto-anchor on; the money comes from the economy (data/economy.tres).
 func _start_new_game(opts: Dictionary) -> void:
 	var d: DockData = null
@@ -841,7 +841,7 @@ func _start_new_game(opts: Dictionary) -> void:
 		Events.message.emit(tr(msg), &"info")
 
 
-## Ticket 51: the first-time hints and their card under the mode chip.
+## Issue #76: the first-time hints and their card under the mode chip.
 func _add_hints() -> void:
 	hints = Hints.new()
 	hints.physics = _boat.physics
@@ -869,7 +869,7 @@ func _near_dock_zone() -> bool:
 	return false
 
 
-## Ticket 56: the hull's bilge and the tow (after the fade rect, which the tow uses).
+## Issue #81: the hull's bilge and the tow (after the fade rect, which the tow uses).
 func _add_tow() -> void:
 	hull_state = HullState.new(_boat.physics)
 	boat_systems = _boat.systems
@@ -899,7 +899,7 @@ func _add_tow() -> void:
 	add_child(heavy_weather)
 
 
-## Ticket 61: the boat's emergencies, wired to the hull, the tow, the docking and passage mode;
+## Issue #86: the boat's emergencies, wired to the hull, the tow, the docking and passage mode;
 ## the Services tab repairs its breakdowns through the economy.
 func _add_emergencies() -> void:
 	emergencies = _boat.emergencies
@@ -911,7 +911,7 @@ func _add_emergencies() -> void:
 	economy.emergencies = emergencies
 
 
-## Ticket 35: the crew-overboard practice, its HUD pill and its chart symbols.
+## Issue #65: the crew-overboard practice, its HUD pill and its chart symbols.
 func _add_mob() -> void:
 	mob = MobPractice.new()
 	mob.boat = _boat
@@ -925,9 +925,9 @@ func _add_mob() -> void:
 	_hud.depth_chart.chart.overlays.append(mob.draw_chart)
 
 
-## Ticket 36: the AI traffic; the fleet sails in Cruise (the player's game), behind the main
+## Issue #66: the AI traffic; the fleet sails in Cruise (the player's game), behind the main
 ## menu, in Learn lessons with ai_traffic, and wherever ai_traffic asks for it.
-## Ticket 62: the fog overlay (off) and its AI fog signals over the traffic.
+## Issue #87: the fog overlay (off) and its AI fog signals over the traffic.
 func _add_fog() -> void:
 	fog = FogOverlay.new()
 	fog.weather = weather
@@ -951,7 +951,7 @@ func _add_traffic() -> void:
 		traffic.spawn_fleet()
 
 
-## Ticket 42: the skills logbook in Cruise (red right returning's warnings, ticket 37, run in
+## Issue #72: the skills logbook in Cruise (red right returning's warnings, #67, run in
 ## it); Learn lessons make their own checkers.
 func _add_logbook() -> void:
 	if lesson != null or attract or Game.mode != &"cruise":
@@ -983,11 +983,11 @@ func _add_audio() -> void:
 	audio.squalls = squalls
 	audio.full_chart = full_chart
 	audio.pause_menu = _pause_menu
-	audio.surf_source = surf_point  # ticket 66: the reef surf of the atolls
+	audio.surf_source = surf_point  # #91: the reef surf of the atolls
 	add_child(audio)
 
 
-## Ticket 55: passage mode, driven from the full chart (X).
+## Issue #80: passage mode, driven from the full chart (X).
 func _add_passage() -> void:
 	passage = Passage.new()
 	passage.name = "Passage"

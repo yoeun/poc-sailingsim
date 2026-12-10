@@ -1,6 +1,6 @@
 class_name InputScript
 extends InputRecording
-## Tests only (ticket 64): an input "recording" computed live by a scripted player. Each sim tick
+## Tests only (#89): an input "recording" computed live by a scripted player. Each sim tick
 ## InputRouter.playback asks step(world, tick) for that tick's getter values ("steer",
 ## "main_trim", ...), held times ("h": { action: seconds }) and routed commands ("c": [names]),
 ## so the boat is driven exactly as by a player. Record it with InputRouter.recorder to get a

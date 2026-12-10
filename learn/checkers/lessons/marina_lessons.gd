@@ -1,6 +1,6 @@
 class_name MarinaLessons
 extends RefCounted
-## Ticket 64: what the Port Calder lessons (K8, C1, C2, C3, C14) look up in the World: docks,
+## Issue #89: what the Port Calder lessons (K8, C1, C2, C3, C14) look up in the World: docks,
 ## berth markers and the marina entrance point.
 
 

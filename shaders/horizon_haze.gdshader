@@ -1,4 +1,4 @@
-// Horizon haze (ticket 72): a band of the fog colour just above the horizon, on a camera-centred
+// Horizon haze (#97): a band of the fog colour just above the horizon, on a camera-centred
 // open cylinder (HorizonHaze), so the sea ends under a soft hazy glow instead of meeting a flat
 // sky at a hard line. Fully opaque-coloured at the horizon, fading out band_deg above it.
 shader_type spatial;

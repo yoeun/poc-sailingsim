@@ -1,4 +1,4 @@
-// A far-off object's stand-in (ticket 35: the dan buoy's flag): a camera-facing dot of `color`
+// A far-off object's stand-in (#65: the dan buoy's flag): a camera-facing dot of `color`
 // that never draws smaller than min_px on screen. It fades in only once the real object (size_m
 // across) would be smaller than that, so up close the model shows alone, and fades out toward
 // fade_end_m.

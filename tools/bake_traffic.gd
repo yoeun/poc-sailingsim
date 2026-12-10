@@ -1,5 +1,5 @@
 extends Node
-## Bakes the default region's AI fleet (ticket 36; the Calder Islands, RegionIndex.default_id()):
+## Bakes the default region's AI fleet (#66; the Calder Islands, RegionIndex.default_id()):
 ##   godot --headless --path . res://tools/bake_traffic.tscn
 ## Writes res://data/traffic/<region id>.tres (TrafficFleet) and points the region's `traffic` at
 ## it. The fleet (types, sizes, colours, home slips, destinations, timetables) is listed in

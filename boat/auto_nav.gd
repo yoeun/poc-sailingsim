@@ -1,6 +1,6 @@
 class_name AutoNav
 extends RefCounted
-## Auto-sail's chart work (ticket 08): bearings, the depth probe for hazard avoidance and the
+## Auto-sail's chart work (#40): bearings, the depth probe for hazard avoidance and the
 ## choice of an anchoring spot. Static and headless; reads Seabed only.
 
 ## The Autopilot members saved by name (bool, int, enum and float members).

@@ -1,6 +1,6 @@
 class_name CommandWheel
 extends Control
-## The crew command wheel (ticket 59, Learn only; World adds it over the HUD). L3 (Z on the
+## The crew command wheel (#84, Learn only; World adds it over the HUD). L3 (Z on the
 ## keyboard) held opens it; the right stick (or the mouse) highlights a wedge; releasing gives the
 ## call. The direct keys 1-9, 0, minus and equal give slots 0-11 with no wheel. Horn and Use
 ## extinguisher open their page in place: pick with the stick and A (or L3 again), 1-6 / 1-2 or
@@ -9,7 +9,7 @@ extends Control
 ##
 ## A call emits Events.crew_command (a horn pattern Events.sound_signal), shows its caption, plays
 ## the chime (the horn its pattern) and does its effect: Let go drops the anchor; the emergency
-## tiller and the extinguishers call World.boat_systems (ticket 60) when it exists.
+## tiller and the extinguishers call World.boat_systems (#85) when it exists.
 
 signal given(id: StringName)  # after Events.crew_command / Events.sound_signal were emitted
 
@@ -42,7 +42,7 @@ var open: bool = false
 var page: StringName = &"main"  # &"main", &"horn", &"extinguisher"
 var highlighted: int = -1
 var boat: PlayerBoat  # World sets it (Let go drops its anchor)
-var world: Node  # World (boat_systems, ticket 60)
+var world: Node  # World (boat_systems, #85)
 var caption: CommandCaption
 var horn: HornPlayer
 var _held: bool = false  # opened by holding L3 / Z: releasing gives
@@ -115,7 +115,7 @@ func _effect(id: StringName) -> void:
 				s.call(&"use_extinguisher", id)
 
 
-## Ticket 60's BoatSystems (World.boat_systems), or null before it exists.
+## Issue #85's BoatSystems (World.boat_systems), or null before it exists.
 func _systems() -> Object:
 	if world == null or not &"boat_systems" in world:
 		return null

@@ -1,5 +1,5 @@
 extends LessonChecker
-## Lesson C1 Boat checks (ticket 64): at the dock at dusk with the battery off and every breaker
+## Lesson C1 Boat checks (#89): at the dock at dusk with the battery off and every breaker
 ## off (the `systems` param); in any order: the battery switch to 1, 2 or Both, the nav lights,
 ## VHF and instruments breakers on, the nav lights on and seen from the dock (NavLights lit and
 ## a sidelight visible from 20 m off the bow: with the lesson UI the view cuts there for 2 s),

@@ -1,6 +1,6 @@
 class_name CourseScreen
 extends Control
-## The Learn course screen (ticket 57), opened from the main menu's Learn: tabs "Keelboat" and
+## The Learn course screen (#82), opened from the main menu's Learn: tabs "Keelboat" and
 ## "Coastal Cruising" (LB / RB; the hidden test course is a third tab with the debug menu on).
 ## A header per course ("6 of 9 lessons passed"; once complete "Certificate earned 5 Dec 2026",
 ## A on it shows the certificate), then one row per lesson in the recommended order: id, title,
@@ -135,7 +135,7 @@ func build() -> void:
 		if LearnProgress.is_passed(id):
 			b.icon = LearnUi.tick_texture()
 			b.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		for kid: StringName in cd.children_of(id):  # ticket 64: C13's scenarios, indented
+		for kid: StringName in cd.children_of(id):  # #89: C13's scenarios, indented
 			var k: LessonData = LearnProgress.lesson(kid)
 			if k == null:
 				continue

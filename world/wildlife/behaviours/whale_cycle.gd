@@ -1,6 +1,6 @@
 class_name WhaleCycle
 extends AnimalBehaviour
-## Humpback whales (ticket 29), in open water at a respectful distance: a surfacing (3–5 blows
+## Humpback whales (#61), in open water at a respectful distance: a surfacing (3–5 blows
 ## 20 s apart, the back rolling at the surface), a shallow swim, then a fluke-dive (the tail
 ## lifts clear) and 3–6 minutes gone deep; 20% of surfacings end in a breach instead. Two cycles,
 ## then the whale stays down and is gone. Swims away from a boat closing in within 250 m, or

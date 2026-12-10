@@ -1,9 +1,9 @@
 @tool
 class_name DockBuilder
 extends RefCounted
-## Timber T-dock geometry, berths and approach point (ticket 18), in the island's local space.
+## Timber T-dock geometry, berths and approach point (#50), in the island's local space.
 ## Surface 0 of the dock mesh is the deck planking (top exactly at deck_y), surface 1 the rest.
-## The deck stands DECK_FREEBOARD_M above the region's highest tide, at least DECK_Y (ticket 66:
+## The deck stands DECK_FREEBOARD_M above the region's highest tide, at least DECK_Y (#91:
 ## a 4.4 m tide range would put a 1.3 m deck under water).
 
 const DECK_Y: float = 1.3  # lowest deck top above mean sea level
@@ -13,7 +13,7 @@ const HEAD_LEN: float = 16.0  # along the shore
 const HEAD_D: float = 4.0  # across, shore to sea
 const PILING_STEP: float = 4.0
 const PILING_W: float = 0.3
-const PILING_R: float = 0.15  # contact circle of a piling (ticket 65)
+const PILING_R: float = 0.15  # contact circle of a piling (#90)
 const PIER_OVERLAP_M: float = 0.5  # the pier's contact box reaches this far into the T-head
 const CLEAT_STEP: float = 4.0
 const BERTH_OFF: float = 2.2  # berth centreline from the T-head edge
@@ -35,7 +35,7 @@ var side := Vector3.RIGHT  # along the T-head
 var start := Vector3.ZERO  # shore end of the pier, at deck height
 var end := Vector3.ZERO  # where the pier meets the T-head, at deck height
 var head_center := Vector3.ZERO  # at deck height
-var head_depth: float = HEAD_DEPTH  # m below MSL; big-tide regions dredge deeper (ticket 44)
+var head_depth: float = HEAD_DEPTH  # m below MSL; big-tide regions dredge deeper (#74)
 var deck_y: float = DECK_Y  # deck top above MSL; set before setup() (deck_for)
 
 
@@ -98,9 +98,9 @@ func approach_point() -> Vector3:
 	return Vector3(head_center.x, 0.0, head_center.z) + dir * APPROACH_M
 
 
-## Hull contact shapes (ticket 65), island-local at sea level: one box under the pier deck
+## Hull contact shapes (#90), island-local at sea level: one box under the pier deck
 ## (reaching 0.5 m into the T-head so its inner end face is never the nearest), one under the
-## T-head, and a circle for every piling. The two boxes are secure edges of dock_id (ticket 58).
+## T-head, and a circle for every piling. The two boxes are secure edges of dock_id (#83).
 func contact_shapes(dock_id: StringName = &"") -> Array[ContactShape]:
 	var b: Basis = basis()
 	var out: Array[ContactShape] = []

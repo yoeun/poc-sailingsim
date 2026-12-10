@@ -1,14 +1,14 @@
 class_name SaveRules
 extends RefCounted
-## When a Cruise game may be saved (ticket 25, spec section 20). The first rule that fails gives
-## the text shown under the greyed Save item; an autosave (53) waits until this returns "".
+## When a Cruise game may be saved (#57, spec section 20). The first rule that fails gives
+## the text shown under the greyed Save item; an autosave (#78) waits until this returns "".
 ## Allowed: sailing, motoring, drifting, docked, moored or anchored.
 
 
 static func can_save(world: Node) -> String:
 	if Game.mode == &"learn":
 		return _t("SAVE_NO_LESSON")
-	var passage: Object = world.get("passage")  # ticket 55
+	var passage: Object = world.get("passage")  # #80
 	if passage != null and bool(passage.get("active")):
 		return _t("SAVE_NO_PASSAGE")
 	var docking: DockingSequence = world.get("docking") as DockingSequence

@@ -1,6 +1,6 @@
 class_name AnimalBehaviour
 extends RefCounted
-## Base of the marine animal behaviours (ticket 29): a small state machine per animal, stepped by
+## Base of the marine animal behaviours (#61): a small state machine per animal, stepped by
 ## MarineLife at the simulation rate. A behaviour moves its Animal (pos, vel, leaps), sets its
 ## swim beat, and sets Animal.done when the animal has left (MarineLife then despawns the group).
 ## Behaviours never touch the boat or the simulation.

@@ -1,5 +1,5 @@
 extends QualityScript
-## wake_spray (tickets 27, 68): (1) flat calm, no wind, the engine at full ahead (about 6 kn)
+## wake_spray (#59, #93): (1) flat calm, no wind, the engine at full ahead (about 6 kn)
 ## for 60 s: stills of the wake; (2) from 60 s, 20 kn on a beat with the sea built for it
 ## (Hs about 1.5 m), sails trimmed, the engine off: spray; (3) the same at night (a still with
 ## the game clock at 22:00). Markers: calm_motoring, beat.

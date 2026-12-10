@@ -1,6 +1,6 @@
 class_name LearnLessonScript
 extends QualityScript
-## Learn scenarios (ticket 57): test lesson T1 in a Learn World with its real HUD lesson card,
+## Learn scenarios (#82): test lesson T1 in a Learn World with its real HUD lesson card,
 ## started at once (no brief), flown by the scripted keyboard helmsman (T1Pilot). learn_lesson_card:
 ## the good run (marker step1 when "Sail at 3 kn" is ticked). learn_results: the stall run, which
 ## fails "Lost all speed in the tack" (marker failed); after the fail the World is held paused

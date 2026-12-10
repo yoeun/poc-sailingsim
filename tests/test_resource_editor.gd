@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 67: the generic ResourceEditor, the F4 time panel's live day rate, the jump times,
+## Issue #92: the generic ResourceEditor, the F4 time panel's live day rate, the jump times,
 ## the debug-only creation of ui/debug/ and the F5 tabs on the live configs.
 
 const TMP_PATH := "user://test_cfg.tres"

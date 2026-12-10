@@ -1,4 +1,4 @@
-// A rain ring on the water (ticket 16): a thin ring on a flat quad (UV 0..1), fading with its
+// A rain ring on the water (#48): a thin ring on a flat quad (UV 0..1), fading with its
 // age (INSTANCE_CUSTOM.x, 0 at birth, 1 at the end of its life). Unshaded, fogged.
 shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled;

@@ -1,5 +1,5 @@
 extends LessonSuite
-## Ticket 64: C13 Emergencies, its nine scenarios played by tests/lesson_bots (LessonSuite):
+## Issue #89: C13 Emergencies, its nine scenarios played by tests/lesson_bots (LessonSuite):
 ## good runs, bad runs with their reasons, recordings replayed; the last child passes C13.
 
 

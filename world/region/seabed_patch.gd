@@ -1,6 +1,6 @@
 class_name SeabedPatch
 extends Resource
-## A patch of finer seabed inside a region (ticket 43): dive sites, wrecks, harbour detail.
+## A patch of finer seabed inside a region (#73): dive sites, wrecks, harbour detail.
 ## Inside `rect` Seabed reads the patch's images (depth bilinear, bottom nearest) instead of the
 ## region's; the sea floor mesh builds the patch at 1 m spacing. tools/bake_region.gd writes
 ## the images: the island shapes sampled at px_m, blended into the region's images over

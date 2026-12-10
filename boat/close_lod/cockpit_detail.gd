@@ -1,6 +1,6 @@
 class_name CockpitDetail
 extends Node3D
-## Close-up cockpit (ticket 33): seats, coamings, sheet winches and a pedestal compass whose
+## Close-up cockpit (#63): seats, coamings, sheet winches and a pedestal compass whose
 ## card shows the heading under a lubber line. Shown only within CloseLod.RANGE_M of the
 ## camera; the wheel itself (boat/details/wheel.gd, 3x the rudder) is always drawn. Child of
 ## PlayerBoat (boat local: starboard +X, up +Y, forward -Z); reads the parent's `heading`.
@@ -48,7 +48,7 @@ func _ready() -> void:
 	_add_compass(t)
 
 
-## Tops of the cockpit seats and coamings above the waterline (ticket 86: per boat type).
+## Tops of the cockpit seats and coamings above the waterline (#110: per boat type).
 static func seat_top_y(t: BoatType) -> float:
 	return t.deck_y + SEAT_ABOVE_DECK
 
@@ -133,7 +133,7 @@ func _process(_delta: float) -> void:
 	visible = on
 	if on:
 		var h: Variant = get_parent().get(&"heading") if get_parent() != null else null
-		set_heading(float(h) if h != null else 0.0)  # null: ticket 63's display boat
+		set_heading(float(h) if h != null else 0.0)  # null: #88's display boat
 
 
 ## Turns the card so its north arrow points north (the card stays still in the world while

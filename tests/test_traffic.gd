@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 36: the AI traffic. 20 scripted crossings (each AI boat gives way or stands on as the
+## Issue #66: the AI traffic. 20 scripted crossings (each AI boat gives way or stands on as the
 ## rules require; CPA >= 100 m when it gives way), the fleet's routes (deep enough, clear of
 ## contact shapes), the player's collision warning, contact with an AI boat, the logbook rule
 ## and save and load.

@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 38: chart plotting. Lines of position and fixes (with and without the hand-bearing
+## Issue #68: chart plotting. Lines of position and fixes (with and without the hand-bearing
 ## compass error), dead reckoning, dividers, the 30 degree rule, save and load of the plot, the
 ## tool wheel driving the tools in the full chart, and the logbook rule (FixChecker).
 

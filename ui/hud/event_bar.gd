@@ -93,7 +93,7 @@ func box_size() -> Vector2:
 	return Vector2(w, lines.size() * (_line_h() + LINE_GAP) - LINE_GAP)
 
 
-## A line shortened to fit max_w (ticket 93).
+## A line shortened to fit max_w (#112).
 func _shown(t: String) -> String:
 	return fit(t, &"semibold", TEXT_PX, max_w - PAD_X * 2.0 if max_w != INF else INF)
 

@@ -1,5 +1,5 @@
 extends RoadBot
-## K5 Rules of the road (ticket 64): motor for the first three encounters, then sail; give way
+## K5 Rules of the road (#89): motor for the first three encounters, then sail; give way
 ## with a 35 degree alteration as soon as the roles begin. Faults: "hold" holds course on the
 ## crossing (give-way failure), "stand" stops the engine before the crossing (so the player
 ## stands on as a sailing boat) and turns anyway, "close" alters early when overtaking then

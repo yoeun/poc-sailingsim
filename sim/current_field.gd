@@ -1,9 +1,9 @@
 class_name CurrentField
 extends RefCounted
-## Tidal currents (ticket 39): a map baked once per region (tools/bake_currents.gd) of the
+## Tidal currents (#69): a map baked once per region (tools/bake_currents.gd) of the
 ## current at peak flood, m/s (x east, z south), scaled by Tide.norm_rate: the ebb reverses it
 ## and slack water stops it. Waves.current reads it (RegionLoader sets Waves.current_fn), and
-## boat physics already subtracts Waves.current from the water-relative velocity (ticket 04).
+## boat physics already subtracts Waves.current from the water-relative velocity (#36).
 ##
 ## Image layout: cells_x × cells_y, RG float, R = x, G = z component; cell (0, 0) is the
 ## north-west corner. CELL_M is finer than the 64 m the ticket first named: a pass jet is only
@@ -112,8 +112,8 @@ static func atoll_passes(r: RegionData) -> Array[Dictionary]:
 	return out
 
 
-## Ticket 43: the region's own pass jets (RegionData.current_passes: narrows, fjord mouths), in
-## atoll_passes' layout, plus any of PASS_KEYS the entry gives (ticket 44: "mps", "sigma_m",
+## Issue #73: the region's own pass jets (RegionData.current_passes: narrows, fjord mouths), in
+## atoll_passes' layout, plus any of PASS_KEYS the entry gives (#74: "mps", "sigma_m",
 ## "along_m" replace the region's current_pass_* numbers for that jet; a wide, slow one makes
 ## a channel current).
 static func region_passes(r: RegionData) -> Array[Dictionary]:
@@ -125,7 +125,7 @@ static func region_passes(r: RegionData) -> Array[Dictionary]:
 			"centre": e.get("centre", Vector2.ZERO),
 			"into": Vector2(sin(a), -cos(a)),
 		}
-		for k: String in PASS_KEYS:  # ticket 44: a jet's own speed and size
+		for k: String in PASS_KEYS:  # #74: a jet's own speed and size
 			if e.has(k):
 				ps[k] = float(e[k])
 		out.append(ps)

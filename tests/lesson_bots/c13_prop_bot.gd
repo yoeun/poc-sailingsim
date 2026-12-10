@@ -1,5 +1,5 @@
 extends EmergBot
-## C13_prop (ticket 64): motor out, back down at full astern to stop (the line wraps), stop the
+## C13_prop (#89): motor out, back down at full astern to stop (the line wraps), stop the
 ## engine at once, unroll the jib and run off 200 m. Fault "run_on": the engine keeps running.
 
 

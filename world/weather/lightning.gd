@@ -1,6 +1,6 @@
 class_name Lightning
 extends Node
-## Lightning (ticket 16). Strikes come as a Poisson process at Weather.main.lightning_per_min
+## Lightning (#48). Strikes come as a Poisson process at Weather.main.lightning_per_min
 ## (Stormy 3/min, Hurricane 6/min), each at a random point 1-6 km from the boat. A strike
 ## flashes an OmniLight3D (white-blue, range 4 km, energy 12) for 0.15 s with two flickers (on
 ## 0.04 s, off 0.03 s, on 0.08 s), sets the sky's `flash` to 1 decaying over 0.2 s, shows a

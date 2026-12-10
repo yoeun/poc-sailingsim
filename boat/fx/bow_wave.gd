@@ -11,7 +11,7 @@ const FADE_IN_KN: float = 0.5  # fades in over 3.0-3.5 kn instead of popping
 const LENGTH_M := Vector2(3.0, 8.0)
 const HEIGHT_M := Vector2(0.1, 0.4)
 const HALF_ANGLE_DEG: float = 35.0  # clears the hull's flare (half beam 1.5 m at 3 m aft)
-const WIDTH_M := Vector2(0.9, 2.4)  # foam band width at the stem and at the end (ticket 73:
+const WIDTH_M := Vector2(0.9, 2.4)  # foam band width at the stem and at the end (#98:
 ## wide enough to read from the 15 m chase camera)
 const SAMPLES: int = 12
 const EDGE_WOBBLE: float = 0.3
@@ -96,7 +96,7 @@ func _process(_delta: float) -> void:
 	_imesh.surface_end()
 
 
-## Ragged outer edge (ticket 73: straight edges read as cards): the band's width breathes
+## Ragged outer edge (#98: straight edges read as cards): the band's width breathes
 ## along its length and over time, 1 +- EDGE_WOBBLE.
 func _wobble(along_m: float, side: float) -> float:
 	var ph: float = Clock.sim_time * WOBBLE_HZ * TAU + side * 1.7

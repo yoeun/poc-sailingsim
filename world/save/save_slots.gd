@@ -1,6 +1,6 @@
 class_name SaveSlots
 extends RefCounted
-## The save slots (ticket 53, spec section 20 and I25): three manual slots and one autosave in
+## The save slots (#78, spec section 20 and I25): three manual slots and one autosave in
 ## user://saves/: <slot>.json (SaveGame's format, written safely: .tmp, then the old file kept
 ## as .bak) and <slot>.png, a 320 x 200 thumbnail of the 3D view without the HUD. load_dict falls
 ## back to the .bak when the main file is damaged; info gives what the slot screens show;

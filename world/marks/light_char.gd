@@ -1,6 +1,6 @@
 class_name LightChar
 extends RefCounted
-## Light characteristics of navigation marks (ticket 66): "Fl R 4s", "Fl(2) W 5s", "Mo(A) W 8s",
+## Light characteristics of navigation marks (#91): "Fl R 4s", "Fl(2) W 5s", "Mo(A) W 8s",
 ## "F R", "Q G". Timing is in real sim seconds (Clock.sim_time), so a flash lasts what it says.
 ## Fl: one 0.5 s flash every P s (a lighthouse's Fl W 10s or longer: a 1.0 s flash). Fl(2): two
 ## 0.5 s flashes 1.0 s apart. Mo(A): Morse A, short 0.5 s, gap 0.5 s, long 1.5 s. F: fixed.

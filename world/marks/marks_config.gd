@@ -1,6 +1,6 @@
 class_name MarksConfig
 extends Resource
-## Tuning of the navigation marks and their lights (ticket 66): data/marks_config.tres.
+## Tuning of the navigation marks and their lights (#91): data/marks_config.tres.
 
 ## Light ranges (nautical miles): the glow keeps at least min_px on screen out to its range
 ## and fades out over its last fade_share.
@@ -21,7 +21,7 @@ extends Resource
 @export var omni_energy: float = 1.5
 ## Lamps light when the sun is below this elevation (deg), or by day in Stormy or worse.
 @export var lit_below_sun_deg: float = 0.0
-## "Reduced flashes" (accessibility, ticket 52): flashes fade in and out over this.
+## "Reduced flashes" (accessibility, #77): flashes fade in and out over this.
 @export var reduced_fade_s: float = 0.2
 ## Floating marks: heave and tilt follow the waves through a low-pass of this period, with the
 ## slope sampled this far either side.

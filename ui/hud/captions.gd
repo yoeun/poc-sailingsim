@@ -1,6 +1,6 @@
 class_name Captions
 extends HudBox
-## Sound captions (ticket 26, spec I27): "[Thunder]", "[Sails flogging]", "[Shallow alarm]" at
+## Sound captions (#58, spec I27): "[Thunder]", "[Sails flogging]", "[Shallow alarm]" at
 ## the bottom centre above the engine pill, 16 px with a shadow, each for 2.5 s, at most two
 ## lines (the newest at the bottom; a repeat of a line showing restarts its time). Fed by
 ## Cues.caption_shown; Cues drops captions when the accessibility setting is off.

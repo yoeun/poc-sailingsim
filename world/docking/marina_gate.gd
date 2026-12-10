@@ -1,6 +1,6 @@
 class_name MarinaGate
 extends Node3D
-## The entrance gate of a marina (ticket 23; Port Calder, Port Harlow): a dashed gold line with
+## The entrance gate of a marina (#55; Port Calder, Port Harlow): a dashed gold line with
 ## 4 floats across the gap between the breakwater heads, no ring. Within 300 m the banner shows
 ## the berth picker (Cargo quay · Fuel dock · Visitor slip; D-pad left / right) and the input
 ## context is MARINA_APPROACH. Crossing the line inward below 3 kn starts docking at the picked
@@ -72,7 +72,7 @@ func _ready() -> void:
 	visible = false
 
 
-## Cargo quay when an active contract ends there (ticket 24: Economy.has_delivery_at; with no
+## Cargo quay when an active contract ends there (#56: Economy.has_delivery_at; with no
 ## economy, always), else the visitor slips.
 func default_choice() -> int:
 	var econ: Economy = Economy.main

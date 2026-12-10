@@ -1,5 +1,5 @@
 extends QualityScript
-## docking (ticket 23), render scenario: the boat motors in at half ahead from 500 m off Palm
+## docking (#55), render scenario: the boat motors in at half ahead from 500 m off Palm
 ## Cay toward the dock zone (sails down, the ring ahead); on entering it the script asks for
 ## docking as auto-sail bound for the dock does, and the crew docks it (clip from dock_start).
 ## Once docked the trade screen shows, then closes (Stay docked) for a still of the fenders and

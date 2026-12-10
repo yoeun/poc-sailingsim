@@ -1,6 +1,6 @@
 class_name LessonChecker
 extends SkillChecker
-## Ticket 64: helpers every lesson checker shares (learn/checkers/lessons/): the boat's parts from
+## Issue #89: helpers every lesson checker shares (learn/checkers/lessons/): the boat's parts from
 ## the World, wind and speeds in knots and degrees, and distances.
 
 const KN: float = 0.514444

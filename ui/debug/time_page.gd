@@ -1,6 +1,6 @@
 class_name DebugTimePage
 extends MenuList
-## Pause menu > Debug time of day (ticket 67, debug builds): a 0-24 h slider that sets the
+## Pause menu > Debug time of day (#92, debug builds): a 0-24 h slider that sets the
 ## time of day today, and the F4 jump buttons (06:00, 09:00, 12:00, 17:30, 21:00).
 
 const DAY_S: float = 86400.0

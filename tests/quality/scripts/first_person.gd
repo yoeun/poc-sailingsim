@@ -1,5 +1,5 @@
 extends QualityScript
-## first_person (tickets 33, 68): 12 kn close-hauled on starboard, seen from the helm. The jib is
+## first_person (#63, #93): 12 kn close-hauled on starboard, seen from the helm. The jib is
 ## correctly trimmed, then under-trimmed (sheet eased 15 deg past best: AoA 14 -> -1), then
 ## over-trimmed (10 deg too tight: AoA 24), 20 s each after a 20 s start; the main stays
 ## trimmed. Markers: right, under, over (start of each phase).

@@ -1,6 +1,6 @@
 class_name QuizCard
 extends Control
-## The quiz card (ticket 63): a centred 760 x 560 modal in the menu style. Header "Question 3 of
+## The quiz card (#88): a centred 760 x 560 modal in the menu style. Header "Question 3 of
 ## 20" over a progress bar, the stem (20 px), the picture (480 x 270, QuizImage) when the
 ## question has one, four options as a vertical list (D-pad / arrows and A / Enter, keys 1-4, or
 ## a click). After an answer the chosen option turns green ("Correct") or red ("Not quite"),

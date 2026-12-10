@@ -1,5 +1,5 @@
 extends EmergBot
-## C13_engine (ticket 64): motoring to Palm Cay's anchorage; when the engine dies, unroll the jib
+## C13_engine (#89): motoring to Palm Cay's anchorage; when the engine dies, unroll the jib
 ## and reach on to the anchorage, roll the jib away and round up head to wind, let go once
 ## stopped and fall back until the anchor sets at 5:1. Fault "drift": no sail (time).
 

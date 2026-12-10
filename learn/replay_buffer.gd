@@ -1,6 +1,6 @@
 class_name ReplayBuffer
 extends RefCounted
-## The last 10 s of a lesson (ticket 57): a ring of 100 frames 0.1 s apart, each { "t", "pos",
+## The last 10 s of a lesson (#82): a ring of 100 frames 0.1 s apart, each { "t", "pos",
 ## "heading", "heel", "boom", "jib", "jib_side", "others": [{ "kind", "id", "pos", "heading" }] }.
 ## Checkers add their own objects (a dummy, encounter boats, marks) for the next frame through
 ## LessonRunner.replay_extra. The results card plays it back from above (ReplayView).

@@ -1,6 +1,6 @@
 class_name TowPrompt
 extends CanvasLayer
-## The tow offer (ticket 56): "Call for a tow to Palm Cay? $34" with A Call the tow / B Not now.
+## The tow offer (#81): "Call for a tow to Palm Cay? $34" with A Call the tow / B Not now.
 ## Modal: pauses the Clock and takes the MENUS input context while open.
 
 const HINT_GLYPH_PX: int = 22

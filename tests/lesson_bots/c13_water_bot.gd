@@ -1,5 +1,5 @@
 extends EmergBot
-## C13_water (ticket 64): sail the reach; at the bilge alarm open Systems and close the galley
+## C13_water (#89): sail the reach; at the bilge alarm open Systems and close the galley
 ## sink seacock; the electric pump empties the bilge. Fault "no_close": never close it.
 
 

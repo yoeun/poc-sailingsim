@@ -1,10 +1,10 @@
 class_name GiveWayChecker
 extends SkillChecker
-## Logbook rule "rules_of_road" (ticket 36, spec 34.1 K5/C12): 3 encounters in which the player
+## Logbook rule "rules_of_road" (#66, spec 34.1 K5/C12): 3 encounters in which the player
 ## had the GIVE_WAY role (or both gave way, head-on), steered by hand (auto-sail off for the
 ## whole encounter) and passed with a CPA of at least min_cpa_m (params, default 100 m). The
 ## count persists across sessions (LearnProgress counter "rules_of_road"); the third ticks the
-## skill. The Logbook (ticket 42) makes one in Cruise (logbook mode) with the World's Traffic,
+## skill. The Logbook (#72) makes one in Cruise (logbook mode) with the World's Traffic,
 ## whose encounter_resolved feeds it; a lesson may set `traffic` itself.
 
 const SKILL_ID: StringName = &"rules_of_road"

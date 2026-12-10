@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 57: LearnProgress (user://learn.json): skill ticks, passes and best times, course
+## Issue #82: LearnProgress (user://learn.json): skill ticks, passes and best times, course
 ## certificates, the safe write and the fallback for a bad file; a new Cruise game never touches
 ## the file.
 
@@ -142,7 +142,7 @@ func test_course_files() -> void:
 	assert_true(LearnProgress.course_data(&"test").hidden)
 	assert_eq(LearnProgress.course_of(&"T1"), &"test")
 	assert_not_null(LearnProgress.lesson(&"T1"))
-	for course: CourseData in [k, c]:  # ticket 64: every lesson file exists and is playable
+	for course: CourseData in [k, c]:  # #89: every lesson file exists and is playable
 		for id: StringName in course.lesson_ids:
 			var l: LessonData = LearnProgress.lesson(id)
 			assert_not_null(l, String(id))

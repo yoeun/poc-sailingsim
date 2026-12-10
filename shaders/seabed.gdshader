@@ -1,14 +1,14 @@
-// Sea floor (ticket 54, world/region/seabed_mesh.gd). The water above tints it: red fades first,
+// Sea floor (#79, world/region/seabed_mesh.gd). The water above tints it: red fades first,
 // then green, so sand reads turquoise a few metres down.
-// Ticket 72 (re-judge): world-anchored light and dark patches, soft caustics in the shallows, and
+// #97 (re-judge): world-anchored light and dark patches, soft caustics in the shallows, and
 // softer shadows (the water above scatters light into them).
-// Ticket 82: the floor reads Seabed's own maps (SeabedMesh hands each region or patch its depth
+// #106: the floor reads Seabed's own maps (SeabedMesh hands each region or patch its depth
 // and bottom images), so the mesh's 10 m triangles never show: normals come from the depth map
 // at each vertex (smooth), and the bottom type is blended per pixel between map pixels along
 // noise-warped edges (soft, irregular patches). Visual-only detail on top: seagrass meadows on
 // sand, coral heads with rubble between them, mottled rock, kelp and mud. Gameplay types stay
 // the bottom map's (grounding, anchoring). Without maps (has_map false) the vertex colours and
-// flat face normals of ticket 54 are drawn.
+// flat face normals of #79 are drawn.
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert;
 
@@ -292,7 +292,7 @@ void fragment() {
 
 void light() {
 	float ndl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
-	// Only the sun's shadow is softened; other lights keep their distance falloff (ticket 95).
+	// Only the sun's shadow is softened; other lights keep their distance falloff (#12).
 	float att = LIGHT_IS_DIRECTIONAL ? mix(1.0, ATTENUATION, shadow_strength) : ATTENUATION;
 	DIFFUSE_LIGHT += LIGHT_COLOR * att * ndl / PI;
 }

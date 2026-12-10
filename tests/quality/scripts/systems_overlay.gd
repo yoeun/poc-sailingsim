@@ -1,5 +1,5 @@
 extends QualityScript
-## systems_overlay (ticket 60): the Systems overlay over a Cruise sailing game. The boat sails a
+## systems_overlay (#85): the Systems overlay over a Cruise sailing game. The boat sails a
 ## beam reach in the home region by hand; at OPEN_AT_S the overlay opens and selects the Seacocks
 ## group (the head intake row, its grey explanation under it), with a little water in the bilge,
 ## and the galley sink closed so the chips show both values. Marker: systems.

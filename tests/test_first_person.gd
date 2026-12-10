@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 33: first-person helm view, close-up level of detail and the look indicator.
+## Issue #63: first-person helm view, close-up level of detail and the look indicator.
 
 const DT: float = 1.0 / 60.0
 const RigScene: PackedScene = preload("res://boat/camera_rig.tscn")

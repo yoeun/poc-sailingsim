@@ -1,6 +1,6 @@
 class_name SettingsRows
 extends RefCounted
-## Row widgets of the settings screen (ticket 52): label left, control right, and a one-line
+## Row widgets of the settings screen (#77): label left, control right, and a one-line
 ## description under the row while it has focus. D-pad / arrow keys left and right change an
 ## option, slider or toggle (sliders step 5%), A / Enter changes it too (or starts a rebind, or
 ## presses a button row). Mouse: hover focuses, a click changes. A gold bar marks focus (the

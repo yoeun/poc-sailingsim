@@ -1,5 +1,5 @@
 extends LessonChecker
-## Lesson C2 Engine and leaving the slip (ticket 64): in order "Battery on" (already on: ticks at
+## Lesson C2 Engine and leaving the slip (#89): in order "Battery on" (already on: ticks at
 ## once, it stays to teach the order), "Gear in neutral" (the lever in neutral when the start is
 ## pressed), "Start the engine", "Cast off", "Back out of the slip" (going astern until the CoG
 ## is 15 m from the berth marker), "Reach the fairway" (within 30 m of the marina entrance

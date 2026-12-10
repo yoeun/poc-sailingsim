@@ -1,6 +1,6 @@
 class_name TrafficConfig
 extends Resource
-## Tunables for the AI traffic (ticket 36): motion, the rules-of-the-road actions, the player's
+## Tunables for the AI traffic (#66): motion, the rules-of-the-road actions, the player's
 ## collision warning and the rails. data/traffic_config.tres; the fleet itself is per region
 ## (TrafficFleet, data/traffic/<region>.tres).
 

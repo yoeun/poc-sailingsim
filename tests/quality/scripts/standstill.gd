@@ -1,6 +1,6 @@
 extends QualityScript
-## standstill (ticket 68): 12 kn, beam reach from rest with ideal trim, 120 s. Steady wind
-## (gustiness 0) as ticket 04's test_standstill_to_speed (ticket 71: gusts made it too quick).
+## standstill (#93): 12 kn, beam reach from rest with ideal trim, 120 s. Steady wind
+## (gustiness 0) as #36's test_standstill_to_speed (#96: gusts made it too quick).
 
 const TWA_DEG: float = 90.0
 

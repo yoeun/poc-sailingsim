@@ -1,5 +1,5 @@
 extends LessonBot
-## C15 Knots and gear (ticket 64): menu-only quiz, 20 questions, 16 to pass. Bad run "low": 15 right.
+## C15 Knots and gear (#89): menu-only quiz, 20 questions, 16 to pass. Bad run "low": 15 right.
 
 
 func faults() -> Dictionary:

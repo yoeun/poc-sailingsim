@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 66: light characteristics (LightChar), timed in sim seconds.
+## Issue #91: light characteristics (LightChar), timed in sim seconds.
 
 
 func _on_share(text: String, period: float) -> float:

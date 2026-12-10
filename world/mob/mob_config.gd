@@ -1,6 +1,6 @@
 class_name MobConfig
 extends Resource
-## Crew-overboard practice tunables (ticket 35): the dummy's drop, drift and look, and the Cruise
+## Crew-overboard practice tunables (#65): the dummy's drop, drift and look, and the Cruise
 ## practice's timing. Change data/mob_config.tres, not the code. The K7 rule's numbers are
 ## MobChecker constants (spec section 25).
 

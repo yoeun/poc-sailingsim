@@ -5,17 +5,17 @@ extends Node3D
 ## child moves the control targets before each physics step; its Motor adds thrust and prop
 ## wash; its Anchor adds the rode tension; its SailRig draws the sails, MotorFx the exhaust and
 ## foam, AnchorVisual the rode, anchor, buoy and anchor ball, NavLights the navigation lights
-## (ticket 30), WakeTrail, BowWave and Spray the water effects, Wheel and Flag the moving
-## details and CockpitDetail the close-up cockpit (ticket 33). Its Autopilot (auto-sail) runs
+## (#62), WakeTrail, BowWave and Spray the water effects, Wheel and Flag the moving
+## details and CockpitDetail the close-up cockpit (#63). Its Autopilot (auto-sail) runs
 ## first each tick and drives the others through their command APIs. BoatProps holds the fenders
-## and dock lines; `docking` (ticket 23, World sets it) drives the boat kinematically around the
-## physics step while it docks, casts off or lies at a berth. Its BoatSystems (ticket 60:
+## and dock lines; `docking` (#55, World sets it) drives the boat kinematically around the
+## physics step while it docks, casts off or lies at a berth. Its BoatSystems (#85:
 ## battery, breakers, VHF, pumps, seacocks, tiller, extinguishers) ticks first each step.
-## Ticket 61: its Emergencies (World wires the hull, tow and docking and ticks it after the
+## Issue #86: its Emergencies (World wires the hull, tow and docking and ticks it after the
 ## docking) and RigVisuals (the dismasted look).
-## Ticket 86: every boat-specific number comes from boat_type (a BoatType; setup() before the
+## Issue #110: every boat-specific number comes from boat_type (a BoatType; setup() before the
 ## boat enters the tree, else the save's type or the default). Children read it through
-## BoatTypes.of(self). Ticket 87: its livery (apply_livery; saved by SaveGame).
+## BoatTypes.of(self). #111: its livery (apply_livery; saved by SaveGame).
 
 const DEBUG_DEST_M: float = 1852.0  # F8 (debug builds): destination 1 nm upwind
 
@@ -25,14 +25,14 @@ var motor: Motor
 var anchor: Anchor
 var autopilot: Autopilot
 var nav_lights: NavLights
-var systems: BoatSystems  # ticket 60
-var emergencies: Emergencies  # ticket 61
-var rig_visuals: RigVisuals  # ticket 61: the dismasted look
-var props: BoatProps  # ticket 23: fenders and dock lines
-var docking: DockingSequence  # ticket 23; null = no docking (open water tests)
+var systems: BoatSystems  # #85
+var emergencies: Emergencies  # #86
+var rig_visuals: RigVisuals  # #86: the dismasted look
+var props: BoatProps  # #55: fenders and dock lines
+var docking: DockingSequence  # #55; null = no docking (open water tests)
 var heading: float = 0.0  # interpolated visual heading, rad (compass); read by CameraRig
-var boat_type: BoatType  # ticket 86
-var livery: Livery  # ticket 87: apply_livery(); the type's default until then
+var boat_type: BoatType  # #110
+var livery: Livery  # #111: apply_livery(); the type's default until then
 
 var _boom: Node3D
 var _hull: MeshInstance3D
@@ -43,7 +43,7 @@ var _prev: PackedFloat32Array
 var _cur: PackedFloat32Array
 
 
-## Ticket 86: the boat type to build (and the livery, ticket 87; null = the default). Call
+## Issue #110: the boat type to build (and the livery, #111; null = the default). Call
 ## before the boat enters the tree.
 func setup(type: BoatType, boat_livery: Livery = null) -> void:
 	assert(not is_inside_tree(), "PlayerBoat.setup: call before adding the boat")
@@ -137,7 +137,7 @@ func _ready() -> void:
 	_place(1.0)
 
 
-## Ticket 87: paints the boat in livery l (null = the type's default) at any time: hull,
+## Issue #111: paints the boat in livery l (null = the type's default) at any time: hull,
 ## stripes, the name on the transom, sail cloth and covers. No rebuild; physics untouched.
 func apply_livery(l: Livery) -> void:
 	if _hull == null:
@@ -192,7 +192,7 @@ func snap_visual() -> void:
 		rig_visuals.snap()
 
 
-## Ticket 57 (a lesson's replay): puts the visual on a recorded pose; the physics is untouched
+## Issue #82 (a lesson's replay): puts the visual on a recorded pose; the physics is untouched
 ## (the World is paused, so the pose stays until the next one).
 func show_pose(pos: Vector2, hdg: float, heel: float, boom: float, jib: float) -> void:
 	var s: PackedFloat32Array = _snapshot()
@@ -209,7 +209,7 @@ func show_pose(pos: Vector2, hdg: float, heel: float, boom: float, jib: float) -
 	_place(1.0)
 
 
-## Settings > Gameplay "Auto mode allowed" (ticket 52): off hides the auto-sail toggle and
+## Settings > Gameplay "Auto mode allowed" (#77): off hides the auto-sail toggle and
 ## starts Cruise with auto-sail off (docking stays automatic).
 static func auto_allowed() -> bool:
 	return bool(Settings.get_or_default("gameplay", "auto_mode_allowed"))

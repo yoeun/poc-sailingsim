@@ -1,6 +1,6 @@
 class_name SaveLoadScreen
 extends Control
-## The save and load screen (ticket 53, spec section 20): one panel listing the slots with their
+## The save and load screen (#78, spec section 20): one panel listing the slots with their
 ## thumbnail, "Day 3, 15:40 · $1,240", the place ("Docked at Palm Cay") and the real date of
 ## saving; empty slots read "Empty", another build's or a damaged save is greyed with the reason.
 ## Save mode (pause menu Save): the three manual slots, then the autosave shown but not

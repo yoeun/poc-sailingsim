@@ -1,6 +1,6 @@
 class_name LearnCommandWheelScript
 extends LearnLessonScript
-## learn_command_wheel / learn_horn_page (ticket 59): T1 sailing in first person (the good run),
+## learn_command_wheel / learn_horn_page (#84): T1 sailing in first person (the good run),
 ## and from OPEN_S the crew command wheel held open: the main page with Hard alee highlighted, or
 ## the horn page with "One prolonged, two short" highlighted. Marker: wheel.
 
@@ -22,7 +22,7 @@ func tick(t: float) -> void:
 		else:
 			w.call(&"_open", &"main", true)
 	w.set(&"_mouse", true)  # the highlight stays where it is put (as by the mouse)
-	# Hard alee; on the horn page: one prolonged, two short (the third wedge since ticket 62)
+	# Hard alee; on the horn page: one prolonged, two short (the third wedge since #87)
 	w.highlighted = CrewCommands.HORN_IDS.find(&"one_prolonged_two_short") if horn_page else 1
 	w.queue_redraw()
 	if not has_mark("wheel"):

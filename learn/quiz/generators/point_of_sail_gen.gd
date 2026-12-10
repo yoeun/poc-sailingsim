@@ -1,5 +1,5 @@
 extends RefCounted
-## K2 (ticket 63): "Which point of sail is this?" for the hold just completed (ctx "point", one
+## K2 (#88): "Which point of sail is this?" for the hold just completed (ctx "point", one
 ## of PointsOfSailChecker.POINTS; a random one without it), the right point and 3 others.
 
 

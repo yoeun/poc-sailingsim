@@ -1,6 +1,6 @@
 class_name PerfPanel
 extends PanelContainer
-## Debug F3 (ticket 67): performance and live boat state in small monospace text, top left
+## Debug F3 (#92): performance and live boat state in small monospace text, top left
 ## under the HUD mode chip. stats() gives the performance numbers to scripts (quality loop).
 ## Debug tooling: its text is not translated (excluded from release builds).
 
@@ -97,7 +97,7 @@ func text() -> String:
 	return "\n".join(lines)
 
 
-## Ticket 29: marine life cost (sim step and fish schools, ms), animals and drawn schools.
+## Issue #61: marine life cost (sim step and fish schools, ms), animals and drawn schools.
 static func wildlife_line(ml: MarineLife) -> String:
 	return (
 		"wildlife %.2f ms (max %.2f)  fish %.2f ms  animals %d  schools %d/%d"
@@ -192,7 +192,7 @@ static func clock_lines() -> PackedStringArray:
 
 
 ## (average, max) frame ms of a window of (real time s, frame ms) samples. The F3 panel and the
-## always-on FpsCounter (ticket 77) both read their numbers through this and push_frame.
+## always-on FpsCounter (#101) both read their numbers through this and push_frame.
 static func frame_avg_max(frames: Array[Vector2]) -> Vector2:
 	var sum: float = 0.0
 	var mx: float = 0.0

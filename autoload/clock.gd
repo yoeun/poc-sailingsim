@@ -9,17 +9,17 @@ var config: TimeConfig
 var sim_time: float = 0.0
 var game_time: float = 0.0
 var day_rate: float = 12.0
-## Passage mode (ticket 55): World.sim_step runs its inner step this many times a frame; advance
+## Passage mode (#80): World.sim_step runs its inner step this many times a frame; advance
 ## itself never multiplies by it.
 var passage_factor: int = 1
 var paused: bool = false
-## True once a caller chose the time (set_start: scenarios, the main menu (51), lessons (57);
-## from_dict: a loaded save (25)). A World launched as the game applies
-## TimeConfig.start_time_game_h only while this is false (ticket 80).
+## True once a caller chose the time (set_start: scenarios, the main menu (#76), lessons (#82);
+## from_dict: a loaded save (#57)). A World launched as the game applies
+## TimeConfig.start_time_game_h only while this is false (#104).
 var start_set: bool = false
 
 
-## The config loads in _init, not _ready: the main scene's _enter_tree (World, ticket 80) runs
+## The config loads in _init, not _ready: the main scene's _enter_tree (World, #104) runs
 ## before the autoloads' _ready.
 func _init() -> void:
 	config = load(CONFIG_PATH) as TimeConfig
@@ -64,7 +64,7 @@ func set_start(_day_of_year_unused: int, hour: float) -> void:
 	start_set = true
 
 
-## Skip time (ticket 14): game time moves on, sim time does not; day_changed fires per day.
+## Skip time (#46): game time moves on, sim time does not; day_changed fires per day.
 func skip_game_seconds(s: float) -> void:
 	var day_before: int = day()
 	game_time += s

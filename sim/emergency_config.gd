@@ -1,6 +1,6 @@
 class_name EmergencyConfig
 extends Resource
-## Emergencies and breakdowns (ticket 61). Tuning knobs; change data/emergency_config.tres, not
+## Emergencies and breakdowns (#86). Tuning knobs; change data/emergency_config.tres, not
 ## the formulas in boat/emergencies.gd.
 
 @export var hose_leak_lps: float = 3.0  # a failed hose behind a seacock

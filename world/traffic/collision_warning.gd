@@ -1,10 +1,10 @@
 class_name CollisionWarning
 extends RefCounted
-## The player's collision warning (ticket 36, spec section 25 and I16): an AI boat with a CPA
+## The player's collision warning (#66, spec section 25 and I16): an AI boat with a CPA
 ## under warn_cpa_m within warn_tcpa_s puts an amber message under the compass tape, "Collision
 ## course: sailboat 30° to starboard, 1.8 min", followed by the role from Colregs.describe
 ## ("Give way: power-driven vessel on your starboard bow" / "Stand on: hold your course and
-## speed"); re-shown every warn_repeat_s while it lasts. Passage mode stops on it (ticket 55).
+## speed"); re-shown every warn_repeat_s while it lasts. Passage mode stops on it (#80).
 
 var cfg: TrafficConfig
 var active: bool = false

@@ -1,9 +1,9 @@
 class_name EmergencyChecker
 extends LogbookChecker
-## Logbook rule "emergencies" (ticket 61, spec section 25): any Cruise breakdown resolved (the
+## Logbook rule "emergencies" (#86, spec section 25): any Cruise breakdown resolved (the
 ## right first actions done, Emergencies.resolved) ticks the skill. Hears the `emergency` event
 ## (Events.emergency through Logbook): { "kind", "phase": &"started" | &"resolved" | &"failed",
-## "reason" }. Lesson C13's own rules are ticket 64's.
+## "reason" }. Lesson C13's own rules are #89's.
 
 const SKILL_ID: StringName = &"emergencies"
 

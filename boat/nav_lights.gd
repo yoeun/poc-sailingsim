@@ -1,11 +1,11 @@
 class_name NavLights
 extends Node3D
-## The boat's navigation lights (ticket 30, COLREGs for a sailboat under 20 m): red port and
+## The boat's navigation lights (#62, COLREGs for a sailboat under 20 m): red port and
 ## green starboard sidelights on the bow pulpit (each from dead ahead to 22.5 deg abaft the
 ## beam), a white stern light on the stern pulpit (135 deg centred astern), a white steaming
 ## light on the front of the mast while motoring (225 deg forward) and only an all-round white
 ## anchor light at the masthead while anchored or moored. On from sunset to sunrise and in
-## Stormy or Hurricane weather; off by day, when docked and when the battery is off (ticket 60:
+## Stormy or Hurricane weather; off by day, when docked and when the battery is off (#85:
 ## each lamp also needs its own breaker: sidelights and stern `nav_lights`, steaming
 ## `steaming_light`, anchor `anchor_light`).
 ## Child of PlayerBoat (boat local: starboard +X, up +Y, forward -Z); also builds the bow and
@@ -33,7 +33,7 @@ const SIDE_TOWARD_CAM_M: float = 1.2
 const ANCHOR_ABOVE_MAST_M: float = 0.12  # the all-round anchor light on the masthead
 const RAIL_RADIUS_M: float = 0.018
 const RAIL_COLOR := Color(0.78, 0.79, 0.8)
-## Ticket 60: the breaker each lamp hangs on.
+## Issue #85: the breaker each lamp hangs on.
 const BREAKER: Dictionary = {
 	&"port": &"nav_lights",
 	&"starboard": &"nav_lights",
@@ -45,8 +45,8 @@ const BREAKER: Dictionary = {
 var mode: Mode = Mode.OFF
 var motor: Motor
 var anchor: Anchor
-var systems: BoatSystems  # ticket 60 (PlayerBoat sets it); null = always powered
-var moored: bool = false  # on a mooring buoy (tickets 23, 58 set it)
+var systems: BoatSystems  # #85 (PlayerBoat sets it); null = always powered
+var moored: bool = false  # on a mooring buoy (#55, #83 set it)
 var docked: bool = false  # Events.docked / cast_off: shore power, all off
 var with_omni: bool = false  # the real lights (High preset only)
 
@@ -56,7 +56,7 @@ var _lamps: Dictionary = {}  # StringName -> NavLight
 func _ready() -> void:
 	var preset := StringName(str(Settings.get_value("graphics", "preset", String(DEFAULT_PRESET))))
 	with_omni = preset == HIGH_PRESET
-	var t: BoatType = BoatTypes.of(self)  # ticket 86: pulpits, mast and lights per boat type
+	var t: BoatType = BoatTypes.of(self)  # #110: pulpits, mast and lights per boat type
 	_build_rails(t)
 	var side_y: float = t.pulpit_deck_y + t.pulpit_height_m
 	var stern_y: float = t.pushpit_deck_y + t.pushpit_height_m
@@ -86,7 +86,7 @@ func _process(_delta: float) -> void:
 	refresh()
 
 
-## Night (the sun below the horizon), heavy weather or restricted visibility (ticket 62's fog,
+## Night (the sun below the horizon), heavy weather or restricted visibility (#87's fog,
 ## Rule 20(c)), the battery on, and not docked.
 func lights_on() -> bool:
 	if docked or not _battery_on():
@@ -146,7 +146,7 @@ func refresh() -> void:
 		(_lamps[id] as NavLight).lit = id in on and powered(id)
 
 
-## Ticket 60: the lamp's breaker is on (and the battery); true without BoatSystems.
+## Issue #85: the lamp's breaker is on (and the battery); true without BoatSystems.
 func powered(id: StringName) -> bool:
 	return systems == null or systems.powered(BREAKER.get(id, &"nav_lights"))
 
@@ -170,7 +170,7 @@ func _on_cast_off() -> void:
 	docked = false
 
 
-## Ticket 60's battery switch (on without BoatSystems).
+## Issue #85's battery switch (on without BoatSystems).
 func _battery_on() -> bool:
 	return systems == null or systems.battery_on
 

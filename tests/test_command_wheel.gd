@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 59: the crew command wheel in a Learn World (open water): L3 and the right stick, the
+## Issue #84: the crew command wheel in a Learn World (open water): L3 and the right stick, the
 ## boat staying live while it is open, the horn page and its pattern, the direct keys, Let go's
 ## anchor drop, a lesson checker's had_command through LessonRunner, and Cruise keeping L3 for
 ## auto-sail.
@@ -214,7 +214,7 @@ func test_horn_page_and_pattern() -> void:
 	assert_true(_wheel.open, "Horn opens its page in place")
 	assert_eq(_wheel.page, &"horn")
 	assert_true(_calls.is_empty())
-	_stick(110.0, 1.0)  # option 2 of 7 (ticket 62): one prolonged, two short
+	_stick(110.0, 1.0)  # option 2 of 7 (#87): one prolonged, two short
 	_step(0.05)
 	assert_eq(_wheel.highlighted, 2)
 	_btn(JOY_BUTTON_A, true)
@@ -257,7 +257,7 @@ func test_keyboard_direct_keys() -> void:
 	assert_false(_wheel.open)
 	_tap_key(KEY_EQUAL)
 	assert_eq(_wheel.page, &"horn")
-	_tap_key(KEY_7)  # ticket 62: two_prolonged is the second horn slot
+	_tap_key(KEY_7)  # #87: two_prolonged is the second horn slot
 	assert_eq(_sounds, [&"five_short"] as Array[StringName])
 
 

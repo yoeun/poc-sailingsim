@@ -1,10 +1,10 @@
 class_name DebugRoot
 extends CanvasLayer
-## Debug builds only (ticket 67): created by world.gd when Game.debug_build is true. Holds the
+## Debug builds only (#92): created by world.gd when Game.debug_build is true. Holds the
 ## F3 performance overlay (PerfPanel), the F4 time editor (TimePanel), the F5 physics editor
 ## (PhysicsPanel) and the F2 debug menu (DebugMenu); T jumps to the next of 06:00, 09:00,
-## 12:00, 17:30, 21:00; F3 also draws the hull contact shapes and outline (ticket 65);
-## registers the pause menu's Debug weather (90) and Debug time (95)
+## 12:00, 17:30, 21:00; F3 also draws the hull contact shapes and outline (#90);
+## registers the pause menu's Debug weather (#9) and Debug time (#12)
 ## pages. While a field in here has focus the InputRouter context is MENUS (no boat input);
 ## the clocks keep running.
 
@@ -18,7 +18,7 @@ var perf: PerfPanel
 var time_panel: TimePanel
 var physics_panel: PhysicsPanel
 var menu: DebugMenu
-var contact_draw: ContactDebugDraw  # F3 also shows the hull contact shapes (ticket 65)
+var contact_draw: ContactDebugDraw  # F3 also shows the hull contact shapes (#90)
 
 var _menus_held: bool = false
 
@@ -183,7 +183,7 @@ func _place_perf() -> void:
 	var y: float = chip.position.y + chip.size.y + PERF_GAP_PX
 	var fps: FpsCounter = world.get("fps_counter") as FpsCounter
 	if fps != null and fps.visible:
-		y = fps.position.y + fps.size.y + PERF_GAP_PX  # below the always-on counter (ticket 77)
+		y = fps.position.y + fps.size.y + PERF_GAP_PX  # below the always-on counter (#101)
 	perf.position = Vector2(chip.position.x, y)
 
 

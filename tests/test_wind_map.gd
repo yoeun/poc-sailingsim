@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 22: the default region's baked wind map, read through Wind.main.velocity_at (gustiness 0, so
+## Issue #54: the default region's baked wind map, read through Wind.main.velocity_at (gustiness 0, so
 ## only the map changes the wind).
 
 const KN: float = 0.514444

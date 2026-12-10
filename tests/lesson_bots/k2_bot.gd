@@ -1,5 +1,5 @@
 extends LessonBot
-## K2 Points of sail (ticket 64): sails each point on starboard tack (beam, broad, run, close
+## K2 Points of sail (#89): sails each point on starboard tack (beam, broad, run, close
 ## reach, close-hauled) with the sails trimmed until its step ticks. Faults: "names" answers 2
 ## of the 5 names wrong; "short" holds each point only 20 s before moving on, so no hold ever
 ## completes and the time runs out.

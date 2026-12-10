@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 85: after a cast off with auto-sail on, it motors clear (AutoClear) before it turns head
+## Issue #109: after a cast off with auto-sail on, it motors clear (AutoClear) before it turns head
 ## to wind to hoist. Every dock and mooring of the default region (test_auto_clear_north: the
 ## Northern Sound) is cast off from for real (DockingSequence dock_now or a mooring pickup, then
 ## cast_off) in a steady 12 kn from four directions: no hull contact, no grounding, the main up

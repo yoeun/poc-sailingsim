@@ -1,6 +1,6 @@
 class_name LearnDockingScript
 extends QualityScript
-## Learn manual docking stills (ticket 58): a Learn World in the default region (no lesson), the
+## Learn manual docking stills (#83): a Learn World in the default region (no lesson), the
 ## boat secured by hand in Port Calder's visitor slip (learn_secured_slip: it eases to the fender
 ## gap and the fenders and lines come out) or moored to a Blue Lagoon ball by its pennant
 ## (learn_mooring: it lies head to wind on the 8 m line). Sails down, engine off. Marker: held

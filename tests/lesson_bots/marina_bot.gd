@@ -1,6 +1,6 @@
 class_name MarinaBot
 extends LessonBot
-## Tests only (ticket 64): shared manoeuvres of the Port Calder lessons (K8, C1, C2, C3, C14):
+## Tests only (#89): shared manoeuvres of the Port Calder lessons (K8, C1, C2, C3, C14):
 ## engine start in neutral, casting off, backing out of a slip, motoring along waypoints, the
 ## marina entrance and a slow approach to a berth. All through routed commands and the stick.
 

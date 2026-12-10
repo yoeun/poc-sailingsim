@@ -1,6 +1,6 @@
 class_name MarineFx
 extends Node3D
-## Splashes and whale blows (ticket 29). A splash when a leaping animal falls back in: 20–60
+## Splashes and whale blows (#61). A splash when a leaping animal falls back in: 20–60
 ## soft droplets in the bow spray's look (boat/fx/spray.gd's lit soft material), thrown up and
 ## falling back. A blow: a white plume rising about 4 m and drifting downwind over 3 s. Small
 ## pools of one-shot GPUParticles3D, top level in world space; each plays its sound cue.
@@ -82,7 +82,7 @@ func blow(p: Vector3, wind: Vector2) -> void:
 	e.restart()
 
 
-## White by day, a faint grey at night (as the bow spray, ticket 73).
+## White by day, a faint grey at night (as the bow spray, #98).
 func _tint(e: GPUParticles3D) -> void:
 	var t: float = WakeTrail.night_tint()
 	((e.draw_pass_1 as QuadMesh).material as StandardMaterial3D).albedo_color = Color(t, t, t)

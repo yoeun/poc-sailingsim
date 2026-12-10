@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Print the next ticket to build from the GitHub issue backlog (plans/issues/README.md step 1).
+"""Print the next ticket to build from the GitHub issue backlog (docs/building.md step 1).
 
 Run from the main checkout after `git pull --ff-only origin main`:
 

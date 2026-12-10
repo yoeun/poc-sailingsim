@@ -1,12 +1,12 @@
 class_name Economy
 extends Node
-## Money, the hold, the markets and the contracts (ticket 24; a child of World, also
+## Money, the hold, the markets and the contracts (#56; a child of World, also
 ## Economy.main). Tunables and goods: data/economy.tres; the region's markets: its region file
 ## (RegionData.economy). World calls tick() after every clock change (each sim step and each
 ## skip step): markets drift back to their targets, cargo spoils (per game minute), contracts fail
 ## a day after their deadline and the overnight dock fee is charged at each game midnight crossed
 ## while docked. Docking at a contract's destination with its cargo aboard delivers it
-## (Events.docked). Events.charge (tows, ticket 56) takes money; payments emit Events.payment.
+## (Events.docked). Events.charge (tows, #81) takes money; payments emit Events.payment.
 
 signal money_changed(money: float)
 signal hold_changed
@@ -38,7 +38,7 @@ var physics: BoatPhysics
 var motor: Motor
 var hull: HullState
 var docking: DockingSequence
-var emergencies: Emergencies  # ticket 61: breakdown repairs (World sets it)
+var emergencies: Emergencies  # #86: breakdown repairs (World sets it)
 
 var _last_t: float = -1.0
 var _last_day: int = 0
@@ -325,7 +325,7 @@ func repair_hull() -> String:
 	return ""
 
 
-## Ticket 61: fixes every breakdown for the sum of their repair costs (through Events.charge).
+## Issue #86: fixes every breakdown for the sum of their repair costs (through Events.charge).
 func repair_breakdowns() -> String:
 	if emergencies == null or emergencies.repair_cost() <= 0:
 		return tr("ECON_NOTHING_BROKEN")
@@ -396,7 +396,7 @@ func roll_offers(dock_id: StringName, day: int) -> Array[Contract]:
 
 ## A contract's pay and time allowed: pay = base + per_nm × nm + value_share × cargo value at
 ## the origin market's local base price (whole dollars); time = the trip at contract_speed_kn
-## × contract_slack plus contract_allowance_real_min (ticket 100), in game seconds at the current
+## × contract_slack plus contract_allowance_real_min (#114), in game seconds at the current
 ## day length.
 func make_contract(
 	from: DockData, to: DockData, good_id: StringName, qty: int, m: Market
@@ -428,7 +428,7 @@ func trip_game_s(d: float) -> float:
 	return d / (cfg.contract_speed_kn * KN) * Clock.day_rate
 
 
-## Ticket 100: the fixed deadline allowance in game seconds at the current day length.
+## Issue #114: the fixed deadline allowance in game seconds at the current day length.
 func allowance_game_s() -> float:
 	return cfg.contract_allowance_real_min * 60.0 * Clock.day_rate
 
@@ -539,7 +539,7 @@ func _good_name(id: StringName) -> String:
 	return tr(g.name_key).to_lower() if g != null else String(id)
 
 
-## Skip time stop check (ticket 14): an active contract due within the next game hour.
+## Skip time stop check (#46): an active contract due within the next game hour.
 func skip_check() -> String:
 	for c: Contract in active:
 		var left: float = c.deadline - Clock.game_time
@@ -681,7 +681,7 @@ func _report_spoiled(spoiled: Dictionary) -> void:
 			Events.message.emit(tr("ECON_SPOILED") % [_good_name(gid), n], &"warning")
 
 
-# --- saving (ticket 25) ---
+# --- saving (#57) ---
 
 
 func to_dict() -> Dictionary:

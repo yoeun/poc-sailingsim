@@ -1,10 +1,10 @@
-# Ocean upgrade evaluation (ticket 45)
+# Ocean upgrade evaluation (#5)
 
-Measured on 2026-12-05 on Yoeun's Mac (Apple M2 Pro, Metal 3.2, Forward+, Godot 4.7.2). Nothing was measured on the Steam Deck yet: there is no Deck here, and the benchmark scene and `bench.sh` (ticket 32) and the quality loop (ticket 68) don't exist yet.
+Measured on 2026-12-05 on Yoeun's Mac (Apple M2 Pro, Metal 3.2, Forward+, Godot 4.7.2). Nothing was measured on the Steam Deck yet: there is no Deck here, and the benchmark scene and `bench.sh` (#4) and the quality loop (#93) don't exist yet.
 
 ## Decision
 
-**Gerstner stays the default on every preset for now** (`WaterConfig.backend = &"gerstner"`). The FFT backend is built, tested and can be switched on (`backend = &"fft"` in `data/water_config.tres`, or `SAILSIM_WAVES=fft` in the environment). It is not the default because three of the five criteria can't be checked yet (Deck GPU cost, the storm rubric, the shallow-water look with the real depth texture). The CPU criterion only just passes on the Mac and will probably fail on the Deck's CPU. Look at the decision again once tickets 32, 54 and 68 are done and a Deck run has been made (see "What is left" below).
+**Gerstner stays the default on every preset for now** (`WaterConfig.backend = &"gerstner"`). The FFT backend is built, tested and can be switched on (`backend = &"fft"` in `data/water_config.tres`, or `SAILSIM_WAVES=fft` in the environment). It is not the default because three of the five criteria can't be checked yet (Deck GPU cost, the storm rubric, the shallow-water look with the real depth texture). The CPU criterion only just passes on the Mac and will probably fail on the Deck's CPU. Look at the decision again once #4, #79 and #93 are done and a Deck run has been made (see "What is left" below).
 
 ## Candidates
 
@@ -15,7 +15,7 @@ Measured on 2026-12-05 on Yoeun's Mac (Apple M2 Pro, Metal 3.2, Forward+, Godot 
 
 ## How the FFT backend works
 
-- `water/backends/wave_backend.gd` (`WaveBackend`) is the interface from the ticket, plus `displacement`, `rest_point`, `components` and `significant_height`, so that `Waves` keeps its public API exactly (`sim/waves.gd` now only delegates). Gerstner lives in `water/backends/gerstner_backend.gd`, and all ticket 02 tests pass unchanged.
+- `water/backends/wave_backend.gd` (`WaveBackend`) is the interface from the ticket, plus `displacement`, `rest_point`, `components` and `significant_height`, so that `Waves` keeps its public API exactly (`sim/waves.gd` now only delegates). Gerstner lives in `water/backends/gerstner_backend.gd`, and all #34 tests pass unchanged.
 - Picture: `water/fft_ocean.gd` runs the GodotOceanWaves compute pipeline (JONSWAP/TMA spectrum, Hasselmann spreading, Stockham FFT) every frame at `Waves.time`, for 3 cascades at 256² texels. `water/fft_ocean.gdshader` is adapted from the addon's water shader. The Gerstner far ring is kept for the horizon.
 - Physics: `water/backends/fft_spectrum.gd` is an exact CPU copy of the GPU spectrum (same hash, Gaussian, spectrum and spreading). `FftBackend` keeps the 32 largest cells (`fft_cpu_components`) as moving waves. They are scaled so they carry the whole band's energy, and one fixed-point step (`fft_height_steps`) goes from a point to its rest point. Physics never waits for the GPU and runs headless.
 - **GPU readback check** (`tools/ocean_bench.tscn`, windowed): GPU displacement texels against `FftBackend.full_cascade` (the CPU sum over every cell). They agree to the half-float precision of the texture: RMS difference 0.4–2.6 mm against an RMS signal of 0.3–2.5 m, for every cascade, at 256² and 512² and at Hs 1.6 m and 5.7 m. So the CPU copy really is what the GPU draws.
@@ -69,8 +69,8 @@ Before the tiles followed the peak wavelength (fixed 197/73/17 m tiles), light w
 
 ### Other criteria
 
-- **Storms look right (rubric):** not run, because `tools/quality.sh` (ticket 68) doesn't exist yet. Own look at the 5.7 m stills: the FFT sea has real swell (it hides the horizon from 1.5 m eye height) and foam, but its smooth GGX shading is a different style from the flat-shaded low-poly Gerstner sea, and it reads flatter from the chase-camera height. The rubric has to decide whether that style change is wanted.
-- **Shallow-water damping:** physics damps every wave with `tanh(k·depth)` and `shelter_fn` like the Gerstner sea (tested: 1.5 m of water and shelter 0.3 both shrink Hs). The shader damps by the peak wavelength from a depth texture: the hook (`depth_tex_enabled`) is the same as in `ocean.gdshader` and stays off until ticket 54 supplies the texture. Not tested visually.
+- **Storms look right (rubric):** not run, because `tools/quality.sh` (#93) doesn't exist yet. Own look at the 5.7 m stills: the FFT sea has real swell (it hides the horizon from 1.5 m eye height) and foam, but its smooth GGX shading is a different style from the flat-shaded low-poly Gerstner sea, and it reads flatter from the chase-camera height. The rubric has to decide whether that style change is wanted.
+- **Shallow-water damping:** physics damps every wave with `tanh(k·depth)` and `shelter_fn` like the Gerstner sea (tested: 1.5 m of water and shelter 0.3 both shrink Hs). The shader damps by the peak wavelength from a depth texture: the hook (`depth_tex_enabled`) is the same as in `ocean.gdshader` and stays off until #79 supplies the texture. Not tested visually.
 - **Determinism:** passes. Heights are equal bit for bit between two backends made from the same seed, and another `Game.seed` gives another sea.
 - **Physics and triangle tests with each backend:** the full GUT suite (209 tests) passes with `SAILSIM_WAVES=fft` and with the default Gerstner backend. `tests/triangle.tscn -- --ci` with FFT prints `TRIANGLE PASSED`: triangle_12 and _18 pass (laps 43/42/42 min and 38/37/37 min), and triangle_06 and _23 fail only as their known, non-gating issues, the same as with Gerstner.
 
@@ -81,7 +81,7 @@ Before the tiles followed the peak wavelength (fixed 197/73/17 m tiles), light w
 
 ## What is left (for the ticket's Blocked note)
 
-1. Ticket 32: run `bench.sh` / `bench_stormy` with both backends on the Mac and the Deck. The Deck GPU must be ≤ 4 ms, and the CPU must be ≤ 0.5 ms for 32 queries (`tools/ocean_cpu_bench.tscn` on the Deck).
-2. Ticket 68: run the water scenarios with `SAILSIM_WAVES=fft` against the Gerstner run (no rubric line lower, Water ≥ 4 on the Stormy and Hurricane stills). There is a row for this in 68's scenario table.
-3. Ticket 54: feed the depth texture to `fft_ocean.gdshader` (`depth_tex`, `depth_rect`, `depth_tex_enabled`) and check that waves shrink over reefs and in lagoons.
-4. Then apply the decision rule: FFT is the default for High and Medium if all of these pass, on the Deck only if its own numbers pass, and Low stays Gerstner. The graphics presets come from ticket 52; until then `WaterConfig.backend` is the only switch.
+1. #4: run `bench.sh` / `bench_stormy` with both backends on the Mac and the Deck. The Deck GPU must be ≤ 4 ms, and the CPU must be ≤ 0.5 ms for 32 queries (`tools/ocean_cpu_bench.tscn` on the Deck).
+2. #93: run the water scenarios with `SAILSIM_WAVES=fft` against the Gerstner run (no rubric line lower, Water ≥ 4 on the Stormy and Hurricane stills). There is a row for this in #93's scenario table.
+3. #79: feed the depth texture to `fft_ocean.gdshader` (`depth_tex`, `depth_rect`, `depth_tex_enabled`) and check that waves shrink over reefs and in lagoons.
+4. Then apply the decision rule: FFT is the default for High and Medium if all of these pass, on the Deck only if its own numbers pass, and Low stays Gerstner. The graphics presets come from #77; until then `WaterConfig.backend` is the only switch.

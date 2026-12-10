@@ -1,8 +1,8 @@
 class_name HintCard
 extends Control
-## A first-time hint card (ticket 51) in the HUD's lesson card slot, top left under the mode chip:
+## A first-time hint card (#76) in the HUD's lesson card slot, top left under the mode chip:
 ## 320 px wide, dark translucent, a small gold "Hint" label over 16 px text. Below the FPS
-## counter (ticket 77) when that shows, since both live under the mode chip. Hints owns when it
+## counter (#101) when that shows, since both live under the mode chip. Hints owns when it
 ## shows; this only draws and fades.
 
 const W: float = 320.0
@@ -16,7 +16,7 @@ const FADE_S: float = 0.25
 const BG := Color(0.0, 0.0, 0.0, 0.55)
 const GOLD := Color("#f2c14e")
 
-var fps_counter: Control  # ticket 77's counter, or null
+var fps_counter: Control  # #101's counter, or null
 var text: String = ""
 
 var _tween: Tween

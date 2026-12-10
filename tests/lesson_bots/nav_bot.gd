@@ -1,6 +1,6 @@
 class_name NavBot
 extends LessonBot
-## Tests only (ticket 64, lessons K6, C8, C9, C11): LessonBot plus route following (a line with
+## Tests only (#89, lessons K6, C8, C9, C11): LessonBot plus route following (a line with
 ## cross-track correction, so tidal currents in a pass do not set the boat onto a mark), sailing
 ## a heading with trimmed sails, and the engine and anchor by their buttons.
 

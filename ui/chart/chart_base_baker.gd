@@ -2,7 +2,7 @@ class_name ChartBaseBaker
 extends RefCounted
 ## Renders the chart's static base layer (depth bands, land, coastline, contours, coral and rock
 ## crosses: shaders/chart_base.gdshader) once per region load into one texture atlas covering
-## the whole region at ATLAS_M_PER_PX (ticket 20). Every chart view (the round depth chart, the
+## the whole region at ATLAS_M_PER_PX (#52). Every chart view (the round depth chart, the
 ## full chart, the anchoring zoom) draws this one texture, so a shoal is in the same place in all.
 ## Without a rendering device (headless runs) there is no atlas: views draw the live layers only.
 

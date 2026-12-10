@@ -1,5 +1,5 @@
 extends LessonChecker
-## Lesson K8 Leaving and returning (ticket 64): from a visitor slip, in order: start the engine
+## Lesson K8 Leaving and returning (#89): from a visitor slip, in order: start the engine
 ## (the battery on, in neutral: a start tried in gear fails as in C2), cast off, clear the slip
 ## (CoG 30 m from the berth marker), hoist the main, unfurl the jib (0.9 or more), round two
 ## practice marks spawned at params "mark1" and "mark2" (400 m and 800 m from pc_clear; rounding

@@ -1,5 +1,5 @@
 extends SceneTree
-## Bakes a region's tidal current map (ticket 39):
+## Bakes a region's tidal current map (#69):
 ##   godot --headless -s tools/bake_currents.gd -- --region=<id>
 ## (no --region: the first region in data/regions/index.tres).
 ## Reads res://data/regions/<id>.tres and its baked bottom image, writes
@@ -70,7 +70,7 @@ static func bake_data(r: RegionData, cx: int, cy: int) -> PackedFloat32Array:
 		ps["reach"] = 4.0 * maxf(alo, sig)
 		ps["s2"] = 2.0 * sig * sig
 		ps["a2"] = 2.0 * alo * alo
-	# Ticket 100: the slow, wide channel jets first, so a fast narrows jet keeps its full speed
+	# #114: the slow, wide channel jets first, so a fast narrows jet keeps its full speed
 	# where they overlap (the islands moved closer, a channel jet now reaches Cedar Pass).
 	passes.sort_custom(
 		func(a: Dictionary, b: Dictionary) -> bool: return float(a["mps"]) < float(b["mps"])

@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 65: hull contact with docks, pilings and other boats (calm water, no wind, sails down).
+## Issue #90: hull contact with docks, pilings and other boats (calm water, no wind, sails down).
 
 const CONFIG_PATH: String = "res://data/boats/sloop32_physics.tres"
 const DT: float = 1.0 / 60.0

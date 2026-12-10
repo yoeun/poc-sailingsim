@@ -1,6 +1,6 @@
 class_name RegionIndex
 extends Resource
-## The regions a Cruise game can start in (ticket 43), in picker order: data/regions/index.tres.
+## The regions a Cruise game can start in (#73), in picker order: data/regions/index.tres.
 ## Each entry: { "id": StringName, "name_key": String, "description_key": String,
 ## "unlocked": bool }. A region's file is data/regions/<id>.tres and its baked images live in
 ## data/regions/<id>/ (docs/making-a-region.md). This is the only code that resolves a region id
@@ -10,7 +10,7 @@ const INDEX_PATH: String = "res://data/regions/index.tres"
 const REGIONS_DIR: String = "res://data/regions/"
 
 static var _main: RegionIndex
-## Ticket 44 (until ticket 51's new game screen): the region a World loads when nothing else
+## Issue #74 (until #76's new game screen): the region a World loads when nothing else
 ## chose one, set by the F2 debug menu or a `-- --region=<id>` command line argument; empty =
 ## the default.
 static var play_id: StringName = &""

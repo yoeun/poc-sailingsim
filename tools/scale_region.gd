@@ -1,5 +1,5 @@
 extends SceneTree
-## Ticket 100: move a region's layout by a plan (docs/making-a-region.md, "Moving a layout"):
+## Issue #114: move a region's layout by a plan (docs/making-a-region.md, "Moving a layout"):
 ##   godot --headless --path . -s tools/scale_region.gd -- --region=<id> \
 ##       --plan=res://tools/layout_plans/<id>_v2.json [--dry-run]
 ## prints every old -> new position with its owner, the leg table and the gap check, then

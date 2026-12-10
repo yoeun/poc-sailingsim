@@ -1,5 +1,5 @@
 extends QualityScript
-## tides (ticket 39): the boat held still (sails down) just off Turtle Reef's south-west reef
+## tides (#69): the boat held still (sails down) just off Turtle Reef's south-west reef
 ## flat, bow toward the atoll, so the top-down stills show the flat ahead of it at low and high
 ## water (the stills set the game time). Markers: hold.
 

@@ -1,6 +1,6 @@
 class_name BriefScreen
 extends Control
-## A lesson's brief (ticket 57): a centred card 640 px wide (menu theme): course and id
+## A lesson's brief (#82): a centred card 640 px wide (menu theme): course and id
 ## ("Keelboat · K3"), the title, the brief paragraphs, "What you need to do" (the checker's
 ## steps, the same list as the HUD checklist), the time limit, "Buttons you'll use" (with the
 ## active device's glyphs), and Start (A) / Back (B). From the pause menu (or the results card)

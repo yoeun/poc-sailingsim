@@ -1,5 +1,5 @@
 extends NavBot
-## C11 Weather and lee shores (ticket 64): both forecast questions right, the reef 1 / jib 75%
+## C11 Weather and lee shores (#89): both forecast questions right, the reef 1 / jib 75%
 ## plan; then beam reaches north and south across the squall's track (so its front finds the
 ## boat), sheets eased when she heels; after the front a long beam reach north, away from the
 ## lee shore. Faults: "forecast" answers a forecast question wrong; "no_reef" picks a plan with

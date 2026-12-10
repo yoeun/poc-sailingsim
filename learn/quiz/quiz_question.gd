@@ -1,6 +1,6 @@
 class_name QuizQuestion
 extends Resource
-## One multiple-choice question (ticket 63). Four options; option 0 is the right answer (the
+## One multiple-choice question (#88). Four options; option 0 is the right answer (the
 ## quiz shuffles them when shown). Every text is a key in data/text/quiz_en.csv.
 
 @export var id: StringName

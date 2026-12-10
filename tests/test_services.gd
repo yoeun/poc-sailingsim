@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 24: fuel, repair, the overnight fee, debt, and the trade screen's tabs in a World.
+## Issue #56: fuel, repair, the overnight fee, debt, and the trade screen's tabs in a World.
 
 const WORLD_SCENE: String = "res://world/world.tscn"
 

@@ -1,5 +1,5 @@
 extends LessonChecker
-## Lesson K4 Out of irons (ticket 64): start head to wind and stopped; sail away on the tack the
+## Lesson K4 Out of irons (#89): start head to wind and stopped; sail away on the tack the
 ## brief names (params "tack": +1 = starboard tack, wind over the starboard side). Pass: |TWA| of
 ## 60 degrees or more on that side with 2 kn at the same moment. Fail: 60 degrees on the other
 ## side with 1 kn or more ("Wrong tack").

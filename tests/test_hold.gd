@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 24: the hold's weight and volume limits, the boat's cargo mass and spoilage.
+## Issue #56: the hold's weight and volume limits, the boat's cargo mass and spoilage.
 
 var _econ: Economy
 var _clock: Dictionary

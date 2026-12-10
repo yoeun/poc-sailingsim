@@ -1,6 +1,6 @@
 class_name WaveBackend
 extends RefCounted
-## One way of making the sea (ticket 45). Waves (sim/waves.gd) delegates every query to the
+## One way of making the sea (#5). Waves (sim/waves.gd) delegates every query to the
 ## active backend. Points are world (x, z); t is the wave clock in seconds (Waves.time).
 ## Sea state (Waves.sea_scale, Waves.sea_dir, Waves.shelter_fn) stays on Waves, shared by all
 ## backends, so switching backends keeps the sea state.

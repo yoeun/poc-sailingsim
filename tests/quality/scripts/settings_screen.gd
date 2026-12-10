@@ -1,5 +1,5 @@
 extends QualityScript
-## settings_graphics / settings_controls (ticket 52): the settings screen over the main menu's
+## settings_graphics / settings_controls (#77): the settings screen over the main menu's
 ## attract scene, on the Graphics tab and the Gamepad controls list, first at 100% text, then at
 ## 150% (HUD > Text size). The controls list carries one kept clash (reef in on Y with the jib
 ## furl) so the amber Clash marks and the header count show. Settings live in a scratch file

@@ -1,6 +1,6 @@
 class_name FjordBuilder
 extends RefCounted
-## Builds a FJORD's meshes (ticket 44; the look of the PoC's INSIDE_PASSAGE style,
+## Builds a FJORD's meshes (#74; the look of the PoC's INSIDE_PASSAGE style,
 ## poc/scripts/island/northwest.gd): forested walls with rock where steep, snow above the
 ## snowline, the glacier tongue at the head (white and blue ice, an ice cliff at the water),
 ## small floating ice within ICE_FIELD_M of the face (bobbing on the waves, no contact) and the

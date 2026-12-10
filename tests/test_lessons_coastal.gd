@@ -1,5 +1,5 @@
 extends LessonSuite
-## Ticket 64: the Coastal Cruising course played by tests/lesson_bots (LessonSuite): C1-C12, C14
+## Issue #89: the Coastal Cruising course played by tests/lesson_bots (LessonSuite): C1-C12, C14
 ## and C15 here (C13's scenarios in test_lessons_coastal_c13.gd, replayed here for the
 ## certificate): good runs, bad runs with their reasons, recordings replayed, the certificate.
 

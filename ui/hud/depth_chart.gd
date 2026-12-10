@@ -1,10 +1,10 @@
 class_name DepthChart
 extends Control
-## The round depth chart at the bottom of the HUD's left column (ticket 20): a 200 px circular
+## The round depth chart at the bottom of the HUD's left column (#52): a 200 px circular
 ## ChartView centred on the boat (400 m radius; 150 m centred on the anchor while anchoring),
 ## turning with the camera's boat-up / north-up mode, a 2 px ring, a red N badge on the rim at
 ## north and the depth under the keel (amber while the ahead alarm is on, red while the
-## under-keel alarm is on). Ticket 21: the course line to the destination, its badge on the rim
+## under-keel alarm is on). #53: the course line to the destination, its badge on the rim
 ## when the destination is outside the circle.
 
 ## Inside a Control "Anchor" names Control.Anchor, so the boat's Anchor class goes by this.
@@ -76,7 +76,7 @@ func update_view(delta: float) -> void:
 	_overlay.queue_redraw()
 
 
-## Ticket 93: where the overlay prints (the N badge and the depth number); chart labels keep
+## Issue #112: where the overlay prints (the N badge and the depth number); chart labels keep
 ## clear of them.
 func overlay_rects() -> Array[Rect2]:
 	var c: Vector2 = size * 0.5
@@ -105,7 +105,7 @@ func depth_color() -> Color:
 
 
 func depth_text() -> String:
-	if hud != null and not hud.instruments_on():  # ticket 60: the instruments breaker is off
+	if hud != null and not hud.instruments_on():  # #85: the instruments breaker is off
 		return "—"
 	if is_nan(_depth):
 		return ""

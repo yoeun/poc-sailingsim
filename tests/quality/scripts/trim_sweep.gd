@@ -1,5 +1,5 @@
 extends QualityScript
-## trim_sweep (ticket 68): 12 kn at TWA 60: both sails trimmed (angle of attack 15 / 14 deg)
+## trim_sweep (#93): 12 kn at TWA 60: both sails trimmed (angle of attack 15 / 14 deg)
 ## 60 s, over-trimmed by 15 deg 60 s, under-trimmed by 15 deg 60 s.
 
 const TWA_DEG: float = 60.0

@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 53: autosave to the `auto` slot. Docking and anchor SET trigger one each; 15 min of sim
+## Issue #78: autosave to the `auto` slot. Docking and anchor SET trigger one each; 15 min of sim
 ## time triggers one; a trigger while SaveRules refuses (docking) is retried every second and
 ## lands once the boat is docked; none in Learn or the attract scene; quitting writes one.
 

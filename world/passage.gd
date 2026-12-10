@@ -1,6 +1,6 @@
 class_name Passage
 extends Node
-## Passage mode (ticket 55): with the full chart open in Cruise and a destination set, X hands
+## Passage mode (#80): with the full chart open in Cruise and a destination set, X hands
 ## the leg to auto-sail and fast-forwards it. World.sim_step then runs its ordinary 1/60 s inner
 ## step Clock.passage_factor times a frame (×2, ×4, ×8 or ×16): the exact simulation of ×1, more
 ## of it per real second. The 3D view is hidden (the viewport's disable_3d, the boat's visual
@@ -40,7 +40,7 @@ var grounding: Grounding
 var weather: Weather
 var squalls: Squalls
 var shallow_alarm: ShallowAlarm
-var traffic: Traffic  # ticket 36: its collision warning stops a passage
+var traffic: Traffic  # #66: its collision warning stops a passage
 var full_chart: FullChart
 var audio: AudioDirector
 var birds: Birds
@@ -294,7 +294,7 @@ func check_step() -> void:
 
 
 ## The text of an alarm that ends the passage, "" for none: GROUNDED, the anchor down or
-## dragging, the shallow alarms (ticket 20), ticket 36's collision warning.
+## dragging, the shallow alarms (#52), #66's collision warning.
 func _alarm_text() -> String:
 	if grounding != null and grounding.state == Grounding.State.GROUNDED:
 		return tr("PASSAGE_ALARM_AGROUND")
@@ -307,7 +307,7 @@ func _alarm_text() -> String:
 		t = tr("SHALLOW_UNDER_KEEL") % shallow_alarm.depth_m
 	elif shallow_alarm != null and shallow_alarm.ahead_active:
 		t = tr("SHALLOW_AHEAD")
-	elif traffic != null:  # ticket 36: a collision course with an AI boat
+	elif traffic != null:  # #66: a collision course with an AI boat
 		t = traffic.alarm_text()
 	return t
 
@@ -356,7 +356,7 @@ func _process(_delta: float) -> void:
 	if top_chip != null and full_chart != null:
 		var vs: Vector2 = full_chart.root.get_viewport_rect().size
 		top_chip.position = Vector2(roundf((vs.x - top_chip.size.x) * 0.5), FACTOR_TOP)
-		if hud != null:  # ticket 93: the HUD keeps room for it right of the objective
+		if hud != null:  # #112: the HUD keeps room for it right of the objective
 			hud.objective_side_w = (top_chip.size.x + FACTOR_GAP) if top_chip.visible else 0.0
 			if hud.slot_objective.is_visible_in_tree():
 				top_chip.position = hud.objective_side_position(

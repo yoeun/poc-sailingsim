@@ -1,6 +1,6 @@
 class_name SeaDetail
 extends RefCounted
-## Shading-only detail for the Gerstner sea (ticket 83): a tiling ripple slope texture the shader
+## Shading-only detail for the Gerstner sea (#107): a tiling ripple slope texture the shader
 ## samples at several non-commensurate scales and angles (no lattice), and the local wind field
 ## around the camera for gust cat's-paws, read through the Wind API (gusts, island lee and
 ## acceleration, squall fronts). Never touches Waves heights.

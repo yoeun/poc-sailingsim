@@ -1,6 +1,6 @@
 class_name RockyFirBuilder
 extends RefCounted
-## Builds a ROCKY_FIR island's meshes (ticket 44; the look of the PoC's SAN_JUANS style,
+## Builds a ROCKY_FIR island's meshes (#74; the look of the PoC's SAN_JUANS style,
 ## poc/scripts/island/northwest.gd): a grid terrain of granite, pebble beaches, golden meadows
 ## on south-facing slopes and forest floor, firs (MultiMesh, near and far versions in chunks so
 ## they switch detail by distance), madrones leaning out from south-facing bluffs, a cedar cabin

@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 63: the quiz system. A made-up 5-question bank with pass mark 4 and scripted answers
+## Issue #88: the quiz system. A made-up 5-question bank with pass mark 4 and scripted answers
 ## (4 right) finishes (4, 5); options are shuffled but the right one is always recorded right;
 ## the same attempt draws the same questions in the same order and a new attempt does not;
 ## the clocks stop while the card is open; keys 1-4 and the pad's D-pad + A both answer.

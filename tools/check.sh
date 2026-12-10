@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Project health check (tickets 01, 68, 81): format, lint, pytest, GUT unit tests, headless scenes.
+# Project health check (#33, #93, #105): format, lint, pytest, GUT unit tests, headless scenes.
 #
 #   tools/check.sh                  full check, pieces in parallel. The gate before every merge.
 #   tools/check.sh --changed [BASE] only what the branch's changes can affect (BASE: main).
@@ -24,7 +24,7 @@ OUT=tests/out/check
 MAP=tools/check_map.txt
 TRIANGLE_CONDITIONS="06 12 18 23"
 
-# GUT shards (ticket 81). Every test file belongs in exactly one list; a file in no list runs in
+# GUT shards (#105). Every test file belongs in exactly one list; a file in no list runs in
 # the default shard with a warning (add it to a list). Keep the shards roughly equal in time and
 # shorter than triangle_06. Names are file names without .gd, found anywhere under tests/.
 # The solo shard holds tests that assert on wall-clock time; it runs alone after every other job.
@@ -48,11 +48,11 @@ GUT_SHARD_misc="test_hud_layout test_hud_overlaps test_hud_night test_event_bar 
 	test_autosave test_robustness test_heavy_weather test_learn_progress test_skill_checker
 	test_learn_screens test_colregs test_channels test_plotting test_logbook test_fog test_quiz
 	test_quiz_banks test_lesson_spots test_scale_region"
-# Ticket 64: the lesson courses played by their bots (long; one shard each).
+# #89: the lesson courses played by their bots (long; one shard each).
 GUT_SHARD_lessons_k="test_lessons_keelboat"
 GUT_SHARD_lessons_c="test_lessons_coastal"
 GUT_SHARD_lessons_c13="test_lessons_coastal_c13"
-# Ticket 85: cast off from every dock and mooring under auto-sail, one region per shard (long).
+# #109: cast off from every dock and mooring under auto-sail, one region per shard (long).
 GUT_SHARD_cast_off="test_auto_clear"
 GUT_SHARD_cast_off_n="test_auto_clear_north"
 GUT_SHARD_solo="test_seabed_real test_birds test_wind_map test_region_format test_hull_contact"
@@ -337,6 +337,11 @@ add_lint_jobs() { # file with .gd paths
 	add_job gdlint plain 0 "xargs gdlint <$1"
 }
 
+# #31: no old ticket numbers anywhere (stdlib Python only, so it runs without the venvs).
+add_guard_job() {
+	add_job no_ticket_numbers plain 0 "python3 tools/tests/test_no_ticket_numbers.py"
+}
+
 add_pytest_job() {
 	if [ -x tools/quality/.venv/bin/python ]; then
 		add_job pytest plain 0 "tools/quality/.venv/bin/python -m pytest -q -p no:cacheprovider tools/quality/tests"
@@ -373,6 +378,7 @@ if [ "$MODE" = full ]; then
 	add_lint_jobs "$OUT/gd.txt"
 	add_pytest_job
 	add_job select_tests plain 0 "bash tools/tests/test_check_select.sh"
+	add_guard_job
 	gut_test_files | assign_shards >"$OUT/shards.txt"
 	add_triangle_job 06
 	add_gut_shards "$OUT/shards.txt"
@@ -380,6 +386,7 @@ if [ "$MODE" = full ]; then
 	[ -f tests/smoke.tscn ] && add_job smoke scene 1 "\"\$GODOT\" --headless --path . res://tests/smoke.tscn -- --ci"
 else
 	add_lint_jobs "$OUT/sel/gd"
+	add_guard_job
 	[ $SEL_PYTEST = 1 ] && add_pytest_job
 	if [ $SEL_TRIANGLE = 1 ]; then
 		skip=" $(known_issue_conditions | tr '\n' ' ')"

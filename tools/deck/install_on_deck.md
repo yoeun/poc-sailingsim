@@ -1,4 +1,4 @@
-# Installing the Steam Deck build (ticket 31)
+# Installing the Steam Deck build (#3)
 
 The Deck build runs as a non-Steam game. Build it on the Mac, copy it over, add it to Steam, set
 the controller layout, play in Gaming Mode.
@@ -49,7 +49,7 @@ the folder to `/home/deck/Games/sloop32/` with the Dolphin file manager. Then in
 
 ## 5. Controller layout
 
-The game expects a standard Xbox-style gamepad (input map from ticket 10). Pick one:
+The game expects a standard Xbox-style gamepad (input map from #42). Pick one:
 
 - **Template (simplest):** in the game's page, controller icon > **Controller settings** >
   current layout > **Browse configs** > **Templates** > **Gamepad**. Apply.

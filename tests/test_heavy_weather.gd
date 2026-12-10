@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 41: the storm jib label, the overpowered warning, the polar clamp, the squall-reef
+## Issue #71: the storm jib label, the overpowered warning, the polar clamp, the squall-reef
 ## checker, auto-sail's storm jib, the hurricane rules (warning lead, banner, tow, docked, Learn,
 ## the shelter run) and the knockdown limit (no runaway heel with bare poles in a hurricane).
 

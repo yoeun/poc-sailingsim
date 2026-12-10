@@ -1,6 +1,6 @@
 class_name Colregs
 extends RefCounted
-## The international collision rules for two vessels (ticket 36, COLREGs 9 and 12-18): the
+## The international collision rules for two vessels (#66, COLREGs 9 and 12-18): the
 ## closest point of approach and who gives way. Pure math, no state.
 ## A vessel is a Dictionary: { "pos": Vector2 (world x, z), "vel": Vector2 (m/s over ground),
 ## "heading": float (compass rad), "kind": Kind, "tack": int (-1 port, +1 starboard, 0 power),

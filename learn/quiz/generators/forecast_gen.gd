@@ -1,5 +1,5 @@
 extends RefCounted
-## C11 (ticket 63): questions from the lesson's forecast board (ticket 40). ctx "forecast" is
+## C11 (#88): questions from the lesson's forecast board (#70). ctx "forecast" is
 ## ForecastBoard.blocks(...) (else the blocks of Weather.main at Clock.game_time): the wind for
 ## one of the coming blocks (wrong options: the other blocks' winds), and the worst weather in
 ## the next 12 game hours (wrong options: other weather kinds).

@@ -1,5 +1,5 @@
 extends QualityScript
-## mob_dummy (ticket 35): the crew-overboard dummy (the life ring and dan buoy) in the water, seen
+## mob_dummy (#65): the crew-overboard dummy (the life ring and dan buoy) in the water, seen
 ## from the chase camera about 30 m away, by day and at night. The boat lies stopped close to the
 ## wind with the jib furled and the main let fly (as when coming back to a person overboard); the
 ## Cruise practice is started from the World (so the HUD shows the MOB pill) and drops the dummy at

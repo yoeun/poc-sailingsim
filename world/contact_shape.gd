@@ -1,6 +1,6 @@
 class_name ContactShape
 extends Node3D
-## A solid the hull can touch (ticket 65): a box or a circle in the horizontal plane, registered
+## A solid the hull can touch (#90): a box or a circle in the horizontal plane, registered
 ## with ContactWorld while in the tree. Docks, pilings, pontoons, slip fingers, breakwaters and
 ## moored boats carry them. Its horizontal placement is cached when registered and again when
 ## its transform changes; scale is ignored (size it with half_extents and radius).
@@ -15,7 +15,7 @@ enum Kind { BOX, CIRCLE }
 ## its top is above the water.
 @export var top_height_m: float = 1.3
 @export var floats: bool = false  # pontoons and boats: always at the waterline, any tide
-## Ticket 58 (Learn manual docking): a box whose long faces a boat can secure to (dock decks,
+## Issue #83 (Learn manual docking): a box whose long faces a boat can secure to (dock decks,
 ## T-heads, quays, the fuel dock, walkways, finger piers), and the DockData id it belongs to.
 @export var secure_edge: bool = false
 @export var dock_id: StringName = &""
@@ -98,7 +98,7 @@ static func box(
 	return s
 
 
-## Marks a box as a secure edge of dock `id` (ticket 58); returns it (builders chain it).
+## Marks a box as a secure edge of dock `id` (#83); returns it (builders chain it).
 func as_edge(id: StringName) -> ContactShape:
 	secure_edge = kind == Kind.BOX
 	dock_id = id

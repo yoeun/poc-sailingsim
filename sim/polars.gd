@@ -1,6 +1,6 @@
 class_name Polars
 extends RefCounted
-## Target boat speeds (kn) by true wind speed and angle of the default boat type (ticket 86:
+## Target boat speeds (kn) by true wind speed and angle of the default boat type (#110:
 ## the table lives in the type's PolarTable, data/boats/<id>_polar.tres). Never used by the
 ## physics; used by the HUD, traffic and tests. Auto-sail reads its own boat's table.
 

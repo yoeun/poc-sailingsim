@@ -1,4 +1,4 @@
-// Rain drops (ticket 16): a thin quad stretched along the fall direction (world space, set from
+// Rain drops (#48): a thin quad stretched along the fall direction (world space, set from
 // the apparent wind each frame), facing the camera around that axis. White with a soft fade at
 // both ends. Unshaded (a drop is too thin to light), tinted by the light of the day and fogged.
 // The mesh is a quad whose UV.y runs 0..1 along the drop (QuadMesh with a centre offset).

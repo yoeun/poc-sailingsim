@@ -25,9 +25,9 @@ var rode_out: float = 0.0
 var rode_target: float = 0.0
 var input_enabled: bool = true  # false while an automated sequence owns the boat
 var hint: String = ""  # message key for the anchor panel hint line, "" = none
-## Ticket 61 (dragging anchor): the holding force × this; back to 1 when the anchor is raised.
+## Issue #86 (dragging anchor): the holding force × this; back to 1 when the anchor is raised.
 var holding_scale: float = 1.0
-## Ticket 64: the player stopped the payout with a tap; the rode stays that short once set (a
+## Issue #89: the player stopped the payout with a tap; the rode stays that short once set (a
 ## tap when set lets out 5 m from there and pays out freely again).
 var held_short: bool = false
 
@@ -49,7 +49,7 @@ var _force: Callable
 
 func _init() -> void:
 	_force = _rode_force
-	cfg = BoatTypes.default_type().anchor  # PlayerBoat sets its type's (ticket 86)
+	cfg = BoatTypes.default_type().anchor  # PlayerBoat sets its type's (#110)
 	if cfg == null:
 		cfg = AnchorConfig.new()
 
@@ -113,13 +113,13 @@ func depth_at_anchor() -> float:
 	return Seabed.depth(anchor_pos)
 
 
-## Ticket 39: the least still water at the boat over the next 12 game hours (from game time now).
+## Issue #69: the least still water at the boat over the next 12 game hours (from game time now).
 func lowest_water_m(now: float) -> float:
 	var d: float = Seabed.depth(physics.pos) - Seabed.tide_m()
 	return d + Tide.lowest_between(now, now + LOW_TIDE_AHEAD_S)
 
 
-## Ticket 07's low tide warning, real since ticket 39: anchored (not UP) where the lowest water
+## Issue #39's low tide warning, real since #69: anchored (not UP) where the lowest water
 ## over the next 12 game hours is under draft + min_extra_depth_m.
 func low_tide_warning() -> bool:
 	if state == State.UP or physics == null or not Seabed.tide_fn.is_valid():

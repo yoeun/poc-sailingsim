@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 42: the Cruise skills logbook. Every available row ticks when its Cruise rule is met in a
+## Issue #72: the Cruise skills logbook. Every available row ticks when its Cruise rule is met in a
 ## scripted run (the boat's state set each step, the physics not stepped) and not in a run just
 ## short of it, nothing ticks under auto-sail, ticks persist in learn.json across a restart and a
 ## new Cruise game, the screen lists the rows and "Practise in Learn" opens the row's lesson.
@@ -151,8 +151,8 @@ func test_rows_cover_the_spec_table() -> void:
 	assert_eq(ids.size(), 15)
 	for id: StringName in [&"points_of_sail", &"heave_to", &"fix", &"emergencies"]:
 		assert_has(ids, id)
-	assert_true(d.row(&"boat_checks").available, "boat checks: ticket 60")
-	assert_true(d.row(&"emergencies").available, "emergencies: ticket 61")
+	assert_true(d.row(&"boat_checks").available, "boat checks: #85")
+	assert_true(d.row(&"emergencies").available, "emergencies: #86")
 
 
 func test_logbook_runs_a_checker_per_available_row() -> void:
@@ -375,7 +375,7 @@ func test_anchoring_not_short_or_auto() -> void:
 	assert_false(_anchor_run(true, 22.0, 601.0), "auto-anchoring")
 
 
-# --- heaving to (ticket 34's HoveToChecker) ---
+# --- heaving to (#64's HoveToChecker) ---
 
 
 func _hove_to_run(auto: bool, hold_s: float) -> bool:
@@ -402,7 +402,7 @@ func test_heave_to_not_short_or_auto() -> void:
 	assert_false(_hove_to_run(true, 121.0))
 
 
-# --- squall reef (ticket 41) ---
+# --- squall reef (#71) ---
 
 
 func _squall_run(auto: bool, reef_first: bool) -> bool:
@@ -436,7 +436,7 @@ func test_squall_reef_not_short_or_auto() -> void:
 	assert_false(_squall_run(true, true))
 
 
-# --- chart plotting (ticket 38) ---
+# --- chart plotting (#68) ---
 
 
 func test_fix() -> void:
@@ -448,7 +448,7 @@ func test_fix() -> void:
 	assert_true(lb.rows()[13]["ticked"], "the fix row")
 
 
-# --- rules of the road (ticket 36) ---
+# --- rules of the road (#66) ---
 
 
 func _give_way_run(by_hand: bool, n: int) -> bool:
@@ -470,7 +470,7 @@ func test_rules_of_road_not_short_or_auto() -> void:
 	assert_false(_give_way_run(false, 3))
 
 
-# --- aids to navigation (ticket 37) ---
+# --- aids to navigation (#67) ---
 
 
 ## Blue Lagoon pass (two pairs of lateral marks) on its centreline from seaward: through both
@@ -510,7 +510,7 @@ func test_channel_not_short_or_auto() -> void:
 	assert_false(_channel_run(true, true))
 
 
-# --- crew overboard (ticket 35: the pause menu practice's MobChecker) ---
+# --- crew overboard (#65: the pause menu practice's MobChecker) ---
 
 
 func test_mob_practice_pass_ticks_the_row() -> void:
@@ -578,18 +578,18 @@ func test_screen_lists_the_rows_and_the_count() -> void:
 	LearnProgress.tick_skill(&"heave_to")
 	LearnProgress.tick_skill(&"fix")
 	var rows: Array[Dictionary] = Logbook.rows_of(LogbookData.load_default())
-	rows[14]["available"] = false  # every row is available since ticket 61: a stand-in
+	rows[14]["available"] = false  # every row is available since #86: a stand-in
 	var s: LogbookScreen = _screen(rows)
 	assert_eq(s.count_text(), "2 of 15 skills")
 	assert_not_null(s.row_button(&"emergencies"))
 	assert_eq(s.right_lines(rows[14])[0]["text"], "Coming later", "greyed row")
 	assert_eq(s.right_lines(rows[10])[0]["text"], "Day 3, 15:40", "heave to: date earned")
-	assert_true(s.can_practise(&"boat_checks"), "ticket 64 wrote its lesson (C1)")
+	assert_true(s.can_practise(&"boat_checks"), "#89 wrote its lesson (C1)")
 
 
 func test_practise_in_learn_opens_the_rows_lesson() -> void:
 	var rows: Array[Dictionary] = Logbook.rows_of(LogbookData.load_default())
-	rows[14]["available"] = false  # every row is available since ticket 61: a stand-in
+	rows[14]["available"] = false  # every row is available since #86: a stand-in
 	var s: LogbookScreen = _screen(rows)
 	var opened: Array[StringName] = []
 	var left: Array[int] = [0]

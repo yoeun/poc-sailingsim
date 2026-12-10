@@ -1,6 +1,6 @@
 class_name EncounterJudge
 extends RefCounted
-## One rules-of-the-road encounter in a lesson (ticket 64: K5, C12): spawns the other boat with
+## One rules-of-the-road encounter in a lesson (#89: K5, C12): spawns the other boat with
 ## Traffic.spawn_encounter on a collision course, then judges the player in the role Traffic
 ## locks for the encounter (Colregs.role):
 ##   - give way (or both give way, head-on): an alteration of 20 degrees of course or more, or a

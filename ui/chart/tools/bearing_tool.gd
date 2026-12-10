@@ -1,6 +1,6 @@
 class_name BearingTool
 extends PlotTool
-## Hand-bearing compass (ticket 38). The cursor snaps to marks, lighthouses and island peaks; A
+## Hand-bearing compass (#68). The cursor snaps to marks, lighthouses and island peaks; A
 ## takes a bearing from the boat's true position to the landmark, read in whole magnetic degrees
 ## with a seeded random error of up to ±2° (uniform, like a real hand-bearing compass): "Bearing
 ## 047°M". A again draws its line of position through the landmark along the reciprocal, 3 nm

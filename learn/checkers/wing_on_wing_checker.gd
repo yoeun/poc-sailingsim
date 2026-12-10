@@ -1,6 +1,6 @@
 class_name WingOnWingChecker
 extends LogbookChecker
-## Logbook rule "wing_on_wing" (ticket 42, spec 34.1 C6): hold_s (params, default 60 s) without a
+## Logbook rule "wing_on_wing" (#72, spec 34.1 C6): hold_s (params, default 60 s) without a
 ## break with the jib poled out on the windward side (BoatPhysics.jib_poled, jib_side_mode on the
 ## wind's side) at |TWA| 150-180 deg, steering and trimming the jib by hand. Within
 ## DEAD_RUN_DEG of dead downwind either side counts (the wind's side flips there).

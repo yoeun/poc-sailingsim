@@ -1,5 +1,5 @@
 extends EmergBot
-## C13_grounding (ticket 64): gently aground bow-in on sand: wait for her to settle, then back off
+## C13_grounding (#89): gently aground bow-in on sand: wait for her to settle, then back off
 ## the way she came at full astern with the helm amidships. Fault "stay": never move (time).
 
 

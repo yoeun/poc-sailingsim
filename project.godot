@@ -1,5 +1,5 @@
 ; Engine configuration file.
-; Written by hand for ticket 01.
+; Written by hand for #33.
 
 config_version=5
 
@@ -45,14 +45,14 @@ common/max_physics_steps_per_frame=8
 [rendering]
 
 renderer/rendering_method="forward_plus"
-; smooth sun shadow edges in chase views, not dithered (ticket 72)
+; smooth sun shadow edges in chase views, not dithered (#97)
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=4
-; 4x MSAA: no stair-stepped facet, island and horizon edges (ticket 72)
+; 4x MSAA: no stair-stepped facet, island and horizon edges (#97)
 anti_aliasing/quality/msaa_3d=2
 textures/canvas_textures/default_texture_filter=1
 shader_compiler/shader_cache/enabled=true
 rendering_device/pipeline_cache/enable=true
-; the Mac universal (arm64) export refuses to run unless ETC2/ASTC textures are imported too (ticket 31)
+; the Mac universal (arm64) export refuses to run unless ETC2/ASTC textures are imported too (#3)
 textures/vram_compression/import_etc2_astc=true
 
 [shader_globals]

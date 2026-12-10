@@ -1,7 +1,7 @@
 class_name AlongsidePrompt
 extends HudBox
-## The alongside prompt (ticket 58, Learn): top centre under the compass tape, in the objective
-## slot, the same pill as the docking banner (ticket 23). "Hold A: Secure" near a dock edge,
+## The alongside prompt (#83, Learn): top centre under the compass tape, in the objective
+## slot, the same pill as the docking banner (#55). "Hold A: Secure" near a dock edge,
 ## "Hold A: Pick up mooring" near a ball, "Hold A: Cast off" while secured or moored. Fades in
 ## and out over FADE_S. Reads Hud.manual_docking (ManualDocking.prompt_kind()); the HUD's hold
 ## ring sits on it while A charges.

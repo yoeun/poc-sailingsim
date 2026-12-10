@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates every v1 sound effect and the two placeholder music pads procedurally (ticket 26).
+"""Generates every v1 sound effect and the two placeholder music pads procedurally (#58).
 
     tools/audio/.venv/bin/python tools/audio/synth.py         # writes audio/sfx/*.ogg, audio/music/*.ogg
     tools/audio/.venv/bin/python tools/audio/synth.py --measure audio/music/x.ogg  # a supplied file
@@ -406,7 +406,7 @@ def coin() -> np.ndarray:
 
 
 def quiz_right() -> np.ndarray:
-    """Soft two-note chime (ticket 63): a rising fourth, bell-like partials, gentle decay."""
+    """Soft two-note chime (#88): a rising fourth, bell-like partials, gentle decay."""
     n = int(0.75 * SR)
     t = t_axis(n)
     out = np.zeros(n)
@@ -419,7 +419,7 @@ def quiz_right() -> np.ndarray:
 
 
 def quiz_wrong() -> np.ndarray:
-    """Low soft blip (ticket 63): a short falling tone, rounded edges."""
+    """Low soft blip (#88): a short falling tone, rounded edges."""
     n = int(0.28 * SR)
     t = t_axis(n)
     f = 220.0 - 60.0 * t / t[-1]
@@ -484,7 +484,7 @@ def gull(calls: int) -> np.ndarray:
 
 
 def whale_blow() -> np.ndarray:
-    """Ticket 29: a humpback's blow heard from a distance: a breathy roar of air and spray with a
+    """#61: a humpback's blow heard from a distance: a breathy roar of air and spray with a
     hollow low resonance, quick to start, fading over about two seconds. Own random stream, so
     adding it changes no other sound."""
     r = np.random.default_rng(2901)
@@ -501,7 +501,7 @@ def whale_blow() -> np.ndarray:
 
 
 def marine_splash() -> np.ndarray:
-    """Ticket 29: a leaping dolphin, manta or whale falling back in: a slap, a plunge of noise
+    """#61: a leaping dolphin, manta or whale falling back in: a slap, a plunge of noise
     and a few bubbles. Own random stream."""
     r = np.random.default_rng(2902)
     n = int(1.3 * SR)
@@ -517,9 +517,9 @@ def marine_splash() -> np.ndarray:
 
 
 def horn(seconds: float, f0: float = 180.0) -> np.ndarray:
-    """Ticket 59: a boat's air horn: a 180 Hz and a 360 Hz sawtooth (band-limited, 1/k harmonics)
+    """#84: a boat's air horn: a 180 Hz and a 360 Hz sawtooth (band-limited, 1/k harmonics)
     mixed, with a 0.05 s attack and a 0.15 s release. horn_prolonged is 5 s, horn_short 1 s.
-    Ticket 62: the freighter's fog horn is the same at f0 = 90 Hz (ship_horn_prolonged)."""
+    #87: the freighter's fog horn is the same at f0 = 90 Hz (ship_horn_prolonged)."""
     n = int(seconds * SR)
     saw = lambda f: tuple((k, 1.0 / k) for k in range(1, int(8000 / f) + 1))
     x = tone(f0, n, saw(f0)) + 0.6 * tone(2.0 * f0, n, saw(2.0 * f0), 0.7)
@@ -527,7 +527,7 @@ def horn(seconds: float, f0: float = 180.0) -> np.ndarray:
 
 
 def ship_horn(seconds: float) -> np.ndarray:
-    """Ticket 62: a ship's deep fog horn: horn() at 90 Hz with a slower 0.3 s swell and release
+    """#87: a ship's deep fog horn: horn() at 90 Hz with a slower 0.3 s swell and release
     and a little low rumble under it."""
     n = int(seconds * SR)
     x = horn(seconds, 90.0) + 0.25 * shaped_noise(n, bandpass(50, 200, 2))
@@ -535,7 +535,7 @@ def ship_horn(seconds: float) -> np.ndarray:
 
 
 def fire_crackle(n: int) -> np.ndarray:
-    """Ticket 62 (for ticket 61's engine fire): a burning compartment: a low roar (band-limited
+    """#87 (for #86's engine fire): a burning compartment: a low roar (band-limited
     noise breathing slowly) under dense wood-and-plastic crackles (short bright noise bursts) and
     a few louder pops."""
     roar = shaped_noise(n, mul(brown, bandpass(60, 900, 1.5))) * slow_env(n, 0.75, 0.6, 1.0)
@@ -554,7 +554,7 @@ def fire_crackle(n: int) -> np.ndarray:
 
 
 def crew_call() -> np.ndarray:
-    """Ticket 59: the soft two-note chime of a crew call (0.3 s): two sine notes, a fourth apart."""
+    """#84: the soft two-note chime of a crew call (0.3 s): two sine notes, a fourth apart."""
     n = int(0.3 * SR)
     t = t_axis(n)
     a = np.sin(2 * np.pi * 784 * t) * decay(n, 0.08, 0.012) * (t < 0.15)
@@ -564,7 +564,7 @@ def crew_call() -> np.ndarray:
 
 
 def vhf_squelch() -> np.ndarray:
-    """Ticket 60: the VHF's squelch tail (0.2 s): white noise band-passed to a radio's 300 Hz to
+    """#85: the VHF's squelch tail (0.2 s): white noise band-passed to a radio's 300 Hz to
     3 kHz voice band, with a fast attack and a short decay."""
     n = int(0.2 * SR)
     r = np.random.default_rng(60)

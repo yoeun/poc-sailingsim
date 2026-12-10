@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 36: Colregs.cpa and each collision rule with one case and its mirror.
+## Issue #66: Colregs.cpa and each collision rule with one case and its mirror.
 
 const KN: float = 0.514444
 

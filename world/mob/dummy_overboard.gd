@@ -1,12 +1,12 @@
 class_name DummyOverboard
 extends Node3D
-## The crew-overboard dummy (ticket 35, spec M21): an orange horseshoe life ring tied to a dan
+## The crew-overboard dummy (#65, spec M21): an orange horseshoe life ring tied to a dan
 ## buoy (a 2 m pole with an orange flag and a white strobe on top that flashes every 2 s at
 ## night), low-poly. drop_from() puts it in the water behind the transom with a share of the
 ## boat's velocity; tick() lets that ease into the drift (the surface current plus 3% of the wind,
 ## downwind) and floats it on the waves with their slope and a small bob. The flag and the strobe
 ## keep at least min_px on screen out to 1 nm (MobConfig). The Cruise practice (MobPractice) and
-## the Learn lessons K7 and C10 (ticket 64) make one each.
+## the Learn lessons K7 and C10 (#89) make one each.
 
 const CONFIG_PATH := "res://data/mob_config.tres"
 const NAV_SHADER: Shader = preload("res://shaders/nav_light.gdshader")
@@ -205,7 +205,7 @@ func _add_flag(top: Vector3) -> void:
 	_flag_pivot.add_child(mi)
 
 
-## The strobe: a small emissive lens and a glow sprite (ticket 30's lamp shader), all round.
+## The strobe: a small emissive lens and a glow sprite (#62's lamp shader), all round.
 func _add_light(at: Vector3) -> void:
 	_light = Node3D.new()
 	_light.name = "Strobe"

@@ -1,16 +1,16 @@
 class_name DockZone
 extends Node3D
-## The dock zone of a single-dock island (ticket 23): a RADIUS circle around the dock's approach
+## The dock zone of a single-dock island (#55): a RADIUS circle around the dock's approach
 ## point. Drawn on the water as a dashed gold ring with white floats, fading in from 400 m to
 ## 250 m, with a "Dock zone · enter below 3 kn" label until the boat is inside; green while
 ## docking here; after cast off it fades out over 3 s once the boat leaves the zone.
 ## Inside below 3 kn the prompt "A: Dock" shows for 2 s, then docking starts (A at once). After
 ## B cancels, it is not offered again until the boat leaves the zone or goes over 3 kn and back
 ## below; after a cast off, until the boat leaves. With auto-sail bound for this dock, docking
-## starts on entering. While auto-sail motors clear to hoist (ticket 85) the prompt does not run
+## starts on entering. While auto-sail motors clear to hoist (#109) the prompt does not run
 ## out on its own. DockingSequence ticks it after the boat step.
 
-const RADIUS: float = 40.0  # DockingConfig.zone_radius_m; ticket 08 reads this
+const RADIUS: float = 40.0  # DockingConfig.zone_radius_m; #40 reads this
 const KN: float = 0.514444
 const GOLD := Color("#e2b33c")
 const GREEN := Color("#4ec96b")

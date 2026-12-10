@@ -1,5 +1,5 @@
 extends RoadChecker
-## Lesson K5 Rules of the road (ticket 64): six encounters, one at a time (RoadChecker,
+## Lesson K5 Rules of the road (#89): six encounters, one at a time (RoadChecker,
 ## EncounterJudge): head-on under power (spawns once the engine runs in gear), crossing from
 ## starboard under power, overtaking, port tack meets starboard tack (spawns once the engine is
 ## off and the boat on port tack), windward boat, ship in a channel. Pass: all six.

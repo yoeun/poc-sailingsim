@@ -1,8 +1,8 @@
 class_name Mark
 extends Node3D
-## One navigation mark built from a MarkData (ticket 66): its low-poly body (≤ 300 triangles,
+## One navigation mark built from a MarkData (#91): its low-poly body (≤ 300 triangles,
 ## meshes shared per kind), and for a lit mark an emissive lens and a camera-facing glow drawn by
-## shaders/nav_light.gdshader (ticket 30's lamp shader, all round), which keeps min_px on screen
+## shaders/nav_light.gdshader (#62's lamp shader, all round), which keeps min_px on screen
 ## out to the light's range. Floating marks (buoys, mooring balls, practice marks) bob and tilt
 ## on the waves through a low-pass; fixed marks (lighthouses, beacons, breakwater lights) stand
 ## still. MarksLayer drives tick(): the lamp is lit at night (or by day in a storm) during the
@@ -40,7 +40,7 @@ var _heave: float = 0.0
 var _tilt := Vector2.ZERO
 var _settled: bool = false
 var _level: float = -1.0
-var _letter: Label3D  # ticket 52: colour-blind marks ("R" / "G"), made when first shown
+var _letter: Label3D  # #77: colour-blind marks ("R" / "G"), made when first shown
 
 
 ## Builds the mark for `d` with tuning `cfg`; base_y is the ground under a fixed mark.
@@ -66,7 +66,7 @@ func setup(d: MarkData, cfg: MarksConfig, base_y: float) -> Mark:
 	return self
 
 
-## Colour-blind marks (ticket 52): "R" on red lateral marks, "G" on green, "" otherwise (their
+## Colour-blind marks (#77): "R" on red lateral marks, "G" on green, "" otherwise (their
 ## tops are already a cone / triangle and a flat can / square).
 static func colour_letter(kind: MarkData.Kind) -> String:
 	match kind:

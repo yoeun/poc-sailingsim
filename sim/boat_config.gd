@@ -1,11 +1,11 @@
 class_name BoatConfig
 extends Resource
 ## Every physics constant of the player's boat (the "Sloop 32"). Editable live in the
-## F5 panel (ticket 67). Tuning knobs are marked; change data/boats/<id>_physics.tres
-## (one per boat type, ticket 86), not formulas. The particulars have no defaults; the other
+## F5 panel (#92). Tuning knobs are marked; change data/boats/<id>_physics.tres
+## (one per boat type, #110), not formulas. The particulars have no defaults; the other
 ## defaults are generic starting values that each boat type's file may override.
 
-# particulars (no defaults: every boat type's physics file gives them, ticket 86)
+# particulars (no defaults: every boat type's physics file gives them, #110)
 @export var mass_kg: float = 0.0
 @export var lwl_m: float = 0.0
 @export var loa_m: float = 0.0
@@ -29,7 +29,7 @@ extends Resource
 @export var main_cl_max: float = 1.35
 @export var jib_cl_max: float = 1.45
 @export var sail_lift_scale: float = 1.0  # tuning knob 0.8-1.2
-## Camber shift of a sheeted sail (ticket 71, SailCoeffs.cl_cd): lift at AoA 0, a negative
+## Camber shift of a sheeted sail (#96, SailCoeffs.cl_cd): lift at AoA 0, a negative
 ## zero-lift angle. It fades to 0 (a free, flat sail) as the sheet slack reaches the fade angle.
 @export var sail_camber_deg: float = 0.0
 @export var sail_camber_fade_deg: float = 5.0
@@ -117,10 +117,10 @@ extends Resource
 var gz_m: PackedFloat32Array = [0.0, 0.23, 0.44, 0.60, 0.72, 0.70, 0.55, 0.38, 0.17, 0.0, -0.5]
 @export var gz_scale: float = 0.72  # tuning knob for heel 0.6-1.0 (0.72 ~ GM 1.0 m)
 @export var roll_damping: float = 26000.0  # N m s
-## Ticket 41: the most heel (deg) the integration allows: a knockdown, mast in the water, where
+## Issue #71: the most heel (deg) the integration allows: a knockdown, mast in the water, where
 ## the rig and sails stop the roll; the righting arm (gz_m) brings the boat back up from there.
 @export var knockdown_heel_deg: float = 90.0
-# sail handling and helm controls (ticket 05)
+# sail handling and helm controls (#37)
 @export var helm_kb_rate_deg_s: float = 60.0  # keyboard rudder target ramp, each way
 @export var main_sheet_rate: float = 0.30  # per s at full trigger
 @export var jib_sheet_rate: float = 0.35

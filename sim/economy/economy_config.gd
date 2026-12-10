@@ -1,6 +1,6 @@
 class_name EconomyConfig
 extends Resource
-## Economy tunables (ticket 24): data/economy.tres. A region's markets live in its own region
+## Economy tunables (#56): data/economy.tres. A region's markets live in its own region
 ## file (RegionData.economy, an EconomyConfig of which only `markets` is read); the global file
 ## holds every other number and the goods list.
 ##
@@ -36,7 +36,7 @@ extends Resource
 @export var mail_units: Vector2i = Vector2i(5, 20)
 @export var contract_speed_kn: float = 4.0  # deadline: the trip at this speed ...
 @export var contract_slack: float = 1.5  # ... times this
-## Ticket 100 (Yoeun 2026-12-09): a fixed allowance on top of every deadline, in real minutes
+## Issue #114 (Yoeun 2026-12-09): a fixed allowance on top of every deadline, in real minutes
 ## (times the day rate at roll time, like the distance part): the motor out, the beat to a gate.
 @export var contract_allowance_real_min: float = 10.0
 @export var fuel_price_per_l: float = 2.0

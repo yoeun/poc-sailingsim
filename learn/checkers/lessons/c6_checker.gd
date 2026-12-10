@@ -1,5 +1,5 @@
 extends LessonChecker
-## Lesson C6 Sailing skills (ticket 64): from in irons, sail away on either tack (K4's rule: |TWA|
+## Lesson C6 Sailing skills (#89): from in irons, sail away on either tack (K4's rule: |TWA|
 ## 60 degrees or more with 2 kn), then 60 s wing-on-wing without a break (WingOnWingChecker's
 ## test), tuck in reef 1 while sailing over 2 kn the whole reef change, and drop the main and
 ## roll the jib away (any order inside that step). Irons fails from the moment the first step

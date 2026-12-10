@@ -11,31 +11,31 @@ signal closed
 const ORDER_RESUME: int = 10
 const ORDER_RETRY: int = 13
 const ORDER_BRIEF: int = 15
-const ORDER_SETTINGS: int = 40  # ticket 52
+const ORDER_SETTINGS: int = 40  # #77
 const ORDER_AUTOSAIL: int = 60
 const ORDER_CONTROLS: int = 70
 const ORDER_QUIT: int = 99
-const ORDER_QUIT_MAIN: int = 90  # ticket 51: Quit to main menu
+const ORDER_QUIT_MAIN: int = 90  # #76: Quit to main menu
 ## Learn mode shows exactly these items (when registered), in order.
 const LEARN_IDS: Array[StringName] = [
 	&"resume", &"retry", &"brief", &"settings", &"controls", &"quit_lesson"
 ]
-const MAIN_MENU_SCENE := "res://ui/menus/main_menu.tscn"  # ticket 51
+const MAIN_MENU_SCENE := "res://ui/menus/main_menu.tscn"  # #76
 const HINT_GLYPH_PX: int = 22
-const SETTINGS_SCENE := preload("res://ui/menus/settings_screen.tscn")  # ticket 52
+const SETTINGS_SCENE := preload("res://ui/menus/settings_screen.tscn")  # #77
 
 ## id -> { id, label_key, order, action, enabled, visible, disabled_reason }
 static var _registry: Dictionary = {}
 
 var autopilot: Autopilot  # set by World; null hides nothing but disables the Auto-sail page
 var pause_on_focus_out: bool = true
-## Ticket 51: the main menu's background World (attract mode) never opens its pause menu.
+## Issue #76: the main menu's background World (attract mode) never opens its pause menu.
 var disabled: bool = false
-## Ticket 52: the settings screen open over the menu (the panel hides under it), or null.
+## Issue #77: the settings screen open over the menu (the panel hides under it), or null.
 var settings_screen: SettingsScreen
-## Ticket 53: another full screen over the menu (the save / load slots), or null.
+## Issue #78: another full screen over the menu (the save / load slots), or null.
 var overlay: Control
-## Ticket 53: awaited before Quit to the main menu changes the scene (the autosave).
+## Issue #78: awaited before Quit to the main menu changes the scene (the autosave).
 var before_quit: Callable = Callable()
 
 var _open: bool = false
@@ -275,7 +275,7 @@ func _register_builtins() -> void:
 	var quit_key: String = "PAUSE_QUIT_MAIN" if to_main else "PAUSE_QUIT_GAME"
 	var order: int = ORDER_QUIT_MAIN if to_main else ORDER_QUIT
 	register_item(&"quit", quit_key, order, _on_quit, Callable(), _is_cruise)
-	# Learn mode: ticket 57 re-registers these with the real actions.
+	# Learn mode: #82 re-registers these with the real actions.
 	_register_placeholder(&"retry", "PAUSE_RETRY", ORDER_RETRY, close)
 	_register_placeholder(&"brief", "PAUSE_BRIEF", ORDER_BRIEF, close)
 	_register_placeholder(&"quit_lesson", "PAUSE_QUIT_LESSON", ORDER_QUIT, _on_quit)
@@ -289,14 +289,14 @@ func _register_placeholder(id: StringName, label_key: String, order: int, action
 	_registry[id]["placeholder"] = true
 
 
-## Ticket 52: Controls opens Settings > Controls (the active device's list) with the Button
+## Issue #77: Controls opens Settings > Controls (the active device's list) with the Button
 ## map key (X) showing the help overlay.
 func _on_controls() -> void:
 	var keys: bool = InputRouter.last_device() == Glyphs.DEVICE_KEYBOARD
 	open_settings(&"controls_keys" if keys else &"controls_pad", true)
 
 
-## Opens the settings screen over the menu (ticket 52); B on it comes back here.
+## Opens the settings screen over the menu (#77); B on it comes back here.
 func open_settings(page: StringName = &"graphics", button_map: bool = false) -> void:
 	if settings_screen != null:
 		return
@@ -331,7 +331,7 @@ func _close_settings(refocus: bool) -> void:
 			top.focus_first()
 
 
-## Ticket 53: shows c (a full-screen Control with its own B handling) over the menu; the panel
+## Issue #78: shows c (a full-screen Control with its own B handling) over the menu; the panel
 ## hides under it until close_overlay.
 func open_overlay(c: Control) -> void:
 	if overlay != null:

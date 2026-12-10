@@ -1,6 +1,6 @@
 class_name CloseLod
 extends RefCounted
-## Close-up level of detail (ticket 33): within RANGE_M of the active camera (always in first
+## Close-up level of detail (#63): within RANGE_M of the active camera (always in first
 ## person) the boat draws its cockpit detail and the close-up sails.
 
 const RANGE_M: float = 15.0

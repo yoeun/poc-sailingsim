@@ -1,10 +1,10 @@
 extends GutTest
-## Ticket 31: export presets for the Steam Deck (Linux x86_64) and the Mac (universal).
+## Issue #3: export presets for the Steam Deck (Linux x86_64) and the Mac (universal).
 
 const PRESETS_PATH := "res://export_presets.cfg"
 const DECK := "Steam Deck (Linux x86_64)"
 const MAC := "macOS (universal)"
-const EXCLUDED: Array[String] = ["poc/", "tests/", "tools/", "plans/", "addons/gut/"]
+const EXCLUDED: Array[String] = ["poc/", "tests/", "tools/", "plans/", "docs/", "addons/gut/"]
 
 var _cfg: ConfigFile
 

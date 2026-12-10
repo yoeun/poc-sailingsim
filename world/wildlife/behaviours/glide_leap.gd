@@ -1,6 +1,6 @@
 class_name GlideLeap
 extends AnimalBehaviour
-## Manta rays (ticket 29): glide in wide loops 0.5–1.5 m under the surface over the sand
+## Manta rays (#61): glide in wide loops 0.5–1.5 m under the surface over the sand
 ## (feeding; the ticket's 1–3 m hid them from the chase camera), slow wing beats between glides,
 ## a 10% chance per minute of a leap (a ballistic arc and a splash), then after a few minutes
 ## they swim off along the bottom.

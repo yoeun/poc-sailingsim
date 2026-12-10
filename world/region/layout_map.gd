@@ -1,6 +1,6 @@
 class_name LayoutMap
 extends RefCounted
-## Ticket 100: maps a position from an older layout of a region to its current one, through the
+## Issue #114: maps a position from an older layout of a region to its current one, through the
 ## region's `layout_moves` (tools/scale_region.gd writes them; the tool and SaveRelocate both use
 ## this one source). Per move, in order:
 ## 1. a point whose nearest island shore is within attach_m moves rigidly with that island (its

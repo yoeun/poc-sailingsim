@@ -1,6 +1,6 @@
 class_name SaveVars
 extends RefCounted
-## JSON-safe copy of an object's plain script variables (ticket 25), so a loaded game continues
+## JSON-safe copy of an object's plain script variables (#57), so a loaded game continues
 ## bit for bit: the timers, filters and rates a system's to_dict() leaves out are kept too.
 ## Values are decoded by the live variable's type, so the file stays plain JSON:
 ## - enums (typed `var x: Some.Enum`) as their names, never as ints;

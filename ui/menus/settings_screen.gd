@@ -1,6 +1,6 @@
 class_name SettingsScreen
 extends Control
-## The settings screen (ticket 52, spec section 20): tabs Graphics, Display, Audio, Camera, HUD,
+## The settings screen (#77, spec section 20): tabs Graphics, Display, Audio, Camera, HUD,
 ## Controls (Gamepad and Keyboard & mouse lists), Accessibility, Gameplay, switched with L1 / R1
 ## (or a click). Every change is applied and saved at once (Settings.set_value), so there is no
 ## Apply button; B goes back. Opened by the main menu and the pause menu (Settings, and Controls

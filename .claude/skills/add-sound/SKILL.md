@@ -76,7 +76,7 @@ Check `git status`: expect the `.ogg`, its `.ogg.import`, `audio/levels.json`,
 - Homebrew `ffmpeg` has no `libvorbis`; don't convert with it. The script uses soundfile, in
   blocks: one big `sf.write` of a 3 min track segfaults.
 - The loop flag lives in the `.ogg.import` (`loop=`), not in code or the stream.
-- A worktree's first `godot --import` (README build step 3) rewrites `default_bus_layout.tres`
+- A worktree's first `godot --import` (docs/building.md build step 3) rewrites `default_bus_layout.tres`
   (drops settings); later imports leave it. Restore it with `git checkout -- default_bus_layout.tres`
   before committing. The script restores it (and `project.godot`) only if it was clean before.
 - A fresh worktree's first `godot --import` can leave audio unimported: tests then fail with

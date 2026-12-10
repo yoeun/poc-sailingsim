@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 19: grounding on a 1:50 slope rising to the north (calm water, no wind, sails down).
+## Issue #51: grounding on a 1:50 slope rising to the north (calm water, no wind, sails down).
 
 const KN: float = 0.514444
 const DT: float = 1.0 / 60.0
@@ -315,7 +315,7 @@ func test_empty_hooks_change_nothing() -> void:
 	assert_true(bp.friction_limits.is_empty() and bp.velocity_filters.is_empty())
 
 
-# --- camera shake on grounding (ticket 70) ---
+# --- camera shake on grounding (#95) ---
 
 
 func test_coral_impact_shakes_once() -> void:

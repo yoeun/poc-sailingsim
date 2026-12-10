@@ -1,6 +1,6 @@
 class_name Habitat
 extends RefCounted
-## Where marine life can live (ticket 29): distance grids at CELL_M over the loaded region,
+## Where marine life can live (#61): distance grids at CELL_M over the loaded region,
 ## built once at region load from Seabed's bottom image: distance to land, and to sand, coral and
 ## rock. Also places the static reef fish schools along the coral reef edges. Without a region
 ## the sea is open sand: no land, no reefs.

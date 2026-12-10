@@ -1,5 +1,5 @@
 extends QualityScript
-## islands_tour (ticket 66): the boat is placed at rest at four stops in the Calder Islands:
+## islands_tour (#91): the boat is placed at rest at four stops in the Calder Islands:
 ## 200 m outside Blue Lagoon's pass heading in (pass_out), in the lagoon just inside the
 ## lighthouse motu (lagoon),
 ## 150 m outside Port Calder's entrance heading in (marina_out), inside its basin facing the

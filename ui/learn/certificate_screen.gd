@@ -1,6 +1,6 @@
 class_name CertificateScreen
 extends Control
-## A course certificate (ticket 57): a cream card with a navy border, the course ("Keelboat",
+## A course certificate (#82): a cream card with a navy border, the course ("Keelboat",
 ## "Coastal Cruising") as its title, "Course complete", the date it was earned (the real date,
 ## display only), the lessons with their best times, and A to continue. Shown when a pass
 ## completes a course and from the course screen's header.

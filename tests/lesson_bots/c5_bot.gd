@@ -1,5 +1,5 @@
 extends LessonBot
-## C5 Sails and trim (ticket 64): hoist, unfurl, trim on a close reach; reef and roll the jib to
+## C5 Sails and trim (#89): hoist, unfurl, trim on a close reach; reef and roll the jib to
 ## 72% at 15 kn, reef 2 at 22 kn, easing the main to keep the heel down; shake both reefs out and
 ## unroll the jib at 10 kn. Fault "noreef2": never reefs at 22 kn and keeps the sheets in (at
 ## reef 1 with the jib rolled to 72% she stays under 35 degrees, so it is the time limit).

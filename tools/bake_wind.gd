@@ -1,5 +1,5 @@
 extends SceneTree
-## Bakes a region's island wind map (ticket 22):
+## Bakes a region's island wind map (#54):
 ##   godot --headless -s tools/bake_wind.gd -- --region=<id>
 ## (no --region: the first region in data/regions/index.tres).
 ## Reads res://data/regions/<id>.tres and its baked depth/bottom images, writes

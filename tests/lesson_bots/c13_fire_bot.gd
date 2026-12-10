@@ -1,5 +1,5 @@
 extends EmergBot
-## C13_fire (ticket 64): motoring; at the engine fire shut the fuel off in Systems, then the class
+## C13_fire (#89): motoring; at the engine fire shut the fuel off in Systems, then the class
 ## B extinguisher from the crew wheel's extinguisher page. Fault "slow": do nothing for 30 s.
 
 

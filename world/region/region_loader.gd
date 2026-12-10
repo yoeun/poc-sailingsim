@@ -1,23 +1,23 @@
 class_name RegionLoader
 extends RefCounted
-## Loads a region into the running game (ticket 54): Seabed maps, the island wind map (ticket
-## 22), the GeoUtil origin, the Waves shelter mask, the ocean shader's depth and shelter
+## Loads a region into the running game (#79): Seabed maps, the island wind map (ticket
+## #54), the GeoUtil origin, the Waves shelter mask, the ocean shader's depth and shelter
 ## textures, one Island per IslandData and the visible sea floor. The loading screen (ticket
-## 53) shows progress; for now World prints the time.
+## #78) shows progress; for now World prints the time.
 
 const PALETTE_KEYS: Array[String] = ["deep", "mid", "shallow", "sand"]
 ## Island terrain below this is left to the SeabedMesh (no overlapping floors).
 const ISLAND_TRIM_M: float = -0.1
 const KN: float = 0.514444
-const BREEZE_HOURS := Vector2(13.0, 18.0)  # the afternoon sea breeze (ticket 44)
+const BREEZE_HOURS := Vector2(13.0, 18.0)  # the afternoon sea breeze (#74)
 
-## The loaded region's island wind map (ticket 22); null when none is loaded.
+## The loaded region's island wind map (#54); null when none is loaded.
 static var wind_map: WindMap
-## The loaded region's tidal current map (ticket 39); null when none is loaded.
+## The loaded region's tidal current map (#69); null when none is loaded.
 static var current_field: CurrentField
 static var _current_region: RegionData  # the region current_field was read for
 static var _wind_field: Callable = Callable()
-static var _breeze_field: Callable = Callable()  # ticket 44: the afternoon sea breeze
+static var _breeze_field: Callable = Callable()  # #74: the afternoon sea breeze
 static var _wind: Wind  # the wind the map's field is attached to
 static var _region: RegionData  # the region load_data last loaded
 
@@ -41,7 +41,7 @@ static func load_data(r: RegionData) -> RegionData:
 				% [r.id, r.generator_version, IslandShapes.VERSION]
 			)
 		)
-	IslandShapes.set_high_water(r.datum_m())  # ticket 66: decks and quays above the highest tide
+	IslandShapes.set_high_water(r.datum_m())  # #91: decks and quays above the highest tide
 	if Seabed.region != r or not Seabed.has_region():
 		Seabed.load_region(r)
 	_region = r
@@ -53,13 +53,13 @@ static func load_data(r: RegionData) -> RegionData:
 
 
 ## The region's place on Earth: GeoUtil's origin, which also sets the sun's latitude and time
-## zone (ticket 14).
+## zone (#46).
 static func apply_geo(r: RegionData) -> void:
 	GeoUtil.origin_lat_deg = r.origin_lat_deg
 	GeoUtil.origin_lon_deg = r.origin_lon_deg
 
 
-## Ticket 39: the region's tide harmonics (Seabed.depth follows the tide from now on) and its
+## Issue #69: the region's tide harmonics (Seabed.depth follows the tide from now on) and its
 ## baked current map (Waves.current; a missing map warns and the water stays still).
 static func _load_tide(r: RegionData) -> void:
 	Tide.set_harmonics(r.tide_harmonics)
@@ -79,7 +79,7 @@ static func _load_tide(r: RegionData) -> void:
 	Waves.current_fn = func(p: Vector2) -> Vector2: return cf.current(p, Clock.game_time)
 
 
-## Ticket 22: reads the region's baked wind map (a missing map warns; the wind stays plain).
+## Issue #54: reads the region's baked wind map (a missing map warns; the wind stays plain).
 static func _load_wind_map(r: RegionData) -> void:
 	detach_wind()
 	wind_map = WindMap.new()
@@ -90,7 +90,7 @@ static func _load_wind_map(r: RegionData) -> void:
 
 
 ## Puts the wind map's field first in w.extra_fields (before squalls), and the region's
-## afternoon sea breeze (ticket 44) after it. World calls it once Wind.main exists.
+## afternoon sea breeze (#74) after it. World calls it once Wind.main exists.
 static func attach_wind(w: Wind) -> void:
 	detach_wind()
 	if w == null:
@@ -122,7 +122,7 @@ static func region() -> RegionData:
 	return _region
 
 
-## Ticket 44: the afternoon sea breeze's share (0..1) at local game hour h: a sine bump from
+## Issue #74: the afternoon sea breeze's share (0..1) at local game hour h: a sine bump from
 ## BREEZE_HOURS.x to BREEZE_HOURS.y, strongest half way (15:30). The breeze scales the local
 ## wind (island shadows stay shadows) by its share of RegionData.diurnal_boost_kn.
 static func sea_breeze(h: float) -> float:
@@ -143,7 +143,7 @@ static func clear() -> void:
 	Seabed.tide_fn = Callable()
 	Tide.clear()
 	Seabed.unload()
-	ChartData.clear_cache()  # ticket 20: the charts rebuild for the next region load
+	ChartData.clear_cache()  # #52: the charts rebuild for the next region load
 	ChartBaseBaker.clear_cache()
 	Waves.shelter_fn = Callable()
 	IslandShapes.set_high_water(0.0)
@@ -158,7 +158,7 @@ static func build_islands(parent: Node3D, r: RegionData) -> Array[Island]:
 	return out
 
 
-## One island of r (ticket 53: the loading screen builds them one per frame); [the Island].
+## One island of r (#78: the loading screen builds them one per frame); [the Island].
 static func build_island(parent: Node3D, r: RegionData, d: IslandData) -> Array[Island]:
 	var isl := Island.new()
 	isl.name = str(d.id)
@@ -196,7 +196,7 @@ static func ocean_params() -> Dictionary:
 	}
 
 
-## ocean_params with the region's water palette (ticket 43): its colours, and its visibility_m
+## ocean_params with the region's water palette (#73): its colours, and its visibility_m
 ## when it has one.
 static func ocean_params_for(r: RegionData) -> Dictionary:
 	var out: Dictionary = ocean_params()

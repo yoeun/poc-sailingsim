@@ -1,5 +1,5 @@
 extends QualityScript
-## day_24h (tickets 14, 68): 24 game hours at day rate 12 (7,200 s), from 00:00 on day 1 in
+## day_24h (#46, #93): 24 game hours at day rate 12 (7,200 s), from 00:00 on day 1 in
 ## sunny weather. Open water; the boat lies with bare poles on a mooring at the origin (the
 ## script holds its position, it still swings and rolls), so only the light changes. result()
 ## gives tools/quality/metrics.py what it needs to compute sunrise and sunset with the latitude

@@ -1,5 +1,5 @@
 extends RoadChecker
-## Lesson C12 Rules of the road: day, night, fog (ticket 64). Seven encounters under sail
+## Lesson C12 Rules of the road: day, night, fog (#89). Seven encounters under sail
 ## (RoadChecker, EncounterJudge with K5's rules). Part 1 at noon: crossing power from starboard,
 ## port tack meets starboard tack, overtaking. Part 2: the clock jumps to 21:00; before each of
 ## head-on power, windward boat and crossing power from starboard a one-question card asks

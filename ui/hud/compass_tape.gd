@@ -2,7 +2,7 @@ class_name CompassTape
 extends HudBox
 ## The heading tape at the top centre: +-35 degrees shown, ticks every 5, labels every 15 with
 ## cardinal letters (N red), a white caret at the heading and a purple triangle at the
-## destination bearing. Headings are magnetic (ticket 21: true minus the region's variation, no
+## destination bearing. Headings are magnetic (#53: true minus the region's variation, no
 ## deviation), marked with a small "M" at the right end.
 
 const W: float = 380.0

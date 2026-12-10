@@ -1,6 +1,6 @@
 class_name LessonSuite
 extends GutTest
-## Tests only (ticket 64): the body of tests/test_lessons_<course>.gd. For every lesson of the
+## Tests only (#89): the body of tests/test_lessons_<course>.gd. For every lesson of the
 ## course (C13's children in place of C13), in course order: the bot's good run passes, every bad
 ## run fails with exactly its reason, and the committed recording replays to a pass with no bot.
 ## The good runs share one progress file, so after the last lesson the course certificate must

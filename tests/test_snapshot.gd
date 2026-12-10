@@ -1,5 +1,5 @@
 extends GutTest
-## SimSnapshot (ticket 12): capture -> restore -> capture is identical, and a run split by a
+## SimSnapshot (#44): capture -> restore -> capture is identical, and a run split by a
 ## snapshot into a fresh World continues exactly like the unbroken run.
 
 const SCENARIO: String = "res://tests/quality/scenarios/triangle_12.tres"

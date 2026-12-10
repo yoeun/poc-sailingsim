@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 60: the boat's systems in a Cruise World (open water): the battery and the engine
+## Issue #85: the boat's systems in a Cruise World (open water): the battery and the engine
 ## start, nav lights and instruments on their breakers, the electric and manual pumps, the
 ## raw-water and fuel stops, the VHF radio check, the emergency tiller (and the rudder's
 ## authority), the Systems overlay on Menu held with the boat live, saving, and the logbook's

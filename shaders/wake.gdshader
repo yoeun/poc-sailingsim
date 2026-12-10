@@ -1,8 +1,8 @@
-// Foam for the wake ribbon and the bow wave (tickets 27, 73). Alpha blended (not additive), no
+// Foam for the wake ribbon and the bow wave (#59, #98). Alpha blended (not additive), no
 // shadows cast. COLOR.a carries the per-vertex foam alpha; UV.x runs across the ribbon (0..1),
 // UV.y along it in metres. Two scrolling noise octaves break the foam into soft, smoothly
 // thinning lace as the alpha fades (no posterized bands).
-// Lit by the scene and fogged (ticket 73): the foam is a rough, upward-facing white surface, so
+// Lit by the scene and fogged (#98): the foam is a rough, upward-facing white surface, so
 // the sun, moon and ambient light set by Celestial and Weather light it like the sea it lies on,
 // and at night it is a faint moonlit grey, not the daytime white.
 shader_type spatial;
@@ -17,7 +17,7 @@ uniform float edge_soft = 0.22; // breakup threshold softness (no hard popping e
 uniform float opacity = 0.7; // foam alpha at full strength in the middle of the ribbon
 uniform float edge_feather = 0.45; // share of the half width that fades to the ribbon's edges
 // The ribbon samples the sea height on a coarse grid, so the wave facets in between could rise
-// through it and cut the foam into chunks (ticket 72). Drawing it this far toward the camera
+// through it and cut the foam into chunks (#97). Drawing it this far toward the camera
 // keeps it on top of the sea it rides.
 uniform float ride_bias_m = 0.4;
 

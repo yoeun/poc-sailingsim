@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 52: Settings defaults, persistence, presets, live graphics, hold to toggle and the
+## Issue #77: Settings defaults, persistence, presets, live graphics, hold to toggle and the
 ## settings screen (gamepad reach, B, the main and pause menu entries).
 
 const SETTINGS_SCRIPT := preload("res://autoload/settings.gd")

@@ -70,7 +70,7 @@ func test_help_from_pause_hides_the_panel_and_restores_focus() -> void:
 	var controls: Button = menu.current_page().item(&"controls") as Button
 	controls.grab_focus()
 	controls.pressed.emit()
-	# Ticket 52: Controls opens Settings > Controls; its Button map key (X) shows the help.
+	# #77: Controls opens Settings > Controls; its Button map key (X) shows the help.
 	var scr: SettingsScreen = menu.settings_screen
 	assert_not_null(scr)
 	assert_false(menu.panel_visible(), "pause panel hidden under the settings screen")

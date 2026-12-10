@@ -1,6 +1,6 @@
 class_name CirclePatrol
 extends AnimalBehaviour
-## Blacktip reef sharks (ticket 29): circle over the reef (radius 15–30 m) just under the
+## Blacktip reef sharks (#61): circle over the reef (radius 15–30 m) just under the
 ## surface, the dorsal fin cutting the surface now and then. Harmless: the circle moves away when
 ## the boat comes near so they never come within 10 m of it. After a few minutes they swim off.
 

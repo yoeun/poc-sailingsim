@@ -1,10 +1,10 @@
 class_name ObjectivePill
 extends HudBox
-## The objective pill under the compass tape (ticket 21, in the HUD's objective slot): while a
+## The objective pill under the compass tape (#53, in the HUD's objective slot): while a
 ## destination is set, a purple chevron badge, the destination's name and under it the distance
 ## ("1.8 nm", one decimal; "340 m" under 0.2 nm) and the ETA in real minutes ("14 min") at the
 ## current VMG toward it (left out while the boat makes no way toward it). With no destination
-## set, the nearest active contract's destination dock (ticket 24: Economy.objective(), "1.8 nm
+## set, the nearest active contract's destination dock (#56: Economy.objective(), "1.8 nm
 ## · due Day 2, 18:00"); hidden with neither. Context banners (the shelter banner, later
 ## docking, anchoring and lesson banners) replace it while they show.
 
@@ -42,7 +42,7 @@ func box_size() -> Vector2:
 	)
 
 
-## The widest the text may be inside max_w (ticket 93).
+## The widest the text may be inside max_w (#112).
 func _text_max() -> float:
 	return max_w - (PAD_L + BADGE_R * 2.0 + GAP + PAD_R) if max_w != INF else INF
 

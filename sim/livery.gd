@@ -1,9 +1,9 @@
 class_name Livery
 extends Resource
-## The player's boat livery (ticket 87): hull (topsides), boot stripe, sheer stripe, cove line,
+## The player's boat livery (#111): hull (topsides), boot stripe, sheer stripe, cove line,
 ## sail cloth, sail cover (the main's cover and the furled jib's UV strip) colours, and the boat's
 ## name on the transom with its lettering colour. Colours come from the palette
-## (data/liveries/palette.tres, LiveryPalette); ticket 90 changes them at a boatyard.
+## (data/liveries/palette.tres, LiveryPalette); #9 changes them at a boatyard.
 ## PlayerBoat.apply_livery() paints it at any time; the save keeps it (SaveGame "livery").
 
 const NAME_MAX: int = 16

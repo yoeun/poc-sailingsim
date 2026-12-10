@@ -1,5 +1,5 @@
 extends QualityScript
-## lesson_c14_slip (ticket 64): lesson C14 Returning to the slip in its Learn World with the real
+## lesson_c14_slip (#89): lesson C14 Returning to the slip in its Learn World with the real
 ## HUD and lesson card, played by its test bot (tests/lesson_bots/c14_bot.gd through
 ## InputRouter.playback). Marker "entering" when the bow is in the slip (the bot's creep along
 ## the centreline, 5 m before the marker). Progress goes to a scratch file.

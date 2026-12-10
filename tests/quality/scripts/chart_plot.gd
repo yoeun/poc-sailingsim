@@ -1,5 +1,5 @@
 extends QualityScript
-## chart_plot (ticket 38), render scenario: the Calder Islands region, the boat on a reach south
+## chart_plot (#68), render scenario: the Calder Islands region, the boat on a reach south
 ## of Mount Ashby. Through the full chart's tools (as the player would: the tool wheel's Fix,
 ## cursor on a landmark, A to take each bearing, A to draw its line) it takes a two-bearing fix
 ## on Mount Ashby's summit and Isla Verde's red nun, starts a DR track from it (DR tool, A), then
@@ -13,7 +13,7 @@ const SECOND: StringName = &"isla_verde_red_nun_1"
 ## point scales with both landmarks, so the angle is kept).
 const START := Vector2(-1150.0, -2000.0)
 const COURSE_DEG: float = 200.0  # true: a broad reach south-south-west, clear of Turtle Reef
-const GOAL_M: float = 2200.0  # ticket 100: short of Coral Bay, now 1.4 km closer
+const GOAL_M: float = 2200.0  # #114: short of Coral Bay, now 1.4 km closer
 const START_SPEED_MPS: float = 2.5
 const FIX_AT_S: float = 20.0
 const DR_RUN_S: float = 670.0  # two DR ticks and a bit

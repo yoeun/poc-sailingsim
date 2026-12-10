@@ -6,7 +6,7 @@ extends GPUParticles3D
 ## forward and carried aft by the apparent wind (+ AW x WIND_CARRY), gravity 9.8. Particle
 ## count per graphics preset. Top level, world space. Child of PlayerBoat.
 
-## Ticket 73: 1.5 (spec section 23) gave about 2 bursts in 30 s of a 20 kn beat in a 1.8 m sea
+## Issue #98: 1.5 (spec section 23) gave about 2 bursts in 30 s of a 20 kn beat in a 1.8 m sea
 ## (the bow's relative speed peaks near 1.7 m/s); 1.2 gives one every 2-3 s.
 const SLAM_MPS: float = 1.2
 const HEEL_DEG: float = 25.0
@@ -19,20 +19,20 @@ const EMIT_SPEED_MPS := Vector2(3.0, 6.0)
 const EMIT_UP: float = 1.0  # emission direction (boat frame): up ...
 const EMIT_FORWARD: float = 0.5  # ... and forward
 const SPREAD_DEG: float = 25.0
-const DROP_SIZE_M := Vector2(0.05, 0.2)  # soft round droplets (ticket 73: not specks)
+const DROP_SIZE_M := Vector2(0.05, 0.2)  # soft round droplets (#98: not specks)
 const DROP_GROW: float = 1.8  # droplets spread into mist over their life
 const COLOR := Color(0.88, 0.94, 1.0, 0.85)  # white-blue
-const SHEETS: int = 10  # large, thin sheets of spray per burst (ticket 73)
+const SHEETS: int = 10  # large, thin sheets of spray per burst (#98)
 const SHEET_SIZE_M := Vector2(0.6, 1.4)
 const SHEET_GROW: float = 2.2
 const SHEET_COLOR := Color(0.9, 0.95, 1.0, 0.4)
-## Burst size by strength (ticket 73: spray scales with the sea): a slam at SLAM_MPS or a
+## Burst size by strength (#98: spray scales with the sea): a slam at SLAM_MPS or a
 ## heel burst in an Hs of HS_M gives MIN_RATIO of the particles, a slam at FULL_SLAM_MPS or Hs
 ## FULL_HS_M all of them.
 const MIN_RATIO: float = 0.35
 const FULL_SLAM_MPS: float = 2.0
 const FULL_HS_M: float = 2.5
-## Particles per burst by graphics preset (ticket 52 stores "graphics/preset").
+## Particles per burst by graphics preset (#77 stores "graphics/preset").
 const COUNTS: Dictionary = {&"low": 40, &"medium": 80, &"high": 120, &"deck": 60}
 const DEFAULT_PRESET: StringName = &"medium"
 
@@ -65,7 +65,7 @@ func _ready() -> void:
 	_proc = _process_material(DROP_SIZE_M, DROP_GROW, 0.4, COLOR)
 	process_material = _proc
 	draw_pass_1 = _soft_quad(DROP_SIZE_M.y)
-	# Ticket 73: a few large, thin sheets of spray with the droplets, so a burst reads as
+	# #98: a few large, thin sheets of spray with the droplets, so a burst reads as
 	# water thrown off the bow, not as specks.
 	_sheet = GPUParticles3D.new()
 	_sheet.name = "Sheets"
@@ -116,7 +116,7 @@ func _process_material(
 
 
 ## A billboard with a soft round dot texture, lit by the scene (sun, moon, ambient) and fogged,
-## so the spray is white by day and a faint grey at night (ticket 73).
+## so the spray is white by day and a faint grey at night (#98).
 static func _soft_quad(size_m: float) -> QuadMesh:
 	var quad := QuadMesh.new()
 	quad.size = Vector2(size_m, size_m)
@@ -128,7 +128,7 @@ static func _soft_quad(size_m: float) -> QuadMesh:
 
 
 ## Soft, round, alpha-blended particle material lit by the scene and fogged (spray, prop wash,
-## exhaust; ticket 73): vertex colour times a radial dot texture.
+## exhaust; #98): vertex colour times a radial dot texture.
 static func lit_soft_material() -> StandardMaterial3D:
 	var dot := Gradient.new()
 	dot.set_color(0, Color(1.0, 1.0, 1.0, 1.0))
@@ -176,7 +176,7 @@ func tick(dt: float, bow_rel_vz: float, heel: float, hs: float) -> bool:
 	return burst
 
 
-## 0..1: how big a burst is, from the slam speed and the sea (ticket 73).
+## 0..1: how big a burst is, from the slam speed and the sea (#98).
 static func burst_strength(bow_rel_vz: float, hs: float) -> float:
 	var by_slam: float = inverse_lerp(SLAM_MPS, FULL_SLAM_MPS, absf(bow_rel_vz))
 	var by_sea: float = inverse_lerp(HS_M, FULL_HS_M, hs)
@@ -199,7 +199,7 @@ func _process(_delta: float) -> void:
 	_last_time = now
 	if dt <= 0.0:
 		return  # paused or restored
-	var bt: BoatType = BoatTypes.of_physics(physics)  # ticket 86: the spray point per type
+	var bt: BoatType = BoatTypes.of_physics(physics)  # #110: the spray point per type
 	var rel: float = bow_relative_vz(physics, -bt.spray_bow_z)
 	if tick(dt, rel, physics.heel, Waves.significant_height()):
 		_fire()

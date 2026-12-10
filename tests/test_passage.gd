@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 55: passage mode. The sim_step loop at ×16 (clock, and the same end state as ×1 in
+## Issue #80: passage mode. The sim_step loop at ×16 (clock, and the same end state as ×1 in
 ## the default region), the start refusals, and the stops: shoal on the route (and not 200 m to
 ## the side), arrival, squall, weather, B; the factor chips and the 3D view.
 

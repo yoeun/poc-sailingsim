@@ -1,26 +1,26 @@
 class_name IslandShapes
 extends RefCounted
-## Pure height functions for every island type (ticket 54): the single source of an island's
+## Pure height functions for every island type (#79): the single source of an island's
 ## shape, above and below the water. `Island` builds its terrain from these, the region bake
-## (tools/bake_region.gd) samples them into the depth and bottom images, and ticket 66's builders
-## call them too. HARBOR, CAY and HIGH come from ticket 18's island; ATOLL and MARINA are ported
+## (tools/bake_region.gd) samples them into the depth and bottom images, and #91's builders
+## call them too. HARBOR, CAY and HIGH come from #50's island; ATOLL and MARINA are ported
 ## from the proof of concept (poc/scripts/island/atoll.gd, marina.gd).
 ##
 ## Shapes are region data: they use a fixed seed (BASE_SEED + IslandData.seed), never the game
 ## seed, so the editor, the bake and the game all see the same island.
 
 ## Bump when a shape function changes; the region file stores the version it was baked with.
-## 2 (ticket 66): the marina's 40 m entrance, flat basin, quay above the highest tide; the atoll
+## 2 (#91): the marina's 40 m entrance, flat basin, quay above the highest tide; the atoll
 ## pass widening to 60 m at the reef edges; a clear practice area in the lagoon.
 const VERSION: int = 2
-## The default Game seed (1234) + Game.RNG_ISLANDS (303), as ticket 18's editor preview used.
+## The default Game seed (1234) + Game.RNG_ISLANDS (303), as #50's editor preview used.
 const BASE_SEED: int = 1537
 
 const NO_HINT: int = -1
 
 static var _cache: Dictionary = {}  # IslandData -> Shape
-## The loaded region's highest astronomical tide above MSL (Σ tide amplitudes, ticket 39): docks,
-## quays and breakwaters stand above it (ticket 66). RegionLoader and the bake set it.
+## The loaded region's highest astronomical tide above MSL (Σ tide amplitudes, #69): docks,
+## quays and breakwaters stand above it (#91). RegionLoader and the bake set it.
 static var high_water_m: float = 0.0
 
 
@@ -124,7 +124,7 @@ class Shape:
 		return Vector3(height_local(l), NO_HINT, 0.0)
 
 
-## HARBOR, CAY and HIGH (ticket 18), and MARINA's base island.
+## HARBOR, CAY and HIGH (#50), and MARINA's base island.
 class HarborShape:
 	extends Shape
 
@@ -310,7 +310,7 @@ class HarborShape:
 
 ## The main town (PoC marina.gd): a big island whose waterfront faces dock_angle_deg, a basin
 ## dredged flat to 4 m below chart datum behind a rock breakwater with a 40 m entrance facing
-## dock_angle_deg, a cargo quay, floating walkways with 20 slips and a fuel pontoon (ticket 66).
+## dock_angle_deg, a cargo quay, floating walkways with 20 slips and a fuel pontoon (#91).
 ## Layout in (a, b) metres from the town quay: +a out to sea, +b along side_dir. The quays and
 ## the breakwater crest stand above the region's highest tide (IslandShapes.high_water_m).
 ## MarinaBuilder draws it, MarkPlacer lights it and the bake writes its docks from this layout.
@@ -348,7 +348,7 @@ class MarinaShape:
 	const FINGER_W: float = 0.9
 	const SLIP_BOW_GAP_M: float = 0.6  # a berthed bow stops this far off the walkway
 	const BOAT_HALF_LEN: float = 4.87  # design boat (the Sloop 32 type's bow_x)
-	const FREE_SLIPS: int = 6  # visitor berths (ticket 23)
+	const FREE_SLIPS: int = 6  # visitor berths (#55)
 	const FLOAT_TOP_M: float = 0.5  # pontoon deck above the water
 	const FUEL_DOCK := Rect2(60.0, 94.5, 24.0, 3.0)  # floating fuel pontoon (a, b, size a, size b)
 	const BERTH_OFF_M: float = 2.2  # an alongside berth's centreline off the face
@@ -450,7 +450,7 @@ class MarinaShape:
 	func _basin_weight(q: Vector2) -> float:
 		return (1.0 - smoothstep(112.0, 128.0, absf(q.y))) * (1.0 - smoothstep(172.0, 190.0, q.x))
 
-	# ------------------------------------------------------------ layout (ticket 66)
+	# ------------------------------------------------------------ layout (#91)
 
 	## Finger centres (a, b) of every walkway, both sides.
 	func fingers() -> Array[Vector2]:
@@ -522,13 +522,13 @@ class MarinaShape:
 
 
 ## Ring reef around a lagoon (PoC atoll.gd): motus on the ring, a deep pass facing
-## dock_angle_deg (compass), a guaranteed motu on the north side (the lighthouse, ticket 66) and
+## dock_angle_deg (compass), a guaranteed motu on the north side (the lighthouse, #91) and
 ## patch reefs in the lagoon.
 class AtollShape:
 	extends Shape
 
 	const PASS_HALF: float = 14.0  # half width of the full-depth part of the pass (m) ...
-	const PASS_EDGE_HALF: float = 30.0  # ... widening to this at the reef edges (ticket 66)
+	const PASS_EDGE_HALF: float = 30.0  # ... widening to this at the reef edges (#91)
 	const PASS_TAPER_M: float = 12.0  # shoaling to the reef over this beyond the deep part
 	const PASS_DEPTH: float = 6.5
 	const REEF_IN: float = 26.0  # reef flat width on the lagoon side of the ring line
@@ -539,7 +539,7 @@ class AtollShape:
 	const ANCHORAGE_M: float = 120.0  # anchorage offset from the centre toward the pass
 	const PATCHES: int = 10
 	const MOORING_FIELD_KEEP_M: float = 75.0
-	const PRACTICE_KEEP_M: float = 140.0  # the 200 m practice triangle (ticket 66) stays clear
+	const PRACTICE_KEEP_M: float = 140.0  # the 200 m practice triangle (#91) stays clear
 	const LIGHTHOUSE_IN_M: float = 9.0  # the lighthouse stands this far inside the ring line
 
 	var radius: float = 240.0
@@ -706,7 +706,7 @@ class AtollShape:
 				patches.append(Vector3(q.x, rng.randf_range(9.0, 18.0), q.y))
 
 
-## Cold-water island (ticket 44, PoC northwest.gd SAN_JUANS): rounded granite domes and knolls,
+## Cold-water island (#74, PoC northwest.gd SAN_JUANS): rounded granite domes and knolls,
 ## rocky ledges with pebble beaches between them, steep rocky shores under water with kelp, and
 ## an optional cargo dock (dock_ids) facing dock_angle_deg on a short pier. Big islands (up to
 ## 1000 m) are lobed and bayed; the region shelf (RegionData.shelf_*) shapes the water beyond.
@@ -794,7 +794,7 @@ class RockyFirShape:
 		var n: float = noise_beach.get_noise_2d(cos(phi) * 40.0, sin(phi) * 40.0)
 		return smoothstep(0.12, 0.3, n)
 
-	## True where the shape stands for the meadow look (a south-facing slope, ticket 44).
+	## True where the shape stands for the meadow look (a south-facing slope, #74).
 	func meadow(p: Vector2) -> bool:
 		return noise_detail.get_noise_2d(p.x * 0.35 + 900.0, p.y * 0.35) > 0.12
 
@@ -870,7 +870,7 @@ class RockyFirShape:
 		return dist
 
 
-## A fjord (ticket 44, PoC northwest.gd INSIDE_PASSAGE): a block of mountains 300-600 m high
+## A fjord (#74, PoC northwest.gd INSIDE_PASSAGE): a block of mountains 300-600 m high
 ## (peak_height_m) cut by a long inlet. position is the block's centre, rotation_deg the inlet's
 ## heading from its mouth to its head, radius_m half the inlet's length. Local frame: −Z runs
 ## up the inlet, +X is its right-hand side. A narrows at the mouth, a glacier tongue filling the

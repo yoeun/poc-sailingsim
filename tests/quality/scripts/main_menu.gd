@@ -1,5 +1,5 @@
 extends QualityScript
-## main_menu (ticket 51): the main menu over its attract scene (the boat sailing itself round
+## main_menu (#76): the main menu over its attract scene (the boat sailing itself round
 ## Little Cay at sunset, the slow camera orbit), then the New game screen over the same scene.
 
 const MENU_SCENE: String = "res://ui/menus/main_menu.tscn"

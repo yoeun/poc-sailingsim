@@ -1,10 +1,10 @@
 class_name HeavyWeather
 extends Node
-## Heavy weather (ticket 41): the storm jib (the genoa rolled to 25% or less), the overpowered
+## Heavy weather (#71): the storm jib (the genoa rolled to 25% or less), the overpowered
 ## and knockdown warnings while hand sailing, and auto-sail's run for shelter in a hurricane (the
-## squall-reef and heave-to logbook checkers moved to ticket 42's Logbook). Child of World;
+## squall-reef and heave-to logbook checkers moved to #72's Logbook). Child of World;
 ## World._inner_step calls tick after the boat and the tow. The hurricane's warning, banner
-## and free tow are tickets 13, 40 and 56 (ShelterBanner, Tow); auto-sail's storm jib is
+## and free tow are #45, #70 and #81 (ShelterBanner, Tow); auto-sail's storm jib is
 ## boat/auto_heavy.gd.
 
 signal overpowered(active: bool)

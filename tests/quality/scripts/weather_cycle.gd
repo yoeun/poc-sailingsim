@@ -1,10 +1,10 @@
 extends QualityScript
-## weather_cycle (tickets 13, 68): sunny, partly cloudy, cloudy, rain, stormy, hurricane, sunny,
+## weather_cycle (#45, #93): sunny, partly cloudy, cloudy, rain, stormy, hurricane, sunny,
 ## 10 min each. The weather is locked (no plan steps); each kind starts with Weather.set_kind, so
 ## the wind ramps (WindConfig.ramp_time_s) and the visuals blend (visual_blend_per_s) exactly as
 ## a plan step does. Open water; the boat lies with bare poles (main down, jib rolled away) on
 ## a mooring at the origin: the script holds its position (it still heaves, rolls, pitches and
-## swings; pinning the heading beam on capsized it in the hurricane, see ticket 13), so
+## swings; pinning the heading beam on capsized it in the hurricane, see #45), so
 ## the sea is measured at a still point (no Doppler shift of the wave period). Markers kind_0
 ## ... kind_6 at each change; result() lists each kind's targets for tools/quality/metrics.py.
 

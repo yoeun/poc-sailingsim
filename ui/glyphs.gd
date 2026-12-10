@@ -12,7 +12,7 @@ const PS_WORDS: Array[String] = [
 	"dualsense", "ps5", "ps4", "dualshock", "playstation", "wireless controller"
 ]
 
-## Mouse buttons without a glyph picture (ticket 52 lets them be bound).
+## Mouse buttons without a glyph picture (#77 lets them be bound).
 const MOUSE_TEXT: Dictionary = {
 	"mouse_left": "LMB", "mouse_middle": "MMB", "mouse_4": "M4", "mouse_5": "M5"
 }

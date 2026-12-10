@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 100: LayoutMap's mapping rule, tools/scale_region.gd (LayoutScaler) on copies, and the
+## Issue #114: LayoutMap's mapping rule, tools/scale_region.gd (LayoutScaler) on copies, and the
 ## shipped layouts: gaps, jets, wind at the harbours, leg lengths, satellite points, deep water
 ## down the middle of every Calder main route.
 

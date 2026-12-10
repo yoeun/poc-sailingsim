@@ -1,6 +1,6 @@
 class_name Remap
 extends RefCounted
-## Control rebinding rules (ticket 52): which rows can be rebound, the bindings stored in
+## Control rebinding rules (#77): which rows can be rebound, the bindings stored in
 ## Settings [controls] ("pad/<action>" / "keys/<action>" = an event description), and the clash
 ## check. Two actions clash when they share an input in the same list and can both fire in one
 ## context (InputRouter's routes: an action listed for a context, or a Sailing action not
@@ -191,7 +191,7 @@ static func _fires_in(action: StringName, ctx: int) -> bool:
 	var menus: bool = ctx == InputRouter.Context.MENUS
 	if action in MENU_ACTIONS:
 		return menus
-	if action in InputRouter.WHEEL_ACTIONS:  # ticket 59: Learn's command wheel
+	if action in InputRouter.WHEEL_ACTIONS:  # #84: Learn's command wheel
 		return ctx in InputRouter.WHEEL_CONTEXTS
 	match action:
 		&"chart_up", &"chart_down":
@@ -199,7 +199,7 @@ static func _fires_in(action: StringName, ctx: int) -> bool:
 		&"steer_left", &"steer_right", &"main_trim", &"jib_trim":
 			return boat or chart
 		&"main_ease", &"jib_ease":
-			return boat or chart  # ticket 38: fine-tune in the chart tools
+			return boat or chart  # #68: fine-tune in the chart tools
 		&"cam_left", &"cam_right", &"cam_up", &"cam_down":
 			return not menus
 	if action in InputRouter.BUTTONS:

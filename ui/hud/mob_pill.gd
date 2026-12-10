@@ -1,10 +1,10 @@
 class_name MobPill
 extends HudBox
-## The MOB pill under the compass tape (ticket 35, in the HUD's objective slot): while a dummy is
+## The MOB pill under the compass tape (#65, in the HUD's objective slot): while a dummy is
 ## in the water, a red crew-overboard badge and "MOB 45 m · 210°M · 0:42" (distance from the boat,
 ## magnetic bearing to the dummy, time since the drop). It replaces the objective pill (and the
 ## banners) while it shows. `source` (-> String) gives the text: MobPractice.pill_text in Cruise,
-## a lesson's own in Learn (ticket 64); "" hides the pill.
+## a lesson's own in Learn (#89); "" hides the pill.
 
 const H: float = 40.0
 const TEXT_PX: float = 17.0
@@ -17,7 +17,7 @@ var source: Callable = Callable()
 var label: String = ""
 
 
-## The label shortened to fit max_w (ticket 93).
+## The label shortened to fit max_w (#112).
 func _shown() -> String:
 	var room: float = max_w - (PAD_L + BADGE_R * 2.0 + GAP + PAD_R) if max_w != INF else INF
 	return fit(label, &"bold", TEXT_PX, room)

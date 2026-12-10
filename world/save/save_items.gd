@@ -1,6 +1,6 @@
 class_name SaveItems
 extends Node
-## The pause menu's Save (order 20) and Load (order 21) (ticket 53; replaces ticket 25's quick
+## The pause menu's Save (order 20) and Load (order 21) (#78; replaces #57's quick
 ## save): each opens the slot screen (SaveLoadScreen) over the menu. Save is greyed with
 ## SaveRules' reason; Load when no slot can be loaded. Saving captures the game, closes the menu,
 ## takes the thumbnail from the next frame (no HUD) and writes the slot, then "Saved". Loading

@@ -1,4 +1,4 @@
-"""Baseline regression flags (ticket 68 section 7)."""
+"""Baseline regression flags (#93 section 7)."""
 
 import baseline as B
 

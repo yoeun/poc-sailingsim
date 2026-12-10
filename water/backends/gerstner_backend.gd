@@ -1,6 +1,6 @@
 class_name GerstnerBackend
 extends WaveBackend
-## The ticket 02 sea: a few Gerstner waves from WaterConfig.components. The ocean shader
+## The #34 sea: a few Gerstner waves from WaterConfig.components. The ocean shader
 ## (shaders/ocean.gdshader) uses the same formula, so what you see is what the hull floats on.
 
 const G := 9.81

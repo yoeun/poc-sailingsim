@@ -1,6 +1,6 @@
 class_name PartTags
 extends RefCounted
-## Boat parts for the K1 quiz (ticket 63): part id -> what glows on the display boat and where
+## Boat parts for the K1 quiz (#88): part id -> what glows on the display boat and where
 ## the picture's camera stands. A part is mesh nodes of the display boat (`nodes`: their meshes
 ## get a pulsing gold overlay), points (`points`: a glowing 0.25 m sphere each; the sail
 ## corners), lines (`lines`: glowing 4 cm polylines; the sail edges, stays, sheets) or areas
@@ -10,7 +10,7 @@ extends RefCounted
 ## detail, the sails set on starboard tack's leeward side) plus the deck gear the sailing model
 ## leaves out (spreaders, stanchions and lifelines, pulpits, cleats, vang, topping lift,
 ## traveler, companionway). Boat local space: starboard +X, up +Y, forward -Z, waterline y 0.
-## Ticket 86: the display boat is the default boat type (the Sloop 32); the rig, deck and
+## Issue #110: the display boat is the default boat type (the Sloop 32); the rig, deck and
 ## stations come from it, the label points below are the display model's.
 
 const GOLD := Color("#e2b33c")

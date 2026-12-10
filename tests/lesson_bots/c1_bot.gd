@@ -1,5 +1,5 @@
 extends MarinaBot
-## C1 Boat checks (ticket 64): open the systems panel, battery to 1, the nav lights, VHF and
+## C1 Boat checks (#89): open the systems panel, battery to 1, the nav lights, VHF and
 ## instruments breakers on, VHF to channel 68 and a radio check; close the panel. Fault
 ## "engine_first" presses the engine start before anything else (battery off).
 

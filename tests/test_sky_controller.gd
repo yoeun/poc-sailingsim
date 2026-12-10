@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 15: the sky's colours by sun elevation and weather, its day-long continuity, the
+## Issue #47: the sky's colours by sun elevation and weather, its day-long continuity, the
 ## radiance throttle, the stars, the 3D clouds and the World's wiring.
 
 const WORLD_SCENE: String = "res://world/world.tscn"

@@ -1,6 +1,6 @@
 class_name DockingSequence
 extends Node
-## Automatic docking in Cruise (ticket 23): the approach glide onto a berth, the docked state,
+## Automatic docking in Cruise (#55): the approach glide onto a berth, the docked state,
 ## cast off back to open water, cancel, and mooring ball pickups. Owns the docked state (Tow and
 ## HullState read it) and the dock zones, marina gates and the mooring pickup, which it ticks
 ## after the boat step. While it drives the boat the physics sleeps and the boat follows a
@@ -20,7 +20,7 @@ const YAW_HARD_DEG_S: float = 19.5  # the glide's heading never turns faster tha
 const MIN_FREE: int = 2  # every harbour keeps this many berths free (spec I18)
 const LINE_REACH_M: float = 7.0  # dock lines reach for dock points this far from the cleat
 
-## Ticket 25: never restored from a save: they mirror InputRouter contexts and the arrival.
+## Issue #57: never restored from a save: they mirror InputRouter contexts and the arrival.
 const SAVE_SKIP: Array[String] = ["_automated", "_prompt_ctx", "_marina_ctx", "prompt_kind"]
 
 var cfg: DockingConfig = DockPath.cfg()
@@ -35,7 +35,7 @@ var mooring: MarkData  # the ball while MOORING / MOORED
 var docks: Array[DockData] = []
 var zones: Array[Node] = []  # DockZone and MarinaGate nodes
 var pickup: MooringPickup
-## Berths taken by others (AI boats, ticket 36): dock id -> Array of berth indices.
+## Berths taken by others (AI boats, #66): dock id -> Array of berth indices.
 var occupied: Dictionary = {}
 ## The prompt that shows (one at a time): its owner (a zone or the pickup) and kind.
 var prompt_owner: Node = null
@@ -95,7 +95,7 @@ func _exit_tree() -> void:
 
 
 ## Wires the boat and builds a zone per single dock, a gate per marina and the mooring pickup
-## (Cruise only; Learn docking is manual, ticket 58).
+## (Cruise only; Learn docking is manual, #83).
 func setup(b: PlayerBoat, dock_list: Array[DockData], marks: Array[MarkData]) -> void:
 	boat = b
 	boat.docking = self
@@ -133,7 +133,7 @@ func setup(b: PlayerBoat, dock_list: Array[DockData], marks: Array[MarkData]) ->
 	add_child(pickup)
 
 
-## Ticket 25: SaveRules refuses a save while busy, so a save holds NONE, DOCKED or MOORED.
+## Issue #57: SaveRules refuses a save while busy, so a save holds NONE, DOCKED or MOORED.
 func to_dict() -> Dictionary:
 	var occ: Dictionary = {}
 	for k: Variant in occupied:
@@ -245,7 +245,7 @@ func free_berths(d: DockData) -> Array[int]:
 	return out
 
 
-## Ticket 36: an AI boat takes a berth; refused when the harbour would keep fewer than 2 free.
+## Issue #66: an AI boat takes a berth; refused when the harbour would keep fewer than 2 free.
 func reserve_berth(d: DockData, i: int) -> bool:
 	var free: Array[int] = free_berths(d)
 	if not free.has(i) or _harbour_free(d.island_id) - 1 < MIN_FREE:
@@ -350,7 +350,7 @@ func cast_off() -> void:
 	_set_state(State.CASTING_OFF)
 
 
-## The boat's bow, metres ahead of the CoG (ticket 86: its boat type's bow_x).
+## The boat's bow, metres ahead of the CoG (#110: its boat type's bow_x).
 func _bow_x() -> float:
 	return BoatTypes.of_physics(boat.physics if boat != null else null).bow_x
 
@@ -375,8 +375,8 @@ func start_mooring(ball: MarkData) -> void:
 	_set_state(State.MOORING)
 
 
-## Ticket 56: a tow placed the boat at a dock: it lies docked there (same as arriving). Ticket
-## 51's new game starts docked without the trade screen (open_trade false).
+## Issue #81: a tow placed the boat at a dock: it lies docked there (same as arriving). Ticket
+## #76's new game starts docked without the trade screen (open_trade false).
 func dock_now(d: DockData, i: int, open_trade: bool = true) -> void:
 	if d == null or i < 0 or i >= d.berths.size():
 		return

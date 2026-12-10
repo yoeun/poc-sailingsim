@@ -5,6 +5,6 @@ A relaxed but realistic sailing game in Godot 4.7: sail a small cruising yacht b
 - Run: `godot --path .` (opens on the main menu)
 - Debug, straight into the World (no menu): `godot --path . -- --world`, `godot --path . -- --region=<id>`, or `godot --path . res://world/world.tscn`
 - Test: `tools/check.sh` (format, lint, unit tests; must print `CHECK PASSED`)
-- Plan and build process: see [plans/issues/README.md](plans/issues/README.md)
+- Plan and build process: see [docs/building.md](docs/building.md)
 
 The old proof of concept lives in `poc/` (read only, ignored by Godot).

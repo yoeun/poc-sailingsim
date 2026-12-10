@@ -1,9 +1,9 @@
-// Chart base layer (ticket 20): depth bands, land, coastline, contours and coral / rock crosses,
+// Chart base layer (#52): depth bands, land, coastline, contours and coral / rock crosses,
 // rendered once per region load by ChartBaseBaker onto a full-screen quad in a SubViewport.
 shader_type canvas_item;
 render_mode unshaded, blend_disabled;
 
-// The region depth image as R16: r * 655.35 - 10 = charted depth below LAT (ticket 54 datum).
+// The region depth image as R16: r * 655.35 - 10 = charted depth below LAT (#79 datum).
 uniform sampler2D depth_tex : filter_linear, repeat_disable;
 // Bottom code per pixel (code / 255), nearest.
 uniform sampler2D code_tex : filter_nearest, repeat_disable;

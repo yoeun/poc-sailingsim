@@ -1,7 +1,7 @@
 @tool
 class_name AtollBuilder
 extends RefCounted
-## ATOLL islands (ticket 66, ported from poc/scripts/island/atoll.gd): the reef ring and its
+## ATOLL islands (#91, ported from poc/scripts/island/atoll.gd): the reef ring and its
 ## motus as a ring terrain (fine rings across the reef, coarse in the lagoon and the deep), palms
 ## and bushes on the motus, low-poly coral heads on the reef flats and patch reefs, the animated
 ## surf band along the ocean side of the reef and the keeper's hut by the lighthouse. The shape

@@ -1,7 +1,7 @@
 class_name FftSpectrum
 extends RefCounted
 ## CPU copy of the GodotOceanWaves spectrum (addons/ocean_waves/shaders/compute/
-## spectrum_compute.glsl, ticket 45): the same hash, Gaussian, TMA spectrum and Hasselmann
+## spectrum_compute.glsl, #5): the same hash, Gaussian, TMA spectrum and Hasselmann
 ## spreading, so the CPU knows every cell's complex amplitude the GPU FFT starts from.
 ## Cell id (ix, iy) in 0..M-1 has spectral wave vector k = (id - M/2) * 2 pi / tile.
 

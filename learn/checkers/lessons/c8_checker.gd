@@ -1,5 +1,5 @@
 extends LessonChecker
-## Lesson C8 Anchoring (ticket 64). Three numbered spot floats off Palm Cay (params "spots":
+## Lesson C8 Anchoring (#89). Three numbered spot floats off Palm Cay (params "spots":
 ## [right, coral, shallow] world positions): spot 1 is sand, sheltered, deep enough at the day's
 ## lowest tide; spot 2 is coral; spot 3 is sand too shallow at low tide. The drop (the anchor
 ## state leaving UP) is judged against the first four steps in order: within params "spot_m" of

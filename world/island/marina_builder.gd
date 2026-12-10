@@ -1,16 +1,16 @@
 @tool
 class_name MarinaBuilder
 extends RefCounted
-## MARINA islands (ticket 66, ported from poc/scripts/island/marina.gd): the harbour town. The
+## MARINA islands (#91, ported from poc/scripts/island/marina.gd): the harbour town. The
 ## rubble breakwater (#807a73) round a basin dredged flat to 4 m, a town quay wall, the cargo
 ## quay with a crane, containers and a moored freighter, three floating walkways with finger
 ## piers and 20 slips (14 boats, 6 free visitor berths), a floating fuel pontoon with a pump
 ## house, the harbourmaster's office at the head of the walkways and the town: rows of low-poly
 ## townhouses, a church tower on the hill, palms and lamps along the waterfront. A cold-water
-## region (ticket 44) gets painted timber houses and no palms. Layout from
+## region (#74) gets painted timber houses and no palms. Layout from
 ## IslandShapes.MarinaShape (a, b). The pontoons, fingers, slip boats and the freighter float:
 ## Island.update_floating lifts them with the tide (Waves.tide_m); quays stay where they are.
-## Every structure adds ContactShapes (ticket 65). The breakwater lights and channel buoys are
+## Every structure adds ContactShapes (#90). The breakwater lights and channel buoys are
 ## MarkData (MarkPlacer, MarksLayer).
 
 const C_PAVING := Color(0.80, 0.76, 0.68)
@@ -50,7 +50,7 @@ const AWNINGS: Array[Color] = [
 	Color(0.15, 0.55, 0.40),
 	Color(0.95, 0.70, 0.20)
 ]
-## Ticket 44's colder town: painted timber.
+## Issue #74's colder town: painted timber.
 const COLD_WALLS: Array[Color] = [
 	Color(0.62, 0.30, 0.24),
 	Color(0.86, 0.85, 0.80),
@@ -597,7 +597,7 @@ static func _floating(
 	var st: SurfaceTool = LowPoly.new_st()
 	var top: float = s.FLOAT_TOP_M
 	var shapes: Array[ContactShape] = []
-	var visitor := StringName(str(s.data.id) + "_visitor")  # ticket 58: secure edges
+	var visitor := StringName(str(s.data.id) + "_visitor")  # #83: secure edges
 	for w: Vector3 in s.WALKWAYS:
 		var len_a: float = w.z - w.y
 		var c: Vector3 = s.at((w.y + w.z) * 0.5, w.x, top - 0.2)
@@ -759,7 +759,7 @@ static func _fixed_contacts(isl: Island, s: IslandShapes.MarinaShape, hb: Basis)
 	var out: Array[ContactShape] = []
 	var cq: Rect2 = s.CARGO_QUAY
 	var cc: Vector2 = cq.get_center()
-	var cargo_id := StringName(str(s.data.id) + "_cargo")  # ticket 58: a secure edge
+	var cargo_id := StringName(str(s.data.id) + "_cargo")  # #83: a secure edge
 	out.append(
 		ContactShape.box(Transform3D(hb, s.at(cc.x, cc.y)), cq.size * 0.5, s.quay_y).as_edge(
 			cargo_id

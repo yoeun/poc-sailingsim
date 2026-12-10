@@ -1,6 +1,6 @@
 extends Node
-## The quiz system (ticket 63, autoload QuizHost): draws questions from a bank, shows them one at
-## a time on the quiz card (ui/learn/quiz_card.tscn) and reports the score. LessonRunner (57)
+## The quiz system (#88, autoload QuizHost): draws questions from a bank, shows them one at
+## a time on the quiz card (ui/learn/quiz_card.tscn) and reports the score. LessonRunner (#82)
 ## calls ask(runner, ...) for a checker's quiz_requested and gets runner.on_quiz_done(correct,
 ## total); anything else can call run() and listen to finished. The clocks stop while the card
 ## is open (I19); the pause menu still opens over it; quitting the lesson (the runner leaving the

@@ -1,6 +1,6 @@
 class_name CrewCommands
 extends RefCounted
-## The crew command wheel's table (ticket 59, Learn): the twelve calls in slot order (clockwise
+## The crew command wheel's table (#84, Learn): the twelve calls in slot order (clockwise
 ## from 12 o'clock, 30 degrees each), the horn page's sound signals (COLREGs Rules 34 and 35) and
 ## the extinguisher page's choices, with their text keys and horn patterns.
 
@@ -19,7 +19,7 @@ const IDS: Array[StringName] = [
 	&"use_extinguisher",
 	&"horn",
 ]
-## Ticket 62 added two_prolonged (Rule 35(b): power-driven, stopped in the water) after prolonged.
+## Issue #87 added two_prolonged (Rule 35(b): power-driven, stopped in the water) after prolonged.
 const HORN_IDS: Array[StringName] = [
 	&"prolonged",
 	&"two_prolonged",
@@ -29,7 +29,7 @@ const HORN_IDS: Array[StringName] = [
 	&"three_short",
 	&"five_short",
 ]
-## The extinguisher page (ticket 60 uses the ids): the cabin's class B, the companionway's A/B/C.
+## The extinguisher page (#85 uses the ids): the cabin's class B, the companionway's A/B/C.
 const EXTINGUISHER_IDS: Array[StringName] = [&"extinguisher_b", &"extinguisher_abc"]
 ## Slots that open a page instead of giving a call.
 const PAGES: Dictionary = {&"use_extinguisher": &"extinguisher", &"horn": &"horn"}

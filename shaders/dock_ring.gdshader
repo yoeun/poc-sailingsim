@@ -1,4 +1,4 @@
-// Ticket 23: dashed docking ring, gate line and path drawn on a thin ribbon that follows the
+// #55: dashed docking ring, gate line and path drawn on a thin ribbon that follows the
 // water (WaterRibbon). UV.x runs along the ribbon in dash periods (a dash every 1.0), UV.y across
 // it (0..1); vertex COLOR.a hides parts over land. duty 1.0 draws a solid line.
 shader_type spatial;

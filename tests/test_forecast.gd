@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 40: the forecast board's data (the plan's kinds, one rung off about 10% of the time,
+## Issue #70: the forecast board's data (the plan's kinds, one rung off about 10% of the time,
 ## the wind from the weather table), the hurricane line and warning lead, 3-hour alignment, and
 ## the board's two layouts.
 

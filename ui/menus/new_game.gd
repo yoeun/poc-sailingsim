@@ -1,6 +1,6 @@
 class_name NewGameScreen
 extends Control
-## The New game screen (ticket 51, Cruise): region (ticket 43's picker, left / right), start time
+## The New game screen (#76, Cruise): region (#73's picker, left / right), start time
 ## (Morning 08:00, Afternoon 15:00, Sunset at the region's computed sunset on day 1, Night 21:00),
 ## seed (Random = the current Unix time as text, or Type a seed: any text, digits are a number,
 ## other text hashed; the Deck opens its on-screen keyboard) and Start. B goes back.
@@ -39,7 +39,7 @@ func _ready() -> void:
 	region_picker.name = "RegionPicker"
 	region_row.add_child(region_picker)
 	_style_picker(region_row)
-	if RegionIndex.play_id != &"":  # --region=<id> or the F2 menu's pick (ticket 44)
+	if RegionIndex.play_id != &"":  # --region=<id> or the F2 menu's pick (#74)
 		region_picker.select(RegionIndex.play_id)
 	region_picker.changed.connect(func(_id: StringName) -> void: _refresh_times())
 	time_row = OptionRow.new()

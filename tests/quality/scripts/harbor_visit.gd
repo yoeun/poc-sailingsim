@@ -1,7 +1,7 @@
 extends QualityScript
-## harbor_visit (tickets 18, 68): the Calder Islands region, 12 kn on the beam. The boat starts 600 m
-## off Palm Cay's T-head (a HARBOR island; Port Calder at the origin is the MARINA, ticket 66)
-## and auto-sail takes it in. Auto-sail cannot finish a dock approach before ticket 23 (it
+## harbor_visit (#50, #93): the Calder Islands region, 12 kn on the beam. The boat starts 600 m
+## off Palm Cay's T-head (a HARBOR island; Port Calder at the origin is the MARINA, #91)
+## and auto-sail takes it in. Auto-sail cannot finish a dock approach before #55 (it
 ## circles about 120 m off), so at 150 m the sails come down and the boat motors in at half
 ## throttle on a straight course to the approach point 30 m off the T-head and stops there.
 ## Markers: d400 and d150 (distance to the T-head), thead (stopped at the approach point).

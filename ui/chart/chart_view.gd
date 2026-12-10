@@ -1,16 +1,16 @@
 class_name ChartView
 extends Control
-## Draws the nautical chart of the loaded region (ticket 20) for a centre, scale and rotation:
+## Draws the nautical chart of the loaded region (#52) for a centre, scale and rotation:
 ## the baked base layer (ChartBaseBaker), soundings, symbols and island names (ChartData), then
 ## the live layers: track, anchor and swing circle, the boat, then `overlays`. Text and symbols
-## stay upright whatever the rotation. Used by the round depth chart, the full chart (ticket 21)
+## stay upright whatever the rotation. Used by the round depth chart, the full chart (#53)
 ## and the anchoring zoom, so a shoal is in the same place in all of them.
 ## Everything is drawn on an inner canvas (canvas()); `circular` masks it to a circle with an
 ## anti-aliased edge (this Control draws the mask and clips its children to it).
 
 ## Inside a Control "Anchor" names Control.Anchor, so the boat's Anchor class goes by this.
 const BoatAnchor := preload("res://boat/anchor.gd")
-## Label priorities (ticket 93): a lower number is placed first and wins a collision.
+## Label priorities (#112): a lower number is placed first and wins a collision.
 const PRIO_ISLAND: int = 0
 const PRIO_HARBOUR: int = 1
 const PRIO_LIGHTHOUSE: int = 2
@@ -26,7 +26,7 @@ var circular: bool = false:  # mask to a circle (depth chart)
 	set(v):
 		circular = v
 		_apply_mask()
-var show_wind_lines: bool = false  # ticket 21 draws them
+var show_wind_lines: bool = false  # #53 draws them
 ## func(view: ChartView) -> void, called in the draw after the built-in live layers; draw on
 ## view.canvas() (the inner canvas item that is drawing).
 var overlays: Array[Callable] = []
@@ -35,7 +35,7 @@ var anchor: BoatAnchor  # drop spot and swing circle while not UP; null = none
 var track: TrackRecorder  # null = no track
 var show_base: bool = true
 
-## Ticket 93: view rects labels keep clear of (the depth chart's depth number and N badge).
+## Issue #112: view rects labels keep clear of (the depth chart's depth number and N badge).
 var reserved: Array[Rect2] = []
 ## The labels the last draw placed (place_labels()); the layout test reads their rects.
 var placed_labels: Array[Dictionary] = []
@@ -123,7 +123,7 @@ func _draw_chart() -> void:
 		_draw_base(ci)
 	placed_labels = []
 	if data != null:
-		# Text and symbols never overlap (ticket 93): the boat, the symbols and `reserved` take
+		# Text and symbols never overlap (#112): the boat, the symbols and `reserved` take
 		# their space first, then the labels by priority (a label that fits nowhere is hidden),
 		# then the soundings, shallowest first, only where they fit.
 		placed_labels = place_labels()
@@ -227,7 +227,7 @@ func _symbol_space() -> Array[Rect2]:
 	return out
 
 
-## Every label this view would print, in priority order (ticket 93): island names, harbour
+## Every label this view would print, in priority order (#112): island names, harbour
 ## names, lighthouse lights, mark numbers, then the other marks' lights. Each is
 ## { "text", "font", "px", "color", "outline", "prio", "rects": candidate rects, first preferred,
 ## "island": bool }.
@@ -343,7 +343,7 @@ func _clamp_rect(r: Rect2) -> Rect2:
 	return r
 
 
-## Places the labels (ticket 93): in priority order, each at its first candidate place that
+## Places the labels (#112): in priority order, each at its first candidate place that
 ## is on the chart and clear of the labels placed before it, the boat icon and `reserved`
 ## (mark labels also keep clear of the symbols); a label with no such place is hidden. Returns
 ## the placed ones: the candidate entries plus "rect".

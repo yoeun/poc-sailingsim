@@ -1,6 +1,6 @@
 class_name T1Pilot
 extends RefCounted
-## A scripted keyboard helmsman for test lesson T1 (ticket 57): it presses the steer keys through
+## A scripted keyboard helmsman for test lesson T1 (#82): it presses the steer keys through
 ## Input (as a player would), so InputRouter sees real input and a recorder can record it. It
 ## holds the start heading until tack_at_s, then turns through the wind: the good run settles
 ## close-hauled on port (heading 90); the bad run (stall) stops head to wind just past the tack

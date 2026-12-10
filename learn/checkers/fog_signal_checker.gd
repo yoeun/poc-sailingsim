@@ -1,6 +1,6 @@
 class_name FogSignalChecker
 extends SkillChecker
-## Sound signals in restricted visibility (ticket 62, COLREGs Rule 35; spec 34.1 C12's fog
+## Sound signals in restricted visibility (#87, COLREGs Rule 35; spec 34.1 C12's fog
 ## part). Timing starts when the World's FogOverlay reaches full density (at the exercise start
 ## when the lesson starts in fog) and stops while the fog is out. The first signal is due within
 ## FIRST_DUE_S, then one every INTERVAL_S from the last correct one: the `sound` event's kind

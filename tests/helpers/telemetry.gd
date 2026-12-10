@@ -1,7 +1,7 @@
 class_name Telemetry
 extends RefCounted
-## 10 Hz CSV recorder of a World's boat and weather (ticket 12); ticket 68 turns it into metrics.
-## "light" is the day/night light level 0..1 (ticket 14, SunCalc.light_level).
+## 10 Hz CSV recorder of a World's boat and weather (#44); #93 turns it into metrics.
+## "light" is the day/night light level 0..1 (#46, SunCalc.light_level).
 
 const COLUMNS := [
 	"t",
@@ -29,7 +29,7 @@ const COLUMNS := [
 	"grounded",
 	"penetration_m",
 	"hull_damage",
-	# ticket 68: quality metrics
+	# #93: quality metrics
 	"wind_from_deg",
 	"leeway_deg",
 	"yaw_rate_dps",
@@ -40,7 +40,7 @@ const COLUMNS := [
 	"heave_m",
 	"water_h_m",
 	"throttle",
-	# ticket 13: the weather's wind, sea and blended visuals
+	# #45: the weather's wind, sea and blended visuals
 	"wx_base_kn",
 	"wx_sea_scale",
 	"wx_blend",
@@ -51,7 +51,7 @@ const COLUMNS := [
 	"wx_fog",
 	"wx_light",
 	"wx_sky",
-	# ticket 14: game time and the sun
+	# #46: game time and the sun
 	"game_time_s",
 	"sun_elev_deg",
 	"moon_energy",

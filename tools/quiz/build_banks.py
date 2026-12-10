@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the quiz banks (ticket 63) from tools/quiz/bank_text.py:
+"""Writes the quiz banks (#88) from tools/quiz/bank_text.py:
 
     python3 tools/quiz/build_banks.py
 

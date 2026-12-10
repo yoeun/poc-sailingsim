@@ -1,6 +1,6 @@
 class_name CommonRules
 extends RefCounted
-## The fails that apply to every lesson (ticket 57, spec 34.1), checked in this order: hard
+## The fails that apply to every lesson (#82, spec 34.1), checked in this order: hard
 ## touch, grounding, collision, crash jibe (events), then knockdown, time limit and irons (each
 ## tick). tick and on_event return the first rule's reason key ("" = none); the reason's format
 ## arguments are in `args` (the hard touch speed). With irons_fails off, 15 s in irons only
@@ -14,7 +14,7 @@ const IRONS_S: float = 15.0
 const EPS: float = 1e-6
 
 var irons_fails: bool
-## Ticket 64: grounding fails the lesson (off only in C13's grounding scenario).
+## Issue #89: grounding fails the lesson (off only in C13's grounding scenario).
 var grounding_fails: bool = true
 var args: Array = []  # format arguments of the last reason
 
@@ -75,7 +75,7 @@ func on_event(name: StringName, data: Dictionary) -> String:
 	return ""
 
 
-## Ticket 58/64: secured to a dock or moored to a ball lies head to wind on purpose.
+## Issue #83/#89: secured to a dock or moored to a ball lies head to wind on purpose.
 static func _lying_to(world: Node) -> bool:
 	var b: Node = world.call(&"boat") if world != null and world.has_method(&"boat") else null
 	var pb := b as PlayerBoat

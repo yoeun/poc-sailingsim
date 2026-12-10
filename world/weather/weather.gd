@@ -1,10 +1,10 @@
 class_name Weather
 extends Node
-## The weather (ticket 13): steps through the WeatherPlan every TimeConfig.weather_step_game_h
+## The weather (#45): steps through the WeatherPlan every TimeConfig.weather_step_game_h
 ## game hours, ramps the wind to each kind (Wind.set_target, WindConfig.ramp_time_s) and blends
 ## the visual parameters toward it at visual_blend_per_s, never a jump. Owns the World's
-## Environment: exponential depth fog, fog colour, ambient light and, until the sky (15) takes it
-## over, the background colour. The sun and moon are ticket 14's Celestial: it reads sun_factor
+## Environment: exponential depth fog, fog colour, ambient light and, until the sky (#47) takes it
+## over, the background colour. The sun and moon are #46's Celestial: it reads sun_factor
 ## and hands back the time of day (day_ambient, sun_elev_deg, night_lift) that scales and tints
 ## the environment. Created by world.gd, stepped from World.sim_step; reachable
 ## as Weather.main.
@@ -16,13 +16,13 @@ signal hurricane_arrived
 const KN: float = 0.514444
 const CONFIG_PATH := "res://data/weather/weather_config.tres"  # tuning; regions set mix, wind
 const KIND_DIR := "res://data/weather/"
-const FOG_CLEAR := Color("#9fb7c6")  # until ticket 15 gives the sky's horizon colour
+const FOG_CLEAR := Color("#9fb7c6")  # until #47 gives the sky's horizon colour
 const FOG_DARK := Color("#59656d")
 const AMBIENT_DARKEN: float = 0.6  # ambient energy x (1 - this x darkness)
-## The sun's energy factor (ticket 14): x (1 - 0.7 darkness) x (1 - 0.5 overcast).
+## The sun's energy factor (#46): x (1 - 0.7 darkness) x (1 - 0.5 overcast).
 const SUN_DARKNESS_DIM: float = 0.7
 const SUN_OVERCAST_DIM: float = 0.5
-## Until ticket 15: the background (and the fog's colour) greys with overcast and follows the
+## Until #47: the background (and the fog's colour) greys with overcast and follows the
 ## sun's elevation: the day colour from SKY_STOPS[0] up, golden, rose at the horizon, twilight
 ## blue, night (lifted by moonlight). The warm tints fade with overcast.
 const SKY_STOPS: Array[float] = [12.0, 5.0, 0.0, -4.0, -10.0]  # sun elevation, degrees
@@ -38,7 +38,7 @@ const MOON_SKY := Color("#2a3a5c")  # the night colour under a full moon high up
 const NIGHT_AMBIENT := Color("#6a80b8")
 const SKY_OVERCAST_GREY: float = 0.9
 const SKY_FOG_AFFECT: float = 0.5  # half-fogged background: no hard horizon, still blue
-## Ticket 95: share of the fog density that dims navigation lights (nav_light.gdshader). The
+## Issue #12: share of the fog density that dims navigation lights (nav_light.gdshader). The
 ## weather's haze greys land at 2 km, but a lamp outshines it: a buoy 1.3 km off in Sunny keeps
 ## about half its brightness, while rain and storm still swallow distant lights.
 const LIGHT_FOG_SHARE: float = 0.25
@@ -60,33 +60,33 @@ var blend: float = 1.0  # 0..1 visual blend from previous to target
 var plan: WeatherPlan
 var locked: bool = false  # Learn lessons and scenarios fix the weather
 var warning_at: float = -1.0  # game time the announced hurricane arrives; -1 = none
-## Ticket 40: the wind direction (deg, from) of the plan step now in force (NAN = the plan's
+## Issue #70: the wind direction (deg, from) of the plan step now in force (NAN = the plan's
 ## prevailing direction); the forecast board's current block shows it.
 var step_wind_from_deg: float = NAN
 # blended outputs (read by sky 15, rain 16, squalls 17, environment)
 var cloud_cover: float
 var overcast: float
 var darkness: float  # the kind's darkness + a squall's (Squalls.main), what the world shows
-var rain: float  # the kind's rain, or a squall's if more (ticket 17)
+var rain: float  # the kind's rain, or a squall's if more (#49)
 var fog_density: float
-## Ticket 44: the region's fog multiplier (RegionData.sky_palette "fog_scale"; 1 = the kinds'
+## Issue #74: the region's fog multiplier (RegionData.sky_palette "fog_scale"; 1 = the kinds'
 ## own density): a region with long sight lines across a sound keeps its far islands readable.
 var fog_scale: float = 1.0
-## Ticket 62: Learn's thick fog (FogOverlay sets it, 0..1, faded over its FADE_S): the depth fog
+## Issue #87: Learn's thick fog (FogOverlay sets it, 0..1, faded over its FADE_S): the depth fog
 ## goes to FogOverlay.DENSITY in its own colour, the sky fogs out, the sun and ambient light dim
 ## and rain and lightning stop. Always 0 in Cruise (no overlay there).
 var fog_overlay: float = 0.0
 var lightning_per_min: float
 var light_level: float = 1.0  # ambient factor 1 - 0.6 x darkness
 var sun_factor: float = 1.0  # the sun's energy factor (Celestial multiplies it in)
-# time of day factors, set by Celestial (ticket 14) before each tick; 1 = full day
+# time of day factors, set by Celestial (#46) before each tick; 1 = full day
 var day_ambient: float = 1.0  # ambient light x this (never under SunCalc.NIGHT_FLOOR)
 var sun_elev_deg: float = 90.0  # the sun's elevation (background and fog colour)
 var night_lift: float = 0.0  # 0..1: moonlight brightens the night colour toward MOON_SKY
 var fog_color: Color = FOG_CLEAR
-var sky_color: Color = Color.WHITE  # background colour until ticket 15
+var sky_color: Color = Color.WHITE  # background colour until #47
 var environment: Environment  # the World's (a copy, set by world.gd)
-var sky: SkyController  # ticket 15: owns the background; its horizon colour is the fog colour
+var sky: SkyController  # #47: owns the background; its horizon colour is the fog colour
 
 var _from: PackedFloat32Array = PackedFloat32Array()  # visual values the blend starts from
 var _kind_darkness: float = 0.0  # darkness and rain without the squall boost (what blends)
@@ -120,7 +120,7 @@ func _exit_tree() -> void:
 
 
 ## Rolls the plan from the seed (the next 24 game hours) starting from sunny now. A region's
-## weather mix and prevailing wind (ticket 54) replace the config's.
+## weather mix and prevailing wind (#79) replace the config's.
 func setup(seed_value: int, region: RegionData = null) -> void:
 	plan = WeatherPlan.new(seed_value)
 	if region != null:
@@ -132,7 +132,7 @@ func setup(seed_value: int, region: RegionData = null) -> void:
 	var s: float = step_s()
 	plan.fill(target.id, (floorf(Clock.game_time / s) + 1.0) * s, s)
 	warning_at = -1.0
-	for st: Dictionary in plan.steps:  # ticket 40: a planned hurricane always has its warning
+	for st: Dictionary in plan.steps:  # #70: a planned hurricane always has its warning
 		if st["kind"] == HURRICANE:
 			_announce(float(st["at_game_time"]))
 			break
@@ -223,12 +223,12 @@ func force_hurricane_warning() -> void:
 	_announce(float(last["at_game_time"]))
 
 
-## Stormy or worse (birds roost, ticket 28).
+## Stormy or worse (birds roost, #60).
 func is_stormy() -> bool:
 	return target != null and target.index >= STORMY_INDEX
 
 
-## Ticket 62: Learn's thick fog is (mostly) in (restricted visibility: lights on, Rule 20(c)).
+## Issue #87: Learn's thick fog is (mostly) in (restricted visibility: lights on, Rule 20(c)).
 func in_fog() -> bool:
 	return fog_overlay >= 0.5
 
@@ -357,14 +357,14 @@ func _update_outputs() -> void:
 	darkness = _kind_darkness
 	rain = _kind_rain
 	var sq: Squalls = Squalls.main
-	if sq != null:  # inside a squall cell: heavy rain and a darker sky (ticket 17)
+	if sq != null:  # inside a squall cell: heavy rain and a darker sky (#49)
 		rain = maxf(rain, sq.rain_boost_at(sq.boat_pos))
 		darkness = minf(darkness + sq.darkness_boost_at(sq.boat_pos), 1.0)
 	fog_density = v[4]
 	lightning_per_min = v[5]
 	light_level = 1.0 - AMBIENT_DARKEN * darkness
 	sun_factor = (1.0 - SUN_DARKNESS_DIM * darkness) * (1.0 - SUN_OVERCAST_DIM * overcast)
-	if fog_overlay > 0.0:  # ticket 62: no rain or lightning in the fog, the sun dimmed
+	if fog_overlay > 0.0:  # #87: no rain or lightning in the fog, the sun dimmed
 		rain *= 1.0 - fog_overlay
 		lightning_per_min *= 1.0 - fog_overlay
 		sun_factor *= lerpf(1.0, FogOverlay.SUN_FACTOR, fog_overlay)
@@ -403,7 +403,7 @@ func _apply_environment() -> void:
 		)
 
 
-## Ticket 62: Learn's thick fog over what the weather shows (fog_overlay 0..1): exponential
+## Issue #87: Learn's thick fog over what the weather shows (fog_overlay 0..1): exponential
 ## density FogOverlay.DENSITY in its day or night colour, the sky fogged out (fog_sky_affect 1),
 ## the ambient light x FogOverlay.AMBIENT_FACTOR.
 func _apply_fog_overlay() -> void:

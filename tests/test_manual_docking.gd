@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 58: manual docking in Learn: securing to a finger pier at Port Calder's visitor slips,
+## Issue #83: manual docking in Learn: securing to a finger pier at Port Calder's visitor slips,
 ## the refusals, the LEARN_ALONGSIDE context, a hard touch failing a lesson, casting off, picking
 ## up and dropping a Blue Lagoon mooring, the C9 helpers, lesson starts at a berth, and no
 ## ManualDocking in Cruise. One Learn World (default region) serves every test but the lesson

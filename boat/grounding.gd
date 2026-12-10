@@ -1,6 +1,6 @@
 class_name Grounding
 extends RefCounted
-## Running aground (ticket 19): three contact samples on the boat's centreline (keel, bow,
+## Running aground (#51): three contact samples on the boat's centreline (keel, bow,
 ## rudder) against Seabed.depth + the local wave height, Coulomb holding friction through
 ## BoatPhysics.friction_limits, the AFLOAT/GROUNDED state, impact damage, restitution on coral
 ## and rock and the hard land wall through BoatPhysics.velocity_filters, and the messages.
@@ -31,8 +31,8 @@ var state: State = State.AFLOAT
 var in_contact: bool = false  # any sample in contact this sub-step
 var penetration: float = 0.0  # deepest sample's penetration, metres (0 when afloat)
 var bottom_kind: Seabed.Bottom = Seabed.Bottom.SAND  # bottom under the deepest sample
-var grounded_time: float = 0.0  # sim seconds since entering GROUNDED (ticket 56: tow offer)
-## What the last first contact hit (LAND for land): read by the grounding sound (ticket 26).
+var grounded_time: float = 0.0  # sim seconds since entering GROUNDED (#81: tow offer)
+## What the last first contact hit (LAND for land): read by the grounding sound (#58).
 var contact_kind: Seabed.Bottom = Seabed.Bottom.SAND
 
 var _physics: BoatPhysics
@@ -87,7 +87,7 @@ func samples() -> Array[Dictionary]:
 	return out
 
 
-## Back to AFLOAT with no contact (ticket 56: the tow lifts the boat off).
+## Back to AFLOAT with no contact (#81: the tow lifts the boat off).
 func reset() -> void:
 	var was: State = state
 	state = State.AFLOAT
@@ -102,7 +102,7 @@ func reset() -> void:
 		state_changed.emit(state)
 
 
-## Ticket 25: the contact state (SaveGame also keeps the private timers exactly).
+## Issue #57: the contact state (SaveGame also keeps the private timers exactly).
 func to_dict() -> Dictionary:
 	return {
 		"state": State.keys()[state],
@@ -247,7 +247,7 @@ func _first_contact(s_imp: float) -> void:
 	state_changed.emit(state)
 
 
-## Camera shake for an impact (ticket 70): strong enough, and not a bounce of the last one.
+## Camera shake for an impact (#95): strong enough, and not a bounce of the last one.
 func _shake(severity: float) -> void:
 	if severity < config.shake_min_severity:
 		return

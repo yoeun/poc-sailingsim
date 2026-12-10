@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 54: the real Seabed reads the baked depth, bottom and shelter images, and the
+## Issue #79: the real Seabed reads the baked depth, bottom and shelter images, and the
 ## SeabedMesh matches it.
 
 const COPY_DIR: String = "user://test_seabed_real/"
@@ -189,7 +189,7 @@ func test_seabed_mesh_matches_seabed() -> void:
 	assert_gt(checked, 1000)
 
 
-## Ticket 82: the floor shader gets the region's depth and bottom maps (smooth normals, bottom
+## Issue #106: the floor shader gets the region's depth and bottom maps (smooth normals, bottom
 ## blended per pixel), holding the same values Seabed reads.
 func test_seabed_mesh_hands_the_shader_the_maps() -> void:
 	var mesh := SeabedMesh.new()

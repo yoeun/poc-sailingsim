@@ -1,6 +1,6 @@
 class_name LogbookChecker
 extends SkillChecker
-## The base of ticket 42's simple Cruise logbook checkers (points of sail, tacking and jibing,
+## The base of #72's simple Cruise logbook checkers (points of sail, tacking and jibing,
 ## irons, compass course, reefing, wing-on-wing, hand anchoring): the boat's parts, and "by hand"
 ## tests. Only hand work counts: a rule only runs while the tasks it needs are the player's
 ## (auto-sail off, its assist for that task off, or the task in Autopilot.hand_tasks), never in an

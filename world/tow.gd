@@ -1,12 +1,12 @@
 class_name Tow
 extends Node
-## Towing (ticket 56): when the boat is stuck (hard aground, badly damaged, out of fuel in a
+## Towing (#81): when the boat is stuck (hard aground, badly damaged, out of fuel in a
 ## calm, bilge full, dismasted) a tow takes it to the nearest dock for a fee, skipping game time
 ## for the trip. Offered from the pause menu and by a prompt that pops up by itself once per
 ## condition episode. A hurricane catching the boat away from a dock brings a free tow.
 ## Child of World; World.sim_step calls tick after the physics.
 ##
-## A towed boat lies docked at the dock's first berth (DockingSequence.dock_now, ticket 23) until
+## A towed boat lies docked at the dock's first berth (DockingSequence.dock_now, #55) until
 ## the player casts off.
 
 signal offered(reason: StringName)
@@ -36,8 +36,8 @@ var pause_menu: PauseMenu
 var prompt: TowPrompt
 var fade: ColorRect  # World's fade rect; null = tow at once (tests)
 var docks: Array[DockData] = []  # empty: Seabed.region's docks
-var docking: DockingSequence  # ticket 23: owns the docked state; null = Events only (tests)
-var dismasted: bool = false  # ticket 61's rigging failure sets it (Emergencies)
+var docking: DockingSequence  # #55: owns the docked state; null = Events only (tests)
+var dismasted: bool = false  # #86's rigging failure sets it (Emergencies)
 var docked_id: StringName = &""  # the dock the boat is held at, &"" = not docked
 var towing: bool = false
 
@@ -77,7 +77,7 @@ func watch_weather(w: Weather) -> void:
 		w.hurricane_arrived.connect(_on_hurricane)
 
 
-## Ticket 25: the rigging failure (60) and the dock the boat is held at.
+## Issue #57: the rigging failure (#85) and the dock the boat is held at.
 func to_dict() -> Dictionary:
 	return {"dismasted": dismasted, "docked_id": String(docked_id)}
 
@@ -331,7 +331,7 @@ func _trigger_on(t: StringName) -> bool:
 			return hull != null and hull.is_full()
 		&"no_fuel_calm":
 			return _no_fuel_calm()
-		&"dismasted":  # ticket 61's rigging failure
+		&"dismasted":  # #86's rigging failure
 			return dismasted
 	return false
 

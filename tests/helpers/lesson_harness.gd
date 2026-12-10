@@ -1,8 +1,8 @@
 class_name LessonHarness
 extends RefCounted
-## Headless lesson runs (ticket 57, spec section 30): builds a Learn World for a lesson under
+## Headless lesson runs (#82, spec section 30): builds a Learn World for a lesson under
 ## `parent` (no brief, cards or results), starts the exercise at once, optionally plays an input
-## recording into it and steps it with SimRunner until the lesson finishes. Ticket 64 runs every
+## recording into it and steps it with SimRunner until the lesson finishes. #89 runs every
 ## lesson's recordings through it.
 
 const WORLD_SCENE := "res://world/world.tscn"

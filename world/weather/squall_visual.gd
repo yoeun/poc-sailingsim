@@ -1,6 +1,6 @@
 class_name SquallVisual
 extends Node3D
-## The look of one squall cell (ticket 17), a child of Squalls placed at the cell's centre at sea
+## The look of one squall cell (#49), a child of Squalls placed at the cell's centre at sea
 ## level: a dark flat cloud base (a low-poly disc, #3b4650, 500 m up, a little wider than the
 ## cell, soft at its rim) and rain curtains (two lumpy rings of tall quads, at 0.9 and 0.6 of the
 ## radius, in dark grey streaks from the cloud base to the water). The outlines are lumpy so the

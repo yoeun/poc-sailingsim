@@ -1,5 +1,5 @@
 extends Node
-## Bakes the night-lights quiz pictures (ticket 63): assets/quiz/lights/<config>.png, 480 x 270.
+## Bakes the night-lights quiz pictures (#88): assets/quiz/lights/<config>.png, 480 x 270.
 ## Run windowed (needs a renderer; xvfb on Linux):
 ##   godot --path . tools/quiz/render_lights.tscn
 ## Night, a black sea, the vessel's hull barely visible; every lamp drawn by the ships' lamp

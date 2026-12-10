@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Export builds (ticket 31): Steam Deck (Linux x86_64) into build/deck/, macOS universal into
+# Export builds (#3): Steam Deck (Linux x86_64) into build/deck/, macOS universal into
 # build/mac/. Runs tools/check.sh first and refuses to export if it fails. No upload, no network.
 #
 # Usage: tools/export.sh [--skip-checks]

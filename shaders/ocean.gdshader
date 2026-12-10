@@ -1,6 +1,6 @@
 // Low-poly Gerstner ocean. The displacement must match Waves.displacement() in sim/waves.gd
 // (tests/test_waves.gd ports it and checks parity), lagoon shelter and shallow-water damping
-// included (ticket 54). World.xz is the wave rest point.
+// included (#79). World.xz is the wave rest point.
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert, specular_schlick_ggx, depth_draw_always;
 
@@ -15,11 +15,11 @@ uniform bool far = false;
 uniform float default_depth = 50.0;
 uniform float outside_depth = 60.0; // beyond depth_rect (Seabed.OUTSIDE_DEPTH_M)
 uniform bool depth_tex_enabled = false;
-// Region depth image (ticket 54), R16: r * 655.35 = depth below LAT + 10 m.
+// Region depth image (#79), R16: r * 655.35 = depth below LAT + 10 m.
 uniform sampler2D depth_tex : filter_linear, repeat_disable;
 uniform vec4 depth_rect = vec4(0.0, 0.0, 1.0, 1.0); // x, z, width, height (m)
 uniform float datum_m = 0.0; // LAT below MSL (sum of tide amplitudes)
-uniform float tide_m = 0.0; // tide above MSL (ticket 39)
+uniform float tide_m = 0.0; // tide above MSL (#69)
 uniform bool shelter_tex_enabled = false;
 uniform sampler2D shelter_tex : filter_linear, repeat_disable; // lagoon shelter, 0..1
 uniform vec4 shelter_rect = vec4(0.0, 0.0, 1.0, 1.0);
@@ -32,19 +32,19 @@ uniform vec3 shallow_color : source_color = vec3(0.310, 0.820, 0.773); // #4fd1c
 uniform vec3 sand_color : source_color = vec3(0.902, 0.847, 0.659); // #e6d8a8, 0 m
 uniform vec3 sky_color : source_color = vec3(0.749, 0.890, 0.961); // #bfe3f5
 
-// Distance look (ticket 72), from WaterConfig; the haze colour (background x haze_dim) and fog
-// density follow the World's Environment (owned by Weather until the sky, ticket 15), set by
+// Distance look (#97), from WaterConfig; the haze colour (background x haze_dim) and fog
+// density follow the World's Environment (owned by Weather until the sky, #47), set by
 // GerstnerOcean. Writing FOG replaces the engine's fog on the sea.
 uniform float cell_m = 3.0; // near grid cell size
 uniform float facet_full_px = 6.0; // flat facets at least this many pixels wide stay flat
 uniform float facet_smooth_px = 2.0; // facets this small or smaller use the smooth normal
-uniform float facet_min_px = 1.5; // ... and facets squashed this thin one way (ticket 83)
+uniform float facet_min_px = 1.5; // ... and facets squashed this thin one way (#107)
 uniform float calm_facet_gain = 2.5; // facet tilt x this in calm water (shading only)
 uniform float calm_amp_lo_m = 0.05; // local summed wave amplitude where the full gain applies
 uniform float calm_amp_hi_m = 0.35; // ... and where it is gone
 uniform float aa_lo = 0.35; // a wave's phase change per pixel (rad) where its normal starts to fade
 uniform float aa_hi = 1.2; // ... and where it is gone (sub-pixel waves would only shimmer)
-uniform float normal_aa_iso = 0.0; // share of the isotropic footprint (ticket 83)
+uniform float normal_aa_iso = 0.0; // share of the isotropic footprint (#107)
 uniform float rough_far = 0.75; // roughness where the wave normals have faded out
 uniform float spec_far = 0.12; // specular where the wave normals have faded out
 // Direct light (light() below): Lambert diffuse on the flat facets; the sun's sheen is drawn on
@@ -65,7 +65,7 @@ uniform float fog_height_m = 25.0; // the sea's fog thins with height (scale hei
 uniform float tone_noise_m = 90.0; // large-scale tone variation size (WaterConfig)
 uniform float tone_noise_amp = 0.1; // ... and strength
 
-// Ripple detail and gust cat's-paws (ticket 83), shading only; set by GerstnerOcean from
+// Ripple detail and gust cat's-paws (#107), shading only; set by GerstnerOcean from
 // WaterConfig and SeaDetail. Off (detail_layers 0, gust_enabled false) until set.
 uniform sampler2D ripple_tex : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform int detail_layers = 0;
@@ -160,7 +160,7 @@ vec3 gerstner_disp(vec2 p) {
 // shorter than a few pixels fade to flat instead of aliasing (mip-style); zero footprint = full.
 // iso (0..1) blends in the footprint's larger extent whatever the wave's direction: short crests
 // running toward the camera stayed resolved far out and crossed into a lattice toward the
-// horizon (ticket 83).
+// horizon (#107).
 vec3 gerstner_normal(vec2 p, vec2 dpx, vec2 dpy, float iso) {
 	vec3 tx = vec3(1.0, 0.0, 0.0);
 	vec3 tz = vec3(0.0, 0.0, 1.0);
@@ -210,7 +210,7 @@ float value_noise(vec2 p) {
 
 // 0..1, two octaves, world-anchored and drifting slowly with the swell (no visible repeat).
 // Each octave is turned by its own odd angle (value noise is built on a square lattice; with both
-// octaves on the world axes the cells lined up into a faint grid toward the horizon, ticket 83).
+// octaves on the world axes the cells lined up into a faint grid toward the horizon, #107).
 const mat2 ROT_A = mat2(vec2(0.8206, 0.5715), vec2(-0.5715, 0.8206)); // 34.85 deg
 const mat2 ROT_B = mat2(vec2(-0.4425, 0.8968), vec2(-0.8968, -0.4425)); // 116.26 deg
 float tone_noise(vec2 p) {
@@ -339,13 +339,13 @@ void fragment() {
 		float facet_px = cell_m / sqrt(max(length(dpx) * length(dpy), 1e-8));
 		// ... but where the cells are squashed to a couple of pixels one way (toward the horizon)
 		// the facet normals' derivatives straddle triangle edges and drew the grid as a faint
-		// lattice of lines in a calm (ticket 83): those blend to the smooth normal too.
+		// lattice of lines in a calm (#107): those blend to the smooth normal too.
 		float squash_px = cell_m / max(max(length(dpx), length(dpy)), 1e-4);
 		float facet_w = smoothstep(facet_smooth_px, facet_full_px, facet_px);
 		facet_w *= smoothstep(facet_min_px, facet_min_px + 2.0, squash_px);
 		n = normalize(mix(n, flat_n, facet_w));
 	}
-	// Ripple detail and cat's-paws (ticket 83): shading only, strength follows the local wind.
+	// Ripple detail and cat's-paws (#107): shading only, strength follows the local wind.
 	float wind_here = local_wind(v_world.xz);
 	float paw = catpaw_at(v_world.xz, wind_here);
 	vec3 ripple_v = vec3(0.0);
@@ -367,13 +367,13 @@ void fragment() {
 	vec3 col = depth_color(depth);
 	float fresnel = pow(1.0 - clamp(dot(n, VIEW), 0.0, 1.0), 5.0);
 	col = mix(col, sky_color, 0.3 * fresnel);
-	// Large-scale tone variation breaks the four waves' repeat (ticket 72, re-judge).
+	// Large-scale tone variation breaks the four waves' repeat (#97, re-judge).
 	float tn = tone_noise(v_world.xz);
 	// fades where its cells shrink to a few pixels (toward the horizon), like the wave normals
 	float tone_w = 1.0 - smoothstep(0.04, 0.15, max(length(dpx), length(dpy)) / tone_noise_m);
 	col *= 1.0 + tone_noise_amp * tone_w * (tn * 2.0 - 1.0);
 	float amp_sum = wave_amp[0] + wave_amp[1] + wave_amp[2] + wave_amp[3];
-	// Crests lighten softly (ticket 68: a hard 25% white cut at 0.7 x the amplitude sum drew
+	// Crests lighten softly (#93: a hard 25% white cut at 0.7 x the amplitude sum drew
 	// flat pale shapes that read as pasted-on decals, not foam).
 	if (!far && amp_sum > 0.0) {
 		// Only in a real sea: in a calm the crests of the tiny waves lit up as stray pale blobs.
@@ -388,7 +388,7 @@ void fragment() {
 	// Shadows: soft on the open sea, none on see-through water (the floor below takes them;
 	// on both, the hull and sails cast two offset shadows).
 	v_shadow = shadow_strength * smoothstep(0.85, 1.0, ALPHA);
-	// 0.08 / 0.5 mirrored the sun off single flat facets as hard white triangles (ticket 68).
+	// 0.08 / 0.5 mirrored the sun off single flat facets as hard white triangles (#93).
 	// These now only shape the sky's reflection; far off, where the wave normals have faded,
 	// it spreads out instead of sparkling pixels.
 	ROUGHNESS = min(mix(rough_far, 0.4, detail) + catpaw_rough * paw, 1.0);
@@ -407,9 +407,9 @@ void fragment() {
 	FOG = vec4(haze_color, 1.0 - (1.0 - fog_amt) * (1.0 - haze));
 }
 
-// Direct light (ticket 72). LIGHT_COLOR carries the light's energy x PI. Only the sun's shadow
+// Direct light (#97). LIGHT_COLOR carries the light's energy x PI. Only the sun's shadow
 // is softened (v_shadow); an omni or spot light keeps its whole ATTENUATION, which holds its
-// distance falloff (ticket 95: without it every fragment of a cluster the light touches was lit,
+// distance falloff (#12: without it every fragment of a cluster the light touches was lit,
 // a blocky square of light on the water round a lamp).
 void light() {
 	float ndl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);

@@ -1,5 +1,5 @@
 extends Node
-## Ticket 73: the wake by day and night. Needs a renderer, so it runs windowed, not in
+## Issue #98: the wake by day and night. Needs a renderer, so it runs windowed, not in
 ## tools/check.sh:
 ##   godot --path . --resolution 1280x800 res://tests/wake_luminance.tscn
 ## Motors the boat at full ahead in a sunny calm for RUN_S, freezes the simulation, and renders

@@ -1,5 +1,5 @@
 extends QualityScript
-## storm_beat (ticket 41): Stormy, open water. Auto-sail beats towards a point 1 nm dead upwind
+## storm_beat (#71): Stormy, open water. Auto-sail beats towards a point 1 nm dead upwind
 ## under full sail in 12 kn; at WIND_AT_S the 26 kn storm wind arrives at once (mark "wind").
 ## Auto-sail must have reef 2 in and the storm jib set (jib furl 0 < f <= 0.25) within 60 s of
 ## it, keep the heel under 30 deg for 90% of the time from the wind on, and never be knocked

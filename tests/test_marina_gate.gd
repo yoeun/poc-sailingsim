@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 23: Port Calder's entrance gate, the berth picker, fairway paths and the basin limit.
+## Issue #55: Port Calder's entrance gate, the berth picker, fairway paths and the basin limit.
 
 const KN: float = 0.514444
 const DT: float = 1.0 / 60.0

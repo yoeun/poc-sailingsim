@@ -1,6 +1,6 @@
 class_name MarkPlacer
 extends RefCounted
-## Generates the navigation marks of each island type (ticket 66); tools/bake_region.gd writes
+## Generates the navigation marks of each island type (#91); tools/bake_region.gd writes
 ## them into the region file (ids "<island>_<kind>_<n>", MarkData.generated), so the charts, the
 ## Learn lessons and auto-sail read marks from data. Deterministic: positions come from the
 ## island shapes (IslandShapes, seeded per island), never from the game seed.
@@ -15,7 +15,7 @@ extends RefCounted
 ##   the entrance line; a safe-water buoy 400 m out.
 ## - HARBOR (with a dock): a red and a green buoy 100 m off the T-head, 20 m either side of the
 ##   approach line.
-## - Channels (ticket 37): every lateral pair belongs to a channel (MarkData.channel_id): the
+## - Channels (#67): every lateral pair belongs to a channel (MarkData.channel_id): the
 ##   atoll's pass "<island>_pass" (outer pair order 1, inner pair 2), the marina's
 ##   "<island>_entrance" and the T-dock's "<island>_approach" (one pair, order 1).
 ## - Day beacons (region-wide, day_beacons): a rock shallower than 2 m within 1 km of a harbour
@@ -75,12 +75,12 @@ static func marks_for(island: IslandData, region: RegionData) -> Array[MarkData]
 	return out
 
 
-## Ticket 37: "<island>_<suffix>" (suffix pass, entrance or approach).
+## Issue #67: "<island>_<suffix>" (suffix pass, entrance or approach).
 static func channel_id(island: StringName, suffix: StringName) -> StringName:
 	return StringName("%s_%s" % [island, suffix])
 
 
-## Ticket 66: only atolls flagged in the region data get the lighthouse (and its keeper's hut).
+## Issue #91: only atolls flagged in the region data get the lighthouse (and its keeper's hut).
 static func atoll_has_lighthouse(d: IslandData) -> bool:
 	return d.lighthouse
 

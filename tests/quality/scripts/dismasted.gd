@@ -1,5 +1,5 @@
 extends QualityScript
-## dismasted (ticket 61): the dismasted look. The boat sails close-hauled on starboard; at
+## dismasted (#86): the dismasted look. The boat sails close-hauled on starboard; at
 ## PART_T the windward shroud parts and at DISMAST_T the mast goes over the side (Emergencies, as
 ## the 30 s rule would). RigVisuals drops the mast to leeward in 0.5 s, then hides the mast,
 ## boom, sails and flag and shows the 1.5 m broken stump. The boat then lies a-hull, steered

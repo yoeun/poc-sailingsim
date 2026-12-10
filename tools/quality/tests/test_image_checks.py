@@ -1,4 +1,4 @@
-"""Image checks on synthetic images (ticket 68 section 7)."""
+"""Image checks on synthetic images (#93 section 7)."""
 
 import numpy as np
 
@@ -37,7 +37,7 @@ def test_horizon_outside_band_fails():
 
 
 def test_open_horizon_is_fully_visible():
-    # ticket 94: a sea horizon crosses both strips, so the occlusion rule never skips it
+    # #113: a sea horizon crosses both strips, so the occlusion rule never skips it
     img = sky_sea(300)
     assert I.horizon_visible(img, I.horizon_row(img)) == 1.0
     r = I.check_horizon(img, "chase")
@@ -45,7 +45,7 @@ def test_open_horizon_is_fully_visible():
 
 
 def test_hud_panel_over_a_strip_skips_the_horizon_check():
-    # ticket 94 (boat systems, 60): a dark 480 px panel top left at (24, 90) whose top edge is
+    # #113 (boat systems, #85): a dark 480 px panel top left at (24, 90) whose top edge is
     # the strongest step in the left strip; the right strip shows the sea horizon instead
     img = sky_sea(250)
     img[90:710, 24:540] = 0.08
@@ -55,7 +55,7 @@ def test_hud_panel_over_a_strip_skips_the_horizon_check():
 
 
 def test_land_over_one_strip_skips_the_check():
-    # ticket 94 (docking): a bright beach and a dark dock shadow cover the left strip, so the
+    # #113 (docking): a bright beach and a dark dock shadow cover the left strip, so the
     # line the check finds is not seen across both strips: skipped, whatever row it is
     img = sky_sea(250)
     img[250:450, 300:560] = (0.9, 0.85, 0.7)
@@ -81,7 +81,7 @@ def test_zfight():
 
 
 def test_chart_atlas_colours():
-    # seven equal stripes, one per chart colour (ticket 20): all present
+    # seven equal stripes, one per chart colour (#52): all present
     cols = list(I.CHART_COLOURS.values())
     img = np.zeros((70, 10, 3), dtype=np.float32)
     for i, h in enumerate(cols):
@@ -105,7 +105,7 @@ def test_light_points():
         img[300:304, 200 + k * 100:204 + k * 100] = col
     r = I.check_light_points(img)
     assert r["passed"] and r["value"] == 4
-    assert not I.check_light_points(img, 5)["passed"]  # a still's own light_min (ticket 95)
+    assert not I.check_light_points(img, 5)["passed"]  # a still's own light_min (#12)
     img[0:400, 0:1280] = 1.0  # a big bright bloom does not count
     assert I.count_light_points(img) == 0
     day = np.full((800, 1280, 3), 0.6, dtype=np.float32)  # a bright patch by day is no lamp

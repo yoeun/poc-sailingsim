@@ -2,12 +2,12 @@ class_name Flag
 extends MeshInstance3D
 ## Small flag on the backstay streaming with the apparent wind: the node turns so the flag
 ## flies downwind, the cloth waves in a vertex shader (shaders/flag.gdshader) at
-## 0.5 + 0.25 x AWS Hz (ticket 05's rate) and droops toward the stay in light air. Child of
+## 0.5 + 0.25 x AWS Hz (#37's rate) and droops toward the stay in light air. Child of
 ## PlayerBoat (boat local space: starboard +X, up +Y, forward -Z).
 
-const WIDTH_M: float = 0.75  # ticket 73: a little larger, to read from the chase camera
+const WIDTH_M: float = 0.75  # #98: a little larger, to read from the chase camera
 const HEIGHT_M: float = 0.5
-const COLS: int = 12  # enough facets for the ripples to show (ticket 73)
+const COLS: int = 12  # enough facets for the ripples to show (#98)
 const ROWS: int = 6
 const HZ_BASE: float = 0.5
 const HZ_PER_MPS: float = 0.25
@@ -25,7 +25,7 @@ var _mat: ShaderMaterial
 
 
 func _ready() -> void:
-	# On the backstay, the top of the hoist at the boat type's flag_hoist_y (ticket 86).
+	# On the backstay, the top of the hoist at the boat type's flag_hoist_y (#110).
 	var bt: BoatType = BoatTypes.of(self)
 	var top := Vector3(0.0, bt.mast_top_y, bt.mast_z)
 	var foot: Vector3 = bt.backstay_foot
@@ -66,7 +66,7 @@ func _process(_delta: float) -> void:
 	_mat.set_shader_parameter("amp", amp_at(physics.aws))
 
 
-## Ripple amplitude at the fly end (m): stronger as the apparent wind builds (ticket 73).
+## Ripple amplitude at the fly end (m): stronger as the apparent wind builds (#98).
 static func amp_at(aws_mps: float) -> float:
 	return AMP_M * lerpf(MIN_AMP_SHARE, 1.0, clampf(aws_mps / FULL_AMP_AWS_MPS, 0.0, 1.0))
 

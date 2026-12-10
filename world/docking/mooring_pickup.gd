@@ -1,11 +1,11 @@
 class_name MooringPickup
 extends Node3D
-## Mooring balls in Cruise (ticket 23, spec I18: picked up automatically, free): each MOORING
+## Mooring balls in Cruise (#55, spec I18: picked up automatically, free): each MOORING
 ## mark has a pickup zone (no ring; the ball shows a small gold halo within 150 m). Entering it
 ## below 2 kn shows "A: Pick up mooring" for 2 s (A at once), then DockingSequence glides the
 ## boat to its bow 3 m downwind of the ball and moors it. After a cast off from a ball it is not
 ## offered again until the boat has left that ball's zone. While auto-sail motors clear to hoist
-## (ticket 85) the prompt does not run out on its own (A still picks up). DockingSequence ticks it.
+## (#109) the prompt does not run out on its own (A still picks up). DockingSequence ticks it.
 
 const KN: float = 0.514444
 const GOLD := Color("#e2b33c")

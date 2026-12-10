@@ -1,6 +1,6 @@
 class_name PlotLayer
 extends RefCounted
-## Everything plotted on the chart with the chart tools (ticket 38): lines of position, course
+## Everything plotted on the chart with the chart tools (#68): lines of position, course
 ## lines, fixes and the dead-reckoning track, drawn like pencil work on a paper chart. Use `draw`
 ## as a ChartView overlay (full chart only). World owns one; it is saved after the track.
 ## Positions are world x, z metres; bearings are magnetic degrees (what the navigator reads);
@@ -162,7 +162,7 @@ func dr_ticks(t: float) -> Array[Dictionary]:
 	return out
 
 
-# --- save (ticket 25) ---
+# --- save (#57) ---
 
 
 func to_dict() -> Dictionary:

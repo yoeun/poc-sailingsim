@@ -1,6 +1,6 @@
 class_name SunCalc
 extends RefCounted
-## Sun and moon for the region (ticket 14): NOAA general solar position at
+## Sun and moon for the region (#46): NOAA general solar position at
 ## GeoUtil.origin_lat_deg / origin_lon_deg. Game hours are local mean time of the region's time
 ## zone, tz = round(lon / 15) hours. game_time 0 = day 1 00:00 (Clock); day 1 is
 ## TimeConfig.start_day_of_year. Directions use world axes: y up, north = -Z, east = +X.

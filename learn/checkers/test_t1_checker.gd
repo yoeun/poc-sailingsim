@@ -1,6 +1,6 @@
 extends SkillChecker
-## Test lesson T1 (ticket 57, course test, debug only): the framework's own lesson and the
-## template for ticket 64's. Steps: "Sail at 3 kn or more for 20 s" (STW >= 3 kn held the whole
+## Test lesson T1 (#82, course test, debug only): the framework's own lesson and the
+## template for #89's. Steps: "Sail at 3 kn or more for 20 s" (STW >= 3 kn held the whole
 ## 20 s), then "Tack" (the tacked event; then the turn finished (|TWA| >= 30 degrees on the new
 ## tack) with STW back at 2 kn or more within 20 s, else "Lost all speed in the tack").
 ## Params: speed_kn, hold_s, after_kn, within_s.

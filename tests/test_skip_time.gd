@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 14: skip time at anchor (10 game-minute steps, stop checks, the pause menu item).
+## Issue #46: skip time at anchor (10 game-minute steps, stop checks, the pause menu item).
 
 const DAY_S: float = 86400.0
 const WORLD_SCENE: String = "res://world/world.tscn"

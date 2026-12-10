@@ -1,6 +1,6 @@
 class_name GerstnerOcean
 extends Node3D
-## The Gerstner backend's visible sea (ticket 02): a near grid that follows the camera and a
+## The Gerstner backend's visible sea (#34): a near grid that follows the camera and a
 ## flat far ring. Wave numbers come only from Waves; the shader repeats Waves.displacement().
 
 const SHADER: Shader = preload("res://shaders/ocean.gdshader")
@@ -8,17 +8,17 @@ const FAR_HOLE_RADIUS_M: float = 290.0
 const FAR_SEGMENTS: int = 64
 const FAR_Y: float = -0.05
 
-@export var grid_cells: int = 200  # per side; settings presets use 100/150/200/150 (ticket 52)
+@export var grid_cells: int = 200  # per side; settings presets use 100/150/200/150 (#77)
 @export var size_m: float = 600.0
 @export var far_radius_m: float = 20000.0
 
-var follow_target: Node3D  # camera rig look point; until ticket 09, the World's Camera3D
+var follow_target: Node3D  # camera rig look point; until #41, the World's Camera3D
 
 var _near: MeshInstance3D
 var _far: MeshInstance3D
 var _near_mat: ShaderMaterial
 var _far_mat: ShaderMaterial
-var _detail: SeaDetail  # ripple layers and the wind field for cat's-paws (ticket 83)
+var _detail: SeaDetail  # ripple layers and the wind field for cat's-paws (#107)
 var _detail_layers: int = 0
 
 
@@ -55,7 +55,7 @@ func _ready() -> void:
 	_update_uniforms()
 
 
-## Rebuilds the near grid with n cells per side (graphics setting, ticket 52).
+## Rebuilds the near grid with n cells per side (graphics setting, #77).
 func set_grid_cells(n: int) -> void:
 	grid_cells = maxi(n, 2)
 	if _near == null:
@@ -81,13 +81,13 @@ func _process(_delta: float) -> void:
 		var t: Vector3 = follow_target.global_position
 		var x: float = roundf(t.x / step) * step
 		var z: float = roundf(t.z / step) * step
-		_near.global_position = Vector3(x, Waves.tide_m, z)  # ticket 39: the tide lifts the sea
+		_near.global_position = Vector3(x, Waves.tide_m, z)  # #69: the tide lifts the sea
 		_far.global_position = Vector3(x, FAR_Y + Waves.tide_m, z)
 	_update_uniforms()
 	_update_gusts()
 
 
-## Distance look knobs (WaterConfig, ticket 72).
+## Distance look knobs (WaterConfig, #97).
 func _set_look() -> void:
 	var c: WaterConfig = Waves.cfg()
 	for m: ShaderMaterial in [_near_mat, _far_mat]:
@@ -118,7 +118,7 @@ func _set_look() -> void:
 	_set_detail_look(c)
 
 
-## Ticket 83: ripple layers (fewer on lower graphics presets, by the ocean grid size) and the
+## Issue #107: ripple layers (fewer on lower graphics presets, by the ocean grid size) and the
 ## cat's-paw knobs. A new wind field sampler when the grid size changes its resolution.
 func _set_detail_look(c: WaterConfig) -> void:
 	_detail_layers = 0
@@ -208,7 +208,7 @@ func _update_fog() -> void:
 			m.set_shader_parameter("fog_density", env.fog_density)
 			var dim: float = Waves.cfg().haze_dim
 			var haze: Color = env.background_color * Color(dim, dim, dim)
-			# Ticket 62: in Learn's thick fog the far sea melts into the fog itself (no line).
+			# #87: in Learn's thick fog the far sea melts into the fog itself (no line).
 			var fo: float = Weather.main.fog_overlay if Weather.main != null else 0.0
 			m.set_shader_parameter("haze_color", haze.lerp(env.fog_light_color, fo))
 		if env != null:

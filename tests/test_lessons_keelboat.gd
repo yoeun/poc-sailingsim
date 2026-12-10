@@ -1,5 +1,5 @@
 extends LessonSuite
-## Ticket 64: the Keelboat course K1-K9 played by tests/lesson_bots (LessonSuite): every lesson's
+## Issue #89: the Keelboat course K1-K9 played by tests/lesson_bots (LessonSuite): every lesson's
 ## good run, every bad run with its reason, every recording replayed, then the certificate.
 
 

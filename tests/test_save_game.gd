@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 25: the save format. A World in the default region (seed "1234", Rain, a squall on its way) saved
+## Issue #57: the save format. A World in the default region (seed "1234", Rain, a squall on its way) saved
 ## after 5 min of auto-sail toward Palm Cay continues exactly the same in a fresh World loaded
 ## from the save; a file round trip loses nothing; economy, docked and anchored states come back;
 ## old, new and damaged files are refused; enums are saved as names.
@@ -65,7 +65,7 @@ func _boat(w: Node) -> PlayerBoat:
 
 
 ## Rain (gusty, squalls), a squall cell upwind, auto-sail toward the open sea past Palm Cay
-## (ticket 100: Palm Cay's dock is now close enough to reach, and dock at, inside the run).
+## (#114: Palm Cay's dock is now close enough to reach, and dock at, inside the run).
 
 
 func _sailing_world() -> Node:
@@ -286,7 +286,7 @@ func test_fixtures_load() -> void:
 func _ensure_fixtures() -> void:
 	var dir: String = ProjectSettings.globalize_path(FIXTURES)
 	DirAccess.make_dir_recursive_absolute(dir)
-	# v2: ticket 86's; v4: ticket 100's (layout 2). The v2 and v3 files were made in layout 1.
+	# v2: #110's; v4: #114's (layout 2). The v2 and v3 files were made in layout 1.
 	for v: String in ["v2", "v4"]:
 		if v == "v2" or SaveGame.SAVE_VERSION == 4:
 			_ensure_pair(v)

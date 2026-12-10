@@ -1,6 +1,6 @@
 extends LessonChecker
-## Lesson C11 Weather and lee shores (ticket 64). Phase 1 at the dock: the forecast board shows
-## (ticket 40, ForecastBoard) and QuizHost asks two forecast questions on its blocks (both right
+## Lesson C11 Weather and lee shores (#89). Phase 1 at the dock: the forecast board shows
+## (#70, ForecastBoard) and QuizHost asks two forecast questions on its blocks (both right
 ## to go on), then the sail-plan card (bank sail_plan: one fixed question, any answer goes on).
 ## Phase 2: the boat moves to the lee_shore_start spot under the chosen plan and a squall cell
 ## (gust front params "front_kn") forms params "squall_m" upwind; reef 1 or more must be in

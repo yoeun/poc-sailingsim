@@ -1,6 +1,6 @@
 class_name MarketTab
 extends TradePage
-## The Market tab (ticket 24): one row per good the dock's market lists: name, "Buy $7.20",
+## The Market tab (#56): one row per good the dock's market lists: name, "Buy $7.20",
 ## "Sell $6.10", stock, units aboard. A on Buy buys 1, A on Sell (or X anywhere in the row) sells
 ## 1; holding repeats every repeat_s. Header: money and the hold ("Hold 240 / 600 kg · 0.80 /
 ## 2.00 m³"). Refusals ("Not enough money", ...) show on the status line; nothing changes.

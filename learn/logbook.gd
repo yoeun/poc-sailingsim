@@ -1,13 +1,13 @@
 class_name Logbook
 extends Node
-## The Cruise skills logbook (ticket 42, spec section 25): Cruise quietly notices when the player
+## The Cruise skills logbook (#72, spec section 25): Cruise quietly notices when the player
 ## does a real sailing skill well by hand and ticks it. Child of World in Cruise only (not Learn,
 ## not the attract scene); World._inner_step calls tick() after heavy weather. Runs one checker
 ## per available row of data/logbook.tres that names one (mode logbook: a pass ticks
 ## LearnProgress), gives them the boat (physics, controls, autopilot, anchor, motor fields when the
 ## checker has them) and the World's traffic, and forwards the sailing events (tacked, jibed,
-## boom_crossed, anchor_state, fix_plotted, command; ticket 60: systems, radio_check,
-## engine_refused; ticket 61: emergency) to them. The crew-overboard row is ticked by
+## boom_crossed, anchor_state, fix_plotted, command; #85: systems, radio_check,
+## engine_refused; #86: emergency) to them. The crew-overboard row is ticked by
 ## the pause menu's practice (MobPractice runs its own MobChecker in logbook mode).
 ## Any skill ticked while it runs shows "Logbook: Heaving to ✓" (info) and emits ticked. Ticks
 ## live in user://learn.json with the game day and hour (LearnProgress), so they outlast a new
@@ -135,7 +135,7 @@ func _connect_events() -> void:
 	_listen(
 		Events.anchor_state_changed, func(st: int) -> void: on_event(&"anchor_state", {"state": st})
 	)
-	_listen(  # ticket 60: the boat's systems
+	_listen(  # #85: the boat's systems
 		Events.systems_changed,
 		func(what: StringName, v: Variant) -> void: on_event(&"systems", {"what": what, "value": v})
 	)
@@ -147,7 +147,7 @@ func _connect_events() -> void:
 		Events.engine_start_refused,
 		func(r: StringName) -> void: on_event(&"engine_refused", {"reason": r})
 	)
-	_listen(Events.emergency, _on_emergency)  # ticket 61
+	_listen(Events.emergency, _on_emergency)  # #86
 	_physics = boat.get(&"physics") as BoatPhysics if boat != null else null
 	if _physics != null:
 		_listen(_physics.boom_crossed, _on_boom_crossed)

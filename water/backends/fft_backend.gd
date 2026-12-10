@@ -1,6 +1,6 @@
 class_name FftBackend
 extends WaveBackend
-## FFT ocean (ticket 45): GodotOceanWaves' JONSWAP/TMA spectrum, inverse-FFT'd on the GPU for
+## FFT ocean (#5): GodotOceanWaves' JONSWAP/TMA spectrum, inverse-FFT'd on the GPU for
 ## the picture (water/fft_ocean.gd). Physics never waits for the GPU: this class rebuilds the
 ## same spectrum on the CPU (FftSpectrum) and sums its largest cells as moving waves.
 ##

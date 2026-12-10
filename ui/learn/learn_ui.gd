@@ -1,6 +1,6 @@
 class_name LearnUi
 extends RefCounted
-## Shared pieces of the Learn screens (ticket 57): the centred card on a dim, section headings,
+## Shared pieces of the Learn screens (#82): the centred card on a dim, section headings,
 ## text with button glyphs ({action} placeholders, as the hints use), and buttons that show the
 ## pad button they answer to.
 

@@ -1,6 +1,6 @@
 class_name LookIndicator
 extends Control
-## First-person look indicator (ticket 33): for 2 s after any look input, a 120 x 90 panel in
+## First-person look indicator (#63): for 2 s after any look input, a 120 x 90 panel in
 ## the top-right slot with a top-down boat icon and the view cone, and a vertical pitch bar
 ## (-45 to +70 deg) with the current head pitch.
 

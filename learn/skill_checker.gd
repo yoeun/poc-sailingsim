@@ -1,25 +1,25 @@
 class_name SkillChecker
 extends RefCounted
-## The base class every lesson checker (ticket 57, Learn) and every skills logbook checker
-## (ticket 42, Cruise) extends. A checker builds its step list in _setup(), is ticked every sim
+## The base class every lesson checker (#82, Learn) and every skills logbook checker
+## (#72, Cruise) extends. A checker builds its step list in _setup(), is ticked every sim
 ## step and hears the sailing events (on_event); it completes steps, and passes when every step
 ## is done, or fails with a reason key. LessonRunner drives it in Learn, Logbook in Cruise.
 ##
 ## Event names delivered to on_event: command { id }, sound { kind }, tacked {}, jibed {},
 ## boom_crossed { angular_speed, main_sheet }, hull_contact { speed, hard }, boat_contact
 ## { other_id, speed }, grounded { severity }, anchor_state { state }, secured / cast_off { id },
-## quiz_done { correct, total }, fix_plotted { fix_p, true_p } (ticket 38), systems { what, value },
-## radio_check { channel, answered }, engine_refused { reason } (ticket 60).
+## quiz_done { correct, total }, fix_plotted { fix_p, true_p } (#68), systems { what, value },
+## radio_check { channel, answered }, engine_refused { reason } (#85).
 
 signal step_changed(index: int)  # a step was completed or became active
 signal finished(result: Result)
 signal hint(text_key: String)  # shown as an info message; never fails anything
-## Ticket 63 answers (QuizHost); the runner fails the lesson when there is no quiz system.
+## Issue #88 answers (QuizHost); the runner fails the lesson when there is no quiz system.
 signal quiz_requested(bank: StringName, count: int, pass_mark: int, filter: Dictionary)
 
 enum Result { RUNNING, PASSED, FAILED }
 
-var mode: StringName = &"learn"  # &"learn" (lesson) or &"logbook" (Cruise, ticket 42)
+var mode: StringName = &"learn"  # &"learn" (lesson) or &"logbook" (Cruise, #72)
 var result: Result = Result.RUNNING
 var steps: Array[Dictionary] = []  # { "key": String (tr key), "args": Array, "done": bool }
 var any_order: bool = false  # steps may be done in any order (K2, C1)
@@ -55,7 +55,7 @@ func on_event(name: StringName, data: Dictionary) -> void:
 		_on_event(name, data)
 
 
-## Ticket 63's quiz result (also delivered as the quiz_done event). Default: nothing.
+## Issue #88's quiz result (also delivered as the quiz_done event). Default: nothing.
 func on_quiz_result(_correct: int, _total: int) -> void:
 	pass
 

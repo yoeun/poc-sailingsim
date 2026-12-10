@@ -25,7 +25,7 @@ var hint_text: String = ""
 var _sample_t: float = 0.0
 
 
-## Ticket 93: 1 leaves the depth trend out, 2 also cuts the hint to one line (larger HUD text
+## Issue #112: 1 leaves the depth trend out, 2 also cuts the hint to one line (larger HUD text
 ## with the tide line, when the left column would otherwise run into the mode chip).
 func compact_levels() -> int:
 	return 2
@@ -101,7 +101,7 @@ func refresh() -> void:
 	scope_frac = clampf(sc / maxf(a.cfg.target_scope, 0.1), 0.0, 1.2)
 	hint_text = tr(a.hint) if a.hint != "" else ""
 	if hint_text == "" and a.low_tide_warning():
-		hint_text = tr("MSG_LOW_TIDE_WARN")  # ticket 39
+		hint_text = tr("MSG_LOW_TIDE_WARN")  # #69
 	queue_redraw()
 
 

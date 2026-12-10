@@ -1,5 +1,5 @@
 extends GutTest
-## Hull mesh (ticket 79): closed, watertight, outward facing, within the physics dimensions.
+## Hull mesh (#103): closed, watertight, outward facing, within the physics dimensions.
 
 const MERGE: float = 0.001
 
@@ -8,7 +8,7 @@ func _hull_arrays() -> Dictionary:
 	var root := Node3D.new()
 	HullMesh.build(root)
 	var mi: MeshInstance3D = root.get_node("Hull")
-	# Ticket 87: one surface per colour region; the hull is all of them together.
+	# #111: one surface per colour region; the hull is all of them together.
 	var all := PackedVector3Array()
 	var tris: Array[PackedVector3Array] = []
 	for sfc in mi.mesh.get_surface_count():

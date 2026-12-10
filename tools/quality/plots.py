@@ -1,4 +1,4 @@
-"""Telemetry plots for the quality report (ticket 68): speed and heel over time, boat speed vs
+"""Telemetry plots for the quality report (#93): speed and heel over time, boat speed vs
 TWA on the polar curve for the scenario's wind, and the track."""
 
 from __future__ import annotations

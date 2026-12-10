@@ -1,5 +1,5 @@
 extends QualityScript
-## northwest_tour (ticket 44): auto-sail round the Northern Sound's four harbours: from the
+## northwest_tour (#74): auto-sail round the Northern Sound's four harbours: from the
 ## start off Port Harlow to Cedar Island's dock, through Cedar Pass and back, to Otter Island's
 ## dock, past Shaw Rocks (its seals) and up Glacier Inlet through the narrows to the Ice Bay
 ## dock, ending 250 m off the glacier's face, heading at it. northwest_tour (the stills) has
@@ -10,9 +10,9 @@ extends QualityScript
 
 const REGION: StringName = &"northwest"
 ## [x, z, name]: name "" = a turning point, otherwise a stop with a marker. Checked against the
-## depth map at chart datum (warned under MIN_DEPTH_M). Ticket 100: the layout after the islands
+## depth map at chart datum (warned under MIN_DEPTH_M). #114: the layout after the islands
 ## moved closer (tools/layout_plans/northwest_v2.json); each stop keeps its place by its island
-## (LayoutMap of ticket 44's stops), the legs round Shaw Rocks' new place east of Port Harlow.
+## (LayoutMap of #74's stops), the legs round Shaw Rocks' new place east of Port Harlow.
 const ROUTE: Array = [
 	[-300.0, 570.0, "harlow_view"],
 	[-780.0, -60.0, ""],

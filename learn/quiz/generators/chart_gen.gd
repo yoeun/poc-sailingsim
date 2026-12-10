@@ -1,5 +1,5 @@
 extends RefCounted
-## C3 (ticket 63): bearing and distance questions on a chart spot (data/quiz/chart_spots.tres)
+## C3 (#88): bearing and distance questions on a chart spot (data/quiz/chart_spots.tres)
 ## named by ctx "spot": from the red dot to the ringed mark, the magnetic bearing (PlotLayer's
 ## words, the region's variation) and the distance in nautical miles (1 minute of latitude =
 ## 1 nm). Without a spot it makes none, so the bank's fixed questions are used.

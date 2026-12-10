@@ -1,5 +1,5 @@
 extends QualityScript
-## quiz (ticket 63): the quiz card in its states. 2 s: K1's card over the menu stage (the
+## quiz (#88): the quiz card in its states. 2 s: K1's card over the menu stage (the
 ## display boat on its cradle in the studio, filling the screen behind the card), "What is this
 ## part called?" with the boom vang glowing; 14 s: a night-lights question over the sea, answered
 ## wrong (the chosen option red, the right one green, the explanation shown); 26 s: the bowline

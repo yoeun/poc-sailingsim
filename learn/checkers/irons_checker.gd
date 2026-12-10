@@ -1,6 +1,6 @@
 class_name IronsChecker
 extends LogbookChecker
-## Logbook rule "irons" (ticket 42, spec 34.1 K4): after being in irons (LearnMath.in_irons: STW
+## Logbook rule "irons" (#72, spec 34.1 K4): after being in irons (LearnMath.in_irons: STW
 ## under 0.5 kn and |TWA| under 35 deg) for irons_s (params, default 15 s), reach STW speed_kn
 ## (default 2 kn) within within_s (default 60 s) of last being in irons, steering by hand the
 ## whole time. Too slow, or auto-sail taking the helm, waits for the next time in irons.

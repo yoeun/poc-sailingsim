@@ -1,6 +1,6 @@
 class_name FixTool
 extends BearingTool
-## Two-bearing fix (ticket 38): two bearings with the hand-bearing compass (A takes, A again
+## Two-bearing fix (#68): two bearings with the hand-bearing compass (A takes, A again
 ## draws the line), on landmarks whose lines cross at 30° or more ("Pick landmarks further
 ## apart" otherwise: the second bearing is dropped). Where the two lines of position cross goes
 ## a fix symbol labelled with the time: the crossing, not the true position (the compass error

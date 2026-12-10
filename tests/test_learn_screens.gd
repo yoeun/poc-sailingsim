@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 57: the Learn screens with a gamepad alone: main menu > Learn > the course screen's tabs
+## Issue #82: the Learn screens with a gamepad alone: main menu > Learn > the course screen's tabs
 ## (LB / RB) > T1 > its brief > Start > pause > Retry, Quit lesson; the results card; the HUD
 ## lesson card; the certificate.
 
@@ -83,7 +83,7 @@ func test_menu_to_course_screen_to_t1() -> void:
 	assert_not_null(cs, "A on Learn opens the course screen")
 	assert_eq(cs.tabs, [&"keelboat", &"coastal", &"test"] as Array[StringName], "test tab in debug")
 	assert_eq(cs.list.ids().size(), 9, "the Keelboat lessons")
-	assert_false((cs.list.item(&"K1") as Button).disabled, "ticket 64's lessons are playable")
+	assert_false((cs.list.item(&"K1") as Button).disabled, "#89's lessons are playable")
 	_joy(JOY_BUTTON_RIGHT_SHOULDER)
 	assert_eq(cs.course, &"coastal")
 	var kids: Array[StringName] = LearnProgress.course_data(&"coastal").children_of(&"C13")

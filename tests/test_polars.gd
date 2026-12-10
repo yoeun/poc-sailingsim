@@ -17,7 +17,7 @@ func test_light_wind_and_symmetry() -> void:
 
 func test_best_angles() -> void:
 	assert_between(Polars.best_upwind_twa(12.0), 40.0, 48.0)
-	# Ticket 71: about 45 deg at 12 kn, wider in light air, about 43 in 16-20 kn.
+	# #96: about 45 deg at 12 kn, wider in light air, about 43 in 16-20 kn.
 	assert_almost_eq(Polars.best_upwind_twa(12.0), 45.0, 1.0)
 	assert_gt(Polars.best_upwind_twa(6.0), Polars.best_upwind_twa(12.0))
 	assert_almost_eq(Polars.best_upwind_twa(18.0), 43.0, 1.0)

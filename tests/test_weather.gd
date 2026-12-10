@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 13: the weather plan (Markov roll, hurricane rules, determinism), stepping, blending,
+## Issue #45: the weather plan (Markov roll, hurricane rules, determinism), stepping, blending,
 ## the wind ramp, save and load, locking, and the HUD pill and banner in a World.
 
 const KN: float = 0.514444

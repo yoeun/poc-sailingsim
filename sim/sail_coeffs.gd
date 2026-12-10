@@ -1,7 +1,7 @@
 class_name SailCoeffs
 extends RefCounted
 ## Sail lift and profile drag against angle of attack. Breakpoints are in degrees.
-## Camber (ticket 71): a sheeted sail keeps its curved shape, so it still draws at AoA 0 and its
+## Camber (#96): a sheeted sail keeps its curved shape, so it still draws at AoA 0 and its
 ## zero-lift angle is negative (-camber_deg). `camber_deg` (0..ATTACHED_DEG / 2) remaps the
 ## attached range: AoA a >= 0 reads as a + camber_deg * (1 - a / ATTACHED_DEG)^2, so lift at
 ## ATTACHED_DEG and above is unchanged and a trimmed sail (AoA ~15) gains little; below AoA 0
@@ -67,7 +67,7 @@ static func camber_for_slack(camber_deg: float, slack_deg: float, fade_deg: floa
 	return camber_deg * (1.0 - clampf(slack_deg / fade_deg, 0.0, 1.0))
 
 
-## Ticket 34: a sail held on the windward side (the jib held aback). The wind meets its windward
+## Issue #64: a sail held on the windward side (the jib held aback). The wind meets its windward
 ## face at window_rad, the apparent wind angle plus the sail's angle off the centreline, and
 ## pushes it to leeward. An inside-out sail has no suction side, so it acts as a flat plate: the
 ## force (the size of a leeward sail's at that angle, the attached range keeping only

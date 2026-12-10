@@ -1,6 +1,6 @@
 class_name BoatChecksChecker
 extends LogbookChecker
-## Logbook rule "boat_checks" (ticket 60, spec section 25): during one stay in harbour (docked, or
+## Logbook rule "boat_checks" (#85, spec section 25): during one stay in harbour (docked, or
 ## anchored or moored within HARBOUR_M of a dock) the player switches the battery (to 1, 2 or
 ## Both) and the nav lights, VHF and instruments breakers from off to on by hand, gets an
 ## answered radio check, and then leaves (more than HARBOUR_M from every dock) between sunset

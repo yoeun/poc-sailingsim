@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 95: at night every lit mark of both regions makes its lamp (lens and glow) and shows
+## Issue #12: at night every lit mark of both regions makes its lamp (lens and glow) and shows
 ## it in the "on" parts of its characteristic; the clear-weather haze does not swallow a lamp
 ## inside its range.
 

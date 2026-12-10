@@ -1,6 +1,6 @@
 class_name ColregsSignals
 extends RefCounted
-## Which sound signal a vessel must give (ticket 62, COLREGs Rules 34 and 35), for the Learn
+## Which sound signal a vessel must give (#87, COLREGs Rules 34 and 35), for the Learn
 ## checkers (FogSignalChecker, ManoeuvreSignalChecker) and the AI boats' fog signals.
 
 const KN: float = 0.514444

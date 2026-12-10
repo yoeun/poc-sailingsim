@@ -1,5 +1,5 @@
 extends QualityScript
-## squall_pass (tickets 17, 68): Rain, 18 kn from the north, 10:00, open water. Auto-sail
+## squall_pass (#49, #93): Rain, 18 kn from the north, 10:00, open water. Auto-sail
 ## sails the boat close-hauled on the starboard tack towards a point far to the north-east; the
 ## script keeps the boat at the origin (a treadmill: it still sails, heels and trims, so the
 ## wind, the sea and the stills are those of a sailing boat). At SPAWN_AT_S a squall forms

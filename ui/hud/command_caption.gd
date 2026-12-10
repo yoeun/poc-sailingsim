@@ -1,6 +1,6 @@
 class_name CommandCaption
 extends Control
-## The spoken crew call (ticket 59, Learn): bottom centre, 120 px above the bottom edge (above the
+## The spoken crew call (#84, Learn): bottom centre, 120 px above the bottom edge (above the
 ## engine pill), italic 20 px white with a dark shadow, in quotes ("“Ready about!”"), for 2 s;
 ## the newest replaces the last. A horn signal shows "Horn:" and its pattern as bars and dots
 ## (▬ ● ●), drawn, since the HUD font has no such glyphs.

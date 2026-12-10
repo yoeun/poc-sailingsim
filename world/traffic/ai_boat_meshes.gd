@@ -1,6 +1,6 @@
 class_name AiBoatMeshes
 extends RefCounted
-## Extra low-poly pieces for the AI boats (ticket 36), in BoatMeshes' frame (-Z bow, y = 0 at
+## Extra low-poly pieces for the AI boats (#66), in BoatMeshes' frame (-Z bow, y = 0 at
 ## the waterline, the 9.75 m sloop): the sloop's set sails at a fixed trim (main and jib to
 ## starboard; AiBoat mirrors them for the other tack) and the freighter's mast for its aft
 ## masthead light. Built once and shared.

@@ -3,7 +3,7 @@ extends Node3D
 ## ocean, and a 32 ft sloop at every berth the islands report through get_preview_info().
 ## Mouse: drag to orbit, wheel to zoom. Gamepad: right stick orbits, left stick pans, triggers zoom.
 ## Run with `-- --shots=<dir>` to save 1280 × 800 shots of every named view and quit; add
-## `--night` for a night sky with the mark lights flashing (ticket 66: the atoll, the marina
+## `--night` for a night sky with the mark lights flashing (#91: the atoll, the marina
 ## town and a row of every navigation mark kind).
 
 const OCEAN_SCENE: PackedScene = preload("res://world/ocean.tscn")

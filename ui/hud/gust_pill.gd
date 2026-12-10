@@ -1,9 +1,9 @@
 class_name GustPill
 extends HudBox
-## The gust pill (ticket 17), in the HUD's gust slot under the top-right pills: "Gust in 10 s ·
+## The gust pill (#49), in the HUD's gust slot under the top-right pills: "Gust in 10 s ·
 ## 17 kn" in an amber outline, shown when the wind 10 s upwind (sampled along the line the air
 ## travels, every second) is at least 1.15 x the true wind now, kept until the coming wind falls
-## under 1.10 x or the gust has arrived. The `hud` setting gust_warning hides it (ticket 52).
+## under 1.10 x or the gust has arrived. The `hud` setting gust_warning hides it (#77).
 
 const PILL_H: float = 32.0
 const TEXT_PX: float = 15.0
@@ -68,7 +68,7 @@ func refresh() -> void:
 	queue_redraw()
 
 
-## The label shortened to fit max_w (ticket 93).
+## The label shortened to fit max_w (#112).
 func _shown() -> String:
 	return fit(_label, &"semibold", TEXT_PX, max_w - PAD * 2.0 if max_w != INF else INF)
 

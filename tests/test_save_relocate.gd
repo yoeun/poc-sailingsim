@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 100: saves made before the islands moved closer load in the new layout: on their
+## Issue #114: saves made before the islands moved closer load in the new layout: on their
 ## berth, on their anchor, at the mapped point, or in safe water nearby with SAVE_RELOCATED; the
 ## upgrader chain reads every committed fixture; a current save loads unchanged.
 

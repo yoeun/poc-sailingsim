@@ -1,8 +1,8 @@
 class_name TriangleCourse
 extends Node
-## The triangle course (ticket 12). With `-- --ci`: runs all four conditions headless, prints a
+## The triangle course (#44). With `-- --ci`: runs all four conditions headless, prints a
 ## summary line each and exits with 0 (all passed) or 1; `-- --ci --condition=NN` runs only that
-## condition (ticket 81, one process per condition in tools/check.sh). Without: the 12 kn condition (or
+## condition (#105, one process per condition in tools/check.sh). Without: the 12 kn condition (or
 ## `-- --condition=18`) at normal speed with the HUD and camera, marks drawn as yellow buoys and
 ## a dotted course line; auto-sail is on, P / L3 takes the boat by hand.
 
@@ -15,7 +15,7 @@ const DOT_STEP_M: float = 25.0
 const DOT_SIZE_M: float = 0.5
 const BUOY_COLOR := Color(1.0, 0.85, 0.1)
 
-## Set by the F2 debug menu (ticket 67) before changing to this scene; kept for Reload world.
+## Set by the F2 debug menu (#92) before changing to this scene; kept for Reload world.
 ## A --condition= argument wins over it.
 static var next_condition: String = ""
 

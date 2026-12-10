@@ -1,6 +1,6 @@
 class_name LessonBotRun
 extends RefCounted
-## Tests only (ticket 64): plays a lesson with its scripted bot (tests/lesson_bots/<id>_bot.gd)
+## Tests only (#89): plays a lesson with its scripted bot (tests/lesson_bots/<id>_bot.gd)
 ## through InputRouter.playback in a LessonHarness World, or replays a committed recording
 ## (tests/recordings/<id>_pass.json, made by run(..., record_path)). Menu-only lessons (quizzes)
 ## run their LessonRunner under a bare Node, as on the menu stage. QuizHost answers from the

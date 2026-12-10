@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 66: Port Calder, the marina town (MarinaBuilder): its docks and berths, the basin and
+## Issue #91: Port Calder, the marina town (MarinaBuilder): its docks and berths, the basin and
 ## entrance, floating pontoons on the tide, the atoll and town budgets and determinism, and (the
 ## hull contact layer's note) every berth's deck above water and its boat clear of every contact
 ## shape at the highest and the lowest tide in both regions.

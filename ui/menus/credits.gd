@@ -1,6 +1,6 @@
 class_name CreditsScreen
 extends Control
-## Credits (ticket 51): data/credits.txt scrolling slowly up in a panel; the D-pad or stick
+## Credits (#76): data/credits.txt scrolling slowly up in a panel; the D-pad or stick
 ## scrolls it by hand, B (or the Back button) returns.
 
 signal back_requested

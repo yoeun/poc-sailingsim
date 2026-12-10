@@ -1,22 +1,22 @@
 class_name FullChart
 extends CanvasLayer
-## The full-screen nautical chart (ticket 21), opened with `chart_open` (View held 0.4 s, or G)
+## The full-screen nautical chart (#53), opened with `chart_open` (View held 0.4 s, or G)
 ## and closed with B or View. North-up, centred on the boat at 4 m/px on open; R2 / L2 (and the
 ## mouse wheel) zoom, the left stick (or the mouse) moves a cursor that snaps to docks,
 ## anchorages and marks, pushing against an edge (or right-dragging) pans. A (left click) sets
 ## or clears the destination on the boat's Autopilot, the one owner of the destination. The info
-## panel (bottom left) gives bearing (magnetic), distance and ETA. Ticket 39: the tide table
-## bottom right. Ticket 40: the forecast board on the right side.
-## Ticket 38: Y opens the tool wheel (ToolWheel): the plotting tools (PlotTool: bearing, fix, DR,
+## panel (bottom left) gives bearing (magnetic), distance and ETA. #69: the tide table
+## bottom right. #70: the forecast board on the right side.
+## Issue #68: Y opens the tool wheel (ToolWheel): the plotting tools (PlotTool: bearing, fix, DR,
 ## dividers, plotter; the chosen one stays active until B, gets A and draws in its panel at the
-## bottom centre), the wind lines (with 39's current arrows), forecast and tide table toggles, and
+## bottom centre), the wind lines (with #69's current arrows), forecast and tide table toggles, and
 ## Clear plot (confirmed with A). The plot (PlotLayer) is World's, saved with the game; HIGH
 ## islands' summits are drawn as charted landmarks and the bearing tools snap to them.
 ## The layer sits just under the HUD, which hides everything but its top strip while the chart
 ## is open, so the objective pill, the clock and the weather pills stay on top; the chart keeps
 ## the top TOP_PX clear for them. Both clocks keep running and the boat keeps its last controls
 ## or auto-sail: CHART turns boat input off (InputRouter).
-## Ticket 55: during a passage the chart is the passage screen (`locked`: A and Y do nothing;
+## Issue #80: during a passage the chart is the passage screen (`locked`: A and Y do nothing;
 ## zoom, pan, B / View still work); Passage fills chips_row and keeps the boat in view.
 
 signal opened
@@ -42,14 +42,14 @@ const INFO_PX: int = 15
 const INFO_TITLE_PX: int = 17
 const INFO_PAD: float = 14.0
 const INFO_LINE: float = 21.0
-const INFO_MARK_GAP: float = 6.0  # ticket 37: before the mark's light and meaning
+const INFO_MARK_GAP: float = 6.0  # #67: before the mark's light and meaning
 const INFO_MARK := Color("#9fd8ff")
 const MARGIN: float = 24.0
 const LABEL_PX: int = 14
 const WHEEL_SCENE := preload("res://ui/chart/tool_wheel.tscn")
 const BAND := Color(0.063, 0.125, 0.173, 0.85)  # the top strip behind the HUD pills
 const KN: float = 0.514444
-const TOOL_W: float = 380.0  # ticket 38: the tool panel, bottom centre
+const TOOL_W: float = 380.0  # #68: the tool panel, bottom centre
 const TOOL_PAD: float = 12.0
 const TOOL_TITLE_PX: int = 16
 const TOOL_PX: int = 15
@@ -60,7 +60,7 @@ const PEAK_PX: int = 11
 const LANDMARK_SKIP: Array[StringName] = [&"dock", &"anchorage", &"mooring"]
 
 var is_open: bool = false
-var locked: bool = false  # ticket 55: a passage runs; A (select) and Y (tools) are ignored
+var locked: bool = false  # #80: a passage runs; A (select) and Y (tools) are ignored
 var cursor_world: Vector2 = Vector2.ZERO
 var hovered: Dictionary = {}  # the snapped ChartData symbol, {} for a free point
 var physics: BoatPhysics
@@ -68,11 +68,11 @@ var autopilot: Autopilot
 var track: TrackRecorder
 var hud: Hud  # hides all but its top strip while open; null in tests
 var wind_lines := WindLines.new()
-var current_arrows := CurrentArrows.new()  # ticket 39: shown with the wind lines
-var tide_table: TideTable  # ticket 39: bottom right
-var forecast: ForecastBoard  # ticket 40: right side, under the top strip
+var current_arrows := CurrentArrows.new()  # #69: shown with the wind lines
+var tide_table: TideTable  # #69: bottom right
+var forecast: ForecastBoard  # #70: right side, under the top strip
 var course_line := CourseLine.new()
-var plot := PlotLayer.new()  # ticket 38: World sets its own (saved)
+var plot := PlotLayer.new()  # #68: World sets its own (saved)
 var tool: PlotTool  # the active plotting tool; null = none (A sets destinations)
 var wheel: ToolWheel
 var tide_shown: bool = true  # the tide table's wheel toggle (shown only with a tide)
@@ -164,7 +164,7 @@ func open() -> void:
 	opened.emit()
 
 
-## Shows or hides the forecast board (ticket 40).
+## Shows or hides the forecast board (#70).
 func toggle_forecast(on: bool = not forecast.visible) -> void:
 	forecast.visible = on
 	if on:
@@ -390,7 +390,7 @@ func target() -> Dictionary:
 
 
 ## A dock's approach point (30 m off the T-head along its heading); a marina dock's entrance
-## point, 60 m outside the breakwater gap (ticket 23: auto-sail stops there and the docking
+## point, 60 m outside the breakwater gap (#55: auto-sail stops there and the docking
 ## sequence takes the boat through the gate).
 static func dock_target(id: StringName, fallback: Vector2) -> Vector2:
 	var r: RegionData = Seabed.region
@@ -568,7 +568,7 @@ func info_lines() -> Array[String]:
 	return out
 
 
-## Ticket 37: the snapped mark's light in words and its meaning (MarkInfo), wrapped to the
+## Issue #67: the snapped mark's light in words and its meaning (MarkInfo), wrapped to the
 ## panel; empty unless the cursor is snapped to a mark.
 func mark_lines() -> Array[String]:
 	var m: MarkData = hovered_mark()
@@ -618,7 +618,7 @@ func _draw_info() -> void:
 			y += INFO_LINE
 
 
-# --- ticket 38: tool wheel, tools, plot ---
+# --- #68: tool wheel, tools, plot ---
 
 
 func open_wheel() -> void:
@@ -796,7 +796,7 @@ func tool_panel_rect() -> Rect2:
 	var vs: Vector2 = chart.size
 	var bottom: float = vs.y - MARGIN
 	if chips_row.visible and chips_row.get_child_count() > 0:
-		bottom = chips_row.position.y - 10.0  # above ticket 55's passage chips
+		bottom = chips_row.position.y - 10.0  # above #80's passage chips
 	return Rect2(roundf((vs.x - TOOL_W) * 0.5), bottom - h, TOOL_W, h)
 
 

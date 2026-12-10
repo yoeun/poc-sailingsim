@@ -1,5 +1,5 @@
 extends LessonChecker
-## Lesson K2 Points of sail (ticket 64): five steps in any order, one per point of sail, each a
+## Lesson K2 Points of sail (#89): five steps in any order, one per point of sail, each a
 ## WindowTimer(30 s, 80%) fed with "the boat is on that point and both sails are trimmed"
 ## (LearnMath.point_of_sail, LearnMath.trim_ok). When a hold completes, a one-question quiz
 ## (points_of_sail, filter { "point": that point }) asks its name; the step ticks once answered.

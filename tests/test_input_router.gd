@@ -219,7 +219,7 @@ func test_disconnect() -> void:
 	assert_true(Clock.paused)
 	assert_true(InputRouter.controller_lost_shown())
 	InputRouter._on_joy_connection_changed(PAD, true)
-	assert_true(InputRouter.controller_lost_shown(), "ticket 53: waits for A after the reconnect")
+	assert_true(InputRouter.controller_lost_shown(), "#78: waits for A after the reconnect")
 	assert_true(Clock.paused)
 	_hold(JOY_BUTTON_A, 0.05)
 	assert_false(Clock.paused)

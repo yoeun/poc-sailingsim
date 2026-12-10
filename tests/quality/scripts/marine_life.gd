@@ -1,5 +1,5 @@
 extends QualityScript
-## marine_life (ticket 29): the Calder Islands region at 10:00, sunny, sails down throughout.
+## marine_life (#61): the Calder Islands region at 10:00, sunny, sails down throughout.
 ## (1) The boat lies off a reef fish school on Turtle Reef's reef flat (still "fish_reef", top
 ## down). (2) At 25 s it is moved into the Blue Lagoon with mantas gliding ahead; one leaps
 ## (still "mantas_lagoon", chase low, mid-leap). (3) At 55 s it is moved to open water north of

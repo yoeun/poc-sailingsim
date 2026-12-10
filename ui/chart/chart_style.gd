@@ -1,7 +1,7 @@
 class_name ChartStyle
 extends RefCounted
-## Nautical chart colours, fonts and sizes (ticket 20). One look for the round depth chart, the
-## full chart (ticket 21) and the anchoring view.
+## Nautical chart colours, fonts and sizes (#52). One look for the round depth chart, the
+## full chart (#53) and the anchoring view.
 
 ## Depth bands by charted depth (below LAT): under 2 m, 2-5, 5-10, 10-20, over 20 m.
 const BAND_LIMITS_M: Array[float] = [2.0, 5.0, 10.0, 20.0]
@@ -31,7 +31,7 @@ const LIGHT_TEXT_MAX_M_PER_PX: float = 6.0
 const TRACK := Color(0xe0 / 255.0, 0x5a / 255.0, 0x2a / 255.0, 0.6)
 const TRACK_DOT_PX: float = 1.5
 const ANCHOR := Color("#6a3fa0")
-const MOB := Color("#e8401c")  # ticket 35: the crew-overboard symbol
+const MOB := Color("#e8401c")  # #65: the crew-overboard symbol
 const SWING_PX: float = 1.5
 const SWING_DASH_PX: float = 6.0
 const BOAT := Color("#1f2d3d")
@@ -53,12 +53,12 @@ const BADGE_PX: float = 18.0
 const DEPTH_TEXT_PX: int = 20
 const DEPTH_TEXT_UP_PX: float = 22.0  # depth number centre above the bottom edge
 
-## Course line and destination badge (ticket 21).
+## Course line and destination badge (#53).
 const COURSE := Color("#7a4fd0")
 const COURSE_PX: float = 2.0
 const COURSE_DASH_PX: float = 8.0
 const DEST_BADGE_R: float = 10.0
-## Wind lines (ticket 21).
+## Wind lines (#53).
 const WIND_LINE := Color(0x2b / 255.0, 0x4a / 255.0, 0x6a / 255.0, 0.45)
 const WIND_LINE_PX: float = 1.5
 const WIND_GRID_PX: float = 70.0
@@ -66,8 +66,8 @@ const WIND_MIN_PX: float = 10.0
 const WIND_MAX_PX: float = 30.0
 const WIND_MAX_KN: float = 25.0
 const WIND_HEAD_PX: float = 5.0
-const CURRENT_LINE := Color(0x12 / 255.0, 0x8a / 255.0, 0x8c / 255.0, 0.5)  # tidal current (39)
-## Full chart cursor (ticket 21).
+const CURRENT_LINE := Color(0x12 / 255.0, 0x8a / 255.0, 0x8c / 255.0, 0.5)  # tidal current (#69)
+## Full chart cursor (#53).
 const CURSOR := Color("#1f2d3d")
 const CURSOR_PX: float = 28.0
 

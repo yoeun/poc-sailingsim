@@ -1,6 +1,6 @@
 class_name LayoutChecks
 extends RefCounted
-## Ticket 100: the checks a moved layout must pass (tools/scale_region.gd prints them,
+## Issue #114: the checks a moved layout must pass (tools/scale_region.gd prints them,
 ## tests/test_scale_region.gd asserts them). Footprint = land plus water shallower than
 ## SHALLOW_M at chart datum, from the island shapes on a CELL_M grid.
 

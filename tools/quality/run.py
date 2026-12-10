@@ -1,8 +1,8 @@
-"""Quality loop orchestrator (ticket 68). Run through tools/quality.sh.
+"""Quality loop orchestrator (the automated quality loop). Run through tools/quality.sh.
 
-  quality.sh                      every scenario whose requires_ticket is done
+  quality.sh                      every scenario whose requires_issue is done or in progress
   quality.sh triangle_12 tack_jibe
-  quality.sh --ticket 04          scenarios listed for ticket 04
+  quality.sh --issue 18           scenarios listed for GitHub issue 18 (their `issues`)
   quality.sh --no-judge           metrics and image checks only
   quality.sh --only behaviour     telemetry and metrics only (no renders, no judge)
   quality.sh --judge-dry-run      print each judge prompt and image list instead of calling claude
@@ -40,7 +40,8 @@ OUT = os.path.join(ROOT, "tests", "quality", "out")
 BASELINE = os.path.join(ROOT, "tests", "quality", "baseline")
 REFERENCE = os.path.join(ROOT, "tests", "quality", "reference")
 RUBRIC = os.path.join(ROOT, "tests", "quality", "rubric.md")
-README = os.path.join(ROOT, "plans", "issues", "README.md")
+REPO = "yoeun/poc-sailingsim"
+GH_TIMEOUT_S = 60
 RUNNER = "res://tests/quality/scenario_runner.tscn"
 TELEMETRY_TIMEOUT_S = 1500
 RENDER_TIMEOUT_S = 1800
@@ -82,17 +83,55 @@ def run_godot(godot: str, args: list, timeout: int, log_path: str, env: dict | N
     return rc, out
 
 
-def readme_status() -> dict:
-    """Ticket number -> status from the README table."""
+def parse_issue_status(text: str) -> dict:
+    """`gh issue list --json number,state,labels` output -> {issue number: "done" | "doing" |
+    "open"}. Done = closed; doing = open with the `in progress` label; open = anything else."""
     st = {}
-    if not os.path.exists(README):
-        return st
-    with open(README) as f:
-        for line in f:
-            m = re.match(r"^\|\s*(\d+)\s*\|.*\|\s*(todo|doing|done|blocked)\s*\|\s*$", line.strip())
-            if m:
-                st[int(m.group(1))] = m.group(2)
+    for it in json.loads(text):
+        names = {lb.get("name") for lb in it.get("labels") or []}
+        if str(it.get("state", "")).upper() == "CLOSED":
+            st[int(it["number"])] = "done"
+        elif "in progress" in names:
+            st[int(it["number"])] = "doing"
+        else:
+            st[int(it["number"])] = "open"
     return st
+
+
+def issue_status(runner=subprocess.run) -> dict:
+    """Issue number -> status from GitHub, in one `gh` call. When gh is missing, not logged in or
+    offline: print a warning and return {} (every issue counts as open, so issue-gated scenarios
+    and rubric clauses are skipped; the rest of the run is unaffected). Never raises."""
+    cmd = ["gh", "issue", "list", "--repo", REPO, "--state", "all", "--limit", "500",
+           "--json", "number,state,labels"]
+    try:
+        cp = runner(cmd, capture_output=True, text=True, timeout=GH_TIMEOUT_S)
+        if cp.returncode != 0:
+            raise RuntimeError(f"gh exited {cp.returncode}")
+        return parse_issue_status(cp.stdout)
+    except Exception:  # gh missing, logged out, offline, or unreadable output
+        log("WARNING: issue status unavailable (gh): issue-gated scenarios and clauses are skipped")
+        return {}
+
+
+def select_scenarios(scenarios: dict, status: dict, names: list, wanted_issues: list) -> tuple:
+    """(ids to run, {id: issue it waits for}). `names`: only these ids (empty = all);
+    `wanted_issues`: only scenarios whose `issues` contain one of these. A scenario with
+    requires_issue N runs once issue N is done or in progress."""
+    wanted = {int(n) for n in wanted_issues}
+    order, skipped = [], {}
+    for sid in sorted(scenarios):
+        sc = scenarios[sid]
+        if names and sid not in names:
+            continue
+        if wanted and not (wanted & {int(x) for x in sc.get("issues") or []}):
+            continue
+        req = int(sc.get("requires_issue") or 0)
+        if req and status.get(req) not in ("done", "doing"):
+            skipped[sid] = req
+            continue
+        order.append(sid)
+    return order, skipped
 
 
 def script_errors(text: str) -> list:
@@ -147,7 +186,7 @@ def render(godot: str, sc: dict, reuse: bool) -> list:
 
 
 def audio(godot: str, sc: dict, reuse: bool) -> list:
-    """Ticket 26: records the Master bus for audio_s real seconds (headless, Dummy driver)."""
+    """#58: records the Master bus for audio_s real seconds (headless, Dummy driver)."""
     sid = sc["id"]
     wav = os.path.join(OUT, sid, "audio.wav")
     if reuse and os.path.exists(wav):
@@ -187,12 +226,12 @@ def check_images(sc: dict, rend: dict) -> list:
         for c in image_checks.check_image(p, s.get("camera", ""), z if os.path.exists(z) else None):
             c["image"] = s["name"] + ".png"
             out.append(c)
-        if s.get("checks") == "light_points":  # ticket 66
-            want = int(s.get("light_min", image_checks.LIGHT_MIN_POINTS))  # ticket 95
+        if s.get("checks") == "light_points":  # #91
+            want = int(s.get("light_min", image_checks.LIGHT_MIN_POINTS))  # #12
             c = image_checks.check_light_points(image_checks.load(p), want)
             c["image"] = s["name"] + ".png"
             out.append(c)
-        if s.get("checks") == "chart_atlas":  # ticket 20
+        if s.get("checks") == "chart_atlas":  # #52
             extra = image_checks.check_chart_atlas(image_checks.load(p))
             if "bake_ms" in s:
                 extra.append(image_checks.check_bake_ms(float(s["bake_ms"])))
@@ -236,8 +275,8 @@ def judge_scenario(sc: dict, rend: dict, metric_rows: list, plot_paths: list, ru
     return res
 
 
-def line_tickets(rubric: list) -> dict:
-    return {r["line"]: r["tickets"] for r in rubric}
+def line_issues(rubric: list) -> dict:
+    return {r["line"]: r["issues"] for r in rubric}
 
 
 # --- main ---
@@ -246,7 +285,7 @@ def line_tickets(rubric: list) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("scenarios", nargs="*")
-    ap.add_argument("--ticket", action="append", default=[])
+    ap.add_argument("--issue", action="append", default=[])
     ap.add_argument("--no-judge", action="store_true")
     ap.add_argument("--only", choices=["behaviour"], default=None)
     ap.add_argument("--judge-dry-run", action="store_true")
@@ -281,25 +320,12 @@ def main() -> int:
     except (OSError, json.JSONDecodeError):
         log("QUALITY FAILED: could not describe the scenarios:\n" + out[-2000:])
         return 1
-    status = readme_status()
-    done = {t for t, s in status.items() if s == "done"}
-    # This ticket's own scenarios run while it is being built (status doing).
+    status = issue_status()
+    done = {n for n, st in status.items() if st == "done"}
+    # The issue being built (status doing) already runs its own scenarios.
     for sc in scenarios.values():
-        sc["tickets"] = [int(x) for x in sc.get("tickets") or []]
-
-    wanted_tickets = {int(t) for t in a.ticket}
-    order, skipped = [], {}
-    for sid in sorted(scenarios):
-        sc = scenarios[sid]
-        if a.scenarios and sid not in a.scenarios:
-            continue
-        if wanted_tickets and not (wanted_tickets & set(sc["tickets"])):
-            continue
-        req = int(sc.get("requires_ticket") or 0)
-        if req and status.get(req) not in ("done", "doing"):
-            skipped[sid] = req
-            continue
-        order.append(sid)
+        sc["issues"] = [int(x) for x in sc.get("issues") or []]
+    order, skipped = select_scenarios(scenarios, status, a.scenarios, a.issue)
     unknown = [s for s in a.scenarios if s not in scenarios]
     for s in unknown:
         log(f"unknown scenario {s}")
@@ -310,7 +336,7 @@ def main() -> int:
         log("WARNING: Judge not run: Claude Code CLI not available")
     with open(RUBRIC) as f:
         rubric = judge.parse_rubric(f.read())
-    lt = line_tickets(rubric)
+    li = line_issues(rubric)
 
     results = {}
     log(f"Quality run: {len(order)} scenario(s): {', '.join(order)}")
@@ -365,10 +391,10 @@ def main() -> int:
         with open(os.path.join(OUT, sid, "result.json"), "w") as f:
             json.dump(res, f, indent=2, default=str)
 
-    gate = decide(order, scenarios, results, lt, qt, use_judge and judge_available, done)
+    gate = decide(order, scenarios, results, li, qt, use_judge and judge_available, done)
     run_info = {
         "started": time.strftime("%Y-%m-%d %H:%M"), "order": order, "results": results,
-        "skipped": skipped, "gate": gate, "tickets": gate["tickets"],
+        "skipped": skipped, "gate": gate, "issues": gate["issues"],
         "judge_available": judge_available, "no_judge": not use_judge,
         "judge_model": qt.get("judge_model", ""), "min_line_score": int(qt.get("min_line_score", 3)),
     }
@@ -377,13 +403,14 @@ def main() -> int:
     return 0 if gate["passed"] else 1
 
 
-def decide(order: list, scenarios: dict, results: dict, lt: dict, qt: dict, judged: bool,
+def decide(order: list, scenarios: dict, results: dict, li: dict, qt: dict, judged: bool,
            done: set | None = None) -> dict:
-    """The gate. Ticket 68's revised gate (ticket 71): a rubric line in qt deferred_lines does not
-    gate until its art-pass ticket is done, and the ticket-average rule waits for every ticket in
-    qt average_rule_after (done = None: everything counts as done)."""
+    """The gate. A rubric line in qt deferred_lines does not gate until its art-pass issue is
+    done, and the issue-average rule waits for every issue in qt average_rule_after (done = None:
+    everything counts as done). Results are grouped per issue ("#N"); a target with issue 0 and a
+    scenario with no `issues` are grouped under the scenario id. `li`: rubric line -> its issues."""
     min_line = int(qt.get("min_line_score", 3))
-    min_avg = float(qt.get("min_ticket_average", 4.0))
+    min_avg = float(qt.get("min_issue_average", 4.0))
     deferred = {k: int(v) for k, v in (qt.get("deferred_lines") or {}).items()}
     if done is not None:
         deferred = {k: v for k, v in deferred.items() if v not in done}
@@ -392,28 +419,32 @@ def decide(order: list, scenarios: dict, results: dict, lt: dict, qt: dict, judg
     else:
         deferred = {}
     reasons, known = [], []
-    tickets: dict = {}
+    groups: dict = {}
 
-    def tk(t: int) -> dict:
-        return tickets.setdefault(str(t), {"targets": 0, "targets_passed": 0, "images_failed": 0,
-                                           "scores": [], "passed": True, "low": None,
-                                           "low_line": ""})
+    def gr(key: str) -> dict:
+        return groups.setdefault(key, {"targets": 0, "targets_passed": 0, "images_failed": 0,
+                                       "scores": [], "passed": True, "low": None,
+                                       "low_line": ""})
+
+    def keys(sid: str, issues: list) -> list:
+        return [f"#{n}" for n in issues] or [sid]
 
     for sid in order:
         sc, res = scenarios[sid], results[sid]
         is_known = bool(sc.get("known_issue"))
-        for t in sc["tickets"]:
-            tk(t)
+        mine = keys(sid, sc["issues"])
+        for k in mine:
+            gr(k)
         for e in res.get("errors", []):
             # A known issue's missing shots (triangle_23 stalls before its markers) are part of it.
             if is_known and e.startswith("shot "):
                 known.append(f"{sid}: {e} [known issue]")
                 continue
             reasons.append(f"{sid}: {e}")
-            for t in sc["tickets"]:
-                tk(t)["passed"] = False
+            for k in mine:
+                gr(k)["passed"] = False
         for m in res.get("metrics", []):
-            r = tk(m["ticket"])
+            r = gr(keys(sid, [m["issue"]] if m.get("issue") else [])[0])
             r["targets"] += 1
             if m["passed"]:
                 r["targets_passed"] += 1
@@ -429,15 +460,15 @@ def decide(order: list, scenarios: dict, results: dict, lt: dict, qt: dict, judg
         if bad:
             reasons.append(f"{sid}: {len(bad)} image check(s) failed, e.g. {bad[0]['image']} "
                            f"{bad[0]['check']}: {bad[0]['detail']}")
-            for t in sc["tickets"]:
-                tk(t)["images_failed"] += len(bad)
-                tk(t)["passed"] = False
+            for k in mine:
+                gr(k)["images_failed"] += len(bad)
+                gr(k)["passed"] = False
         j = res.get("judge")
         if j is not None and judged:
             if not j.get("ok"):
                 reasons.append(f"{sid}: judge failed: {j.get('error')}")
-                for t in sc["tickets"]:
-                    tk(t)["passed"] = False
+                for k in mine:
+                    gr(k)["passed"] = False
             for s in j.get("lines", []):
                 if is_known and s["score"] < min_line:
                     known.append(f"{sid}: rubric {s['line']} scored {s['score']} [known issue]")
@@ -445,32 +476,33 @@ def decide(order: list, scenarios: dict, results: dict, lt: dict, qt: dict, judg
                 if s["line"] in deferred:
                     if s["score"] < min_line:
                         known.append(f"{sid}: rubric {s['line']} scored {s['score']} "
-                                     f"[deferred to ticket {deferred[s['line']]}]")
+                                     f"[deferred to #{deferred[s['line']]}]")
                     continue
-                owners = set(lt.get(s["line"], [])) & set(sc["tickets"]) or set(sc["tickets"])
-                for t in owners:
-                    r = tk(t)
+                owned = set(li.get(s["line"], [])) & set(sc["issues"])
+                owners = keys(sid, sorted(owned) if owned else sc["issues"])
+                for k in owners:
+                    r = gr(k)
                     r["scores"].append(s["score"])
                     if r["low"] is None or s["score"] < r["low"]:
                         r["low"], r["low_line"] = s["score"], f"{sid}/{s['line']}"
                 if s["score"] < min_line:
                     reasons.append(f"{sid}: rubric {s['line']} scored {s['score']} "
                                    f"(under {min_line}): {s['reason']}")
-                    for t in owners:
-                        tk(t)["passed"] = False
+                    for k in owners:
+                        gr(k)["passed"] = False
             if j.get("classify_ok") is False:
                 reasons.append(f"{sid}: judge classification wrong: {j.get('classify_result')}")
-                for t in sc["tickets"]:
-                    tk(t)["passed"] = False
+                for k in mine:
+                    gr(k)["passed"] = False
         for rg in res.get("regressions", []):
             reasons.append(f"{sid}: regression {rg} (accept with --accept if intended)")
-    for t, r in tickets.items():
+    for k, r in groups.items():
         r["avg"] = sum(r["scores"]) / len(r["scores"]) if r["scores"] else None
         if r["avg"] is not None and r["avg"] < min_avg:
-            reasons.append(f"ticket {t}: rubric average {r['avg']:.2f} under {min_avg:g}")
+            reasons.append(f"{k}: rubric average {r['avg']:.2f} under {min_avg:g}")
             r["passed"] = False
         del r["scores"]
-    return {"passed": not reasons, "reasons": reasons, "known": known, "tickets": tickets}
+    return {"passed": not reasons, "reasons": reasons, "known": known, "issues": groups}
 
 
 def metrics_fmt(v) -> str:
@@ -497,7 +529,7 @@ def summary(order: list, results: dict, gate: dict, skipped: dict) -> None:
         skipped_txt = f" ({sk} horizon checks skipped: occluded)" if sk else ""
         log(f"{sid}: targets {mp}/{mt}, images {ip}/{it}{skipped_txt}{js}")
     for s, n in skipped.items():
-        log(f"{s}: not yet (needs ticket {n})")
+        log(f"{s}: not yet (needs issue #{n})")
     for r in gate["reasons"]:
         log("  FAIL " + r)
     for r in gate.get("known", []):

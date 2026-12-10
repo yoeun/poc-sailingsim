@@ -52,7 +52,7 @@ func test_paused_stops_both_clocks() -> void:
 	assert_eq(Clock.game_time, 0.0)
 
 
-## Ticket 55: advance no longer multiplies by passage_factor; World.sim_step repeats its inner
+## Issue #80: advance no longer multiplies by passage_factor; World.sim_step repeats its inner
 ## step instead (tests/test_passage.gd checks ×16 through the World).
 func test_passage_factor_not_in_advance() -> void:
 	Clock.passage_factor = 16

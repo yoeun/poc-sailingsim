@@ -1,6 +1,6 @@
 class_name DockingConfig
 extends Resource
-## Automatic docking, cast off and mooring pickup in Cruise (ticket 23). Change
+## Automatic docking, cast off and mooring pickup in Cruise (#55). Change
 ## data/docking_config.tres, not formulas. Speeds in knots, distances in metres, times in seconds
 ## (converted to SI where used).
 
@@ -27,7 +27,7 @@ extends Resource
 @export var path_width_m: float = 0.8
 @export var path_dash_m: float = 3.0
 ## Kinematic glide (approach and cast off). The spec's 1.5 kn glide cannot meet its own 15-40 s
-## zone-to-berth target over a 50-70 m curve (ticket 23 notes): glide_kn is the held speed.
+## zone-to-berth target over a 50-70 m curve (#55 notes): glide_kn is the held speed.
 @export var start_max_kn: float = 5.0  # the glide starts from the boat's SOG clamped to this (spec 3)
 @export var ease_s: float = 2.0  # from the start speed to the glide speed
 @export var glide_kn: float = 5.0  # single docks (and outside a marina's breakwater)

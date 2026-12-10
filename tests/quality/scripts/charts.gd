@@ -1,13 +1,13 @@
 extends QualityScript
-## charts (ticket 20): the Calder Islands region, the boat sailing west-south-west (250 deg) on a
+## charts (#52): the Calder Islands region, the boat sailing west-south-west (250 deg) on a
 ## beam reach and passing 300 m west of Port Calder at STILL_S, for the HUD depth chart stills
 ## (boat-up and north-up). After the stills the render run saves the baked chart base atlas at
 ## full resolution (base_atlas.png) and a ChartView of the whole region at 20 m/px
 ## (chart_full.png), and reports the bake time.
-## Ticket 21: the destination is Palm Cay's dock from the start (course line, objective pill);
+## Issue #53: the destination is Palm Cay's dock from the start (course line, objective pill);
 ## from CHART_REGION_S the full chart is open at region fit with wind lines, from CHART_ZOOM_S
 ## zoomed to 1 m/px on Blue Lagoon with the cursor snapped to its anchorage (the region has no
-## marks until ticket 66).
+## marks until #91).
 ## Markers: start, at_still, chart_region, chart_zoom.
 
 const HEADING_DEG: float = 250.0

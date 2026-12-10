@@ -1,4 +1,4 @@
-// Squall rain curtain (ticket 17): a ring of tall quads from the cloud base to the water, drawn
+// Squall rain curtain (#49): a ring of tall quads from the cloud base to the water, drawn
 // as dark grey vertical streaks that fade in under the cloud, thin a little at the sea and soften at
 // the silhouette (where the ring is seen edge-on). UV.x runs once round each ring (the inner ring is shifted), UV.y is
 // 0 at the cloud base and 1 at the water. Unshaded and not fogged (a squall must read as a dark

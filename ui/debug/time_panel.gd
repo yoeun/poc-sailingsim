@@ -1,6 +1,6 @@
 class_name TimePanel
 extends PanelContainer
-## Debug F4 (ticket 67): live editor for Clock.config (the TimeConfig the Clock reads), Save /
+## Debug F4 (#92): live editor for Clock.config (the TimeConfig the Clock reads), Save /
 ## Revert, and "Jump to" buttons. A day-rate change is applied at once through Clock.set_mode.
 ## Debug tooling: its labels are not translated (excluded from release builds).
 

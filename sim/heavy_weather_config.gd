@@ -1,6 +1,6 @@
 class_name HeavyWeatherConfig
 extends Resource
-## Heavy weather warnings (ticket 41, HeavyWeather). Change data/heavy_weather_config.tres, not
+## Heavy weather warnings (#71, HeavyWeather). Change data/heavy_weather_config.tres, not
 ## formulas.
 
 @export var overpowered_heel_deg: float = 30.0  # heel over this ...

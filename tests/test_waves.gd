@@ -6,7 +6,7 @@ var _rng := RandomNumberGenerator.new()
 
 
 func before_all() -> void:
-	Waves.set_backend(&"gerstner")  # these tests are the Gerstner sea's own (ticket 02)
+	Waves.set_backend(&"gerstner")  # these tests are the Gerstner sea's own (#34)
 
 
 func before_each() -> void:
@@ -163,7 +163,7 @@ func test_peak_period() -> void:
 		assert_between(period, lo[i] - 0.1, lo[i] + 1.1, "%s kn period %s s" % [winds[i], period])
 
 
-## Ticket 13: a fast sea-state change late in a run keeps the surface at the anchor continuous
+## Issue #45: a fast sea-state change late in a run keeps the surface at the anchor continuous
 ## (the phases are rebased), and the shader port still matches.
 func test_phase_continuous_while_the_sea_changes() -> void:
 	var dt: float = 1.0 / 60.0

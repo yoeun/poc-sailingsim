@@ -7,8 +7,7 @@ script = ExtResource("1_sc")
 id = &"standstill"
 course = &"script"
 script_path = "res://tests/quality/scripts/standstill.gd"
-requires_ticket = 12
-tickets = Array[int]([4])
+rubric = Array[String](["Water", "Boat motion", "Overall"])
 duration_s = 120.0
 stills = Array[Dictionary]([{"name": "t10", "camera": &"chase", "t": 10.0, "settle_s": 10.0}, {"name": "t60", "camera": &"chase", "t": 60.0, "settle_s": 20.0}])
 judge_notes = "12 kn steady true wind, beam reach, the boat starts from rest at t = 0: 't10' is 10 s in (accelerating), 't60' at full speed."

@@ -1,5 +1,5 @@
 extends QualityScript
-## dive_patch (ticket 43): the boat held still (sails down) in Turtle Reef's lagoon near the east
+## dive_patch (#73): the boat held still (sails down) in Turtle Reef's lagoon near the east
 ## edge of the reef-wall dive site (a 0.5 m seabed patch with extra coral heads), bow north, so
 ## the top-down still shows the patch's coral heads and its east edge, where it meets the
 ## region's 5 m seabed. Markers: hold.

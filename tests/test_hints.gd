@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 51: first-time hints show once each at their trigger, one at a time, never again after
+## Issue #76: first-time hints show once each at their trigger, one at a time, never again after
 ## a restart (Settings persisted), and not at all with hints off or in Learn mode.
 
 const DT: float = 0.1

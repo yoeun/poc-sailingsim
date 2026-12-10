@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 62: Learn's thick fog and the sound signals in a Learn World (open water): the fog's
+## Issue #87: Learn's thick fog and the sound signals in a Learn World (open water): the fog's
 ## density and colour through Weather, a fog lesson starting in full fog, what a 150 m and a
 ## 400 m mark show through it, the Rule 35 signal for each engine state, the fog signal checker's
 ## timing, wrong pattern and speed limit, the AI boats' signals and safe speed, the Rule 34

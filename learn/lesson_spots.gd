@@ -1,6 +1,6 @@
 class_name LessonSpots
 extends Resource
-## Named lesson start positions in the lessons' region, the Calder Islands (ticket 64):
+## Named lesson start positions in the lessons' region, the Calder Islands (#89):
 ## data/lessons/spots.tres.
 ## id -> { "pos": Vector2 (world x, z), "heading_deg": float }; the lee shore line also has
 ## "a" and "b" (two points 1 km apart on Mount Ashby's 5 m contour). tests/test_lesson_spots.gd

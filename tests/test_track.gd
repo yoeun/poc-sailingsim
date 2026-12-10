@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 20: TrackRecorder keeps a point every 20 m and the last 5 nm.
+## Issue #52: TrackRecorder keeps a point every 20 m and the last 5 nm.
 
 
 func test_spacing() -> void:

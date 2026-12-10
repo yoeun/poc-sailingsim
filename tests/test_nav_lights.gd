@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 30: the boat's navigation lights, their arcs, modes and on/off rules.
+## Issue #62: the boat's navigation lights, their arcs, modes and on/off rules.
 
 var _saved_game_time: float = 0.0
 var _boat: Node3D

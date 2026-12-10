@@ -1,5 +1,5 @@
 extends QualityScript
-## traffic_harbor (ticket 36): the freighter out of Port Calder on its way to Isla Verde, and a
+## traffic_harbor (#66): the freighter out of Port Calder on its way to Isla Verde, and a
 ## motorboat after it. The player's boat lies stopped SIDE_M north-east of the freighter's track
 ## ALONG_M past the harbour's outer route point, so the "look" camera (ahead of the boat, along
 ## the scenario's bearing, about 222 deg) sees the ships with open sea behind them. The freighter

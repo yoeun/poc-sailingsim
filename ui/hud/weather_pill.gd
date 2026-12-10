@@ -1,8 +1,8 @@
 class_name WeatherPill
 extends HudBox
-## Top right (ticket 13): a 20 px weather icon (sun, sun with cloud, cloud, cloud with rain,
+## Top right (#45): a 20 px weather icon (sun, sun with cloud, cloud, cloud with rain,
 ## cloud with lightning, hurricane spiral; simple vector shapes) and the kind's name, panel
-## style. During a change it shows the kind the weather is changing to. Ticket 62: in Learn's
+## style. During a change it shows the kind the weather is changing to. #87: in Learn's
 ## thick fog, a fog icon (three grey bands) and "Fog · visibility 200 m".
 
 const PILL_H: float = 32.0
@@ -54,7 +54,7 @@ func _draw() -> void:
 	text(_shown(), Vector2(PAD + ip + ICON_GAP, bl), &"semibold", TEXT_PX, HudStyle.TEXT)
 
 
-## The label shortened to fit max_w (ticket 93).
+## The label shortened to fit max_w (#112).
 func _shown() -> String:
 	var room: float = max_w - (PAD * 2.0 + px(ICON_PX) + ICON_GAP) if max_w != INF else INF
 	return fit(label, &"semibold", TEXT_PX, room)

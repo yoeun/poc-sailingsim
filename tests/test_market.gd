@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 24: market prices (spec I7 acceptance).
+## Issue #56: market prices (spec I7 acceptance).
 
 var _econ: Economy
 var _clock: Dictionary

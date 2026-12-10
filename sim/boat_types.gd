@@ -1,6 +1,6 @@
 class_name BoatTypes
 extends Resource
-## The boat types (ticket 86) in boatyard order: data/boats/index.tres. A type's file is
+## The boat types (#110) in boatyard order: data/boats/index.tres. A type's file is
 ## data/boats/<id>.tres (BoatType). This is the only code that resolves a boat type id to its
 ## file; everything else reads the BoatType. (`get` is Object's, so the lookup is get_type.)
 

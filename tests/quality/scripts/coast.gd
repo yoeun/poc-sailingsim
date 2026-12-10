@@ -1,5 +1,5 @@
 extends QualityScript
-## coast (ticket 71, the coast target of ticket 68): as ticket 04's test_coasting, a steady 8 kn
+## coast (#96, the coast target of #93): as #36's test_coasting, a steady 8 kn
 ## true wind (no gusts) over calm water (the sea's minimum scale, as flat_calm: test_coasting
 ## runs in flat water; an 8 kn sea's orbital flow costs about 6 s), the bow held at TWA 45 with
 ## both sheets fully eased (the sails flog and feather), from a little over 6 kn until the boat

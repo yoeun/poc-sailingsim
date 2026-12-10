@@ -1,6 +1,6 @@
 class_name LessonRunner
 extends Node
-## Runs one Learn lesson in its World (ticket 57): child of the World in Learn mode. begin()
+## Runs one Learn lesson in its World (#82): child of the World in Learn mode. begin()
 ## builds the checker's steps and shows the brief (the clocks stop under it); start_exercise()
 ## starts the clocks; World.sim_step calls tick() at the end of every step: the checker, the
 ## common fail rules (CommonRules), the time limit and the 10 s replay buffer. The sailing events
@@ -266,12 +266,12 @@ func _connect_events() -> void:
 	_listen(
 		Events.anchor_state_changed, func(st: int) -> void: _event(&"anchor_state", {"state": st})
 	)
-	_listen(  # ticket 58
+	_listen(  # #83
 		Events.boat_secured,
 		func(id: StringName, berth: int) -> void: _event(&"secured", {"id": id, "berth": berth})
 	)
 	_listen(Events.boat_released, func(id: StringName) -> void: _event(&"cast_off", {"id": id}))
-	_listen(  # ticket 60: the boat's systems
+	_listen(  # #85: the boat's systems
 		Events.systems_changed,
 		func(what: StringName, v: Variant) -> void: _event(&"systems", {"what": what, "value": v})
 	)
@@ -283,7 +283,7 @@ func _connect_events() -> void:
 		Events.engine_start_refused,
 		func(r: StringName) -> void: _event(&"engine_refused", {"reason": r})
 	)
-	_listen(  # ticket 61
+	_listen(  # #86
 		Events.emergency,
 		func(k: StringName, ph: StringName, r: StringName) -> void:
 			_event(&"emergency", {"kind": k, "phase": ph, "reason": r})
@@ -327,7 +327,7 @@ func _on_quiz_requested(bank: StringName, count: int, pass_mark: int, filter: Di
 	host.call(&"ask", self, bank, count, pass_mark, filter)
 
 
-## Ticket 63's QuizHost answers here.
+## Issue #88's QuizHost answers here.
 func on_quiz_done(correct: int, total: int) -> void:
 	checker.on_quiz_result(correct, total)
 	_event(&"quiz_done", {"correct": correct, "total": total})

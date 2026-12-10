@@ -7,7 +7,7 @@ extends Node
 ## it back with toggle() twice. Child of PlayerBoat, ticked before BoatControls.tick.
 
 signal status_changed(text: String)
-signal request_docking(dock_id: StringName)  # ticket 23 implements the docking sequence
+signal request_docking(dock_id: StringName)  # #55 implements the docking sequence
 signal arrived(kind: StringName, id: StringName)
 
 enum Phase { SAIL, HOIST, NO_WIND, IRONS, RAISE, ANCHORING, ANCHORED, STOPPED }
@@ -33,14 +33,14 @@ const PHASE_STATUS: Dictionary = {
 }
 
 var cfg: AutoConfig
-var polar: PolarTable = Polars.table()  # ticket 86: its boat type's (AutoTuning.apply)
+var polar: PolarTable = Polars.table()  # #110: its boat type's (AutoTuning.apply)
 var physics: BoatPhysics
 var controls: BoatControls
 var motor: Motor
 var anchor: Anchor
 
 var enabled: bool = false  # L3 / P
-var paused_by_sequence: bool = false  # ticket 23: automatic docking owns the boat; no tick
+var paused_by_sequence: bool = false  # #55: automatic docking owns the boat; no tick
 var assist_helm: bool = true
 var assist_trim: bool = true
 var assist_reef: bool = true  # reefing, furling, hoisting
@@ -50,10 +50,10 @@ var course: float = 0.0  # desired course over ground, radians
 var destination_kind: StringName = &""  # &"", &"point", &"mark", &"dock", &"anchorage"
 var destination: Vector2 = Vector2.ZERO
 var destination_id: StringName = &""
-var route: Array[Vector2] = []  # marks to round in order (ticket 12 triangle)
+var route: Array[Vector2] = []  # marks to round in order (#44 triangle)
 var route_loop: bool = false
 var route_index: int = 0
-var via := AutoChannel.new()  # ticket 37: waypoints through a marked channel on the way
+var via := AutoChannel.new()  # #67: waypoints through a marked channel on the way
 var status_text: String = ""
 var phase: Phase = Phase.SAIL
 var mode: Mode = Mode.REACH
@@ -76,8 +76,8 @@ var _heel_buf: PackedFloat32Array = PackedFloat32Array()  # |deg|, every SAMPLE_
 var _since_reef: float = 1e9
 var _below_t: float = 0.0
 var _jib_storm: bool = false  # fully furled above jib_furl_kn until below jib_unfurl_kn
-var _gust: AutoGust = AutoGust.new()  # gust ease and reef (ticket 71)
-var _clear := AutoClear.new()  # ticket 85: motor clear of harbours before the hoisting turn
+var _gust: AutoGust = AutoGust.new()  # gust ease and reef (#96)
+var _clear := AutoClear.new()  # #109: motor clear of harbours before the hoisting turn
 # furl driver
 var _furl_held: bool = false
 var _furl_held_t: float = 0.0
@@ -95,10 +95,10 @@ var _retry_t: float = 0.0
 var _hoist_sent: bool = false
 # avoidance
 var _probe_t: float = 0.0
-var _via_motor: bool = false  # ticket 37: motoring up a channel (_channel_steer)
+var _via_motor: bool = false  # #67: motoring up a channel (_channel_steer)
 var _avoiding: bool = false
 var _avoid_heading: float = 0.0
-var _override := PackedFloat64Array([0.0, 1.0, -1.0])  # ticket 36: course, speed factor, until
+var _override := PackedFloat64Array([0.0, 1.0, -1.0])  # #66: course, speed factor, until
 # anchoring
 var _a_step: AnchorStep = AnchorStep.PREP
 var _spot: Vector2 = Vector2.ZERO
@@ -123,7 +123,7 @@ func setup(p: BoatPhysics, c: BoatControls, m: Motor, a: Anchor) -> void:
 		controls.player_used.connect(_on_player_used)
 	if not anchor.player_used.is_connected(_on_player_used):
 		anchor.player_used.connect(_on_player_used)
-	AutoHeaveTo.hook(self, c)  # ticket 34: locking the helm hands it over
+	AutoHeaveTo.hook(self, c)  # #64: locking the helm hands it over
 	if not Events.cast_off.is_connected(_on_cast_off):
 		Events.cast_off.connect(_on_cast_off)
 
@@ -193,13 +193,13 @@ func cancel_sequence() -> void:
 	_msg("AUTO_OFF", &"info")
 
 
-## Ticket 36 (AutoTraffic): steer course c (rad) until Clock.sim_time `until`; speed_factor is kept
+## Issue #66 (AutoTraffic): steer course c (rad) until Clock.sim_time `until`; speed_factor is kept
 ## for the engine (auto-sail does not use it under sail).
 func avoid_override(c: float, speed_factor: float, until: float) -> void:
 	_override = PackedFloat64Array([c, speed_factor, until])
 
 
-## Ticket 85: motoring clear of a harbour to hoist (dock zones and balls do not pick it up).
+## Issue #109: motoring clear of a harbour to hoist (dock zones and balls do not pick it up).
 func leaving() -> bool:
 	return enabled and (phase == Phase.HOIST or phase == Phase.NO_WIND)
 
@@ -320,7 +320,7 @@ func _tick_sail(dt: float) -> void:
 	_check_irons(dt)
 
 
-## Ticket 37: in a channel (AutoChannel.in_channel) auto-sail steers straight down the
+## Issue #67: in a channel (AutoChannel.in_channel) auto-sail steers straight down the
 ## centreline, no tacks or gybes; a leg too close to the wind to lay is motored (engine at
 ## channel_throttle, sails trimmed as they fall), and the engine stops once clear of it.
 func _channel_steer(dt: float) -> bool:
@@ -588,7 +588,7 @@ func _reef_rules(dt: float) -> void:
 		want = maxi(want, r + 1)
 	var pre: int = _gust.squall_reef(physics, avg, cfg)  # a squall ahead: reef before it hits
 	want = maxi(want, pre)
-	var urgent: bool = gust or pre > r or AutoHeavy.reef2_due(avg, r, cfg)  # ticket 41
+	var urgent: bool = gust or pre > r or AutoHeavy.reef2_due(avg, r, cfg)  # #71
 	if want == r or (_since_reef < cfg.reef_min_interval_s and not urgent):
 		return
 	_gust.reefed()
@@ -614,7 +614,7 @@ func _furl_rule() -> float:
 		_jib_storm = false
 	if _jib_storm:
 		return 0.0
-	return AutoHeavy.jib_target(avg, controls.reef, physics.jib_furl, cfg)  # ticket 41
+	return AutoHeavy.jib_target(avg, controls.reef, physics.jib_furl, cfg)  # #71
 
 
 ## Rolls the jib to target with the furl buttons' API: hold to roll in, tap to roll out.
@@ -704,7 +704,7 @@ func _tick_irons(dt: float) -> void:
 
 
 func _begin_hoist() -> void:
-	_clear.begin(physics.heading)  # ticket 85
+	_clear.begin(physics.heading)  # #109
 	if _tws_buf.is_empty():
 		_sample(0.0)  # no sample yet (paused while docked since the start): the wind now
 	if tws_avg_kn() < cfg.no_wind_kn:
@@ -718,9 +718,9 @@ func _begin_hoist() -> void:
 
 
 func _tick_hoist(dt: float) -> void:
-	var clearing: bool = _clear.tick(physics, _wind_from, cfg, dt)  # ticket 85
+	var clearing: bool = _clear.tick(physics, _wind_from, cfg, dt)  # #109
 	var turning: bool = absf(angle_difference(physics.heading, _clear.heading)) > PI / 3.0
-	_set_lever(cfg.hoist_throttle if clearing and not turning else cfg.irons_throttle)  # ticket 85
+	_set_lever(cfg.hoist_throttle if clearing and not turning else cfg.irons_throttle)  # #109
 	if clearing:
 		_steer(_clear.heading)
 		_trim(dt)
@@ -731,7 +731,7 @@ func _tick_hoist(dt: float) -> void:
 		_hoist_sent = true
 	if controls.main_state == BoatControls.MainState.UP:
 		phase = Phase.SAIL
-		if destination_kind == &"":  # ticket 85: hold a course out into open water
+		if destination_kind == &"":  # #109: hold a course out into open water
 			course = AutoClear.open_course(physics, _wind_from, course, cfg)
 		_engine_off_when_sailing = true
 		_turn = Turn.NONE
@@ -743,7 +743,7 @@ func _tick_no_wind(dt: float) -> void:
 	_update_destination()
 	if phase != Phase.NO_WIND:
 		return
-	var clearing: bool = _clear.tick(physics, _wind_from, cfg, dt)  # ticket 85
+	var clearing: bool = _clear.tick(physics, _wind_from, cfg, dt)  # #109
 	_steer(_clear.heading if clearing else _avoid(course - _leeway, dt))
 	_retry_t += dt
 	if _retry_t >= cfg.no_wind_retry_s:
@@ -931,7 +931,7 @@ func _set_automated(on: bool) -> void:
 ## Every PROBE_S: when the desired heading meets water under depth_min_m within depth_ahead_m,
 ## the nearest heading (or the other tack / gybe) that stays deep for avoid_clear_m.
 func _avoid(desired: float, dt: float) -> float:
-	if Clock.sim_time < _override[2]:  # ticket 36: AutoTraffic's give-way or stand-on course
+	if Clock.sim_time < _override[2]:  # #66: AutoTraffic's give-way or stand-on course
 		return _override[0]
 	_probe_t -= dt
 	if _probe_t > 0.0:

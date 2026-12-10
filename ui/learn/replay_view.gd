@@ -1,6 +1,6 @@
 class_name ReplayView
 extends Node3D
-## The failed lesson's replay (ticket 57): the last 10 s of the ReplayBuffer seen from straight
+## The failed lesson's replay (#82): the last 10 s of the ReplayBuffer seen from straight
 ## above (a camera 70 m up, north up, 38 m west of the boat's position at the moment of failure so the
 ## boat shows right of the centred card), the real
 ## boat model moved kinematically through the recorded poses and a marker for every other object

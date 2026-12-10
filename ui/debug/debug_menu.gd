@@ -1,6 +1,6 @@
 class_name DebugMenu
 extends PanelContainer
-## Debug F2 (ticket 67): a centred list of test scenes and debug actions. Later tickets add
+## Debug F2 (#92): a centred list of test scenes and debug actions. Later tickets add
 ## theirs with DebugMenu.register(label, callable); the list is rebuilt each time it opens.
 ## Debug tooling: labels are not translated (excluded from release builds).
 
@@ -10,7 +10,7 @@ const TRIANGLE_CONDITIONS: Array[String] = ["12", "06", "18", "23"]
 
 ## Items other tickets registered: [{ label: String, action: Callable }], in order.
 static var _registry: Array[Dictionary] = []
-static var _livery_i: int = 0  # ticket 87: the last livery preset cycled to
+static var _livery_i: int = 0  # #111: the last livery preset cycled to
 
 var world: Node  # the World (boat(), set_test_seabed())
 var list: MenuList
@@ -75,7 +75,7 @@ func rebuild() -> void:
 		var label: String = "Triangle course (%d kn)" % int(c)
 		list.add_button(StringName("triangle_" + c), label, _run.bind(open_triangle.bind(c)))
 	list.add_button(&"reload", "Reload world", _run.bind(reload_world))
-	for id: StringName in RegionIndex.main().ids():  # ticket 44, until the new game screen (51)
+	for id: StringName in RegionIndex.main().ids():  # #74, until the new game screen (#76)
 		var label: String = "Sail in region: %s" % RegionIndex.main().display_name(id)
 		list.add_button(StringName("region_" + String(id)), label, _run.bind(sail_in.bind(id)))
 	list.add_button(&"dest", "Toggle auto-sail destination 1 nm upwind", _run.bind(_toggle_dest))
@@ -104,7 +104,7 @@ func reload_world() -> void:
 	get_tree().reload_current_scene.call_deferred()
 
 
-## Reloads the world in region id (RegionIndex.play_id; a new game in it, ticket 44).
+## Reloads the world in region id (RegionIndex.play_id; a new game in it, #74).
 func sail_in(id: StringName) -> void:
 	RegionIndex.play_id = id
 	get_tree().reload_current_scene.call_deferred()
@@ -121,21 +121,21 @@ func _toggle_dest() -> void:
 		boat.toggle_debug_destination()
 
 
-## Ticket 20: the baked chart base layer of the loaded region as user://chart_base.png.
+## Issue #52: the baked chart base layer of the loaded region as user://chart_base.png.
 func _save_chart() -> void:
 	var path: String = ChartBaseBaker.save_png("user://chart_base.png", self)
 	if path != "":
 		print("Chart base saved: " + ProjectSettings.globalize_path(path))
 
 
-## Ticket 29: a group of this species near the boat (MarineLife.force_spawn).
+## Issue #61: a group of this species near the boat (MarineLife.force_spawn).
 func _spawn(id: StringName) -> void:
 	var ml: MarineLife = world.get("marine_life") as MarineLife if world != null else null
 	if ml != null:
 		ml.force_spawn(id)
 
 
-## Ticket 87: paints the player's boat in the next livery preset (the boat keeps its name).
+## Issue #111: paints the player's boat in the next livery preset (the boat keeps its name).
 func cycle_livery() -> void:
 	var boat: PlayerBoat = world.call("boat") as PlayerBoat if world != null else null
 	if boat == null:

@@ -1,5 +1,5 @@
 extends LessonBot
-## C4 Compass course (ticket 64): motors onto the lesson's magnetic course and holds it.
+## C4 Compass course (#89): motors onto the lesson's magnetic course and holds it.
 ## Fault "weave": swings 8 degrees either side of the course, so the window keeps restarting
 ## and the time runs out.
 

@@ -1,5 +1,5 @@
 extends MarinaBot
-## C14 Returning to the slip (ticket 64): motor to slip 3 (port_calder_visitor#2), creep in along
+## C14 Returning to the slip (#89): motor to slip 3 (port_calder_visitor#2), creep in along
 ## its centreline, stop and secure. Faults: "touch" comes in without braking and meets the
 ## walkway at about 0.4 m/s; "slow" only drifts until the (shortened) time limit.
 

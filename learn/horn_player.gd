@@ -1,6 +1,6 @@
 class_name HornPlayer
 extends Node
-## The boat's horn (ticket 59, Learn): plays a sound signal pattern from CrewCommands.PATTERNS,
+## The boat's horn (#84, Learn): plays a sound signal pattern from CrewCommands.PATTERNS,
 ## a prolonged blast (5 s, horn_prolonged.ogg) or a short one (1 s, horn_short.ogg) with 1 s
 ## gaps, on the Boat bus (the mix has no separate SFX bus). A new pattern stops the last one.
 ## Real time (the horn is heard, not simulated); advance() steps it, _process calls it.

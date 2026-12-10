@@ -1,6 +1,6 @@
 class_name CourseLine
 extends RefCounted
-## Chart overlay (ticket 21): a 2 px dashed purple line from the boat to the destination and
+## Chart overlay (#53): a 2 px dashed purple line from the boat to the destination and
 ## the destination badge (the HUD's destination icon). Drawn by the full chart and the round
 ## depth chart; on a round chart a destination outside the circle puts its badge on the ring
 ## (like the N badge), clear of the depth number inside the bottom of the circle.

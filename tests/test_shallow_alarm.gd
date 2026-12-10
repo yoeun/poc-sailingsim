@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 20: the shallow-water alarms fire once, re-arm after 3 s clear, and stay silent at
+## Issue #52: the shallow-water alarms fire once, re-arm after 3 s clear, and stay silent at
 ## anchor.
 
 var _p: BoatPhysics

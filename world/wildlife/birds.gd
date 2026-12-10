@@ -1,14 +1,14 @@
 class_name Birds
 extends Node3D
-## Seabirds (ticket 28, look ported from the proof of concept): 5 birds circle each island on a
+## Seabirds (#60, look ported from the proof of concept): 5 birds circle each island on a
 ## seeded ellipse (gulls over harbours and the marina, boobies over cays and atolls, a mix over
 ## high islands) and 3 gulls follow the boat's stern while it is within 2 km of land. They roost
 ## at night and from Stormy up (fly low to their island's centre and fade over 20 s) and come
 ## back the same way. One MultiMeshInstance3D per species; wings flap in
 ## shaders/bird_flap.gdshader. Visual only: never touches the simulation and is not saved.
 ##
-## Wiring: `setup(islands)` with the region's Island nodes (ticket 54 builds them), `boat` = the
-## player boat. Until tickets 13 and 14 exist, `sun_elevation_source` defaults to a simple day
+## Wiring: `setup(islands)` with the region's Island nodes (#79 builds them), `boat` = the
+## player boat. Until #45 and #46 exist, `sun_elevation_source` defaults to a simple day
 ## curve from Clock and `stormy_source` to never stormy; they replace those callables.
 
 enum Mode { CIRCLE, FOLLOW, JOIN, PEEL }
@@ -27,7 +27,7 @@ const FOLLOW_LAND_M: float = 2000.0
 const FOLLOW_UP_M := Vector2(8.0, 15.0)
 const FOLLOW_BACK_M := Vector2(5.0, 20.0)
 const FOLLOW_SIDE_M: float = 4.0
-## Ticket 74: each follower keeps its own lane (port, centre, starboard of the wake) so the three
+## Issue #99: each follower keeps its own lane (port, centre, starboard of the wake) so the three
 ## do not stack on the mast in the chase view, and the far-back ones fly lower (m of height lost
 ## per m further back than FOLLOW_BACK_M.x) so they stay under the top of the chase view.
 const FOLLOW_LANE_M: float = 6.0
@@ -86,9 +86,9 @@ class Bird:
 	var drawn: bool = false
 
 
-## () -> float, sun elevation in radians. Ticket 14 sets it to the real sun.
+## () -> float, sun elevation in radians. #46 sets it to the real sun.
 var sun_elevation_source: Callable = default_sun_elevation
-## () -> bool, true from Stormy up. Ticket 13 sets it from Weather.kind.
+## () -> bool, true from Stormy up. #45 sets it from Weather.kind.
 var stormy_source: Callable = func() -> bool: return false
 var boat: Node3D
 
@@ -241,7 +241,7 @@ func set_forced_hidden(h: bool) -> void:
 		_presence = 0.0
 
 
-## Display scale of a species' mesh (SpeciesData.display_scale; ticket 74).
+## Display scale of a species' mesh (SpeciesData.display_scale; #99).
 func display_scale(kind: int) -> float:
 	if kind < _species.size() and _species[kind] != null:
 		return _species[kind].display_scale
@@ -256,7 +256,7 @@ static func bank_angle(v: float, r: float) -> float:
 	return minf(atan(v * v / (r * GRAVITY)), max_bank)
 
 
-## Simple stand-in for the sun until ticket 14: noon 70° high, sunrise 06:00, sunset 18:00.
+## Simple stand-in for the sun until #46: noon 70° high, sunrise 06:00, sunset 18:00.
 static func default_sun_elevation() -> float:
 	var h: float = Clock.time_of_day()
 	return deg_to_rad(70.0) * sin((h - 6.0) / 12.0 * PI)
@@ -353,7 +353,7 @@ func _kind_for(type: IslandData.Type, rng: RandomNumberGenerator) -> int:
 			k = BirdMesh.Kind.BOOBY
 		IslandData.Type.HIGH:
 			k = BirdMesh.Kind.GULL if rng.randf() < 0.5 else BirdMesh.Kind.BOOBY
-	# Ticket 43: a region without boobies (RegionData.species_ids) has gulls there instead.
+	# #73: a region without boobies (RegionData.species_ids) has gulls there instead.
 	if k == BirdMesh.Kind.BOOBY and not MarineLife.region_allows(_species[k].id):
 		k = BirdMesh.Kind.GULL
 	return k

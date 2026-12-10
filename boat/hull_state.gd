@@ -1,6 +1,6 @@
 class_name HullState
 extends RefCounted
-## Hull leak, bilge water and pumps (ticket 56). Damage over 20 % leaks into the bilge, the
+## Hull leak, bilge water and pumps (#81). Damage over 20 % leaks into the bilge, the
 ## electric and manual pumps take it out, a dock crew pumps it dry. The water weighs the boat
 ## down (BoatPhysics.extra_mass_kg) and slows it (BoatPhysics.resistance_factor). Ticked by
 ## World.sim_step after the physics.
@@ -26,9 +26,9 @@ const FULL_REARM := 0.9  # "Bilge full" fires again only after the water falls b
 const REPAIR_PER_PCT := 3.0  # dollars per percent of damage
 
 var water_l: float = 0.0
-var electric_pump_on: bool = true  # the battery switch (ticket 60 drives it); true until 60 exists
-var manual_pumping: bool = false  # set while the player holds the manual pump (ticket 60)
-## Ticket 61: a failed hose behind an open seacock (Emergencies sets it each step), L/s.
+var electric_pump_on: bool = true  # the battery switch (#85 drives it); true until #85 exists
+var manual_pumping: bool = false  # set while the player holds the manual pump (#85)
+## Issue #86: a failed hose behind an open seacock (Emergencies sets it each step), L/s.
 var extra_leak_lps: float = 0.0
 
 var _physics: BoatPhysics

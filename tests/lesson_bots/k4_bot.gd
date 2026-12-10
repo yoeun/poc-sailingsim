@@ -1,5 +1,5 @@
 extends LessonBot
-## K4 Out of irons (ticket 64): drift back with the helm over until the bow falls off to put
+## K4 Out of irons (#89): drift back with the helm over until the bow falls off to put
 ## the wind on the named side, then trim and bear away to a beam reach. Faults: "wrong" sails
 ## off on the other tack; "slow" just sits in irons until the time runs out.
 

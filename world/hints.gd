@@ -1,8 +1,8 @@
 class_name Hints
 extends Node
-## First-time hints (ticket 51, spec I26): six short cards in the HUD's lesson card slot, each
+## First-time hints (#76, spec I26): six short cards in the HUD's lesson card slot, each
 ## shown once ever the first time its situation comes up in Cruise (Settings section "hints",
-## key = id). Off in Learn mode and when Settings gameplay/tutorial_hints is off (ticket 52's
+## key = id). Off in Learn mode and when Settings gameplay/tutorial_hints is off (#77's
 ## Gameplay switch). One card at a time; the others wait in a queue. A card stays SHOW_S or until
 ## its hinted action is done. World ticks it from sim_step, so a paused game pauses the hints.
 
@@ -85,7 +85,7 @@ static func seen(id: StringName) -> bool:
 
 
 ## Puts the bound input of each {action} in a hint for the device ("{engine}" -> "A"), so a
-## rebinding (ticket 52) shows in the hints at once.
+## rebinding (#77) shows in the hints at once.
 static func fill_text(t: String, device: StringName = &"") -> String:
 	if device == &"":
 		device = InputRouter.last_device()
@@ -97,7 +97,7 @@ static func fill_text(t: String, device: StringName = &"") -> String:
 	return out
 
 
-## Settings > Gameplay "Show hints again" (ticket 52): every hint can show once more.
+## Settings > Gameplay "Show hints again" (#77): every hint can show once more.
 static func reset_all() -> void:
 	for id: StringName in IDS:
 		Settings.set_value(SECTION, String(id), false)

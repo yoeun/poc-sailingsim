@@ -19,11 +19,11 @@ var reef: int = 0
 var reef_queue: int = 0  # -1, 0 or +1: one queued press
 var main_hoist: float = 1.0
 var input_enabled: bool = true  # false while an automated sequence or the chart owns the boat
-var auto_helm: bool = false  # auto-sail steers: the stick only nudges its course (ticket 08)
-## Ticket 58: lying secured to a dock or to a mooring pennant (head to wind on purpose): no
+var auto_helm: bool = false  # auto-sail steers: the stick only nudges its course (#40)
+## Issue #83: lying secured to a dock or to a mooring pennant (head to wind on purpose): no
 ## "In irons" warning.
 var lying_to: bool = false
-var helm_lock: HelmLock = HelmLock.new()  # ticket 34: D-pad right / L holds the rudder
+var helm_lock: HelmLock = HelmLock.new()  # #64: D-pad right / L holds the rudder
 
 # helm
 var _steer_in: float = 0.0
@@ -142,14 +142,14 @@ func cmd_hoist_or_drop() -> void:
 			_msg("HINT_REEF_TWICE", &"info")
 
 
-## Ticket 23 (automatic docking): roll the jib away completely.
+## Issue #55 (automatic docking): roll the jib away completely.
 func cmd_furl_all() -> void:
 	_player_furl = false
 	_furl_pressed = false
 	_furl_target = 0.0
 
 
-## Ticket 23: lower the main from any reef (a reef change in progress is dropped) at speed_mps
+## Issue #55: lower the main from any reef (a reef change in progress is dropped) at speed_mps
 ## of halyard (0 = the configured hoist speed).
 func cmd_lower_main(speed_mps: float = 0.0) -> void:
 	if main_state == MainState.DOWN or main_state == MainState.LOWERING:
@@ -162,7 +162,7 @@ func cmd_lower_main(speed_mps: float = 0.0) -> void:
 	_set_state(MainState.LOWERING)
 
 
-## Ticket 34: D-pad right / L. Locks the rudder where it is, or unlocks it.
+## Issue #64: D-pad right / L. Locks the rudder where it is, or unlocks it.
 func cmd_helm_lock() -> void:
 	helm_lock.toggle(physics.rudder)
 
@@ -186,7 +186,7 @@ func tick(dt: float) -> void:
 		return
 	_read_player(dt)
 	_tick_helm(dt)
-	if physics.dismasted:  # ticket 61: no mast, no sails; the sail controls do nothing
+	if physics.dismasted:  # #86: no mast, no sails; the sail controls do nothing
 		_dismasted()
 		_tick_events(dt)
 		return
@@ -317,7 +317,7 @@ func _push_main() -> void:
 	physics.main_lift_enabled = main_state != MainState.REEFING
 
 
-## Ticket 61: the rig is gone: main down (no reef change), jib rolled away, nothing moves.
+## Issue #86: the rig is gone: main down (no reef change), jib rolled away, nothing moves.
 func _dismasted() -> void:
 	_main_rate = 0.0
 	_jib_rate = 0.0
@@ -347,7 +347,7 @@ func reef_target() -> int:
 
 
 ## True while the jib is held aback (for the HUD's Jib box).
-## Ticket 25 (SaveRules): the main hoisting, lowering or changing reef, or the jib furling.
+## Issue #57 (SaveRules): the main hoisting, lowering or changing reef, or the jib furling.
 func is_handling_sails() -> bool:
 	if main_state in [MainState.HOISTING, MainState.LOWERING, MainState.REEFING]:
 		return true

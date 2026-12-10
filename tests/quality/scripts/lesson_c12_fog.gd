@@ -1,5 +1,5 @@
 extends QualityScript
-## lesson_c12_fog (ticket 64): lesson C12's fog part in a real Learn World with its HUD lesson
+## lesson_c12_fog (#89): lesson C12's fog part in a real Learn World with its HUD lesson
 ## card, seen from the helm at night. The lesson is started, then moved on to part 3 (the day and
 ## night encounters ticked, 21:15, fog at full density, a 6 kn wind, the fog-signal timing on)
 ## so the still does not wait twenty minutes. The boat sails at about 3 kn on starboard tack with

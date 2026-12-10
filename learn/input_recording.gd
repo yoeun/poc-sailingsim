@@ -1,6 +1,6 @@
 class_name InputRecording
 extends RefCounted
-## The player's input over a lesson, one frame per sim tick (ticket 57, spec section 30), for
+## The player's input over a lesson, one frame per sim tick (#82, spec section 30), for
 ## automated lesson tests: InputRouter.recorder records it (F7 in Learn, debug builds), and
 ## InputRouter.playback replays it into a fresh, seeded World, which then runs exactly the same.
 ## Frame (delta encoded, only ticks where something happened are stored): { "i": tick index,

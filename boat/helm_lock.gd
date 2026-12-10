@@ -1,6 +1,6 @@
 class_name HelmLock
 extends RefCounted
-## The helm lock (ticket 34; D-pad right, keyboard L): holds the rudder at the angle it had when
+## The helm lock (#64; D-pad right, keyboard L): holds the rudder at the angle it had when
 ## locked; BoatControls ignores the stick and keys while it is on. Grabbing the wheel (the stick
 ## or a key past GRAB_STICK for GRAB_S) unlocks it, as does the button again. Owned by
 ## BoatControls, which shows the messages. is_hove_to() is the "Hove to" test the HUD, the logbook

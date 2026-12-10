@@ -1,9 +1,9 @@
 class_name Emergencies
 extends Node
-## Emergencies and breakdowns (ticket 61): taking on water, steering failure, a fouled
+## Emergencies and breakdowns (#86): taking on water, steering failure, a fouled
 ## propeller, engine failure, a parted shroud, a dragging anchor and a fire. Each has a start,
 ## the symptoms a skipper notices, the right first actions (resolved) and a failure. Learn lesson
-## C13 (ticket 64) starts them on purpose with start(); in Cruise, with Settings > Gameplay
+## C13 (#89) starts them on purpose with start(); in Cruise, with Settings > Gameplay
 ## "Breakdowns: Rare", the mechanical ones (CRUISE_KINDS) start at random while sailing or
 ## motoring offshore, and stay `broken` until repaired at a dock (the Services tab).
 ## Child of PlayerBoat (it reads the boat's physics, controls, motor, anchor, systems and
@@ -595,7 +595,7 @@ func _show_smoke(on: bool) -> void:
 	var b: Node3D = boat as Node3D
 	if on and _smoke == null and b != null:
 		_smoke = SMOKE_SCENE.instantiate() as FireSmoke
-		_smoke.position = BoatTypes.of(b).hatch  # the forehatch (ticket 86)
+		_smoke.position = BoatTypes.of(b).hatch  # the forehatch (#110)
 		b.add_child(_smoke)
 	if _smoke != null:
 		_smoke.emitting = on

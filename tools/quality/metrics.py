@@ -1,4 +1,4 @@
-"""Behaviour metrics for the quality loop (ticket 68).
+"""Behaviour metrics for the quality loop (#93).
 
 Each metric reads the telemetry CSV (10 Hz, tests/helpers/telemetry.gd columns) and the JSON
 summary a scenario run wrote into tests/quality/out/, and returns one number (or None when the
@@ -295,7 +295,7 @@ def polar_speed(polar: dict, tws: float, twa: float) -> float:
 
 
 def _tack(r: Run) -> dict | None:
-    """Ticket 04's tack measures (tests/test_boat_physics.gd test_tack): bow through the wind =
+    """#36's tack measures (tests/test_boat_physics.gd test_tack): bow through the wind =
     helm over to TWA changing sign; loss = lowest SOG vs the 10 s before; back to 90% of that
     SOG counted from the end of the turn (heading within 5 deg of the new course); heading
     change between steady close-hauled before and 20-40 s after the turn."""
@@ -483,14 +483,14 @@ def m_grounding_events(runs: dict, sc: str) -> float | None:
 
 
 def m_tour_stops_missed(runs: dict, sc: str) -> float | None:
-    """Ticket 44: named stops of a scripted tour the boat never reached (script result)."""
+    """#74: named stops of a scripted tour the boat never reached (script result)."""
     r = runs.get(sc)
     if r is None or "stops_missed" not in r.info:
         return None
     return float(r.info["stops_missed"])
 
 
-# --- weather_cycle (ticket 13): water targets (ticket 02) and the weather ramp ---
+# --- weather_cycle (#45): water targets (#34) and the weather ramp ---
 
 WATER_TABLE_KN = [6.0, 12.0, 18.0, 23.0]
 WATER_HS_M = [0.2, 0.6, 1.2, 2.0]
@@ -539,7 +539,7 @@ def _sea_rows(r: Run, seg: dict) -> tuple[np.ndarray, float] | None:
 
 
 def _sea_target(r: Run, tws_kn: np.ndarray) -> float:
-    """Mean sea_scale the wind at the boat asks for (ticket 02's law) over these rows."""
+    """Mean sea_scale the wind at the boat asks for (#34's law) over these rows."""
     ref = float(r.info.get("sea_ref_wind_mps", 7.0))
     ex = float(r.info.get("sea_wind_exponent", 2.0))
     lo = float(r.info.get("sea_scale_min", 0.15))
@@ -670,7 +670,7 @@ def m_weather_ramp(runs: dict, sc: str) -> float | None:
 
 
 
-# --- day_24h (ticket 14): sunrise and sunset, the light curve ---
+# --- day_24h (#46): sunrise and sunset, the light curve ---
 
 RISE_ZENITH_DEG = 90.833
 LIGHT_JUMP = 0.05  # no change between samples over 5% of full scale
@@ -760,7 +760,7 @@ def m_light_curve(runs: dict, sc: str) -> float | None:
     return float(len(light_curve_failures(r)))
 
 
-# Ticket 15: the mean luminance (0..1) of the top third of a day_24h still (the sky). The
+# #47: the mean luminance (0..1) of the top third of a day_24h still (the sky). The
 # sunset still is the golden hour one, 17:30, with the sun low and the sky warm.
 SKY_STILLS = {"sky_luma_noon": "h1200", "sky_luma_sunset": "h1815", "sky_luma_night": "h2100"}
 STILL_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tests",
@@ -784,7 +784,7 @@ def _sky_metric(name: str):
     return fn
 
 
-# --- squall_pass (ticket 17): the front's wind jump, its veer, the reef before it ---
+# --- squall_pass (#49): the front's wind jump, its veer, the reef before it ---
 
 SQUALL_RISE_KN = (8.0, 15.0)
 SQUALL_VEER_DEG = (10.0, 30.0)
@@ -835,7 +835,7 @@ def m_squall_front(runs: dict, sc: str) -> float | None:
     return float(len(squall_front_failures(r)))
 
 
-# --- lee_sail (ticket 22): wind shadow of Mount Ashby ---
+# --- lee_sail (#54): wind shadow of Mount Ashby ---
 
 
 def lee_ratio(r: Run, col: str) -> float | None:
@@ -864,7 +864,7 @@ def m_lee_stw(runs: dict, sc: str) -> float | None:
 
 
 def m_wildlife_ms(runs: dict, sc: str) -> float | None:
-    """Ticket 29: the largest marine life cost of one frame (sim step + fish schools, ms) the
+    """#61: the largest marine life cost of one frame (sim step + fish schools, ms) the
     scenario script measured (wall clock, headless)."""
     r = runs.get(sc)
     if r is None or "wildlife_ms_max" not in r.info:
@@ -873,7 +873,7 @@ def m_wildlife_ms(runs: dict, sc: str) -> float | None:
 
 
 def _info_metric(key: str):
-    """A number the scenario script put in its JSON result (ticket 23: dock_smoke)."""
+    """A number the scenario script put in its JSON result (#55: dock_smoke)."""
     def fn(runs: dict, sc: str) -> float | None:
         r = runs.get(sc)
         if r is None or key not in r.info or r.info[key] is None:
@@ -887,7 +887,7 @@ SAVE_LOAD_MARKERS = ("gate_calder", "docked_calder", "paid", "cast_off_calder")
 
 
 def m_save_load_gap(runs: dict, sc: str) -> float | None:
-    """Ticket 25: dock_smoke_save saves and loads right after the Palm Cay cast off; the largest
+    """#57: dock_smoke_save saves and loads right after the Palm Cay cast off; the largest
     difference (s) between its later markers and the same markers of the unbroken dock_smoke run
     (both must run in the same quality call). inf when a marker is missing in one run only."""
     r, base = runs.get(sc), runs.get("dock_smoke")

@@ -1,10 +1,10 @@
 class_name HullMesh
 extends RefCounted
 ## Procedural low-poly Sloop 32: hull with boot stripe, sheer stripe, cove line and the name on
-## the transom (ticket 87: colours from the Livery, paint()), deck, teak cockpit, cabin, keel,
+## the transom (#111: colours from the Livery, paint()), deck, teak cockpit, cabin, keel,
 ## rudder, mast and boom (wheel steering: boat/details/wheel.gd). Flat shaded, vertex
 ## coloured. Bow points to -Z, waterline y = 0.
-## Visual sizes only; the physics lives in BoatConfig. Ticket 86: every size comes from the
+## Visual sizes only; the physics lives in BoatConfig. #110: every size comes from the
 ## BoatType (data/boats/<id>.tres).
 
 const SUBDIV: int = 3  # smooth sections per station interval
@@ -18,7 +18,7 @@ const SPAR := Color(0.75, 0.76, 0.78)
 const LEAD := Color(0.2, 0.2, 0.22)
 const RIG := Color(0.15, 0.15, 0.15)
 
-## Ticket 87: hull surfaces, one per colour region (livery: the first four).
+## Issue #111: hull surfaces, one per colour region (livery: the first four).
 const TOPSIDES_R: int = 0
 const SHEER_R: int = 1
 const COVE_R: int = 2
@@ -42,8 +42,8 @@ static var _hull_material: StandardMaterial3D
 
 
 ## Builds the boat under `root`; returns {"boom": Node3D pivot, "rudder": Node3D pivot, "mast":
-## MeshInstance3D, "rigging": MeshInstance3D, "hull": MeshInstance3D} (ticket 61's RigVisuals
-## drops the mast; ticket 87's paint() colours the hull), in the type's default livery.
+## MeshInstance3D, "rigging": MeshInstance3D, "hull": MeshInstance3D} (#86's RigVisuals
+## drops the mast; #111's paint() colours the hull), in the type's default livery.
 ## t: the boat type (null = the default).
 static func build(root: Node3D, t: BoatType = null) -> Dictionary:
 	if t == null:
@@ -132,7 +132,7 @@ static func _hull(t: BoatType) -> MeshInstance3D:
 	return mi
 
 
-## Ticket 87: paints a hull built by build() (its "Hull" MeshInstance3D) in livery l: topsides,
+## Issue #111: paints a hull built by build() (its "Hull" MeshInstance3D) in livery l: topsides,
 ## sheer stripe, cove line, boot stripe and the name on the transom. Bottom and deck keep their
 ## colours. Cheap: only material colours and the label change.
 static func paint(hull: MeshInstance3D, l: Livery) -> void:
@@ -232,7 +232,7 @@ static func _param(t: BoatType, i: int, c: int) -> float:
 
 ## Deck edge, sheer stripe bottom, cove line top and bottom, boot stripe top and bottom, bilge,
 ## keel line for one section and side. The sheer stripe and cove line lie on the straight
-## topsides between the deck edge and the boot stripe (ticket 87 added them).
+## topsides between the deck edge and the boot stripe (#111 added them).
 static func _profile(t: BoatType, u: float, side: float) -> Array[Vector3]:
 	var s: PackedFloat32Array = _section(t, u)
 	var half: float = maxf(s[1], 0.0)

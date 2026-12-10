@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 57: input recordings. A scripted 60 s session (steering, sheets, a reef command) is
+## Issue #82: input recordings. A scripted 60 s session (steering, sheets, a reef command) is
 ## recorded and played back into a fresh World: same final position and heading. The committed T1
 ## recordings pass and fail through LessonHarness.
 

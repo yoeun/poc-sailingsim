@@ -1,6 +1,6 @@
 class_name AutoClear
 extends RefCounted
-## Ticket 85: before auto-sail turns head to wind to hoist (after a cast off from a dock, a marina
+## Issue #109: before auto-sail turns head to wind to hoist (after a cast off from a dock, a marina
 ## berth or a mooring, after raising the anchor, after a tow) it motors clear first. Clear means at
 ## least AutoConfig.clear_water_m from every ContactShape (docks, pontoons, breakwaters, moored
 ## boats), water under the keel deeper than the shallow alarm (Settings hud/shallow_alarm_m), at
@@ -168,7 +168,7 @@ static func open_course(p: BoatPhysics, wind_from: float, keep: float, cfg: Auto
 	return best
 
 
-## Depth under the keel the shallow alarm sounds at (ticket 20's setting).
+## Depth under the keel the shallow alarm sounds at (#52's setting).
 static func keel_limit_m() -> float:
 	return float(
 		Settings.get_value(

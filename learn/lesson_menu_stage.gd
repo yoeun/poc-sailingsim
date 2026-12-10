@@ -1,6 +1,6 @@
 class_name LessonMenuStage
 extends Node3D
-## The stage for menu-only lessons (tickets 57 and 63; K1, K9, C15 and C13's quiz): a calm
+## The stage for menu-only lessons (#82 and #88; K1, K9, C15 and C13's quiz): a calm
 ## grey-blue studio with the display boat (PartTags.build_boat, the same model the K1 quiz
 ## pictures show) on a cradle, a camera orbiting it once every 20 s, a soft key light and fill.
 ## The lesson's LessonRunner (brief, quiz through QuizHost, results) and a pause menu (Retry,

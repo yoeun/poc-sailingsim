@@ -1,9 +1,9 @@
 extends SceneTree
-## Bakes a region's depth, bottom and shelter images from its island list (ticket 54):
+## Bakes a region's depth, bottom and shelter images from its island list (#79):
 ##   godot --headless -s tools/bake_region.gd -- --region=<id>
 ## (no --region: the first region in data/regions/index.tres). Reads res://data/regions/<id>.tres,
 ## writes res://data/regions/<id>/{depth,bottom,shelter}.png, each seabed patch's images in
-## <id>/patches/ (ticket 43), wind.exr through tools/bake_wind.gd and currents.exr through
+## <id>/patches/ (#73), wind.exr through tools/bake_wind.gd and currents.exr through
 ## tools/bake_currents.gd; fills the harbour docks and the generator version and saves the region
 ## file again. Every PNG gets a "keep" .import file (the game reads the bytes). Run the Godot
 ## import afterwards so the game sees new files. Never run at game start: the game only reads the
@@ -81,7 +81,7 @@ func bake(id: String) -> int:
 			)
 		)
 	IslandShapes.clear_cache()
-	IslandShapes.set_high_water(_r.datum_m())  # ticket 66: quays and decks above the highest tide
+	IslandShapes.set_high_water(_r.datum_m())  # #91: quays and decks above the highest tide
 	_px = _r.px_m
 	_w = roundi(_r.size_m.x / _px)
 	_h = roundi(_r.size_m.y / _px)
@@ -107,10 +107,10 @@ func bake(id: String) -> int:
 	var err: int = ResourceSaver.save(_r, path)
 	if err != OK:
 		return err
-	err = WIND_BAKE.bake_region(_r, path)  # ticket 22: the wind map from the new images
+	err = WIND_BAKE.bake_region(_r, path)  # #54: the wind map from the new images
 	if err != OK:
 		return err
-	return CURRENT_BAKE.bake_region(_r, path)  # ticket 39: the tidal current map
+	return CURRENT_BAKE.bake_region(_r, path)  # #69: the tidal current map
 
 
 static func _write_png16(path: String, w: int, h: int, samples: PackedByteArray) -> void:
@@ -309,7 +309,7 @@ static func _encode_depth(depth_lat: PackedFloat64Array) -> PackedByteArray:
 	return out
 
 
-## Ticket 43: each SeabedPatch's depth and bottom images at its px_m. The island shapes are
+## Issue #73: each SeabedPatch's depth and bottom images at its px_m. The island shapes are
 ## sampled at the patch's own pixels (the regional shelf and anchorages as in the region's
 ## images), faded into the region's images over PATCH_BLEND_M at the patch edge, plus the patch's
 ## extra coral heads.
@@ -478,7 +478,7 @@ func _bake_shelter() -> PackedByteArray:
 
 ## One dock per harbour island (and per HIGH, ROCKY_FIR or FJORD island that lists one): id
 ## <island>_dock, cargo and market, at the T-head the island builder makes. A marina town gets
-## three (ticket 66): <island>_cargo (cargo, market), <island>_fuel (fuel, repair) and
+## three (#91): <island>_cargo (cargo, market), <island>_fuel (fuel, repair) and
 ## <island>_visitor (its free slips). A filled dock keeps the services and market the region file
 ## gave it.
 func _fill_docks() -> void:
@@ -524,7 +524,7 @@ func _fill_docks() -> void:
 	_r.docks = kept
 
 
-## Marks (ticket 66): the hand-listed ones in the region file stay; every generated one is made
+## Marks (#91): the hand-listed ones in the region file stay; every generated one is made
 ## again by MarkPlacer from the islands, plus the day beacons it finds in the new images.
 func _fill_marks() -> void:
 	var marks: Array[MarkData] = []

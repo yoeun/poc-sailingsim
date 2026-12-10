@@ -1,13 +1,13 @@
-// One navigation lamp (ticket 30): the emissive lens (sprite = false, the lamp's own small mesh)
+// One navigation lamp (#62): the emissive lens (sprite = false, the lamp's own small mesh)
 // or its camera-facing glow sprite (sprite = true, a unit quad). Both show only while the camera
 // is inside the lamp's horizontal arc, with a soft edge of soft_deg just outside it. The arc is
 // measured in the lamp's own frame (the boat's: forward -Z, starboard +X), so heel and pitch do
 // not change it. The sprite keeps at least min_px pixels on screen at any distance and fades out
 // between fade_start_m and fade_end_m (a small boat's lights are visible to 2 nm).
-// Ticket 62: the lamp writes its own fog. The engine's fog would add the fog colour over the
+// #87: the lamp writes its own fog. The engine's fog would add the fog colour over the
 // whole additive sprite (a grey square in daylight fog), so the light is dimmed by the fog's
 // transmittance instead (global light_fog_density, Weather sets it from the Environment's
-// density x Weather.LIGHT_FOG_SHARE: ticket 95, a lamp outshines the haze that greys land). In
+// density x Weather.LIGHT_FOG_SHARE: #12, a lamp outshines the haze that greys land). In
 // Learn's thick fog (global light_fog_fade_m > 0, FogOverlay) it is drawn as normal inside
 // light_fog_fade_m and fades out by 1.5 x that, without the transmittance.
 shader_type spatial;
@@ -50,7 +50,7 @@ void vertex() {
 	v_uv = VERTEX.xy * 2.0;
 	if (sprite) {
 		vec3 center = (MODELVIEW_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
-		// Ticket 95: PROJECTION_MATRIX[1][1] is negative here (the projection flips y), so without
+		// #12: PROJECTION_MATRIX[1][1] is negative here (the projection flips y), so without
 		// abs() px_m was negative and min_px never applied: every lamp shrank to glow_m, a speck
 		// at a few hundred metres. min_px counts pixels of the game's 800 px tall base resolution,
 		// so a lamp keeps its share of the screen on a Retina or 4K display and at any render

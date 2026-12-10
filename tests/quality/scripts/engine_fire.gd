@@ -1,5 +1,5 @@
 extends QualityScript
-## engine_fire (ticket 61): an engine fire seen from the helm. The boat sails a beam reach by hand;
+## engine_fire (#86): an engine fire seen from the helm. The boat sails a beam reach by hand;
 ## at FIRE_T the fire starts (Emergencies.start(&"fire")) and grey smoke pours from the
 ## companionway, thickening over 60 s (the still is taken before it is out of control).
 ## Marker: fire.

@@ -1,5 +1,5 @@
 extends Node
-## Learn progress and the Cruise skills logbook ticks (ticket 57), in user://learn.json:
+## Learn progress and the Cruise skills logbook ticks (#82), in user://learn.json:
 ## { "version": 1, "lessons": { id: { passed, best_time_s, passes } }, "certificates": { course:
 ## "YYYY-MM-DD" }, "skills": { id: { game_day, game_hour } }, "counters": { id: int } }. Written
 ## safely on every change (SaveGame.write: .tmp, the previous file kept as .bak). An unreadable
@@ -78,7 +78,7 @@ func take_warning() -> String:
 	return w
 
 
-# --- skills (Cruise logbook, ticket 42) ---
+# --- skills (Cruise logbook, #72) ---
 
 
 ## Idempotent: the first tick stores the game day and hour, saves and emits skill_ticked.
@@ -103,7 +103,7 @@ func skill_info(id: StringName) -> Dictionary:
 	return {"game_day": int(d.get("game_day", 0)), "game_hour": float(d.get("game_hour", 0.0))}
 
 
-## Persistent counters for rules that span sessions (ticket 36's 3 give-way encounters).
+## Persistent counters for rules that span sessions (#66's 3 give-way encounters).
 func session_counter(id: StringName) -> int:
 	return int((_data["counters"] as Dictionary).get(String(id), 0))
 
@@ -131,7 +131,7 @@ func record_pass(lesson_id: StringName, time_s: float) -> void:
 	var course: StringName = course_of(lesson_id)
 	var cd: CourseData = course_data(course) if course != &"" else null
 	var parent: StringName = cd.parent_of(lesson_id) if cd != null else &""
-	if parent != &"" and not is_passed(parent):  # ticket 64: the last child passes the parent
+	if parent != &"" and not is_passed(parent):  # #89: the last child passes the parent
 		var all: bool = true
 		var total: float = 0.0
 		for kid: StringName in cd.children_of(parent):
@@ -213,7 +213,7 @@ func course_of(lesson_id: StringName) -> StringName:
 	return &""
 
 
-## Ticket 64: the lesson to open for lesson_id: a parent with children (C13) opens its first
+## Issue #89: the lesson to open for lesson_id: a parent with children (C13) opens its first
 ## child not passed yet (the first child when all have passed); any other lesson is itself.
 func playable_id(lesson_id: StringName) -> StringName:
 	var cd: CourseData = course_data(course_of(lesson_id))
@@ -232,7 +232,7 @@ static func lesson_path(course: StringName, lesson_id: StringName) -> String:
 	return LESSONS_DIR + String(course) + "/" + String(lesson_id) + ".tres"
 
 
-## data/lessons/<course>/<id>.tres, or null when it does not exist yet (ticket 64 adds them).
+## data/lessons/<course>/<id>.tres, or null when it does not exist yet (#89 adds them).
 func lesson(lesson_id: StringName) -> LessonData:
 	var course: StringName = course_of(lesson_id)
 	if course == &"":
@@ -245,7 +245,7 @@ func lesson(lesson_id: StringName) -> LessonData:
 
 ## Leaves whatever is running and shows that lesson's brief: Learn mode, the lesson's clock and
 ## seed, then the World (through the loading screen) or, for a menu-only lesson, the light menu
-## stage. Leaving a Cruise game asks first; that confirm is the caller's (ticket 42's logbook).
+## stage. Leaving a Cruise game asks first; that confirm is the caller's (#72's logbook).
 func open_lesson(lesson_id: StringName) -> void:
 	lesson_id = playable_id(lesson_id)
 	var l: LessonData = lesson(lesson_id)

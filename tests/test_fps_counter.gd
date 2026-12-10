@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 77: always-on FPS counter.
+## Issue #101: always-on FPS counter.
 
 const WORLD_SCENE := preload("res://world/world.tscn")
 

@@ -1,6 +1,6 @@
 class_name LogbookData
 extends Resource
-## The Cruise skills logbook's rows in screen order (ticket 42): data/logbook.tres.
+## The Cruise skills logbook's rows in screen order (#72): data/logbook.tres.
 
 const PATH := "res://data/logbook.tres"
 

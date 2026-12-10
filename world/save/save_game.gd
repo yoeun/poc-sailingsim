@@ -1,11 +1,11 @@
 class_name SaveGame
 extends RefCounted
-## The Cruise save format (ticket 25): JSON, one file per save. World registers every system in a
+## The Cruise save format (#57): JSON, one file per save. World registers every system in a
 ## fixed order when it loads; capture() calls each one's to_dict() in that order and apply()
 ## calls from_dict() in the same order. A system registered with exact = true also keeps every
 ## plain script variable (SaveVars), so a loaded game continues bit for bit like the one saved.
 ## Enums are saved as their names (SaveVars.enums_to_names turns an older to_dict()'s ints into
-## names). Ticket 53: write() is safe (.tmp, then the old file kept as .bak); the slots, their
+## names). #78: write() is safe (.tmp, then the old file kept as .bak); the slots, their
 ## metadata ("location", read by SaveSlots.info), autosave and the loading screen live in
 ## SaveSlots, Autosave and WorldLoader.
 ##
@@ -13,16 +13,16 @@ extends RefCounted
 ## first public release there are no upgraders: read() refuses an older file ("older") and a
 ## newer one ("newer"). From the first public release on, every bump adds a function
 ## `migrate_N_to_N+1(d: Dictionary) -> Dictionary` here, and read() runs them in order from the
-## file's version up to SAVE_VERSION before the version check. Ticket 87 added the first
-## (migrate_2_to_3, so saves made since ticket 86 survive); MIN_READ_VERSION is the oldest
+## file's version up to SAVE_VERSION before the version check. #111 added the first
+## (migrate_2_to_3, so saves made since #110 survive); MIN_READ_VERSION is the oldest
 ## version a migration chain reaches from.
-## Version 2 (ticket 86): "boat_type", the player's boat type id (a file without it loads the
+## Version 2 (#110): "boat_type", the player's boat type id (a file without it loads the
 ## default type, the Sloop 32).
-## Version 3 (ticket 87): "livery", the player's boat livery (Livery.to_dict: colours as [r, g, b]
+## Version 3 (#111): "livery", the player's boat livery (Livery.to_dict: colours as [r, g, b]
 ## and the boat's name; a file without it keeps the type's default livery).
-## Version 4 (ticket 100): "layout", the region's layout_version when saved (a file without it was
+## Version 4 (#114): "layout", the region's layout_version when saved (a file without it was
 ## made in layout 1); apply() moves an older layout's boat into the current one (SaveRelocate).
-## Upgraders exist from 86/87 on because Yoeun wants to keep his saves: never drop one.
+## Upgraders exist from #110/#111 on because Yoeun wants to keep his saves: never drop one.
 
 const SAVE_VERSION := 4
 ## The oldest save_version read() upgrades (older files are refused as "older").
@@ -84,7 +84,7 @@ static func capture(world: Node) -> Dictionary:
 		"region": String(region.id) if region != null else "",
 		"layout": region.layout_version if region != null else 1,
 		"seed_text": Game.seed_text,
-		"location": SaveSlots.location_of(world),  # slot metadata only (ticket 53); never applied
+		"location": SaveSlots.location_of(world),  # slot metadata only (#78); never applied
 		"player": {},  # reserved: the playable character of the next version
 		"boat_type": String(_boat_type_of(world)),
 		"livery": _livery_of(world),
@@ -127,7 +127,7 @@ static func apply(world: Node, d: Dictionary) -> void:
 		world.call("after_load")
 
 
-## The player's boat type id in a save (ticket 86); the default type when it has none.
+## The player's boat type id in a save (#110); the default type when it has none.
 static func boat_type_id(d: Dictionary) -> StringName:
 	var id: String = str(d.get("boat_type", ""))
 	return StringName(id) if id != "" else BoatTypes.DEFAULT_ID
@@ -153,7 +153,7 @@ static func region_path(d: Dictionary) -> String:
 	return RegionIndex.path_for(StringName(id)) if id != "" else ""
 
 
-## Safe write (ticket 53, spec I25): the JSON goes to <path>.tmp (flushed), then the existing
+## Safe write (#78, spec I25): the JSON goes to <path>.tmp (flushed), then the existing
 ## <path> becomes <path>.bak (replacing the old .bak), then the .tmp becomes <path>. A crash at
 ## any point leaves the previous save loadable (SaveSlots.load_dict falls back to the .bak).
 ## Full-precision floats, so a read gives the same values back.
@@ -220,14 +220,14 @@ static func migrate(d: Dictionary) -> Dictionary:
 	return d
 
 
-## Version 2 -> 3 (ticket 87): no "livery"; the boat keeps its type's default livery.
+## Version 2 -> 3 (#111): no "livery"; the boat keeps its type's default livery.
 static func migrate_2_to_3(d: Dictionary) -> Dictionary:
 	var out: Dictionary = d.duplicate(true)
 	out["save_version"] = 3
 	return out
 
 
-## Version 3 -> 4 (ticket 100): no "layout" means the layout before ticket 100 (1); apply() then
+## Version 3 -> 4 (#114): no "layout" means the layout before #114 (1); apply() then
 ## relocates the boat (SaveRelocate).
 static func migrate_3_to_4(d: Dictionary) -> Dictionary:
 	var out: Dictionary = d.duplicate(true)
@@ -247,7 +247,7 @@ static func check_version(d: Dictionary) -> String:
 	return ""
 
 
-## The text the menu shows under a slot that cannot load (ticket 53 greys the slot with it).
+## The text the menu shows under a slot that cannot load (#78 greys the slot with it).
 static func error_text(error: String) -> String:
 	match error:
 		"older":

@@ -198,7 +198,7 @@ func test_stormy() -> void:
 	assert_lte(r.physics.jib_furl, 0.5 + 1e-3, "jib furl")
 
 
-## Ticket 71: a 25% gust at 18 kn on a beat: the main eases within 2 s and heel stays <= 28.
+## Issue #96: a 25% gust at 18 kn on a beat: the main eases within 2 s and heel stays <= 28.
 func test_gust_ease() -> void:
 	var r: Rig = _rig(18.0, 45.0, 5.0)
 	r.ap.set_destination(Vector2(0, -20.0 * NM), &"point")

@@ -1,6 +1,6 @@
 class_name TriangleRun
 extends RefCounted
-## One condition of the triangle course test (ticket 12): builds a World, puts auto-sail on a
+## One condition of the triangle course test (#44): builds a World, puts auto-sail on a
 ## looped route M1 -> M2 (1 nm upwind) -> M3 (1 nm west of M2) -> M1, steps it headless with
 ## SimRunner, applies the fail rules, and writes the 10 Hz telemetry CSV and a JSON summary.
 ## Used by tests/triangle.gd (all four conditions, --ci) and tests/test_triangle.gd (GUT).
@@ -12,14 +12,14 @@ const WORLD_SCENE: String = "res://world/world.tscn"
 const OUT_DIR: String = "res://tests/quality/out/"
 const OPEN_DEPTH_M: float = 50.0
 const START_HEADING_DEG: float = 45.0
-## Gustiness by weather kind until ticket 13 sets the wind from the weather plan.
+## Gustiness by weather kind until #45 sets the wind from the weather plan.
 const GUSTINESS: Dictionary = {
 	&"sunny": 0.6,
 	&"partly_cloudy": 0.8,
 	&"cloudy": 0.9,
 	&"stormy": 1.3,
 }
-const SQUALL_UPWIND_M: float = 3000.0  # where a scripted squall forms (ticket 17)
+const SQUALL_UPWIND_M: float = 3000.0  # where a scripted squall forms (#49)
 const SQUALL_ACROSS_M: float = 500.0  # ... alternately to the left and the right of the boat
 const LAP_TIME_FACTOR: float = 1.5
 const LEG_SPEED_TOL: float = 0.15
@@ -69,8 +69,8 @@ var _leg_tws: float = 0.0
 var _tacks: Array[Dictionary] = []  # {lap, leg, t}
 var _jibes: Array[Dictionary] = []
 var _crash_jibes: int = 0
-var _groundings: int = 0  # Events.grounded emissions (ticket 19): any one fails the run
-var _contacts: int = 0  # Events.hull_contact emissions (ticket 65): any one fails the run
+var _groundings: int = 0  # Events.grounded emissions (#51): any one fails the run
+var _contacts: int = 0  # Events.hull_contact emissions (#90): any one fails the run
 var _irons_t: float = 0.0
 var _irons_total: float = 0.0
 var _heel_t: float = 0.0
@@ -114,7 +114,7 @@ static func gustiness_for(weather: StringName) -> float:
 	return float(GUSTINESS.get(weather, 0.8))
 
 
-## Scenarios fix the weather (ticket 13): the scenario's kind at once, no plan steps. The
+## Scenarios fix the weather (#45): the scenario's kind at once, no plan steps. The
 ## caller sets the scenario's own wind afterwards.
 static func lock_weather(world: Node, kind: StringName) -> void:
 	var wx: Weather = world.get("weather") as Weather
@@ -258,7 +258,7 @@ func _tick() -> bool:
 	return false
 
 
-## Ticket 17: a scenario with squall_every_s forms a squall every that many sim seconds, in the
+## Issue #49: a scenario with squall_every_s forms a squall every that many sim seconds, in the
 ## World's own Squalls (a restored run B has the snapshot's cells and continues the schedule).
 func _place_squalls(t: float) -> void:
 	var every: float = scenario.squall_every_s

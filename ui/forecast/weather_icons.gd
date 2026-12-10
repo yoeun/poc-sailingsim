@@ -1,6 +1,6 @@
 class_name WeatherIcons
 extends RefCounted
-## The forecast board's weather icons (ticket 40), drawn in code on any CanvasItem: sun,
+## The forecast board's weather icons (#70), drawn in code on any CanvasItem: sun,
 ## sun and cloud, cloud, rain, storm and hurricane. Each fits a square of side `size` centred on
 ## `c`, reads on the dark board panels and at 28 px.
 

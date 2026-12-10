@@ -1,21 +1,21 @@
 extends QualityScript
-## dock_smoke (ticket 23): auto-sail from 650 m off Palm Cay to its dock (1 nm before ticket 100:
+## dock_smoke (#55): auto-sail from 650 m off Palm Cay to its dock (1 nm before #114:
 ## that is now Little Cay and Port Calder), automatic docking, cast
 ## off, auto-sail to Port Calder, through the gate to the cargo quay, cast off. Markers:
 ## zone_palm, docked_palm, cast_off_palm, gate_calder, docked_calder, cast_off_calder.
 ## Result: docks_completed, dock_time_s (Palm Cay zone entry to DOCKED), marina_dock_time_s
 ## (Port Calder: start of the docking to DOCKED), hull_contact_events.
-## Auto-sail stays on through each cast off and sails on from there (ticket 85: it motors clear of
+## Auto-sail stays on through each cast off and sails on from there (#109: it motors clear of
 ## the moored boats before it turns head to wind to hoist).
-## Ticket 24: docked at Palm Cay the script accepts a mail contract to Port Calder's cargo quay
+## Issue #56: docked at Palm Cay the script accepts a mail contract to Port Calder's cargo quay
 ## (one of the day's offers, else one made the same way) and checks that docking there pays it:
 ## contract_delivered (1 = delivered), contract_pay_gap ($ between the money's rise and the
 ## pay due: the full pay, or half of it when late), contract_late_real_s (real seconds late; the
 ## route to the marina's gate ends in a beat, so auto-sail can arrive after the deadline).
-## Ticket 25: with save_load on (dock_smoke_save), the run saves to a file right after the Palm
+## Issue #57: with save_load on (dock_smoke_save), the run saves to a file right after the Palm
 ## Cay cast off, frees the World and loads the file into a new World (Game.pending_load), then
 ## carries on; the quality target save_load_gap compares its later markers with dock_smoke's.
-## Ticket 53: the file is a save slot (SaveSlots, on disk, .tmp then rename) in a scratch folder.
+## Issue #78: the file is a save slot (SaveSlots, on disk, .tmp then rename) in a scratch folder.
 
 const PALM: StringName = &"palm_cay_dock"
 const CALDER: StringName = &"port_calder_cargo"
@@ -104,7 +104,7 @@ func tick(t: float) -> void:
 	drive()
 
 
-## Ticket 25: save to a file, then continue in a new World loaded from it.
+## Issue #57: save to a file, then continue in a new World loaded from it.
 func _save_and_load() -> void:
 	SaveSlots.dir = SLOT_DIR
 	var err: Error = SaveSlots.save(SLOT, SaveGame.capture(world), null)

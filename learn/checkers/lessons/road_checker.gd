@@ -1,6 +1,6 @@
 class_name RoadChecker
 extends LessonChecker
-## Ticket 64: the base of the rules-of-the-road lessons (K5, C12): runs one EncounterJudge at a
+## Issue #89: the base of the rules-of-the-road lessons (K5, C12): runs one EncounterJudge at a
 ## time, the next one GAP_S after the last resolved (and once its own condition holds), and
 ## fails with the judge's reason. Subclasses list the encounters and their steps.
 

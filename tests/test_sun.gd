@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 14: SunCalc (sun position and event hours at 15 N, -61 E), the moon, light_level, and
+## Issue #46: SunCalc (sun position and event hours at 15 N, -61 E), the moon, light_level, and
 ## the World's sun and moon lights and clock pill.
 
 const DAY_S: float = 86400.0

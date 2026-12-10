@@ -1,6 +1,6 @@
 class_name PlotterTool
 extends PlotTool
-## Plotter / parallel rule (ticket 38): A places a point; the right stick turns a line through it
+## Plotter / parallel rule (#68): A places a point; the right stick turns a line through it
 ## (30°/s at full stick, read in whole degrees), the bumpers by 1° a press, the mouse points it;
 ## the bearing shows in degrees magnetic. A draws it as a course line (3 nm from the point) and
 ## the next A places a new point.

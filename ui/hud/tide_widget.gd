@@ -1,6 +1,6 @@
 class_name TideWidget
 extends HudBox
-## Under the round depth chart (ticket 39, spec I16): an up or down arrow and "Tide 0.6 m,
+## Under the round depth chart (#69, spec I16): an up or down arrow and "Tide 0.6 m,
 ## rising" (height above chart datum, one decimal); below it, while the current at the boat is
 ## over CURRENT_MIN_KN, an arrow pointing where the water flows (turned with the depth chart)
 ## and "1.2 kn". Shown only where the region has a tide.

@@ -1,6 +1,6 @@
 class_name BirdMesh
 extends RefCounted
-## Low-poly seabird meshes built in code (ticket 28, look ported from the proof of concept):
+## Low-poly seabird meshes built in code (#60, look ported from the proof of concept):
 ## a six-sided body with head, beak and tail fan, and two flat three-panel wings. Nose toward −Z,
 ## wings along ±X, centred on the body. 72 triangles each. Colours are vertex colours (stored
 ## linear); wing vertices carry UV.x = distance from the shoulder along the span and UV.y = the
@@ -27,7 +27,7 @@ const WRIST_F: float = 0.72
 
 
 ## Shape and colours per kind: span (m), body length (m), body radius (m), colours. `scale` is
-## the display scale (ticket 74, SpeciesData.display_scale): the whole bird is drawn that much
+## the display scale (#99, SpeciesData.display_scale): the whole bird is drawn that much
 ## larger than life so it reads from the chase camera; 1.0 = true size.
 static func params(kind: Kind, scale: float = 1.0) -> Dictionary:
 	if kind == Kind.BOOBY:

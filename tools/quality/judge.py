@@ -1,4 +1,4 @@
-"""Claude judge for the quality loop (ticket 68).
+"""Claude judge for the quality loop (#93).
 
 One headless Claude Code call per scenario (`claude -p ... --allowedTools Read`), run from the
 project root with ANTHROPIC_API_KEY removed from the environment so the CLI uses the logged-in
@@ -21,45 +21,69 @@ MAX_REFS_PER_LINE = 3
 
 # --- rubric ---
 
+OVERALL = "Overall"  # the one line every scenario without an explicit `rubric` list is scored on
+
+
+def _heading_issues(tag: str, line: str) -> list:
+    """Issue numbers of a heading's trailing '(#18, #19)'. A bare number is an error."""
+    out = []
+    for tok in (t.strip() for t in tag.split(",")):
+        m = re.fullmatch(r"(#?)(\d+)", tok)
+        if m is None:
+            raise ValueError(f"rubric heading needs '#N' issue numbers: {line!r}")
+        if not m.group(1):
+            raise ValueError(f"rubric heading has a bare number (write #{m.group(2)}): {line!r}")
+        out.append(int(m.group(2)))
+    return out
+
 
 def parse_rubric(text: str) -> list:
-    """rubric.md: '## <Heading> (<tickets>)' sections; each '- (<ticket>) text' bullet is a
-    sub-clause that only counts once its ticket is done ('- (-) text' always counts)."""
+    """rubric.md: '## <Heading>' sections, optionally '## <Heading> (#N, #M)' with GitHub issue
+    numbers; each '- (#N) text' bullet is a sub-clause that only counts once issue N is done
+    ('- (-) text' always counts). A bare '(N)' number in a heading or a bullet raises ValueError
+    naming the line."""
     lines = []
     cur = None
     for raw in text.splitlines():
         line = raw.rstrip()
-        m = re.match(r"^##\s+(.+?)\s*(?:\(([\d,\s]*)\))?\s*$", line)
+        m = re.match(r"^##\s+(.+?)\s*$", line)
         if m:
-            tickets = [int(x) for x in re.findall(r"\d+", m.group(2) or "")]
-            cur = {"line": m.group(1).strip(), "tickets": tickets, "clauses": [], "knobs": ""}
+            name, issues = m.group(1), []
+            t = re.match(r"^(.*?)\s*\(([#\d,\s]+)\)$", name)
+            if t:
+                name, issues = t.group(1).strip(), _heading_issues(t.group(2), line)
+            cur = {"line": name, "issues": issues, "clauses": [], "knobs": ""}
             lines.append(cur)
             continue
         if cur is None:
             continue
-        m = re.match(r"^-\s+\((\d+|-)\)\s+(.*)$", line)
+        if re.match(r"^-\s+\(\d+\)", line):
+            raise ValueError(f"rubric clause has a bare number (write (#N) or (-)): {line!r}")
+        m = re.match(r"^-\s+\((#\d+|-)\)\s+(.*)$", line)
         if m:
-            t = None if m.group(1) == "-" else int(m.group(1))
-            cur["clauses"].append({"ticket": t, "text": m.group(2).strip()})
+            n = None if m.group(1) == "-" else int(m.group(1)[1:])
+            cur["clauses"].append({"issue": n, "text": m.group(2).strip()})
         elif line.lower().startswith("knobs:"):
             cur["knobs"] = line[6:].strip()
     return lines
 
 
 def lines_for(rubric: list, scenario: dict, done: set) -> list:
-    """The rubric lines this scenario is scored on, with only the clauses whose ticket is done."""
+    """The rubric lines this scenario is scored on, with only the clauses whose issue is done.
+    An explicit `rubric` list names the headings; without one, a heading is scored when one of
+    its issues is in the scenario's `issues`, and Overall is scored always."""
     wanted = scenario.get("rubric") or []
-    tickets = set(scenario.get("tickets") or [])
+    issues = set(scenario.get("issues") or [])
     out = []
     for r in rubric:
         if wanted:
             if r["line"] not in wanted:
                 continue
-        elif r["tickets"] and not (set(r["tickets"]) & tickets):
+        elif r["line"] != OVERALL and not (set(r["issues"]) & issues):
             continue
-        clauses = [c["text"] for c in r["clauses"] if c["ticket"] is None or c["ticket"] in done]
+        clauses = [c["text"] for c in r["clauses"] if c["issue"] is None or c["issue"] in done]
         if clauses:
-            out.append({"line": r["line"], "tickets": r["tickets"], "text": " ".join(clauses),
+            out.append({"line": r["line"], "issues": r["issues"], "text": " ".join(clauses),
                         "knobs": r["knobs"]})
     return out
 

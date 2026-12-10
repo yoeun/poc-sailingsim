@@ -1,6 +1,6 @@
 class_name AiFogSignals
 extends Node
-## AI boats in Learn's thick fog (ticket 62, COLREGs Rules 35 and 19): every AI boat under way
+## AI boats in Learn's thick fog (#87, COLREGs Rules 35 and 19): every AI boat under way
 ## within RANGE_M of the player sounds its own fog signal every INTERVAL_S (the first at a random
 ## 0..INTERVAL_S offset from the seeded RNG): power-driven boats (motorboats, the freighter, a
 ## sloop under engine) one prolonged blast, sloops under sail one prolonged and two short. The

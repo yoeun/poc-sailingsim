@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 16: lightning strikes (Poisson rate, seeded, distances, thunder delay, flash timing and
+## Issue #48: lightning strikes (Poisson rate, seeded, distances, thunder delay, flash timing and
 ## the photosensitivity limits) and the rain (drop counts, tilt, rings).
 
 const DT: float = 1.0 / 60.0

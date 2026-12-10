@@ -1,7 +1,7 @@
 class_name WaterConfig
 extends Resource
 ## Water tuning: Gerstner components, sea state response to wind, tuning knobs, and the
-## wave backend and FFT ocean settings (ticket 45).
+## wave backend and FFT ocean settings (#5).
 
 @export var steepness: float = 0.55
 @export var ref_wind_mps: float = 7.0  # sea_scale 1.0 at this 10 m wind
@@ -12,8 +12,8 @@ extends Resource
 @export var wavelength_scale: float = 0.8  # tuning knob, range 0.6-1.2
 @export var sea_scale_tau_s: float = 120.0  # time constant toward the target
 @export var sea_dir_turn_rate: float = deg_to_rad(2.0)  # rad/s
-## Shallow water is see-through (ticket 54): ALPHA = clamp(1 − exp(−depth / visibility_m),
-## alpha_min, 1). Ticket 72: 16 m and 0.2 (was 12 and 0.35) so the sand and reef show through.
+## Shallow water is see-through (#79): ALPHA = clamp(1 − exp(−depth / visibility_m),
+## alpha_min, 1). #97: 16 m and 0.2 (was 12 and 0.35) so the sand and reef show through.
 @export var visibility_m: float = 16.0  # a region's water_palette may set its own
 @export var alpha_min: float = 0.2
 ## Components relative to sea_dir: x = angle (rad), y = amplitude (m), z = wavelength (m).
@@ -24,13 +24,13 @@ extends Resource
 	Vector3(1.1, 0.07, 9.0),
 ]
 
-@export_group("Distance look (ticket 72)")
+@export_group("Distance look (#97)")
 ## Near grid: flat facets at least facet_full_px wide on screen stay flat (low-poly look);
 ## facets facet_smooth_px or smaller blend to the smooth wave normal (no per-pixel facet flicker).
 @export var facet_full_px: float = 9.0
 @export var facet_smooth_px: float = 4.0
 ## Facets squashed to facet_min_px (..+2) or thinner one way on screen also use the smooth normal
-## (ticket 83: their edges drew the grid as a faint lattice toward the horizon in a calm).
+## (#107: their edges drew the grid as a faint lattice toward the horizon in a calm).
 @export var facet_min_px: float = 1.5
 ## Calm water (lagoons, shallows, light airs) keeps a readable low-poly facet pattern: the
 ## facets' tilt is multiplied by calm_facet_gain for shading only (never the heights), fading to
@@ -42,13 +42,13 @@ extends Resource
 ## the pixel footprint go flat instead of shimmering (mip-style).
 @export var normal_aa_lo: float = 0.35
 @export var normal_aa_hi: float = 1.2
-## That fade also uses the footprint's larger extent, by this share (ticket 83: short crests
+## That fade also uses the footprint's larger extent, by this share (#107: short crests
 ## running toward the camera stayed resolved far out and crossed into a lattice at the horizon).
 @export var normal_aa_iso: float = 1.0
 ## Roughness and specular where the wave normals have faded (near: 0.4 and 0.3).
 @export var rough_far: float = 0.75
 @export var spec_far: float = 0.12
-## Soft crest lightening (ticket 68) fades in with the sea: none below crest_min_m of summed
+## Soft crest lightening (#93) fades in with the sea: none below crest_min_m of summed
 ## wave amplitude, full from crest_full_m.
 @export var crest_min_m: float = 0.15
 @export var crest_full_m: float = 0.6
@@ -58,9 +58,9 @@ extends Resource
 ## The sun's sheen: drawn on the smooth wave normal (soft glitter path, no white facets).
 @export var sheen_strength: float = 0.25
 @export var sheen_power: float = 90.0
-## How much of the ripple detail (ticket 83) tilts the sheen's normal: above 1 the sun's glitter
+## How much of the ripple detail (#107) tilts the sheen's normal: above 1 the sun's glitter
 ## breaks into fine non-repeating sparkle instead of following the four waves' regular lattice
-## (a top-down view at noon showed it as a blocky grid of pale patches, ticket 72).
+## (a top-down view at noon showed it as a blocky grid of pale patches, #97).
 @export var sheen_ripple: float = 0.5
 ## Horizon haze on top of the Environment's fog density: 0 at haze_start_m, haze_max at
 ## haze_end_m. The sea's fog and haze colour is the background colour x haze_dim.
@@ -71,7 +71,7 @@ extends Resource
 ## The sea's fog and haze thin with height above it (exponential, this scale height), integrated
 ## along the view ray: low views keep them, a high camera looking down sees through.
 @export var fog_height_m: float = 8.0
-## Large-scale tone variation (ticket 72, re-judge): two octaves of world-anchored value noise,
+## Large-scale tone variation (#97, re-judge): two octaves of world-anchored value noise,
 ## tone_noise_m across, drifting with the swell, brighten and darken the sea by up to
 ## tone_noise_amp and gate the crest lightening, so the four Gerstner waves no longer read as a
 ## repeating grid of blotches from above or a checker in a calm.
@@ -84,12 +84,12 @@ extends Resource
 @export var horizon_haze_deg: float = 3.0
 @export var horizon_haze_radius_m: float = 3500.0
 
-@export_group("Calm detail and cat's-paws (ticket 83)")
+@export_group("Calm detail and cat's-paws (#107)")
 ## Ripple detail, shading only: one tiling slope texture (SeaDetail) sampled once per layer at
 ## these tile sizes (m), non-commensurate so their sum never repeats, each along the wind turned
 ## by its detail_angle_deg offset, stretched detail_stretch times across it (crests across the
 ## wind) and drifting downwind at detail_drift_mps x its own factor. Layer i is drawn only when
-## the ocean grid (graphics preset, ticket 52) has at least detail_layer_min_grid[i] cells a side.
+## the ocean grid (graphics preset, #77) has at least detail_layer_min_grid[i] cells a side.
 @export var detail_tile_m: PackedFloat32Array = PackedFloat32Array([3.1, 7.9, 19.3])
 @export var detail_angle_deg: PackedFloat32Array = PackedFloat32Array([-13.0, 9.0, 27.0])
 @export var detail_weight: PackedFloat32Array = PackedFloat32Array([0.45, 0.35, 0.3])
@@ -128,11 +128,11 @@ extends Resource
 @export var catpaw_patch_m: float = 40.0
 @export var catpaw_cover: float = 0.55
 
-@export_group("Backend (ticket 45)")
-## &"gerstner" (ticket 02) or &"fft" (GodotOceanWaves). See plans/issues/ref/ocean_upgrade_report.md.
+@export_group("Backend (#5)")
+## &"gerstner" (#34) or &"fft" (GodotOceanWaves). See docs/ref/ocean_upgrade_report.md.
 @export var backend: StringName = &"gerstner"
 
-@export_group("FFT ocean (ticket 45)")
+@export_group("FFT ocean (#5)")
 @export var fft_map_size: int = 256  # GPU FFT texels per side per cascade (power of two, <= 1024)
 ## Per cascade: tile length in peak wavelengths of the current wind bin (the tile follows the
 ## sea, so the peak always falls on the same few cells), displacement scale, normal scale.

@@ -1,6 +1,6 @@
 class_name PhysicsPanel
 extends PanelContainer
-## Debug F5 (ticket 67): one tab per config resource (Boat, Water, Wind, Motor, Anchor, Auto),
+## Debug F5 (#92): one tab per config resource (Boat, Water, Wind, Motor, Anchor, Auto),
 ## each a ResourceEditor on the live instance the systems read every step, with Save (writes
 ## the .tres) and Revert (reloads it). Later tickets add tabs with add_tab().
 

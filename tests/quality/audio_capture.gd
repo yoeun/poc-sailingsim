@@ -1,6 +1,6 @@
 class_name AudioCapture
 extends Node
-## Ticket 26's audio check (ScenarioRunner --mode=audio): after the runner has fast-forwarded the
+## Issue #58's audio check (ScenarioRunner --mode=audio): after the runner has fast-forwarded the
 ## scenario to audio_start_s, steps the World in real time (one 1/60 s step per physics tick,
 ## headless with the Dummy audio driver, which mixes in real time) and records the Master bus
 ## output (an AudioEffectRecord after the limiter) for audio_s seconds into out/<id>/audio.wav.

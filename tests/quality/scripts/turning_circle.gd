@@ -1,5 +1,5 @@
 extends QualityScript
-## turning_circle (ticket 68): no wind, sails down, flat water. Engine on; full ahead 40 s;
+## turning_circle (#93): no wind, sails down, flat water. Engine on; full ahead 40 s;
 ## rudder 35 deg for 60 s; straighten; once back up to 5 kn, full astern until stopped.
 ## Markers: full_ahead, turn_start, turn_end, astern_start, stopped.
 

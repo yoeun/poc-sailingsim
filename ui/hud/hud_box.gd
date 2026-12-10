@@ -5,10 +5,10 @@ extends Control
 
 var hud: Hud
 var text_scale: float = 1.0
-## Ticket 93: the widest the frame lets this box be (INF = no limit); boxes with free text
+## Issue #112: the widest the frame lets this box be (INF = no limit); boxes with free text
 ## shorten it with an ellipsis to stay inside.
 var max_w: float = INF
-## Ticket 93: how much the box leaves out to fit a short column (0 = nothing; see
+## Issue #112: how much the box leaves out to fit a short column (0 = nothing; see
 ## compact_levels()).
 var compact: int = 0
 

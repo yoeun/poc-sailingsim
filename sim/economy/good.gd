@@ -1,6 +1,6 @@
 class_name Good
 extends Resource
-## One trade good (ticket 24): data/goods/<id>.tres, listed in data/economy.tres.
+## One trade good (#56): data/goods/<id>.tres, listed in data/economy.tres.
 
 @export var id: StringName
 @export var name_key: String  # tr() key, e.g. "GOOD_FRUIT"

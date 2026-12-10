@@ -1,5 +1,5 @@
 extends LessonBot
-## C6 Sailing skills (ticket 64): out of irons as in K4 (drift back, jib held out, then bear away
+## C6 Sailing skills (#89): out of irons as in K4 (drift back, jib held out, then bear away
 ## on starboard tack), a run at 168 degrees with the jib poled out to windward for a minute,
 ## back to a beam reach, reef 1 at speed, then drop the main and roll the jib away. Faults:
 ## "irons" heads back into the wind and stops after step 1; "reefslow" lets the sails go until

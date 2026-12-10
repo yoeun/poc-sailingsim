@@ -1,5 +1,5 @@
 extends QualityScript
-## heave_to (ticket 34): tests/test_heave_to.gd's drift test in the World, with its sea and its
+## heave_to (#64): tests/test_heave_to.gd's drift test in the World, with its sea and its
 ## (gusty) wind. 16 kn, close-hauled on starboard with both sails trimmed, CLOSE_S; then a tack
 ## with full rudder and L2 held (cmd_jib_hold_backed), the jib staying on the old side (backed);
 ## through the wind the main goes to MAIN_SHEET and the helm is locked RUDDER_DEG to windward.

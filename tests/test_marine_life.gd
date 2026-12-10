@@ -1,11 +1,11 @@
 extends GutTest
-## Ticket 29: marine life. Dolphins ride the bow, the spawn rules, whales keep clear, animals
+## Issue #61: marine life. Dolphins ride the bow, the spawn rules, whales keep clear, animals
 ## never touch the simulation, the reef fish schools and the meshes.
 
 const KN: float = 0.514444
 const DT: float = 1.0 / 30.0
 const BOAT_CONFIG: String = "res://data/boats/sloop32_physics.tres"
-## Ticket 100: the spots in the layout after the islands moved closer (LayoutMap of the old ones,
+## Issue #114: the spots in the layout after the islands moved closer (LayoutMap of the old ones,
 ## or new ones where the old rule no longer holds there).
 const DOLPHIN_WATER := Vector2(1207.5, 235.5)  # 25 m, 380 m and more from land
 const WHALE_WATER := Vector2(3857.5, -3867.5)  # 60 m, over 2 km from land

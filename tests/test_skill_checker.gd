@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 57: SkillChecker steps (in order, any order), pass and fail, had_command windows,
+## Issue #82: SkillChecker steps (in order, any order), pass and fail, had_command windows,
 ## WindowTimer and LearnMath.
 
 const DT: float = 1.0 / 60.0

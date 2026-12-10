@@ -1,5 +1,5 @@
 extends HoveToChecker
-## Lesson C7 Heaving to (ticket 64): tack with the jib held aback (L2), ease the main to 0.4 or
+## Lesson C7 Heaving to (#89): tack with the jib held aback (L2), ease the main to 0.4 or
 ## more, lock the helm 15 degrees or more to windward, stay hove to for 2 minutes (HoveToChecker's
 ## hove_step: HelmLock.is_hove_to and under 2 kn without a break), then get going again: over 3
 ## kn within 60 s of unlocking the helm. Fail: a jibe while the hove-to step is current.

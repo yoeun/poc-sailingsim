@@ -1,5 +1,5 @@
 extends MarinaBot
-## C2 Engine and leaving the slip (ticket 64): start in neutral, cast off, back out 15 m, motor
+## C2 Engine and leaving the slip (#89): start in neutral, cast off, back out 15 m, motor
 ## to the marina entrance. Faults: "in_gear" presses start with the lever ahead; "touch" casts
 ## off and drives hard ahead into the slip's finger pier.
 

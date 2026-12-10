@@ -5,7 +5,7 @@ extends Node3D
 ## orbits and moves the camera along an arc, low and close to high and far. R3 / C resets
 ## (routed by InputRouter).
 ## It never dips below the water and shakes briefly on Events.camera_shake.
-## FIRST_PERSON (ticket 33) hands the camera to a FirstPersonRig child: the helm view, with the
+## FIRST_PERSON (#63) hands the camera to a FirstPersonRig child: the helm view, with the
 ## right stick turning the head, R3 tap / hold for ahead / the jib telltales.
 
 signal view_mode_changed(mode: ViewMode)
@@ -120,7 +120,7 @@ func cycle_view() -> void:
 	set_view_mode(CYCLE[(CYCLE.find(view_mode) + 1) % CYCLE.size()])
 
 
-## Switches the view (Learn lessons start in FIRST_PERSON, ticket 57). First person turns on
+## Switches the view (Learn lessons start in FIRST_PERSON, #82). First person turns on
 ## InputRouter's FIRST_PERSON context (right stick look, R3 tap / hold).
 func set_view_mode(mode: ViewMode) -> void:
 	if mode == view_mode:
@@ -279,7 +279,7 @@ func _place(delta: float) -> void:
 		camera.global_position = Vector3(cp.x, floor_y, cp.z)
 	# Never look up at the boat: low and close (MIN_PITCH) the look point comes down to the
 	# camera's height, so the horizon stays near mid-screen instead of dropping to the bottom
-	# fifth (ticket 68's horizon check on the chase_low preset).
+	# fifth (#93's horizon check on the chase_low preset).
 	var look_h: float = minf(LOOK_HEIGHT, camera.global_position.y - global_position.y)
 	camera.look_at(global_position + Vector3(0.0, maxf(look_h, 0.0), 0.0), Vector3.UP)
 	look_target.position = Vector3.ZERO

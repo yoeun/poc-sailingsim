@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 45: every wave backend meets the Waves contract of ticket 02, and the FFT backend's
+## Issue #5: every wave backend meets the Waves contract of #34, and the FFT backend's
 ## CPU waves (physics) agree with the full spectrum the GPU draws.
 
 const KN: float = 0.514444

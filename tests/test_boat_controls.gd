@@ -267,7 +267,7 @@ func test_heave_to() -> void:
 	var c: BoatControls = _setup(12.0, 43.0, 5.0)
 	var r: Dictionary = _tack(c, true)
 	var bp: BoatPhysics = c.physics
-	# Ticket 34: the backed jib now pushes the bow off (to leeward); the turn is finished (TWA
+	# #64: the backed jib now pushes the bow off (to leeward); the turn is finished (TWA
 	# -30 on the new tack) before the helm goes to windward, or the boat tacks straight back.
 	while bp.twa > deg_to_rad(-30.0):
 		_step(c)

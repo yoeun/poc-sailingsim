@@ -1,6 +1,6 @@
 class_name LogbookScreen
 extends Control
-## The Cruise skills logbook screen (ticket 42), over the pause menu (Logbook, order 35): the
+## The Cruise skills logbook screen (#72), over the pause menu (Logbook, order 35): the
 ## header "Logbook" with "12 of 15 skills"; one row per skill (Logbook.rows()): a tick box (gold
 ## tick when earned), the title, its one-line description, and on the right the game day and time
 ## it was earned and "Practise in Learn (C7)". Rows whose feature is not built yet are greyed

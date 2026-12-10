@@ -1,6 +1,6 @@
 class_name FpsCounter
 extends Control
-## Always-on frame rate readout (ticket 77), top left under the mode chip: "58 fps · 17 ms", plus
+## Always-on frame rate readout (#101), top left under the mode chip: "58 fps · 17 ms", plus
 ## a dimmer "(worst 45)" when the worst frame of the last second is over twice the average. White
 ## at 90% of the target frame rate or more, amber from 60%, red below (target = Engine.max_fps
 ## when set, else 60). Updates twice a second. Settings hud/show_fps (default on) hides it.

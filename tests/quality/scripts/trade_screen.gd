@@ -1,5 +1,5 @@
 extends QualityScript
-## trade_screen (ticket 24), render scenario: docked at Palm Cay with the trade screen open.
+## trade_screen (#56), render scenario: docked at Palm Cay with the trade screen open.
 ## The script buys a little fruit and accepts nothing, so the Market tab shows prices, stock and
 ## the hold (still market_tab), then switches to the Contracts tab with 4 offers (contracts_tab)
 ## with keyboard focus on the first offer, then the Services tab (services_tab).

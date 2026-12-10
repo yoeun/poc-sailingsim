@@ -15,7 +15,7 @@ const FULL_ALPHA_STW_MPS: float = 3.0
 const RIDE_M: float = 0.03
 const ACROSS: int = 4  # grid cells across the ribbon, each corner on the sea
 const NOISE_SIZE: int = 128
-## Foam at night (ticket 73, Yoeun): the foam is lit by the scene, but white foam under the
+## Foam at night (#98, Yoeun): the foam is lit by the scene, but white foam under the
 ## moon still stood out far brighter than the dark sea, so its albedo is also tinted down to
 ## NIGHT_TINT as Celestial's light level falls from DAY_LEVEL to NIGHT_LEVEL (a faint moonlit
 ## grey a little lighter than the water). The spray and the prop wash use the same tint.
@@ -43,7 +43,7 @@ func _ready() -> void:
 	material_override = foam_material()
 
 
-## base_m: the boat type's wake_base_width_m (ticket 86).
+## base_m: the boat type's wake_base_width_m (#110).
 static func width_at_speed(stw_mps: float, base_m: float) -> float:
 	return base_m + WIDTH_PER_MPS * maxf(stw_mps, 0.0)
 
@@ -124,7 +124,7 @@ func clear() -> void:
 func _process(_delta: float) -> void:
 	if physics == null or boat == null:
 		return
-	var tz: float = BoatTypes.of_physics(physics).transom_z()  # ticket 86
+	var tz: float = BoatTypes.of_physics(physics).transom_z()  # #110
 	var t: Vector3 = boat.global_transform * Vector3(0.0, 0.0, tz)
 	var transom := Vector2(t.x, t.z)
 	if Clock.sim_time < _now:  # clock went back (snapshot restore)

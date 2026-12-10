@@ -1,5 +1,5 @@
 extends Node
-## Frame-time probe (ticket 78). Windowed, not part of check.sh:
+## Frame-time probe (#102). Windowed, not part of check.sh:
 ##   godot --path . res://tools/perf_probe.tscn -- --kind=rain --off=rings,streaks --hour=11
 ## Loads world.tscn, forces a weather kind and game time, switches the named subsystems off
 ## (streaks, rings, lightning, clouds3d, skyclouds, msaa, shadows, haze, fog, ocean, boat, sky), warms up 3 s,

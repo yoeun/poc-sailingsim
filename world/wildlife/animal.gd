@@ -1,6 +1,6 @@
 class_name Animal
 extends Node3D
-## One marine animal (ticket 29): position, velocity and a behaviour (a state machine from
+## One marine animal (#61): position, velocity and a behaviour (a state machine from
 ## world/wildlife/behaviours/), drawn as a low-poly MeshInstance3D swimming in
 ## shaders/swim.gdshader (anim_phase, anim_amp per instance). Moves in world space (MarineLife
 ## sits at the origin). Visual only: never applies a force, not in the hull contact layer, not
@@ -98,7 +98,7 @@ func water_depth() -> float:
 	return Seabed.depth(Vector2(pos.x, pos.z))
 
 
-## A swimming height: `below` m under the still surface (raised by the tide, ticket 39), never
+## A swimming height: `below` m under the still surface (raised by the tide, #69), never
 ## under the sea floor.
 func swim_y(below: float) -> float:
 	var still: float = Waves.tide_m

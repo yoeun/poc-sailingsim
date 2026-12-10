@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 57: LessonRunner with the test lesson T1 (headless): a pass by a scripted helmsman,
+## Issue #82: LessonRunner with the test lesson T1 (headless): a pass by a scripted helmsman,
 ## every common fail rule, the brief and finish freezes, auto-sail staying off, the same seed on
 ## a retry, the lesson menu hooks and the pause menu items.
 
@@ -97,7 +97,7 @@ func test_grounding_and_collision() -> void:
 
 func test_grounding_off_for_one_lesson() -> void:
 	_h.build(&"T1")
-	_h.runner.rules.grounding_fails = false  # ticket 64: C13's grounding scenario
+	_h.runner.rules.grounding_fails = false  # #89: C13's grounding scenario
 	Events.grounded.emit(0.1)
 	assert_eq(_h.runner.phase, LessonRunner.Phase.RUNNING, "grounding is not a fail there")
 
@@ -159,7 +159,7 @@ func test_no_irons_lying_to_a_dock_or_under_bare_poles() -> void:
 	_h.build(&"T1")
 	_h.runner.rules.irons_fails = true
 	var b: PlayerBoat = _h.world.call(&"boat")
-	b.controls.lying_to = true  # ticket 58: secured or moored, head to wind on purpose
+	b.controls.lying_to = true  # #83: secured or moored, head to wind on purpose
 	_irons(20 * 60)
 	assert_eq(_h.runner.phase, LessonRunner.Phase.RUNNING, "lying to: no irons")
 	b.controls.lying_to = false

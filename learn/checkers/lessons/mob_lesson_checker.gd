@@ -1,7 +1,7 @@
 class_name MobLessonChecker
 extends LessonChecker
-## Ticket 64: crew-overboard lessons (K7, C10). Each run drops a DummyOverboard 30-90 s after it
-## starts (seeded by the lesson) and judges it with a fresh MobChecker (ticket 35: the call within
+## Issue #89: crew-overboard lessons (K7, C10). Each run drops a DummyOverboard 30-90 s after it
+## starts (seeded by the lesson) and judges it with a fresh MobChecker (#65: the call within
 ## 5 s, the stop with the bow within 3 m under 1 kn, too fast, engine, 4 minutes), whose steps
 ## become this lesson's steps for that run. params "runs": an Array of { "allow_engine": bool }
 ## (K7 one run under sail, C10 a run under power then one under sail); params "prop_m" > 0 adds

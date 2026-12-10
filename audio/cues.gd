@@ -1,9 +1,9 @@
 extends Node
-## Autoload Cues (ticket 26): plays one-shot cues by name from audio/cue_table.tres on their bus,
+## Autoload Cues (#58): plays one-shot cues by name from audio/cue_table.tres on their bus,
 ## 2D or at a world point, with at most MAX_VOICES at once (when full, the quietest one-shot is
 ## dropped: the new one when it is the quietest, else the quietest playing). A cue with a caption
 ## key sends its caption ("[Thunder]") to the HUD caption line unless captions are off
-## (Settings accessibility/captions, on by default; the switch is ticket 52's).
+## (Settings accessibility/captions, on by default; the switch is #77's).
 
 signal played(name: StringName)  # tests listen to this
 signal caption_shown(text: String)  # ui/hud/captions.gd shows it
@@ -29,7 +29,7 @@ func _ready() -> void:
 		Settings.changed.connect(_on_settings_changed)
 
 
-## Ticket 52: the Accessibility > Captions toggle applies at once.
+## Issue #77: the Accessibility > Captions toggle applies at once.
 func _on_settings_changed(section: String, key: String, _value: Variant) -> void:
 	if section == "accessibility" and (key == "captions" or key == ""):
 		set_caption_enabled(bool(Settings.get_or_default("accessibility", "captions")))

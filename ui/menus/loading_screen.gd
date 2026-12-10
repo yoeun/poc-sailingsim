@@ -1,6 +1,6 @@
 class_name LoadingScreen
 extends CanvasLayer
-## The loading screen (ticket 53, spec section 20): the region at sunset (the main menu's scene,
+## The loading screen (#78, spec section 20): the region at sunset (the main menu's scene,
 ## rendered once into user://loading_bg.png; else flat #0e2333), the region's name, a random tip
 ## (data/tips.csv through tr()) and a progress bar with the step's label. It is the scene the
 ## menus change to for a new game or a load: it runs a WorldLoader with Game.new_game_options /
@@ -31,7 +31,7 @@ func _ready() -> void:
 	var opts: Dictionary = Game.new_game_options
 	var save: Dictionary = Game.pending_load
 	_region.text = region_name(save, opts)
-	var lesson: LessonData = LearnSetup.pending()  # ticket 57: a lesson shows its id and title
+	var lesson: LessonData = LearnSetup.pending()  # #82: a lesson shows its id and title
 	if lesson != null:
 		_region.text = "%s  %s" % [lesson.id, tr(lesson.title_key)]
 	show_progress(0.0, "")

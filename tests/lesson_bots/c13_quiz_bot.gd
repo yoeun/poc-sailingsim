@@ -1,5 +1,5 @@
 extends LessonBot
-## C13's quiz (ticket 64): menu only, 10 questions, 8 to pass. Bad run "low": 7 right.
+## C13's quiz (#89): menu only, 10 questions, 8 to pass. Bad run "low": 7 right.
 
 
 func faults() -> Dictionary:

@@ -1,6 +1,6 @@
 class_name RigVisuals
 extends Node3D
-## The dismasted look (ticket 61): when BoatPhysics.dismasted turns true the mast and its
+## The dismasted look (#86): when BoatPhysics.dismasted turns true the mast and its
 ## rigging fall to leeward about the break point (FALL_S), then the mast, rigging, boom, sails
 ## and flag are hidden and a broken stump STUMP_M tall stands on deck. When the rig comes back
 ## (a dock repair) everything shows again. Child of PlayerBoat, which hands it the parts; it
@@ -35,7 +35,7 @@ func _ready() -> void:
 		_mast_xf = mast.transform
 	if rigging != null:
 		_rig_xf = rigging.transform
-	var t: BoatType = BoatTypes.of(self)  # ticket 86: the mast step per boat type
+	var t: BoatType = BoatTypes.of(self)  # #110: the mast step per boat type
 	_pivot = Vector3(0.0, t.deck_y + STUMP_M, t.mast_z)
 	_stump = _make_stump(t)
 	_stump.visible = false

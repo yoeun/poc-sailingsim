@@ -1,6 +1,6 @@
 class_name QuizGenUtil
 extends RefCounted
-## Helpers for the quiz generators (ticket 63).
+## Helpers for the quiz generators (#88).
 
 
 ## A generated question: the stem, the right option first, the explanation (all already

@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 52: custom key and controller rebinding: clash check, swap / keep both, the locked
+## Issue #77: custom key and controller rebinding: clash check, swap / keep both, the locked
 ## Menu button, resets, play with rebound inputs, persistence, glyphs, hold times and rows of
 ## actions added after this ticket.
 

@@ -1,5 +1,5 @@
 extends MarinaBot
-## C3 Piloting out (ticket 64): close the chart, start the engine, cast off from the fuel dock,
+## C3 Piloting out (#89): close the chart, start the engine, cast off from the fuel dock,
 ## back off it, motor out through the entrance channel's gate and on to the safe-water buoy.
 ## Chart questions: 2 of 3 right. Faults: "wrong_side" leaves the green can on the wrong side;
 ## "chart" gets only 1 of 3 chart questions right.

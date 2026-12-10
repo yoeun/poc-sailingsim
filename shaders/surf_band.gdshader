@@ -1,4 +1,4 @@
-// Reef surf band (ticket 66): a ragged white foam strip along the ocean side of an atoll's reef.
+// Reef surf band (#91): a ragged white foam strip along the ocean side of an atoll's reef.
 // UV.x runs along the ring (metres / 40), UV.y across the band (0 inside, 1 outside). COLOR.a is
 // the strip's own opacity, COLOR.r the pulse phase (0..1) and COLOR.g the pulse period (6-9 s,
 // stored as (period - 6) / 3). The band fades out on the lee side (the outward direction facing

@@ -1,4 +1,4 @@
-// Seabird wing flap (ticket 28). Wing vertices carry UV.x = distance from the shoulder along
+// Seabird wing flap (#60). Wing vertices carry UV.x = distance from the shoulder along
 // the span (0 on the body) and UV.y = the shoulder height. Each wing turns about its shoulder
 // (inner arm) and again at the elbow (hand, lagging). Per instance (MultiMesh custom data):
 // x = flap phase (rad, advanced by the CPU), y = flapping 0..1 (0 = gliding, wings held in
@@ -13,7 +13,7 @@ uniform float hand_amp = 0.3; // rad at the elbow
 uniform float hand_lag = 0.7; // rad of phase
 uniform float glide_dihedral = 0.08; // rad
 uniform float glide_hand = -0.05; // rad
-// Ticket 74: faces turned to the sea are shaded down to this, so a bird seen from below reads as
+// #99: faces turned to the sea are shaded down to this, so a bird seen from below reads as
 // a clear silhouette against the bright sky.
 uniform float underside_shade = 0.45;
 

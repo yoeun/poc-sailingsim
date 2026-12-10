@@ -1,5 +1,5 @@
 extends QualityScript
-## forecast_board (ticket 40), render scenario: docked at Port Calder's fuel dock (fuel and
+## forecast_board (#70), render scenario: docked at Port Calder's fuel dock (fuel and
 ## repair listed, so the Services tab is at its fullest) with the trade screen on the Services
 ## tab (still forecast_trade; three planned blocks are set to cloudy, rain and stormy so every
 ## kind of card shows, and a hurricane warning is forced for the plan's last step, 24 game hours

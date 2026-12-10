@@ -1,13 +1,13 @@
 class_name ChartSymbols
 extends RefCounted
-## Chart symbol drawing (ticket 20): one function per mark kind, plus anchorage, dock, anchor and
+## Chart symbol drawing (#52): one function per mark kind, plus anchorage, dock, anchor and
 ## the boat icon. Each draws on `ci` (in its _draw) centred at `c` in view pixels, upright.
 
 const S := 14.0  # nominal symbol size, px
 
 
 ## Draws a ChartData symbol entry. rot: the view's rotation (docks turn with the chart).
-## numbers = false leaves the lateral marks' numbers out (ChartView places them, ticket 93).
+## numbers = false leaves the lateral marks' numbers out (ChartView places them, #112).
 static func draw_symbol(
 	ci: CanvasItem, e: Dictionary, c: Vector2, rot: float, numbers: bool = true
 ) -> void:
@@ -215,7 +215,7 @@ static func dest_badge(ci: CanvasItem, c: Vector2, r: float, col: Color = HudSty
 	ci.draw_colored_polygon(pts, Color.WHITE)
 
 
-## Crew overboard (ticket 35): a red-orange disc with a white rim and a white cross, radius r.
+## Crew overboard (#65): a red-orange disc with a white rim and a white cross, radius r.
 static func mob(ci: CanvasItem, c: Vector2, r: float) -> void:
 	ci.draw_circle(c, r + 1.5, Color.WHITE, true, -1.0, true)
 	ci.draw_circle(c, r, ChartStyle.MOB, true, -1.0, true)

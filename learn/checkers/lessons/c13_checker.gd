@@ -1,8 +1,8 @@
 extends LessonChecker
-## Lesson C13 Emergencies (ticket 64): one checker for the eight scenario lessons (C13_water ..
+## Lesson C13 Emergencies (#89): one checker for the eight scenario lessons (C13_water ..
 ## C13_fire), chosen by params "scenario". The start shows only "Something will go wrong. Deal
 ## with it."; the steps are named once the emergency starts (params "at_s" seconds after Start,
-## World.emergencies.start, ticket 61). Every scenario fails on the emergency's own failure
+## World.emergencies.start, #86). Every scenario fails on the emergency's own failure
 ## (the `emergency` event with phase `failed`: sinking, dismasted, fire out of control, engine
 ## damaged) and on its timing rule:
 ##   water      close the leaking seacock within 90 s of the bilge alarm; pump under 10%

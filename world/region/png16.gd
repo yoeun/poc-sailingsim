@@ -1,6 +1,6 @@
 class_name Png16
 extends RefCounted
-## 16-bit greyscale PNG read and write (ticket 54's depth image). Godot's own PNG loader drops
+## 16-bit greyscale PNG read and write (#79's depth image). Godot's own PNG loader drops
 ## 16-bit samples to 8 bits, so the depth image goes through this instead. Samples are kept
 ## big-endian, as PNG stores them.
 

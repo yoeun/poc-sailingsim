@@ -1,8 +1,8 @@
 class_name HorizonHaze
 extends MeshInstance3D
-## Horizon haze (ticket 72): an open cylinder around the camera, inside its far plane, drawn with
+## Horizon haze (#97): an open cylinder around the camera, inside its far plane, drawn with
 ## shaders/horizon_haze.gdshader in the World Environment's fog colour (Weather.by_day, until
-## the sky of ticket 15), so it greys with overcast and darkens at night. Knobs: WaterConfig
+## the sky of #47), so it greys with overcast and darkens at night. Knobs: WaterConfig
 ## horizon_haze_alpha, horizon_haze_deg, horizon_haze_radius_m.
 
 const SHADER: Shader = preload("res://shaders/horizon_haze.gdshader")
@@ -43,7 +43,7 @@ func _process(_delta: float) -> void:
 	var env: Environment = w3d.environment if w3d != null else null
 	if env != null:
 		_mat.set_shader_parameter("haze_color", env.fog_light_color)
-	# Ticket 62: Learn's thick fog needs no band of its own, and the band (drawn last, over
+	# #87: Learn's thick fog needs no band of its own, and the band (drawn last, over
 	# everything) would veil the boats' lights just above the horizon.
 	var fo: float = Weather.main.fog_overlay if Weather.main != null else 0.0
 	_mat.set_shader_parameter("strength", Waves.cfg().horizon_haze_alpha * (1.0 - fo))

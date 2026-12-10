@@ -3,7 +3,7 @@ extends VBoxContainer
 ## A vertical list of menu buttons, toggles, greyed rows (with the reason under them) and plain
 ## text lines. Every focusable control gets explicit focus neighbours (up and down wrap, left
 ## and right stay put), so a gamepad never reaches a dead end. Mouse hover focuses, click
-## confirms. Used by the pause menu (ticket 50), the main menu (51) and settings (52).
+## confirms. Used by the pause menu (#75), the main menu (#76) and settings (#77).
 
 const ITEM_MIN_H: float = 44.0
 
@@ -172,6 +172,6 @@ func _on_mouse_entered(c: Control) -> void:
 		c.grab_focus()
 
 
-## The UI click (ticket 26) when a button or toggle is confirmed.
+## The UI click (#58) when a button or toggle is confirmed.
 func _click() -> void:
 	Cues.play(&"ui_click")

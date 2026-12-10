@@ -1,6 +1,6 @@
 class_name QualityScript
 extends RefCounted
-## Scripted inputs for one quality scenario (ticket 68). The runner calls setup() once, then
+## Scripted inputs for one quality scenario (#93). The runner calls setup() once, then
 ## tick(t) before every World.sim_step (both in the headless telemetry run and the windowed
 ## render run, so both see the same simulation). A script steers through BoatControls
 ## (cmd_steer), sets the sheets for a target angle of attack, and works the Motor through its
@@ -36,7 +36,7 @@ func tick(_t: float) -> void:
 
 
 ## Render run, after the last still: images the script renders itself into dir (saved as
-## <name>.png). Returns render.json "saved" entries: { name, camera, ... } (ticket 20).
+## <name>.png). Returns render.json "saved" entries: { name, camera, ... } (#52).
 func render_extras(_host: Node, _dir: String) -> Array:
 	return []
 
@@ -94,7 +94,7 @@ func mark(name: String) -> void:
 	runner.call("mark", name)
 
 
-## Ticket 100: a position written for the layout before the islands moved closer (layout 1),
+## Issue #114: a position written for the layout before the islands moved closer (layout 1),
 ## mapped into the region's current layout (LayoutMap); unchanged without a region.
 func old_layout(p: Vector2) -> Vector2:
 	var r: RegionData = world.get("region") as RegionData if world != null else null

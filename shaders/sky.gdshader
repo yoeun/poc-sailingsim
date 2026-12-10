@@ -1,4 +1,4 @@
-// Stylised sky (ticket 15), ported from the proof of concept. Colours written here are linear
+// Stylised sky (#47), ported from the proof of concept. Colours written here are linear
 // (saturated on purpose); uniforms marked source_color are sRGB. Gradient, sunset glow, sun
 // disc, phased moon, stars and a sunlit cloud deck. Driven by world/sky/sky_controller.gd.
 shader_type sky;

@@ -1,6 +1,6 @@
 class_name DividersTool
 extends PlotTool
-## Dividers (ticket 38): A places point 1, A places point 2; the panel shows the distance in
+## Dividers (#68): A places point 1, A places point 2; the panel shows the distance in
 ## nautical miles (two decimals) and the bearing (magnetic) from 1 to 2. The third A starts again
 ## (it places a new point 1). Nothing is added to the plot.
 

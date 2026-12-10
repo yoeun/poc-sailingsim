@@ -1,5 +1,5 @@
 extends GutTest
-## Ticket 25: SaveRules.can_save refuses docking, sail handling, passage mode, a Learn lesson,
+## Issue #57: SaveRules.can_save refuses docking, sail handling, passage mode, a Learn lesson,
 ## auto-anchoring and GROUNDED, each with its text; allows docked, anchored and sailing. The
 ## pause menu's Save item follows it.
 
@@ -51,7 +51,7 @@ func test_refused_in_a_lesson() -> void:
 
 
 func test_refused_during_a_passage() -> void:
-	var p: Passage = _world.get("passage")  # ticket 55: the World's own Passage
+	var p: Passage = _world.get("passage")  # #80: the World's own Passage
 	p.active = true
 	assert_eq(SaveRules.can_save(_world), "Not during a passage")
 	p.active = false
@@ -118,7 +118,7 @@ func test_pause_menu_items() -> void:
 	assert_eq((item["disabled_reason"] as Callable).call(), "Not while handling sails")
 
 
-## Ticket 53: Save writes a slot (SaveItems, the slot screen's choice), Load reads it back and
+## Issue #78: Save writes a slot (SaveItems, the slot screen's choice), Load reads it back and
 ## starts the loading screen with it.
 func test_save_items_write_and_load_a_slot() -> void:
 	var old_dir: String = SaveSlots.dir

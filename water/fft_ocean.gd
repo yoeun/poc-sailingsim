@@ -1,6 +1,6 @@
 class_name FftOcean
 extends Node3D
-## The FFT backend's visible sea (ticket 45): GodotOceanWaves' compute pipeline (vendored in
+## The FFT backend's visible sea (#5): GodotOceanWaves' compute pipeline (vendored in
 ## addons/ocean_waves/) run every frame at Waves.time for each cascade of FftBackend, a near
 ## grid that follows the camera, and the Gerstner far ring for the horizon. The compute
 ## dispatch follows GodotOceanWaves' wave_generator.gd. Without a RenderingDevice (headless,
@@ -72,7 +72,7 @@ func _ready() -> void:
 	add_child(_near)
 
 
-## Rebuilds the near grid with n cells per side (graphics setting, ticket 52).
+## Rebuilds the near grid with n cells per side (graphics setting, #77).
 func set_grid_cells(n: int) -> void:
 	grid_cells = maxi(n, 2)
 	if _near == null:
@@ -100,7 +100,7 @@ func _process(delta: float) -> void:
 		var x: float = roundf(t.x / step) * step
 		var z: float = roundf(t.z / step) * step
 		if _near != null:
-			_near.global_position = Vector3(x, Waves.tide_m, z)  # ticket 39: the tide lifts the sea
+			_near.global_position = Vector3(x, Waves.tide_m, z)  # #69: the tide lifts the sea
 		_far.global_position = Vector3(x, FAR_Y + Waves.tide_m, z)
 	if _backend == null:
 		return

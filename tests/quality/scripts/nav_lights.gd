@@ -1,5 +1,5 @@
 extends QualityScript
-## nav_lights (ticket 30): the boat's navigation lights at night. (1) Sailing on a beam reach
+## nav_lights (#62): the boat's navigation lights at night. (1) Sailing on a beam reach
 ## (sidelights and stern light) for SAIL_S: stills from ahead, each beam and astern; (2) sails
 ## down, motoring (adds the steaming light): a still from ahead; (3) the engine backs the boat
 ## to a stop, the anchor goes down in ANCHOR_DEPTH_M of water and the engine stops (only the

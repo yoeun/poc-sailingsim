@@ -1,6 +1,6 @@
 extends Node
 ## Renders the play scene at 1280 x 800 and saves the HUD reference stills for the quality loop:
-## tests/reference/hud_v3_sailing.png and hud_v3_motoring.png (ticket 11). Needs a window:
+## tests/reference/hud_v3_sailing.png and hud_v3_motoring.png (#43). Needs a window:
 ## godot --path . res://tools/hud_screenshots.tscn
 
 const OUT_DIR := "res://tests/reference/"

@@ -3,7 +3,7 @@
 	"version"		"3"
 	"revision"		"1"
 	"title"		"Sloop 32 - Gamepad"
-	"description"		"Ticket 31: every Deck control maps to the same Xbox-style gamepad control, so the game's own input map (ticket 10) applies. Back grips unbound, gyro off."
+	"description"		"#3: every Deck control maps to the same Xbox-style gamepad control, so the game's own input map (#42) applies. Back grips unbound, gyro off."
 	"creator"		""
 	"controller_type"		"controller_neptune"
 	"Timestamp"		"0"

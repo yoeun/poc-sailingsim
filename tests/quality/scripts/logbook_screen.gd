@@ -1,9 +1,9 @@
 extends QualityScript
-## logbook_screen (ticket 42): the Cruise skills logbook screen over a sailing game. The boat
+## logbook_screen (#72): the Cruise skills logbook screen over a sailing game. The boat
 ## sails a beam reach in the home region; five skills were ticked earlier on different game
 ## days (a scratch learn.json, never the player's); at OPEN_AT_S the screen opens over the World
 ## as the pause menu shows it (its own dim, the HUD hidden by the still). No lesson files exist
-## yet (ticket 64), so every available row reads "Lesson K2 coming later". Marker: logbook.
+## yet (#89), so every available row reads "Lesson K2 coming later". Marker: logbook.
 
 const PROGRESS: String = "user://quality/logbook_learn.json"
 const OPEN_AT_S: float = 8.0

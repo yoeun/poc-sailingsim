@@ -1,6 +1,6 @@
 class_name Channels
 extends RefCounted
-## Marked channels (ticket 37): the lateral marks (red nuns, green cans) of the loaded region
+## Marked channels (#67): the lateral marks (red nuns, green cans) of the loaded region
 ## grouped by MarkData.channel_id and sorted by channel_order (1 = the seaward pair). Red right
 ## returning (IALA region B): returning = moving toward higher order (from sea toward the
 ## harbour or lagoon); a red mark is kept to starboard when returning and to port when leaving,
@@ -124,7 +124,7 @@ static func gates(id: StringName) -> Array[Dictionary]:
 	return out
 
 
-## Auto-sail's waypoints for the leg from -> to (ticket 37): when the leg would cross a
+## Auto-sail's waypoints for the leg from -> to (#67): when the leg would cross a
 ## channel's gates (each extended GATE_EXTEND_M past its marks), it goes through them on the
 ## centreline instead: a lead-in point LEAD_M before the first gate (unless the boat is already
 ## past it), each gate's centre in the direction of travel, and a lead-out point LEAD_M past

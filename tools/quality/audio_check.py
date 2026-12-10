@@ -1,4 +1,4 @@
-"""Ticket 26's audio check: loudness and true peak of a scenario's recorded Master bus.
+"""#58's audio check: loudness and true peak of a scenario's recorded Master bus.
 
 The scenario runner (--mode=audio) writes tests/quality/out/<id>/audio.wav; this measures its
 integrated loudness (ITU-R BS.1770 through pyloudnorm) and true peak (4x oversampled), and turns
@@ -16,7 +16,7 @@ LUFS_TARGET = -16.0
 LUFS_TOLERANCE = 3.0
 TRUE_PEAK_MAX_DBTP = -1.0
 OVERSAMPLE = 4
-TICKET = 26
+ISSUE = 0  # the audio check is finished work: no open issue to group its rows under
 
 
 def read_wav(path: str) -> tuple[np.ndarray, int]:
@@ -70,7 +70,7 @@ def rows(scenario: str, out_dir: str) -> tuple[list, list]:
          "true peak (4x oversampled) of the Master bus"),
     ):
         ok = value is not None and math.isfinite(value) and vmin <= value <= vmax
-        out.append({"scenario": scenario, "ticket": TICKET, "id": mid, "metric": mid,
+        out.append({"scenario": scenario, "issue": ISSUE, "id": mid, "metric": mid,
                     "value": value if math.isfinite(value) else None, "unit": unit,
                     "min": vmin, "max": vmax, "tolerance": 1.5, "text": text,
                     "passed": bool(ok), "error": "" if math.isfinite(value) else "silent"})

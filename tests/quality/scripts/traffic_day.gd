@@ -1,5 +1,5 @@
 extends QualityScript
-## traffic_day (ticket 36): the Calder Islands with all 8 AI boats for 2 game hours (10 real
+## traffic_day (#66): the Calder Islands with all 8 AI boats for 2 game hours (10 real
 ## minutes at x1, from 07:55): the freighter leaves Port Calder at 08:00, the motorboats and
 ## sloops through the morning. The player's boat lies at a visitor berth (out of the rules).
 ## Reports AI-AI hull contacts, AI groundings, every finished encounter with both roles (one

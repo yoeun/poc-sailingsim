@@ -2,11 +2,11 @@ class_name Wheel
 extends Node3D
 ## Steering wheel on a pedestal at the aft end of the cockpit: it turns RATIO times the rudder
 ## angle (clockwise, seen from the helm behind it, for a positive rudder that turns the bow to
-## starboard). Child of PlayerBoat (boat local: starboard +X, up +Y, forward -Z). Ticket 86:
+## starboard). Child of PlayerBoat (boat local: starboard +X, up +Y, forward -Z). #110:
 ## the pedestal stands at its boat type's pedestal_z.
 
 const RATIO: float = 3.0
-const SOLE_ABOVE_DECK: float = 0.06  # the cockpit sole (ticket 86: the deck is the type's)
+const SOLE_ABOVE_DECK: float = 0.06  # the cockpit sole (#110: the deck is the type's)
 const HUB_ABOVE_DECK: float = 0.6
 const RIM_R: float = 0.42
 const RIM_TUBE: float = 0.025
