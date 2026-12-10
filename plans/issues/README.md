@@ -76,7 +76,7 @@ Status: `todo`, `doing`, `done`, `blocked`.
 | 84 | [Fix: triangle race top-down still in daylight](84-triangle-still-daylight.md) | M1 Core sailing | 12, 14, 68 | done |
 | 85 | [Fix: auto-sail hoists into moored boats after cast off](85-autosail-after-cast-off.md) | M4 Cargo loop | 08, 23, 65, 66 | done |
 | 86 | [Boat types: one data file per boat (Sloop 32 first)](86-boat-types-data.md) | M13 Boats and liveries | 04, 05, 06, 07, 08, 12, 23, 25, 30, 33, 65, 79 | done |
-| 87 | [Boat livery: hull, trim and sail colours and the boat's name](87-boat-livery.md) | M13 Boats and liveries | 86, 25, 30, 73 | todo |
+| 87 | [Boat livery: hull, trim and sail colours and the boat's name](87-boat-livery.md) | M13 Boats and liveries | 86, 25, 30, 73 | doing |
 | 88 | [Boat type: Day sailer 26](88-day-sailer-26.md) | M13 Boats and liveries | 86, 87, 12, 68, 71 | todo |
 | 89 | [Boat type: Cruiser 40](89-cruiser-40.md) | M13 Boats and liveries | 86, 87, 12, 24, 68, 71 | todo |
 | 90 | [Boatyard: buy boats, repaint and rename at a marina](90-boatyard.md) | M13 Boats and liveries | 23, 24, 25, 86, 87, 88, 89 | todo |
