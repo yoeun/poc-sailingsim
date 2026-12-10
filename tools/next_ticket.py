@@ -6,17 +6,17 @@ Run from the main checkout after `git pull --ff-only origin main`:
     python3 tools/next_ticket.py          # next buildable ticket, or nothing
     python3 tools/next_ticket.py --all    # every open ticket with why it is or isn't buildable
 
-Rules: open issue titled `T<NN> ...`, not labelled `in progress`, `blocked` or `needs design`,
-every issue it is "blocked by" (GitHub's native dependency links) closed
+Rules: every open issue is a ticket, named by its GitHub issue number (#N; there is no
+separate ticket number). Buildable: not labelled `in progress`, `blocked` or `needs design`,
+and every issue it is "blocked by" (GitHub's native dependency links) closed
 (the issue body is the spec).
 Order: priority label `P0`, then `P1`, `P2`, then no P label;
-within one priority, the lowest ticket number (the T number in the title).
-Output for the pick: `<issue number> <ticket number> <title>` (tab separated).
+within one priority, the lowest issue number.
+Output for the pick: `<issue number> <title>` (tab separated).
 Exit status 0 with a pick, 1 when nothing is buildable. Needs `gh` logged in to GitHub.
 """
 
 import json
-import re
 import subprocess
 import sys
 
@@ -36,20 +36,18 @@ def fetch_tickets() -> list[dict]:
             text=True,
         )
         batch = json.loads(out)
-        issues += [i for i in batch if "pull_request" not in i and re.match(r"T\d+ ", i["title"])]
+        issues += [i for i in batch if "pull_request" not in i]
         if len(batch) < 100:
             return issues
         page += 1
 
 
 def parse(issue: dict) -> dict:
-    tnum = re.match(r"T(\d+)", issue["title"])
     return {
         "number": issue["number"],
         "title": issue["title"],
         "open": issue["state"] == "open",
         "labels": {lab["name"] for lab in issue["labels"]},
-        "ticket": int(tnum.group(1)) if tnum else 10**6,
     }
 
 
@@ -75,7 +73,7 @@ def main() -> int:
     tickets = [parse(i) for i in fetch_tickets()]
     candidates = sorted(
         (t for t in tickets if t["open"]),
-        key=lambda t: (prio(t["labels"]), t["ticket"]),
+        key=lambda t: (prio(t["labels"]), t["number"]),
     )
     pick = None
     for t in candidates:
@@ -99,7 +97,7 @@ def main() -> int:
             print("No buildable ticket.", file=sys.stderr)
         return 1
     if not show_all:
-        print(f"{pick['number']}\t{pick['ticket']}\t{pick['title']}")
+        print(f"{pick['number']}\t{pick['title']}")
     return 0
 
 
