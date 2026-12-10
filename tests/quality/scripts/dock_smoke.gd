@@ -1,5 +1,6 @@
 extends QualityScript
-## dock_smoke (ticket 23): auto-sail from 1 nm off Palm Cay to its dock, automatic docking, cast
+## dock_smoke (ticket 23): auto-sail from 650 m off Palm Cay to its dock (1 nm before ticket 100:
+## that is now Little Cay and Port Calder), automatic docking, cast
 ## off, auto-sail to Port Calder, through the gate to the cargo quay, cast off. Markers:
 ## zone_palm, docked_palm, cast_off_palm, gate_calder, docked_calder, cast_off_calder.
 ## Result: docks_completed, dock_time_s (Palm Cay zone entry to DOCKED), marina_dock_time_s
@@ -18,7 +19,7 @@ extends QualityScript
 
 const PALM: StringName = &"palm_cay_dock"
 const CALDER: StringName = &"port_calder_cargo"
-const START_M: float = 1852.0
+const START_M: float = 650.0
 const DOCKED_WAIT_S: float = 5.0
 const SLOT_DIR: String = "user://quality/dock_smoke_slots/"
 const SLOT: StringName = &"slot1"

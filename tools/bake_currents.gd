@@ -70,6 +70,11 @@ static func bake_data(r: RegionData, cx: int, cy: int) -> PackedFloat32Array:
 		ps["reach"] = 4.0 * maxf(alo, sig)
 		ps["s2"] = 2.0 * sig * sig
 		ps["a2"] = 2.0 * alo * alo
+	# Ticket 100: the slow, wide channel jets first, so a fast narrows jet keeps its full speed
+	# where they overlap (the islands moved closer, a channel jet now reaches Cedar Pass).
+	passes.sort_custom(
+		func(a: Dictionary, b: Dictionary) -> bool: return float(a["mps"]) < float(b["mps"])
+	)
 	var out := PackedFloat32Array()
 	out.resize(cx * cy * 2)
 	for y: int in cy:

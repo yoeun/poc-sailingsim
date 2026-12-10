@@ -1,11 +1,11 @@
 extends QualityScript
-## birds (tickets 28, 68): the Calder Islands region at 10:00, sunny, 10 kn. (1) The boat lies 40 m
+## birds (tickets 28, 68): the Calder Islands region at 10:00, sunny, 10 kn. (1) The boat lies 60 m
 ## off Palm Cay's T-head, sails down (still "dock" at 20 s); (2) at 30 s it is moved 200 m off
 ## Little Cay (a booby cay), facing it (still "booby_cay" at 45 s); (3) at 50 s it motors away
 ## along the cay's shore, within 2 km of land, so the followers join (clip over the stern).
 ## Markers: at_dock, at_cay, motoring.
 
-const DOCK_OFF_M: float = 40.0
+const DOCK_OFF_M: float = 60.0  # ticket 100: 40 m sat on the 40 m dock zone's edge and docked
 const CAY: StringName = &"cay_a"
 const CAY_OFF_M: float = 200.0
 const CAY_AT_S: float = 30.0

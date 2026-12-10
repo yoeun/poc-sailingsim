@@ -45,10 +45,11 @@ func _drive() -> void:
 				side = want
 				go(phase + 1)
 	elif fault == &"lee":
-		# Tack onto port (165), then bear away for the shore without jibing.
+		# Tack onto port (165), then bear away for the shore without jibing: a broad reach on 240
+		# (165 off the 75 wind) meets the lee_shore_line from where the front leaves her.
 		if not mem.has("on_port") and absf(angle_difference(p.heading, deg_to_rad(165.0))) < 0.3:
 			mem["on_port"] = true
-		heading = deg_to_rad(225.0 if mem.has("on_port") else 165.0)
+		heading = deg_to_rad(240.0 if mem.has("on_port") else 165.0)
 	else:
 		side = 1.0
 		heading = deg_to_rad(345.0)

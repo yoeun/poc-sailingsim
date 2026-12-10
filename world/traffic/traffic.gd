@@ -735,6 +735,12 @@ func to_dict() -> Dictionary:
 
 
 func from_dict(d: Dictionary) -> void:
+	if bool(d.get("stale_layout", false)):  # ticket 100: saved in an older layout of the region
+		for b: AiBoat in _boats:  # the fleet stands as for a new game at this game time
+			if not b.encounter:
+				b.next_depart = _first_departure(b.data)
+		_rules_t = 0.0
+		return
 	var bd: Dictionary = d.get("boats", {})
 	for b: AiBoat in _boats:
 		if bd.has(String(b.id)):

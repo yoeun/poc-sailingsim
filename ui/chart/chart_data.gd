@@ -4,6 +4,10 @@ extends RefCounted
 ## CPU from the loaded Seabed maps and the region file: soundings at three cell sizes, the mark,
 ## anchorage and dock symbols and the island names.
 
+const FLAT_DEEP_M: float = 30.0  # ticket 100: soundings thinned in flat water this deep ...
+const FLAT_TOL_M: float = 1.0  # ... where the neighbours are within this ...
+const FLAT_EVERY: int = 3  # ... to every third cell each way
+
 static var _cache: ChartData
 static var _cache_region: RegionData
 
@@ -238,8 +242,24 @@ static func _coarsen(cells: Array[Dictionary], f: int) -> Array[Dictionary]:
 	return out
 
 
+## The entries without their cells. Ticket 100: in flat deep water (a sounding over FLAT_DEEP_M
+## with its four neighbours within FLAT_TOL_M of it) only every FLAT_EVERY-th cell each way keeps
+## its sounding, so the open sea round a deep shelf is not a wall of the same number.
 static func _strip(cells: Array[Dictionary]) -> Array[Dictionary]:
+	var by: Dictionary = {}  # Vector2i -> depth
+	for e: Dictionary in cells:
+		by[Vector2i(e["cell"])] = float(e["depth"])
 	var out: Array[Dictionary] = []
 	for e: Dictionary in cells:
+		var k: Vector2i = e["cell"]
+		var d: float = float(e["depth"])
+		if d >= FLAT_DEEP_M and (k.x % FLAT_EVERY != 0 or k.y % FLAT_EVERY != 0):
+			var flat: bool = true
+			for n: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				if not by.has(k + n) or absf(float(by[k + n]) - d) > FLAT_TOL_M:
+					flat = false
+					break
+			if flat:
+				continue
 		out.append({"p": e["p"], "depth": e["depth"]})
 	return out

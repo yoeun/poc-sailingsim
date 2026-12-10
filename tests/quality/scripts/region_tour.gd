@@ -5,13 +5,14 @@ extends QualityScript
 ## the atoll's pass. The run ends at Saltwind. Ticket 37: result() reports the lateral marks
 ## passed (the World's ChannelChecker) and how many went by on the wrong side.
 
-## [x, z, name]: name "" = a turning point, otherwise a stop with stills.
+## [x, z, name]: name "" = a turning point, otherwise a stop with stills. Ticket 100: written for
+## the layout before the islands moved closer, mapped with old_layout() (LayoutMap).
 ## Checked against the depth map (min depth along each leg 7-20 m); with the wind from 220 deg
 ## every leg is a reach or a run, so auto-sail does not tack off the line.
 const ROUTE: Array = [
 	[-700.0, -800.0, ""],
 	[1000.0, -1500.0, ""],
-	[1900.0, -1500.0, "palm_cay"],
+	[1916.7, -2166.7, "palm_cay"],  # ticket 100: maps to 460 m NW of Palm Cay, the island ahead to port
 	[2500.0, -300.0, ""],
 	[2650.0, 300.0, "blue_lagoon_pass"],
 	[2250.0, 1500.0, ""],
@@ -30,7 +31,7 @@ func setup(parent: Node) -> void:
 	jib_aoa_deg = NAN
 	var a: Vector2 = boat.physics.pos
 	for w: Array in ROUTE:
-		var b := Vector2(float(w[0]), float(w[1]))
+		var b: Vector2 = old_layout(Vector2(float(w[0]), float(w[1])))
 		var d: float = min_depth(a, b)
 		if d < MIN_DEPTH_M:
 			push_warning("region_tour: leg to %s is only %.1f m deep" % [b, d])
@@ -70,7 +71,8 @@ func result() -> Dictionary:
 
 func _go() -> void:
 	var w: Array = ROUTE[_leg]
-	boat.autopilot.set_destination(Vector2(float(w[0]), float(w[1])), &"point", &"tour")
+	var p: Vector2 = old_layout(Vector2(float(w[0]), float(w[1])))
+	boat.autopilot.set_destination(p, &"point", &"tour")
 
 
 func _on_arrived(_kind: StringName, _id: StringName) -> void:

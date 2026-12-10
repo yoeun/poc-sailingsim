@@ -19,27 +19,27 @@ position = Vector2(-280, 386)
 script = ExtResource("1_fgv0m")
 id = &"cedar_bay"
 display_name = "Cedar Bay"
-position = Vector2(-2448, -461)
+position = Vector2(-1948, 375)
 
 [sub_resource type="Resource" id="Anch_otter_cove"]
 script = ExtResource("1_fgv0m")
 id = &"otter_cove"
 display_name = "Otter Cove"
-position = Vector2(-337, -2007)
+position = Vector2(163, -1171)
 
 [sub_resource type="Resource" id="Anch_madrona_bay"]
 script = ExtResource("1_fgv0m")
 id = &"madrona_bay"
 display_name = "Madrona Bay"
-position = Vector2(-1548, 2746)
+position = Vector2(-828, 1786)
 
 [sub_resource type="Resource" id="Anch_ice_bay"]
 script = ExtResource("1_fgv0m")
 id = &"ice_bay"
 display_name = "Ice Bay"
-position = Vector2(3918, 4157)
+position = Vector2(2518, 2757)
 
-[sub_resource type="Resource" id="Resource_7wphv"]
+[sub_resource type="Resource" id="Resource_81216"]
 script = ExtResource("2_dock")
 id = &"harlow_cargo"
 island_id = &"harlow"
@@ -48,7 +48,7 @@ heading_deg = 249.99999934060685
 services = PackedStringArray("cargo", "market")
 market_id = &"harlow"
 
-[sub_resource type="Resource" id="Resource_s3itk"]
+[sub_resource type="Resource" id="Resource_7wphv"]
 script = ExtResource("2_dock")
 id = &"harlow_fuel"
 island_id = &"harlow"
@@ -56,7 +56,7 @@ position = Vector2(68.55722, 458.22656)
 heading_deg = 69.99999934060686
 services = PackedStringArray("fuel", "repair")
 
-[sub_resource type="Resource" id="Resource_gn7ii"]
+[sub_resource type="Resource" id="Resource_s3itk"]
 script = ExtResource("2_dock")
 id = &"harlow_visitor"
 island_id = &"harlow"
@@ -64,29 +64,29 @@ position = Vector2(150.65498, 382.76315)
 heading_deg = 159.99999934060688
 services = PackedStringArray()
 
-[sub_resource type="Resource" id="Resource_rfiur"]
+[sub_resource type="Resource" id="Resource_gn7ii"]
 script = ExtResource("2_dock")
 id = &"cedar_dock"
 island_id = &"cedar"
-position = Vector2(-2200, -586.9029)
+position = Vector2(-1700, 249.0971)
 heading_deg = 180.0
 services = PackedStringArray("cargo", "market")
 market_id = &"cedar"
 
-[sub_resource type="Resource" id="Resource_jq624"]
+[sub_resource type="Resource" id="Resource_rfiur"]
 script = ExtResource("2_dock")
 id = &"otter_dock"
 island_id = &"otter"
-position = Vector2(-507.07263, -2111.0728)
+position = Vector2(-7.072632, -1275.0726)
 heading_deg = 200.0
 services = PackedStringArray("cargo", "market")
 market_id = &"otter"
 
-[sub_resource type="Resource" id="Resource_bsoe4"]
+[sub_resource type="Resource" id="Resource_jq624"]
 script = ExtResource("2_dock")
 id = &"ice_bay_dock"
 island_id = &"glacier"
-position = Vector2(3945.77, 4256.3115)
+position = Vector2(2545.77, 2856.3115)
 heading_deg = 45.0
 services = PackedStringArray("cargo", "market")
 market_id = &"ice_bay"
@@ -132,7 +132,7 @@ id = &"cedar"
 display_name = "Cedar Island"
 type = 5
 seed = 121
-position = Vector2(-2200, -1500)
+position = Vector2(-1700, -664)
 radius_m = 900.0
 dock_angle_deg = 180.0
 peak_height_m = 85.0
@@ -147,7 +147,7 @@ id = &"otter"
 display_name = "Otter Island"
 type = 5
 seed = 131
-position = Vector2(-300, -2680)
+position = Vector2(200, -1844)
 radius_m = 700.0
 dock_angle_deg = 200.0
 peak_height_m = 60.0
@@ -162,7 +162,7 @@ id = &"madrona"
 display_name = "Madrona Island"
 type = 5
 seed = 141
-position = Vector2(-1800, 2400)
+position = Vector2(-1080, 1440)
 radius_m = 600.0
 peak_height_m = 45.0
 palm_count = 1000
@@ -174,7 +174,7 @@ id = &"shaw"
 display_name = "Shaw Rocks"
 type = 5
 seed = 151
-position = Vector2(1200, 1600)
+position = Vector2(1150, -150)
 radius_m = 150.0
 peak_height_m = 7.0
 palm_count = 0
@@ -186,7 +186,7 @@ id = &"glacier"
 display_name = "Glacier Inlet"
 type = 6
 seed = 161
-position = Vector2(3500, 3500)
+position = Vector2(2100, 2100)
 radius_m = 1500.0
 rotation_deg = 135.0
 dock_angle_deg = 90.0
@@ -202,7 +202,7 @@ id = &"islet_1"
 display_name = "Tern Islet"
 type = 5
 seed = 171
-position = Vector2(-3220, -4126)
+position = Vector2(-1932.0001, -2475.6)
 radius_m = 53.0
 peak_height_m = 10.0
 palm_count = 53
@@ -214,7 +214,7 @@ id = &"islet_2"
 display_name = "Heron Islet"
 type = 5
 seed = 172
-position = Vector2(115, 4112)
+position = Vector2(-300, 2800)
 radius_m = 95.0
 palm_count = 95
 village = false
@@ -225,7 +225,7 @@ id = &"islet_3"
 display_name = "Kelp Rock"
 type = 5
 seed = 173
-position = Vector2(985, -3259)
+position = Vector2(1250, -2450)
 radius_m = 46.0
 peak_height_m = 10.0
 palm_count = 0
@@ -237,7 +237,7 @@ id = &"islet_4"
 display_name = "Puffin Rock"
 type = 5
 seed = 174
-position = Vector2(-3405, 3855)
+position = Vector2(-2043.0001, 2313)
 radius_m = 49.0
 peak_height_m = 10.0
 palm_count = 0
@@ -249,7 +249,7 @@ id = &"islet_5"
 display_name = "Cormorant Islet"
 type = 5
 seed = 175
-position = Vector2(-3787, 1459)
+position = Vector2(-2350, 980)
 radius_m = 105.0
 peak_height_m = 16.0
 palm_count = 105
@@ -261,7 +261,7 @@ id = &"islet_6"
 display_name = "Spruce Islet"
 type = 5
 seed = 176
-position = Vector2(2129, 1233)
+position = Vector2(1700, -900)
 radius_m = 83.0
 peak_height_m = 13.0
 palm_count = 83
@@ -270,7 +270,7 @@ village = false
 [sub_resource type="Resource" id="Mark_cedar_r2"]
 script = ExtResource("4_2ftep")
 id = &"cedar_red_nun_1"
-position = Vector2(-2155, -497)
+position = Vector2(-1655, 339)
 label = "2"
 light = "Fl R 4s"
 channel_id = &"cedar_approach"
@@ -280,7 +280,7 @@ channel_order = 1
 script = ExtResource("4_2ftep")
 id = &"cedar_green_can_1"
 kind = 1
-position = Vector2(-2245, -497)
+position = Vector2(-1745, 339)
 label = "1"
 light = "Fl G 4s"
 channel_id = &"cedar_approach"
@@ -289,7 +289,7 @@ channel_order = 1
 [sub_resource type="Resource" id="Mark_otter_r2"]
 script = ExtResource("4_2ftep")
 id = &"otter_red_nun_1"
-position = Vector2(-495.5, -2011.1)
+position = Vector2(4.5, -1175.1)
 label = "2"
 light = "Fl R 4s"
 channel_id = &"otter_approach"
@@ -299,7 +299,7 @@ channel_order = 1
 script = ExtResource("4_2ftep")
 id = &"otter_green_can_1"
 kind = 1
-position = Vector2(-580.1, -2041.9)
+position = Vector2(-80.099976, -1205.9)
 label = "1"
 light = "Fl G 4s"
 channel_id = &"otter_approach"
@@ -308,7 +308,7 @@ channel_order = 1
 [sub_resource type="Resource" id="Mark_ice_bay_r2"]
 script = ExtResource("4_2ftep")
 id = &"glacier_red_nun_1"
-position = Vector2(3977.6, 4160.9)
+position = Vector2(2577.6, 2760.9)
 label = "2"
 light = "Fl R 4s"
 channel_id = &"glacier_approach"
@@ -318,7 +318,7 @@ channel_order = 1
 script = ExtResource("4_2ftep")
 id = &"glacier_green_can_1"
 kind = 1
-position = Vector2(4041.2, 4224.5)
+position = Vector2(2641.2, 2824.5)
 label = "1"
 light = "Fl G 4s"
 channel_id = &"glacier_approach"
@@ -327,7 +327,7 @@ channel_order = 1
 [sub_resource type="Resource" id="Mark_narrows_r4"]
 script = ExtResource("4_2ftep")
 id = &"inlet_narrows_red_nun_1"
-position = Vector2(2413, 2678)
+position = Vector2(1013, 1278)
 label = "4"
 light = "Fl R 4s"
 channel_id = &"inlet_narrows"
@@ -337,7 +337,7 @@ channel_order = 1
 script = ExtResource("4_2ftep")
 id = &"inlet_narrows_green_can_1"
 kind = 1
-position = Vector2(2653, 2437)
+position = Vector2(1253, 1037)
 label = "3"
 light = "Fl G 4s"
 channel_id = &"inlet_narrows"
@@ -347,11 +347,11 @@ channel_order = 1
 script = ExtResource("4_2ftep")
 id = &"shaw_lighthouse_1"
 kind = 5
-position = Vector2(1200, 1600)
+position = Vector2(1150, -150)
 label = "Shaw Rocks"
 light = "Fl W 6s"
 
-[sub_resource type="Resource" id="Resource_g4b5j"]
+[sub_resource type="Resource" id="Resource_bsoe4"]
 script = ExtResource("4_2ftep")
 id = &"harlow_breakwater_light_1"
 kind = 9
@@ -360,7 +360,7 @@ label = "Port Harlow"
 light = "Fl R 3s"
 generated = true
 
-[sub_resource type="Resource" id="Resource_du6b8"]
+[sub_resource type="Resource" id="Resource_g4b5j"]
 script = ExtResource("4_2ftep")
 id = &"harlow_breakwater_light_2"
 kind = 9
@@ -369,7 +369,7 @@ label = "Port Harlow"
 light = "Fl G 3s"
 generated = true
 
-[sub_resource type="Resource" id="Resource_pqnma"]
+[sub_resource type="Resource" id="Resource_du6b8"]
 script = ExtResource("4_2ftep")
 id = &"harlow_red_nun_1"
 position = Vector2(262.59882, 646.1964)
@@ -379,7 +379,7 @@ generated = true
 channel_id = &"harlow_entrance"
 channel_order = 1
 
-[sub_resource type="Resource" id="Resource_cmmxq"]
+[sub_resource type="Resource" id="Resource_pqnma"]
 script = ExtResource("4_2ftep")
 id = &"harlow_green_can_1"
 kind = 1
@@ -390,7 +390,7 @@ generated = true
 channel_id = &"harlow_entrance"
 channel_order = 1
 
-[sub_resource type="Resource" id="Resource_y36a0"]
+[sub_resource type="Resource" id="Resource_cmmxq"]
 script = ExtResource("4_2ftep")
 id = &"harlow_safe_water_1"
 kind = 2
@@ -398,18 +398,25 @@ position = Vector2(319.9131, 891.38025)
 light = "Mo(A) W 8s"
 generated = true
 
-[sub_resource type="Resource" id="Resource_st4to"]
+[sub_resource type="Resource" id="Resource_y36a0"]
 script = ExtResource("4_2ftep")
 id = &"otter_day_beacon_1"
 kind = 4
-position = Vector2(-421.77417, -196.43196)
+position = Vector2(-403.816, -185.02917)
+generated = true
+
+[sub_resource type="Resource" id="Resource_st4to"]
+script = ExtResource("4_2ftep")
+id = &"otter_day_beacon_2"
+kind = 4
+position = Vector2(-223.89262, -460.0793)
 generated = true
 
 [sub_resource type="Resource" id="Resource_b4o87"]
 script = ExtResource("4_2ftep")
-id = &"otter_day_beacon_2"
+id = &"otter_day_beacon_3"
 kind = 4
-position = Vector2(-216.64844, -467.6301)
+position = Vector2(-429.98566, 193.87073)
 generated = true
 
 [resource]
@@ -448,9 +455,9 @@ tide_harmonics = Array[Dictionary]([{
 "phase_deg": 225.0
 }])
 islands = Array[ExtResource("3_isl")]([SubResource("Isl_harlow"), SubResource("Isl_cedar"), SubResource("Isl_otter"), SubResource("Isl_madrona"), SubResource("Isl_shaw"), SubResource("Isl_glacier"), SubResource("Isl_islet_1"), SubResource("Isl_islet_2"), SubResource("Isl_islet_3"), SubResource("Isl_islet_4"), SubResource("Isl_islet_5"), SubResource("Isl_islet_6")])
-docks = Array[ExtResource("2_dock")]([SubResource("Resource_7wphv"), SubResource("Resource_s3itk"), SubResource("Resource_gn7ii"), SubResource("Resource_rfiur"), SubResource("Resource_jq624"), SubResource("Resource_bsoe4")])
+docks = Array[ExtResource("2_dock")]([SubResource("Resource_81216"), SubResource("Resource_7wphv"), SubResource("Resource_s3itk"), SubResource("Resource_gn7ii"), SubResource("Resource_rfiur"), SubResource("Resource_jq624")])
 anchorages = Array[ExtResource("1_fgv0m")]([SubResource("Anch_harlow_cove"), SubResource("Anch_cedar_bay"), SubResource("Anch_otter_cove"), SubResource("Anch_madrona_bay"), SubResource("Anch_ice_bay")])
-marks = Array[ExtResource("4_2ftep")]([SubResource("Mark_cedar_r2"), SubResource("Mark_cedar_g1"), SubResource("Mark_otter_r2"), SubResource("Mark_otter_g1"), SubResource("Mark_ice_bay_r2"), SubResource("Mark_ice_bay_g1"), SubResource("Mark_narrows_r4"), SubResource("Mark_narrows_g3"), SubResource("Mark_shaw_light"), SubResource("Resource_g4b5j"), SubResource("Resource_du6b8"), SubResource("Resource_pqnma"), SubResource("Resource_cmmxq"), SubResource("Resource_y36a0"), SubResource("Resource_st4to"), SubResource("Resource_b4o87")])
+marks = Array[ExtResource("4_2ftep")]([SubResource("Mark_cedar_r2"), SubResource("Mark_cedar_g1"), SubResource("Mark_otter_r2"), SubResource("Mark_otter_g1"), SubResource("Mark_ice_bay_r2"), SubResource("Mark_ice_bay_g1"), SubResource("Mark_narrows_r4"), SubResource("Mark_narrows_g3"), SubResource("Mark_shaw_light"), SubResource("Resource_bsoe4"), SubResource("Resource_g4b5j"), SubResource("Resource_du6b8"), SubResource("Resource_pqnma"), SubResource("Resource_cmmxq"), SubResource("Resource_y36a0"), SubResource("Resource_st4to"), SubResource("Resource_b4o87")])
 depth_path = "res://data/regions/northwest/depth.png"
 bottom_path = "res://data/regions/northwest/bottom.png"
 shelter_path = "res://data/regions/northwest/shelter.png"
@@ -463,28 +470,28 @@ current_pass_sigma_m = 60.0
 current_pass_along_m = 400.0
 current_lagoon_mps = 0.0
 current_passes = Array[Dictionary]([{
-"centre": Vector2(-1057, -2235),
+"centre": Vector2(-557, -1399),
 "into_deg": 135.0,
 "name": "Cedar Pass"
 }, {
-"centre": Vector2(2533, 2557),
+"centre": Vector2(1133, 1157),
 "into_deg": 135.0,
 "name": "Inlet Narrows"
 }, {
 "along_m": 700.0,
-"centre": Vector2(-1200, -700),
+"centre": Vector2(-625, -445),
 "into_deg": 135.0,
 "mps": 0.5,
 "sigma_m": 250.0
 }, {
 "along_m": 700.0,
-"centre": Vector2(-150, -1300),
+"centre": Vector2(-110, -800),
 "into_deg": 100.0,
 "mps": 0.5,
 "sigma_m": 250.0
 }, {
 "along_m": 700.0,
-"centre": Vector2(-900, 1300),
+"centre": Vector2(-570, 580),
 "into_deg": 135.0,
 "mps": 0.5,
 "sigma_m": 250.0
@@ -519,3 +526,60 @@ seabed_look = {
 "seagrass_color": Color(0.24, 0.3, 0.18, 1),
 "seagrass_threshold": 0.7
 }
+layout_version = 2
+layout_moves = Array[Dictionary]([{
+"attach_m": 600.0,
+"centre": Vector2(0, 0),
+"factor": 0.6,
+"islands": {
+"cedar": {
+"from": Vector2(-2200, -1500),
+"to": Vector2(-1700, -664)
+},
+"glacier": {
+"from": Vector2(3500, 3500),
+"to": Vector2(2100, 2100)
+},
+"harlow": {
+"from": Vector2(0, 0),
+"to": Vector2(0, 0)
+},
+"islet_1": {
+"from": Vector2(-3220, -4126),
+"to": Vector2(-1932.0001, -2475.6)
+},
+"islet_2": {
+"from": Vector2(115, 4112),
+"to": Vector2(-300, 2800)
+},
+"islet_3": {
+"from": Vector2(985, -3259),
+"to": Vector2(1250, -2450)
+},
+"islet_4": {
+"from": Vector2(-3405, 3855),
+"to": Vector2(-2043.0001, 2313)
+},
+"islet_5": {
+"from": Vector2(-3787, 1459),
+"to": Vector2(-2350, 980)
+},
+"islet_6": {
+"from": Vector2(2129, 1233),
+"to": Vector2(1700, -900)
+},
+"madrona": {
+"from": Vector2(-1800, 2400),
+"to": Vector2(-1080, 1440)
+},
+"otter": {
+"from": Vector2(-300, -2680),
+"to": Vector2(200, -1844)
+},
+"shaw": {
+"from": Vector2(1200, 1600),
+"to": Vector2(1150, -150)
+}
+},
+"to": 2
+}])

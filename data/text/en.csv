@@ -422,6 +422,7 @@ SAVE_OLDER,Made with an older build
 SAVE_NEWER,Made with a newer build
 SAVE_CORRUPT,Save file damaged
 SAVE_MISSING,No saved game
+SAVE_RELOCATED,The islands have moved closer since this save. Your boat was moved to safe water nearby.
 MSG_GAME_SAVED,Saved
 MSG_SAVE_FAILED,Could not save the game
 MENU_TITLE,Sloop 32

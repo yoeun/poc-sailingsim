@@ -102,7 +102,7 @@ func test_save_without_type_loads_the_sloop() -> void:
 	assert_eq(SaveGame.boat_type_id({}), &"sloop32")
 	assert_eq(SaveGame.boat_type_id({"boat_type": ""}), &"sloop32")
 	assert_eq(SaveGame.boat_type_id({"boat_type": "sloop32"}), &"sloop32")
-	assert_eq(SaveGame.SAVE_VERSION, 3)
+	assert_eq(SaveGame.SAVE_VERSION, 4)  # 86: 2, 87: 3, 100: 4
 
 
 func test_capture_saves_the_type() -> void:

@@ -1,0 +1,74 @@
+{
+  "to": 2,
+  "factor": 0.6,
+  "centre": [
+    0,
+    0
+  ],
+  "attach_m": 600,
+  "groups": [
+    [
+      "cedar",
+      "otter"
+    ]
+  ],
+  "moves": {
+    "islet_5": [
+      -2350,
+      980
+    ],
+    "islet_3": [
+      1250,
+      -2450
+    ],
+    "shaw": [
+      1150,
+      -150
+    ],
+    "islet_6": [
+      1700,
+      -900
+    ],
+    "islet_2": [
+      -300,
+      2800
+    ],
+    "current_passes/2": [
+      -625,
+      -445
+    ],
+    "current_passes/3": [
+      -110,
+      -800
+    ],
+    "current_passes/4": [
+      -570,
+      580
+    ]
+  },
+  "min_gap_m": 350,
+  "wind_before": {
+    "cedar_dock": 0.48,
+    "otter_dock": 0.52,
+    "cedar_bay": 0.48,
+    "otter_cove": 0.54,
+    "madrona_bay": 0.47
+  },
+  "narrows": [
+    {
+      "a": "cedar",
+      "b": "otter",
+      "min_m": 300,
+      "max_m": 420
+    }
+  ],
+  "owners": {
+    "current_passes/0": "cedar",
+    "current_passes/1": "glacier",
+    "current_passes/2": "free",
+    "current_passes/3": "free",
+    "current_passes/4": "free"
+  },
+  "relative": {},
+  "also": []
+}

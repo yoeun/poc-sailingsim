@@ -83,6 +83,13 @@ extends Resource
 @export var seabed_look: Dictionary = {}
 ## Finer seabed for dive sites, wrecks and harbour detail (SeabedPatch).
 @export var patches: Array[SeabedPatch] = []
+## Ticket 100: the layout's version (1 = as built before ticket 100); tools/scale_region.gd raises
+## it and appends one `layout_moves` entry per run, oldest first:
+## {"to": 2, "factor": 0.6, "centre": Vector2, "attach_m": 600.0,
+##  "islands": {"<island id>": {"from": Vector2, "to": Vector2}}} (centres after hand fixes).
+## LayoutMap maps an old position to the current layout (saves, tests); never hand-edit these.
+@export var layout_version: int = 1
+@export var layout_moves: Array[Dictionary] = []
 
 
 ## Σ tide amplitudes: lowest astronomical tide (chart datum) is this far below mean sea level.

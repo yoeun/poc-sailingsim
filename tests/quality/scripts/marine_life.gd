@@ -12,7 +12,7 @@ extends QualityScript
 
 const REEF_ISLAND: StringName = &"turtle_reef"
 const REEF_BOAT_M: float = 17.0  # from the school's centre: clear of its scatter
-const LAGOON := Vector2(3352.5, 497.5)  # 7 m of sand in the Blue Lagoon
+const LAGOON := Vector2(3352.5, 497.5)  # 7 m of sand in the Blue Lagoon (layout 1: old_layout())
 const LAGOON_HEADING_DEG: float = 200.0
 const MANTA_AHEAD_M: float = 20.0
 const MANTA_SIDE_M: float = 12.0  # to starboard: clear of the boat in the chase view
@@ -57,8 +57,8 @@ func tick(t: float) -> void:
 	if runner.get("mode") == "telemetry":
 		_time_wildlife()
 	if t >= LAGOON_AT_S and not has_mark("at_lagoon"):
-		teleport(LAGOON, deg_to_rad(LAGOON_HEADING_DEG))
-		_ml.force_spawn(&"manta", LAGOON + _ahead(MANTA_AHEAD_M, MANTA_SIDE_M), MANTAS)
+		teleport(old_layout(LAGOON), deg_to_rad(LAGOON_HEADING_DEG))
+		_ml.force_spawn(&"manta", old_layout(LAGOON) + _ahead(MANTA_AHEAD_M, MANTA_SIDE_M), MANTAS)
 		mark("at_lagoon")
 	if t >= LEAP_AT_S and t < WHALE_AT_S - 3.0 and not has_mark("manta_leap"):
 		_manta = _manta_in_view()

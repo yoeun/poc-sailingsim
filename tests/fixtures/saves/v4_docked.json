@@ -1,0 +1,1579 @@
+{
+	"save_version": 4,
+	"saved_at_unix": 1796876179,
+	"game_mode": "cruise",
+	"region": "tropical",
+	"layout": 2,
+	"seed_text": "1234",
+	"location": {
+		"kind": "docked",
+		"place": "Palm Cay"
+	},
+	"player": {},
+	"boat_type": "sloop32",
+	"livery": {
+		"name": "Calder Wind",
+		"hull": [
+			0.9570000171661377,
+			0.9449999928474426,
+			0.9179999828338623
+		],
+		"boot_stripe": [
+			0.10000000149011612,
+			0.1599999964237213,
+			0.3400000035762787
+		],
+		"sheer_stripe": [
+			0.10000000149011612,
+			0.1599999964237213,
+			0.3400000035762787
+		],
+		"cove_line": [
+			0.10000000149011612,
+			0.1599999964237213,
+			0.3400000035762787
+		],
+		"sail_cloth": [
+			0.9570000171661377,
+			0.9449999928474426,
+			0.9179999828338623
+		],
+		"sail_cover": [
+			0.10000000149011612,
+			0.1599999964237213,
+			0.3400000035762787
+		],
+		"name_color": [
+			0.10000000149011612,
+			0.1599999964237213,
+			0.3400000035762787
+		]
+	},
+	"systems": {
+		"clock": {
+			"sim_time": 59.999999999997875,
+			"game_time": 36719.99999998952,
+			"exact": {
+				"sim_time": 59.999999999997875,
+				"game_time": 36719.99999998952,
+				"day_rate": 12.0,
+				"passage_factor": 1
+			}
+		},
+		"wind": {
+			"t": 59.999999999997875,
+			"base_from": 1.3089969389957472,
+			"base_speed": 5.6588840000000005,
+			"gustiness": 0.6,
+			"start_from": 1.3089969389957472,
+			"start_speed": 5.6588840000000005,
+			"start_gust": 0.6,
+			"target_from": 1.3089969389957472,
+			"target_speed": 5.6588840000000005,
+			"target_gust": 0.6,
+			"ramp": 1.0,
+			"exact": {
+				"t": 59.999999999997875,
+				"base_from": 1.3089969389957472,
+				"base_speed": 5.6588840000000005,
+				"gustiness": 0.6,
+				"_start_from": 1.3089969389957472,
+				"_start_speed": 5.6588840000000005,
+				"_start_gust": 0.6,
+				"_target_from": 1.3089969389957472,
+				"_target_speed": 5.6588840000000005,
+				"_target_gust": 0.6,
+				"_ramp": 1.0
+			}
+		},
+		"waves": {
+			"time": 59.999999999997875,
+			"sea_dir": [
+				-0.9817175269126892,
+				0.19034378230571747
+			],
+			"sea_scale": 0.5341864469612456,
+			"wave_phase": [
+				0.4697337513416642,
+				0.22839078531956147,
+				3.0939147041635806,
+				1.3698858701608287
+			],
+			"phase_anchor": [
+				1436.6956787109375,
+				-994.6354370117188
+			],
+			"tide_m": 0.22205160473224383
+		},
+		"weather": {
+			"current": "sunny",
+			"target": "sunny",
+			"blend": 1.0,
+			"from": [
+				0.05000000074505806,
+				0.0,
+				0.0,
+				0.0,
+				0.0017999999690800905,
+				0.0
+			],
+			"plan": {
+				"seed": "1436",
+				"rng_state": "-4114102913789037458",
+				"steps": [
+					{
+						"at_game_time": 43200.0,
+						"kind": "sunny",
+						"wind_from_deg": 63.76225566864014
+					},
+					{
+						"at_game_time": 54000.0,
+						"kind": "sunny",
+						"wind_from_deg": 72.78442573547363
+					},
+					{
+						"at_game_time": 64800.0,
+						"kind": "partly_cloudy",
+						"wind_from_deg": 74.61836051940918
+					},
+					{
+						"at_game_time": 75600.0,
+						"kind": "partly_cloudy",
+						"wind_from_deg": 93.51837539672852
+					},
+					{
+						"at_game_time": 86400.0,
+						"kind": "sunny",
+						"wind_from_deg": 71.91353797912598
+					},
+					{
+						"at_game_time": 97200.0,
+						"kind": "partly_cloudy",
+						"wind_from_deg": 56.14038276672363
+					},
+					{
+						"at_game_time": 108000.0,
+						"kind": "sunny",
+						"wind_from_deg": 90.02926254272461
+					},
+					{
+						"at_game_time": 118800.0,
+						"kind": "sunny",
+						"wind_from_deg": 89.5005111694336
+					}
+				]
+			},
+			"locked": false,
+			"warning_at": -1.0,
+			"step_wind_from_deg": -1.0,
+			"exact": {
+				"blend": 1.0,
+				"locked": false,
+				"warning_at": -1.0,
+				"step_wind_from_deg": "nan",
+				"cloud_cover": 0.05000000074505806,
+				"overcast": 0.0,
+				"darkness": 0.0,
+				"rain": 0.0,
+				"fog_density": 0.0017999999690800905,
+				"fog_scale": 1.0,
+				"fog_overlay": 0.0,
+				"lightning_per_min": 0.0,
+				"light_level": 1.0,
+				"sun_factor": 1.0,
+				"day_ambient": 1.0,
+				"sun_elev_deg": 51.5336518753606,
+				"night_lift": 0.0,
+				"fog_color": [
+					0.6235294342041016,
+					0.7176470756530762,
+					0.7764706015586853,
+					1.0
+				],
+				"sky_color": [
+					0.5607839822769165,
+					0.7215690016746521,
+					0.8470590114593506,
+					1.0
+				],
+				"_from": [
+					0.05000000074505806,
+					0.0,
+					0.0,
+					0.0,
+					0.0017999999690800905,
+					0.0
+				],
+				"_kind_darkness": 0.0,
+				"_kind_rain": 0.0,
+				"_base_sky": [
+					0.5607839822769165,
+					0.7215690016746521,
+					0.8470590114593506,
+					1.0
+				],
+				"_base_ambient": 1.0
+			}
+		},
+		"squalls": {
+			"cells": [],
+			"next_in": -1.0,
+			"roll_stormy": false,
+			"spawned": 0,
+			"rng_seed": "1941",
+			"rng_state": "3586039332689385923",
+			"exact": {
+				"boat_pos": [
+					1436.6956787109375,
+					-994.6354370117188
+				],
+				"boat_heading": 5.6776406322654305,
+				"spawned": 0,
+				"_rng": {
+					"seed": "1941",
+					"state": "3586039332689385923"
+				},
+				"_next_in": -1.0,
+				"_roll_stormy": false,
+				"_last_game_time": 36719.99999998952,
+				"_visuals": {
+					"type": "Dictionary",
+					"args": []
+				}
+			}
+		},
+		"economy": {
+			"money": 500.0,
+			"cargo": [],
+			"markets": {
+				"port_calder": {
+					"tools": {
+						"stock": 37.0,
+						"target": 37
+					},
+					"rum": {
+						"stock": 56.0,
+						"target": 56
+					},
+					"ice": {
+						"stock": 36.0,
+						"target": 36
+					},
+					"fruit": {
+						"stock": 10.0,
+						"target": 10
+					},
+					"fish": {
+						"stock": 15.0,
+						"target": 15
+					},
+					"coffee": {
+						"stock": 18.0,
+						"target": 18
+					},
+					"timber": {
+						"stock": 24.0,
+						"target": 24
+					}
+				},
+				"palm_cay": {
+					"fruit": {
+						"stock": 40.0,
+						"target": 40
+					},
+					"coffee": {
+						"stock": 39.0,
+						"target": 39
+					},
+					"tools": {
+						"stock": 14.0,
+						"target": 14
+					},
+					"ice": {
+						"stock": 31.0,
+						"target": 31
+					},
+					"rum": {
+						"stock": 14.0,
+						"target": 14
+					}
+				},
+				"isla_verde": {
+					"coffee": {
+						"stock": 37.0,
+						"target": 37
+					},
+					"timber": {
+						"stock": 54.0,
+						"target": 54
+					},
+					"tools": {
+						"stock": 28.0,
+						"target": 28
+					},
+					"rum": {
+						"stock": 15.0,
+						"target": 15
+					},
+					"ice": {
+						"stock": 40.0,
+						"target": 40
+					}
+				},
+				"coral_bay": {
+					"fish": {
+						"stock": 27.0,
+						"target": 27
+					},
+					"ice": {
+						"stock": 20.0,
+						"target": 20
+					},
+					"fruit": {
+						"stock": 39.0,
+						"target": 39
+					},
+					"tools": {
+						"stock": 11.0,
+						"target": 11
+					}
+				},
+				"saltwind": {
+					"rum": {
+						"stock": 37.0,
+						"target": 37
+					},
+					"fruit": {
+						"stock": 23.0,
+						"target": 23
+					},
+					"fish": {
+						"stock": 28.0,
+						"target": 28
+					},
+					"timber": {
+						"stock": 39.0,
+						"target": 39
+					},
+					"ice": {
+						"stock": 40.0,
+						"target": 40
+					}
+				}
+			},
+			"offered": {
+				"palm_cay_dock": {
+					"day": 1,
+					"offers": [
+						{
+							"id": "c1_palm_cay_dock_0",
+							"from": "palm_cay_dock",
+							"to": "saltwind_dock",
+							"good": "coffee",
+							"qty": 4,
+							"pay": 85.0,
+							"distance_m": 2472.26416015625,
+							"allowed_game_s": 28825.655505172817,
+							"before_dark": false,
+							"sunset_game_time": 0.0,
+							"day_rolled": 1,
+							"deadline": -1.0
+						},
+						{
+							"id": "c1_palm_cay_dock_1",
+							"from": "palm_cay_dock",
+							"to": "coral_bay_dock",
+							"good": "mail",
+							"qty": 8,
+							"pay": 92.0,
+							"distance_m": 3869.2412109375,
+							"allowed_game_s": 41045.443720247,
+							"before_dark": false,
+							"sunset_game_time": 0.0,
+							"day_rolled": 1,
+							"deadline": -1.0
+						},
+						{
+							"id": "c1_palm_cay_dock_2",
+							"from": "palm_cay_dock",
+							"to": "coral_bay_dock",
+							"good": "coffee",
+							"qty": 4,
+							"pay": 104.0,
+							"distance_m": 3869.2412109375,
+							"allowed_game_s": 41045.443720247,
+							"before_dark": false,
+							"sunset_game_time": 0.0,
+							"day_rolled": 1,
+							"deadline": -1.0
+						},
+						{
+							"id": "c1_palm_cay_dock_3",
+							"from": "palm_cay_dock",
+							"to": "isla_verde_dock",
+							"good": "fruit",
+							"qty": 3,
+							"pay": 112.0,
+							"distance_m": 3129.27587890625,
+							"allowed_game_s": 34572.739219580995,
+							"before_dark": true,
+							"sunset_game_time": 65519.167479836535,
+							"day_rolled": 1,
+							"deadline": -1.0
+						},
+						{
+							"id": "c1_palm_cay_dock_4",
+							"from": "palm_cay_dock",
+							"to": "coral_bay_dock",
+							"good": "coffee",
+							"qty": 9,
+							"pay": 119.0,
+							"distance_m": 3869.2412109375,
+							"allowed_game_s": 41045.443720247,
+							"before_dark": false,
+							"sunset_game_time": 0.0,
+							"day_rolled": 1,
+							"deadline": -1.0
+						}
+					]
+				}
+			},
+			"active": [],
+			"last_t": 36719.99999998952,
+			"last_day": 1,
+			"acc_s": 59.99999998952262
+		},
+		"physics": {
+			"x": 1436.6956787109375,
+			"z": -994.6354370117188,
+			"reef": 0,
+			"main_lift_enabled": true,
+			"jib_side_mode": 0,
+			"jib_poled": false,
+			"dismasted": false,
+			"heading": 5.6776406322654305,
+			"u": 0.0,
+			"v": 0.0,
+			"yaw_rate": 0.0,
+			"heel": 0.0,
+			"heel_rate": 0.0,
+			"rudder": 0.0,
+			"boom": 0.0,
+			"boom_rate": 0.0,
+			"jib_angle": 0.0,
+			"jib_rate": 0.0,
+			"last_boom_hit_speed": 0.0,
+			"rudder_target": 0.0,
+			"main_sheet": 0.0,
+			"jib_sheet": 0.0,
+			"jib_furl": 0.0,
+			"main_hoist": 0.0,
+			"rudder_inflow_extra": 0.0,
+			"vis_height": 0.18923705926447304,
+			"vis_pitch": 4.601718525562292e-05,
+			"vis_wave_roll": 0.0013598775215228668,
+			"vis_height_rate": -0.03178143222205639,
+			"vis_pitch_rate": 0.0,
+			"vis_wave_roll_rate": 0.0,
+			"sog": 0.0,
+			"cog": 0.0,
+			"stw": 0.0,
+			"leeway": 0.0,
+			"tws": 0.0,
+			"twa": 0.0,
+			"aws": 0.0,
+			"awa": 0.0,
+			"hull_damage": 0.0,
+			"cargo_mass_kg": 0.0,
+			"exact": {
+				"pos": [
+					1436.6956787109375,
+					-994.6354370117188
+				],
+				"heading": 5.6776406322654305,
+				"u": 0.0,
+				"v": 0.0,
+				"yaw_rate": 0.0,
+				"heel": 0.0,
+				"heel_rate": 0.0,
+				"rudder": 0.0,
+				"boom": 0.0,
+				"boom_rate": 0.0,
+				"jib_angle": 0.0,
+				"jib_rate": 0.0,
+				"last_boom_hit_speed": 0.0,
+				"rudder_target": 0.0,
+				"main_sheet": 0.0,
+				"jib_sheet": 0.0,
+				"jib_furl": 0.0,
+				"main_hoist": 0.0,
+				"reef": 0,
+				"main_lift_enabled": true,
+				"jib_side_mode": 0,
+				"jib_poled": false,
+				"rudder_inflow_extra": 0.0,
+				"rudder_authority": 1.0,
+				"rudder_jammed": false,
+				"rudder_jam_angle": 0.0,
+				"dismasted": false,
+				"hull_damage": 0.0,
+				"sleeping": true,
+				"extra_mass_kg": 0.0,
+				"resistance_factor": 1.0,
+				"cargo_mass_kg": 0.0,
+				"sog": 0.0,
+				"cog": 0.0,
+				"stw": 0.0,
+				"leeway": 0.0,
+				"tws": 0.0,
+				"twa": 0.0,
+				"aws": 0.0,
+				"awa": 0.0,
+				"main_aoa": 0.0,
+				"jib_aoa": 0.0,
+				"main_camber_deg": 0.0,
+				"jib_camber_deg": 0.0,
+				"main_luffing": false,
+				"jib_luffing": false,
+				"main_stalled": false,
+				"jib_stalled": false,
+				"main_force": [
+					0.0,
+					0.0
+				],
+				"jib_force": [
+					0.0,
+					0.0
+				],
+				"vis_height": 0.18923705926447304,
+				"vis_pitch": 4.601718525562292e-05,
+				"vis_wave_roll": 0.0013598775215228668,
+				"vis_height_rate": -0.03178143222205639,
+				"vis_pitch_rate": 0.0,
+				"vis_wave_roll_rate": 0.0,
+				"_fu": 0.0,
+				"_fw": 0.0,
+				"_n": 0.0,
+				"_m_heel": 0.0
+			}
+		},
+		"controls": {
+			"main_state": "DOWN",
+			"reef": 0,
+			"reef_to": 0,
+			"reef_t": 0.0,
+			"reef_queue": 0,
+			"main_hoist": 0.0,
+			"sheet_eased": false,
+			"pre_reef_sheet": 0.0,
+			"sheet_return_rate": 0.0,
+			"main_sheet": 0.0,
+			"jib_sheet": 0.0,
+			"jib_furl": 0.0,
+			"furl_target": 0.0,
+			"jib_poled": false,
+			"jib_side_mode": 0,
+			"backed": false,
+			"helm_locked": false,
+			"helm_lock_deg": 0.0,
+			"exact": {
+				"main_state": "DOWN",
+				"reef": 0,
+				"reef_queue": 0,
+				"main_hoist": 0.0,
+				"input_enabled": false,
+				"auto_helm": false,
+				"lying_to": false,
+				"_steer_in": 0.0,
+				"_steer_kb": false,
+				"_main_rate": 0.0,
+				"_jib_rate": 0.0,
+				"_reef_to": 0,
+				"_reef_t": 0.0,
+				"_sheet_eased": false,
+				"_pre_reef_sheet": 0.0,
+				"_sheet_return_rate": 0.0,
+				"_furl_pressed": false,
+				"_furl_press_t": 0.0,
+				"_furl_press_value": 1.0,
+				"_furl_target": 0.0,
+				"_hold_backed": false,
+				"_hold_backed_t": 0.0,
+				"_backed": false,
+				"_l1_full_t": 0.0,
+				"_player_helm": false,
+				"_player_main": false,
+				"_player_jib": false,
+				"_player_furl": false,
+				"_player_was_active": false,
+				"_furl_key_prev": false,
+				"_have_prev": true,
+				"_prev_twa": 0.0,
+				"_prev_awa": 0.0,
+				"_crash_armed": false,
+				"_cross_speed": 0.0,
+				"_irons_t": 0.0,
+				"_irons_shown": false,
+				"_main_luff_t": 0.0,
+				"_jib_luff_t": 0.0,
+				"_main_over_t": 0.0,
+				"_jib_over_t": 0.0,
+				"_lower_mps": 0.0
+			}
+		},
+		"motor": {
+			"state": "OFF",
+			"step_index": 2,
+			"throttle": 0.0,
+			"fuel_l": 80.0,
+			"engine_hours": 0.0,
+			"exact": {
+				"state": "OFF",
+				"step_index": 2,
+				"throttle": 0.0,
+				"fuel_l": 80.0,
+				"engine_hours": 0.0,
+				"input_enabled": false,
+				"prop_fouled": false,
+				"failed": false,
+				"labouring": false,
+				"stall_s": 0.0,
+				"_state_t": 59.999999999997875
+			}
+		},
+		"anchor": {
+			"state": "UP",
+			"dragging": false,
+			"paused": false,
+			"anchor_x": 0.0,
+			"anchor_z": 0.0,
+			"rode_out": 0.0,
+			"rode_target": 0.0,
+			"held_short": false,
+			"hint": "",
+			"depth": 0.0,
+			"drop_t": 0.0,
+			"stall_t": 0.0,
+			"stall_ref": 0.0,
+			"hint_shown": false,
+			"let_out_shown": false,
+			"clear_t": 0.0,
+			"outside": false,
+			"windlass_paused": false,
+			"broken_out": false,
+			"tension": 0.0,
+			"exact": {
+				"state": "UP",
+				"dragging": false,
+				"anchor_pos": [
+					0.0,
+					0.0
+				],
+				"rode_out": 0.0,
+				"rode_target": 0.0,
+				"input_enabled": true,
+				"hint": "",
+				"holding_scale": 1.0,
+				"held_short": false,
+				"_depth": 0.0,
+				"_drop_t": 0.0,
+				"_stall_t": 0.0,
+				"_stall_ref": 0.0,
+				"_hint_shown": false,
+				"_let_out_shown": false,
+				"_clear_t": 0.0,
+				"_outside": false,
+				"_windlass_paused": false,
+				"_broken_out": false,
+				"_tension": 0.0,
+				"_t_sum": 0.0,
+				"_t_n": 0
+			}
+		},
+		"autopilot": {
+			"enabled": false,
+			"assist_helm": true,
+			"assist_trim": true,
+			"assist_reef": true,
+			"auto_anchor": true,
+			"course": 0.0,
+			"route_loop": false,
+			"route_index": 0,
+			"phase": "SAIL",
+			"mode": "REACH",
+			"_side": 1,
+			"_leg_t": 0.0,
+			"_turn": "NONE",
+			"_target_side": 1,
+			"_leeway": 0.0,
+			"_have_wind": false,
+			"_sample_t": 0.0,
+			"_since_reef": 1000000000.0,
+			"_below_t": 0.0,
+			"_jib_storm": false,
+			"_engine_goal": -1,
+			"_engine_stop": false,
+			"_engine_ours": false,
+			"_engine_off_when_sailing": false,
+			"_irons_t": 0.0,
+			"_irons_side": -1,
+			"_irons_prev_step": -1,
+			"_retry_t": 0.0,
+			"_hoist_sent": false,
+			"_a_step": "PREP",
+			"_check_t": 0.0,
+			"_raise_far": true,
+			"_helm_i": 0.0,
+			"_via_motor": false,
+			"destination_kind": "",
+			"destination_id": "",
+			"hand_tasks": [],
+			"destination": [
+				0.0,
+				0.0
+			],
+			"spot": [
+				0.0,
+				0.0
+			],
+			"wind_vec": [
+				0.0,
+				0.0
+			],
+			"route": [],
+			"via": {
+				"points": [],
+				"from": [
+					0.0,
+					0.0
+				],
+				"used": false,
+				"passed": 0
+			},
+			"tried": [],
+			"tws_buf": [],
+			"heel_buf": [],
+			"gust": {
+				"ease": 0.0,
+				"over_s": 0.0
+			},
+			"clear": {
+				"active": false,
+				"heading": 0.0,
+				"t": 0.0,
+				"probe_t": 0.0,
+				"clear": false
+			},
+			"exact": {
+				"enabled": false,
+				"paused_by_sequence": true,
+				"assist_helm": true,
+				"assist_trim": true,
+				"assist_reef": true,
+				"auto_anchor": true,
+				"hand_tasks": {
+					"type": "Dictionary",
+					"args": []
+				},
+				"course": 0.0,
+				"destination_kind": "",
+				"destination": [
+					0.0,
+					0.0
+				],
+				"destination_id": "",
+				"route": {
+					"type": "Array",
+					"elem_type": "Vector2",
+					"args": []
+				},
+				"route_loop": false,
+				"route_index": 0,
+				"status_text": "",
+				"phase": "SAIL",
+				"mode": "REACH",
+				"_side": 1,
+				"_leg_t": 0.0,
+				"_turn": "NONE",
+				"_bear_away_err": 0.0,
+				"_target_side": 1,
+				"_helm_i": 0.0,
+				"_dt": 0.0,
+				"_wind_from": 0.0,
+				"_wind_vec": [
+					0.0,
+					0.0
+				],
+				"_leeway": 0.0,
+				"_have_wind": false,
+				"_sample_t": 0.0,
+				"_tws_buf": [],
+				"_heel_buf": [],
+				"_since_reef": 1000000000.0,
+				"_below_t": 0.0,
+				"_jib_storm": false,
+				"_furl_held": false,
+				"_furl_held_t": 0.0,
+				"_unfurling": false,
+				"_engine_goal": -1,
+				"_engine_stop": false,
+				"_engine_ours": false,
+				"_engine_off_when_sailing": false,
+				"_irons_t": 0.0,
+				"_irons_side": -1,
+				"_irons_prev_step": -1,
+				"_retry_t": 0.0,
+				"_hoist_sent": false,
+				"_probe_t": 0.0,
+				"_via_motor": false,
+				"_avoiding": false,
+				"_avoid_heading": 0.0,
+				"_override": [
+					0.0,
+					1.0,
+					-1.0
+				],
+				"_a_step": "PREP",
+				"_spot": [
+					0.0,
+					0.0
+				],
+				"_tried": {
+					"type": "Array",
+					"elem_type": "Vector2",
+					"args": []
+				},
+				"_check_t": 0.0,
+				"_raise_far": true,
+				"_automated": false
+			}
+		},
+		"grounding": {
+			"state": "AFLOAT",
+			"grounded_time": 0.0,
+			"penetration": 0.0,
+			"in_contact": false,
+			"bottom_kind": "SAND",
+			"contact_kind": "SAND",
+			"exact": {
+				"state": "AFLOAT",
+				"in_contact": false,
+				"penetration": 0.0,
+				"bottom_kind": "SAND",
+				"grounded_time": 0.0,
+				"contact_kind": "SAND",
+				"_deep_p": [
+					0.0,
+					0.0
+				],
+				"_on_land": false,
+				"_contact_t": 0.0,
+				"_free_t": 0.0,
+				"_impact_pending": false,
+				"_sim_t": 0.0,
+				"_last_shake_t": "-inf"
+			}
+		},
+		"hull": {
+			"water_l": 0.0,
+			"exact": {
+				"water_l": 0.0,
+				"electric_pump_on": false,
+				"manual_pumping": false,
+				"extra_leak_lps": 0.0,
+				"_prev_damage": 0.0,
+				"_rising_t": 0.0,
+				"_full_shown": false
+			}
+		},
+		"systems": {
+			"battery": "BOTH",
+			"breakers": {
+				"nav_lights": true,
+				"steaming_light": true,
+				"anchor_light": true,
+				"vhf": true,
+				"bilge_pump": true,
+				"instruments": true
+			},
+			"seacocks": {
+				"head_intake": true,
+				"head_outlet": true,
+				"galley_sink": true,
+				"engine_raw_water": true,
+				"cockpit_drains": true
+			},
+			"fuel_open": true,
+			"electric_pump_auto": true,
+			"vhf_channel": 16,
+			"tiller": "STOWED",
+			"tiller_progress_s": 0.0,
+			"extinguishers": {
+				"b": true,
+				"abc": true
+			},
+			"overheat_s": 0.0,
+			"fuel_lines_s": 0.0,
+			"rudder_jammed": false,
+			"rudder_jam_angle": 0.0
+		},
+		"emergencies": {
+			"active": {},
+			"broken": [],
+			"leak_seacock": "",
+			"shroud_side": 0,
+			"back_s": 0.0,
+			"session_s": 59.999999999997875,
+			"rng_seed": "2143",
+			"rng_state": "-2130528609927040187"
+		},
+		"docking": {
+			"state": "DOCKED",
+			"dock_id": "palm_cay_dock",
+			"berth_index": 0,
+			"occupied": {},
+			"vars": {
+				"state": "DOCKED",
+				"dock_id": "palm_cay_dock",
+				"berth_index": 0,
+				"occupied": {
+					"type": "Dictionary",
+					"args": []
+				},
+				"path_points": [],
+				"path_s": 0.0,
+				"_cum": [],
+				"_vmax": [],
+				"_segments": {
+					"type": "Array",
+					"elem_type": "Dictionary",
+					"args": []
+				},
+				"_gliding": false,
+				"_reverse": false,
+				"_glide_mps": 0.0,
+				"_end_mps": 0.0,
+				"_v": 0.0,
+				"_v_start": 0.0,
+				"_t": 0.0,
+				"_final": false,
+				"_final_s0": 0.0,
+				"_final_r0": 0.0,
+				"_final_time": 1.0,
+				"_final_t": 0.0,
+				"_blend": false,
+				"_pred_pos": [
+					0.0,
+					0.0
+				],
+				"_pred_vel": [
+					0.0,
+					0.0
+				],
+				"_pred_psi": 0.0,
+				"_cancel_t": -1.0,
+				"_cancel_v0": 0.0,
+				"_berth_pos": [
+					1436.6956787109375,
+					-994.6354370117188
+				],
+				"_berth_psi": 5.6776406322654305,
+				"_engine_goal": -1,
+				"_astern_t": 0.0,
+				"_ball": [
+					0.0,
+					0.0
+				]
+			},
+			"zones": {
+				"DockZone_palm_cay_dock": {
+					"center": [
+						1415.483154296875,
+						-979.9498291015625
+					],
+					"inside": true,
+					"_prompt_t": 0.0,
+					"_suppressed": false,
+					"_cancel_rule": false,
+					"_was_fast": false,
+					"_after_cast": false,
+					"_fade_t": 0.0
+				},
+				"DockZone_isla_verde_dock": {
+					"center": [
+						-1696.1690673828125,
+						-1110.7275390625
+					],
+					"inside": false,
+					"_prompt_t": 0.0,
+					"_suppressed": false,
+					"_cancel_rule": false,
+					"_was_fast": false,
+					"_after_cast": false,
+					"_fade_t": 0.0
+				},
+				"DockZone_coral_bay_dock": {
+					"center": [
+						-1602.375,
+						1439.0997314453125
+					],
+					"inside": false,
+					"_prompt_t": 0.0,
+					"_suppressed": false,
+					"_cancel_rule": false,
+					"_was_fast": false,
+					"_after_cast": false,
+					"_fade_t": 0.0
+				},
+				"DockZone_saltwind_dock": {
+					"center": [
+						1461.4189453125,
+						1482.49169921875
+					],
+					"inside": false,
+					"_prompt_t": 0.0,
+					"_suppressed": false,
+					"_cancel_rule": false,
+					"_was_fast": false,
+					"_after_cast": false,
+					"_fade_t": 0.0
+				},
+				"MarinaGate_port_calder": {
+					"choice": 0,
+					"gate_c": [
+						-426.8856201171875,
+						150.8509063720703
+					],
+					"gate_a": [
+						-420.7176818847656,
+						167.7971954345703
+					],
+					"gate_b": [
+						-433.0535583496094,
+						133.90463256835938
+					],
+					"out_dir": [
+						-0.9396926164627075,
+						0.3420201539993286
+					],
+					"entrance": [
+						-483.2671813964844,
+						171.3721160888672
+					],
+					"in_basin": false,
+					"_prev_side": -2142.97314453125,
+					"_warn_t": 0.0,
+					"_suppressed": false
+				}
+			},
+			"pickup": {
+				"_prompt_t": 0.0,
+				"_suppressed": ""
+			}
+		},
+		"track": {
+			"points": [
+				[
+					1436.6956787109375,
+					-994.6354370117188
+				]
+			],
+			"length_m": 0.0
+		},
+		"plot": {
+			"lines": [],
+			"fixes": [],
+			"dr_track": {},
+			"bearings_taken": 0
+		},
+		"tow": {
+			"dismasted": false,
+			"docked_id": "palm_cay_dock"
+		},
+		"contact": {
+			"episode_active": false,
+			"last_impact_mps": 0.0,
+			"exact": {
+				"outline": [
+					[
+						4.869999885559082,
+						0.0
+					],
+					[
+						3.5999999046325684,
+						0.949999988079071
+					],
+					[
+						2.0,
+						1.5499999523162842
+					],
+					[
+						0.0,
+						1.7799999713897705
+					],
+					[
+						-2.4000000953674316,
+						1.649999976158142
+					],
+					[
+						-4.400000095367432,
+						1.350000023841858
+					],
+					[
+						-4.869999885559082,
+						0.0
+					],
+					[
+						-4.400000095367432,
+						-1.350000023841858
+					],
+					[
+						-2.4000000953674316,
+						-1.649999976158142
+					],
+					[
+						0.0,
+						-1.7799999713897705
+					],
+					[
+						2.0,
+						-1.5499999523162842
+					],
+					[
+						3.5999999046325684,
+						-0.949999988079071
+					]
+				],
+				"damage_enabled": true,
+				"in_contact": false,
+				"penetration": 0.0,
+				"episode_active": false,
+				"last_impact_mps": 0.0,
+				"last_boat_force": [
+					0.0,
+					0.0
+				],
+				"last_force": [
+					0.0,
+					0.0
+				],
+				"_radius": 4.869999885559082,
+				"_episode_t": 0.0,
+				"_quiet_t": 0.0,
+				"_impact": 0.0,
+				"_reported": false,
+				"_samples": [
+					[
+						4.869999885559082,
+						0.0
+					],
+					[
+						4.711249828338623,
+						0.11874999850988388
+					],
+					[
+						4.552499771118164,
+						0.23749999701976776
+					],
+					[
+						4.393749713897705,
+						0.35624998807907104
+					],
+					[
+						4.234999656677246,
+						0.4749999940395355
+					],
+					[
+						4.076250076293945,
+						0.59375
+					],
+					[
+						3.9175000190734863,
+						0.7124999761581421
+					],
+					[
+						3.7587499618530273,
+						0.831250011920929
+					],
+					[
+						3.5999999046325684,
+						0.949999988079071
+					],
+					[
+						3.3999998569488525,
+						1.024999976158142
+					],
+					[
+						3.1999998092651367,
+						1.100000023841858
+					],
+					[
+						3.0,
+						1.1749999523162842
+					],
+					[
+						2.799999952316284,
+						1.25
+					],
+					[
+						2.5999999046325684,
+						1.3249999284744263
+					],
+					[
+						2.4000000953674316,
+						1.399999976158142
+					],
+					[
+						2.200000047683716,
+						1.4749999046325684
+					],
+					[
+						2.0,
+						1.5499999523162842
+					],
+					[
+						1.75,
+						1.5787498950958252
+					],
+					[
+						1.5,
+						1.6074999570846558
+					],
+					[
+						1.25,
+						1.6362500190734863
+					],
+					[
+						1.0,
+						1.6649999618530273
+					],
+					[
+						0.75,
+						1.6937499046325684
+					],
+					[
+						0.5,
+						1.722499966621399
+					],
+					[
+						0.25,
+						1.7512500286102295
+					],
+					[
+						0.0,
+						1.7799999713897705
+					],
+					[
+						-0.30000001192092896,
+						1.7637499570846558
+					],
+					[
+						-0.6000000238418579,
+						1.747499942779541
+					],
+					[
+						-0.9000000357627869,
+						1.7312499284744263
+					],
+					[
+						-1.2000000476837158,
+						1.7149999141693115
+					],
+					[
+						-1.5,
+						1.6987500190734863
+					],
+					[
+						-1.8000000715255737,
+						1.6825000047683716
+					],
+					[
+						-2.1000001430511475,
+						1.6662499904632568
+					],
+					[
+						-2.4000000953674316,
+						1.649999976158142
+					],
+					[
+						-2.6500000953674316,
+						1.6124999523162842
+					],
+					[
+						-2.9000000953674316,
+						1.5750000476837158
+					],
+					[
+						-3.1500000953674316,
+						1.537500023841858
+					],
+					[
+						-3.4000000953674316,
+						1.5
+					],
+					[
+						-3.6500000953674316,
+						1.462499976158142
+					],
+					[
+						-3.9000000953674316,
+						1.4249999523162842
+					],
+					[
+						-4.150000095367432,
+						1.3875000476837158
+					],
+					[
+						-4.400000095367432,
+						1.350000023841858
+					],
+					[
+						-4.458750247955322,
+						1.181249976158142
+					],
+					[
+						-4.517499923706055,
+						1.0125000476837158
+					],
+					[
+						-4.576250076293945,
+						0.84375
+					],
+					[
+						-4.635000228881836,
+						0.675000011920929
+					],
+					[
+						-4.693749904632568,
+						0.5062500238418579
+					],
+					[
+						-4.752500057220459,
+						0.3374999761581421
+					],
+					[
+						-4.811249732971191,
+						0.16875004768371582
+					],
+					[
+						-4.869999885559082,
+						0.0
+					],
+					[
+						-4.811249732971191,
+						-0.16875000298023224
+					],
+					[
+						-4.752500057220459,
+						-0.3375000059604645
+					],
+					[
+						-4.693749904632568,
+						-0.5062500238418579
+					],
+					[
+						-4.635000228881836,
+						-0.675000011920929
+					],
+					[
+						-4.576250076293945,
+						-0.84375
+					],
+					[
+						-4.517499923706055,
+						-1.0125000476837158
+					],
+					[
+						-4.458750247955322,
+						-1.181249976158142
+					],
+					[
+						-4.400000095367432,
+						-1.350000023841858
+					],
+					[
+						-4.150000095367432,
+						-1.3875000476837158
+					],
+					[
+						-3.9000000953674316,
+						-1.4249999523162842
+					],
+					[
+						-3.6500000953674316,
+						-1.462499976158142
+					],
+					[
+						-3.4000000953674316,
+						-1.5
+					],
+					[
+						-3.1500000953674316,
+						-1.537500023841858
+					],
+					[
+						-2.9000000953674316,
+						-1.5750000476837158
+					],
+					[
+						-2.6500000953674316,
+						-1.6124999523162842
+					],
+					[
+						-2.4000000953674316,
+						-1.649999976158142
+					],
+					[
+						-2.1000001430511475,
+						-1.6662499904632568
+					],
+					[
+						-1.8000000715255737,
+						-1.6825000047683716
+					],
+					[
+						-1.5,
+						-1.6987500190734863
+					],
+					[
+						-1.2000000476837158,
+						-1.7149999141693115
+					],
+					[
+						-0.9000000953674316,
+						-1.7312499284744263
+					],
+					[
+						-0.6000000238418579,
+						-1.747499942779541
+					],
+					[
+						-0.2999999523162842,
+						-1.7637499570846558
+					],
+					[
+						0.0,
+						-1.7799999713897705
+					],
+					[
+						0.25,
+						-1.7512500286102295
+					],
+					[
+						0.5,
+						-1.722499966621399
+					],
+					[
+						0.75,
+						-1.6937499046325684
+					],
+					[
+						1.0,
+						-1.6649999618530273
+					],
+					[
+						1.25,
+						-1.6362500190734863
+					],
+					[
+						1.5,
+						-1.6074999570846558
+					],
+					[
+						1.75,
+						-1.5787498950958252
+					],
+					[
+						2.0,
+						-1.5499999523162842
+					],
+					[
+						2.200000047683716,
+						-1.4749999046325684
+					],
+					[
+						2.4000000953674316,
+						-1.399999976158142
+					],
+					[
+						2.5999999046325684,
+						-1.3249999284744263
+					],
+					[
+						2.799999952316284,
+						-1.25
+					],
+					[
+						3.0,
+						-1.1749999523162842
+					],
+					[
+						3.1999998092651367,
+						-1.0999999046325684
+					],
+					[
+						3.3999998569488525,
+						-1.024999976158142
+					],
+					[
+						3.5999999046325684,
+						-0.949999988079071
+					],
+					[
+						3.7587499618530273,
+						-0.831250011920929
+					],
+					[
+						3.9175000190734863,
+						-0.7124999761581421
+					],
+					[
+						4.076250076293945,
+						-0.59375
+					],
+					[
+						4.234999656677246,
+						-0.4749999940395355
+					],
+					[
+						4.393749713897705,
+						-0.35624998807907104
+					],
+					[
+						4.552499771118164,
+						-0.23750001192092896
+					],
+					[
+						4.711249828338623,
+						-0.11874997615814209
+					]
+				],
+				"_held": {
+					"type": "Dictionary",
+					"args": []
+				},
+				"_held_next": {
+					"type": "Dictionary",
+					"args": []
+				},
+				"_f": [
+					0.0,
+					0.0
+				],
+				"_s": [
+					0.0,
+					0.0
+				],
+				"_fu": 0.0,
+				"_fw": 0.0,
+				"_n": 0.0,
+				"_closing_max": 0.0
+			}
+		},
+		"ai_boats": {
+			"boats": {},
+			"rng": "-9144136798403739583",
+			"rules_t": 0.0
+		}
+	}
+}

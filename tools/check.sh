@@ -31,7 +31,7 @@ TRIANGLE_CONDITIONS="06 12 18 23"
 GUT_SHARDS="autopilot physics triangle misc lessons_k lessons_c lessons_c13 cast_off cast_off_n solo"
 GUT_DEFAULT_SHARD=misc
 GUT_SHARD_autopilot="test_autopilot test_save_game test_main_menu test_settings test_save_slots
-	test_input_recording"
+	test_input_recording test_save_relocate"
 GUT_SHARD_physics="test_boat_physics test_waves_backends test_waves test_polars test_sail_coeffs
 	test_motor test_anchor test_grounding test_hull_state test_boat_controls test_squalls test_wake_spray
 	test_hull_mesh test_seabed test_wind test_sea_detail test_marine_life test_docking test_heave_to test_mob
@@ -47,7 +47,7 @@ GUT_SHARD_misc="test_hud_layout test_hud_overlaps test_hud_night test_event_bar 
 	test_marina_gate test_market test_contracts test_hold test_save_rules test_hints test_remap
 	test_autosave test_robustness test_heavy_weather test_learn_progress test_skill_checker
 	test_learn_screens test_colregs test_channels test_plotting test_logbook test_fog test_quiz
-	test_quiz_banks test_lesson_spots"
+	test_quiz_banks test_lesson_spots test_scale_region"
 # Ticket 64: the lesson courses played by their bots (long; one shard each).
 GUT_SHARD_lessons_k="test_lessons_keelboat"
 GUT_SHARD_lessons_c="test_lessons_coastal"

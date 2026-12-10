@@ -10,28 +10,29 @@ extends QualityScript
 
 const REGION: StringName = &"northwest"
 ## [x, z, name]: name "" = a turning point, otherwise a stop with a marker. Checked against the
-## depth map at chart datum (warned under MIN_DEPTH_M).
+## depth map at chart datum (warned under MIN_DEPTH_M). Ticket 100: the layout after the islands
+## moved closer (tools/layout_plans/northwest_v2.json); each stop keeps its place by its island
+## (LayoutMap of ticket 44's stops), the legs round Shaw Rocks' new place east of Port Harlow.
 const ROUTE: Array = [
-	[-500.0, 950.0, "harlow_view"],
-	[-1300.0, -100.0, ""],
-	[-2200.0, -420.0, "cedar"],
-	[-1200.0, -500.0, ""],
-	[-700.0, -1300.0, ""],
-	[-800.0, -1980.0, ""],
-	[-1057.0, -2235.0, "cedar_pass"],
-	[-1300.0, -2480.0, ""],
-	[-800.0, -1980.0, ""],
-	[-558.0, -1970.0, "otter"],
-	[950.0, -700.0, ""],
-	[850.0, 900.0, ""],
-	[1050.0, 1410.0, "shaw"],
-	[900.0, 1150.0, ""],
-	[1700.0, 1150.0, ""],
-	[2250.0, 2250.0, ""],
-	[2533.0, 2557.0, "narrows"],
-	[3517.0, 3483.0, "inlet"],
-	[4038.0, 4164.0, "ice_bay"],
-	[4184.0, 4244.0, "glacier"],
+	[-300.0, 570.0, "harlow_view"],
+	[-780.0, -60.0, ""],
+	[-1700.0, 416.0, "cedar"],
+	[-700.0, 336.0, ""],
+	[-420.0, -780.0, ""],
+	[-300.0, -1144.0, ""],
+	[-557.0, -1399.0, "cedar_pass"],
+	[-800.0, -1644.0, ""],
+	[-300.0, -1144.0, ""],
+	[-58.0, -1134.0, "otter"],
+	[570.0, -420.0, ""],
+	[1000.0, -340.0, "shaw"],
+	[700.0, -100.0, ""],
+	[800.0, 600.0, ""],
+	[850.0, 850.0, ""],
+	[1133.0, 1157.0, "narrows"],
+	[2117.0, 2083.0, "inlet"],
+	[2638.0, 2764.0, "ice_bay"],
+	[2784.0, 2844.0, "glacier"],
 ]
 const MIN_DEPTH_M: float = 4.0
 
@@ -95,7 +96,7 @@ func _on_arrived(_kind: StringName, _id: StringName) -> void:
 	if name == "otter":  # seals in the water near Shaw Rocks for the next still
 		var ml: MarineLife = world.get("marine_life") as MarineLife
 		if ml != null:
-			ml.force_spawn(&"harbor_seal", Vector2(1080.0, 1480.0))
+			ml.force_spawn(&"harbor_seal", Vector2(1030.0, -270.0))
 	_leg += 1
 	if _leg >= ROUTE.size():
 		finish()

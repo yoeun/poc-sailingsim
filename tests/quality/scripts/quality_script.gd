@@ -94,6 +94,13 @@ func mark(name: String) -> void:
 	runner.call("mark", name)
 
 
+## Ticket 100: a position written for the layout before the islands moved closer (layout 1),
+## mapped into the region's current layout (LayoutMap); unchanged without a region.
+func old_layout(p: Vector2) -> Vector2:
+	var r: RegionData = world.get("region") as RegionData if world != null else null
+	return LayoutMap.for_region(r, 1).map_point(p) if r != null else p
+
+
 ## The region island with this id (region worlds only), or null.
 func island(id: StringName) -> Island:
 	for isl: Island in world.get("islands"):
@@ -114,6 +121,10 @@ func dock_head(isl: Island) -> Array[Vector2]:
 
 ## Moves the boat (at rest) and its wake, and lets the chase camera snap to it.
 func teleport(p: Vector2, heading: float) -> void:
+	# A boat a dock zone took in while it lay still is let go first (a docked boat would stay).
+	var seq: DockingSequence = world.get("docking") as DockingSequence
+	if seq != null and seq.state != DockingSequence.State.NONE:
+		seq.call("_finish_cancel")
 	var bp: BoatPhysics = boat.physics
 	bp.pos = p
 	bp.heading = wrapf(heading, 0.0, TAU)

@@ -11,8 +11,12 @@ extends QualityScript
 ## Markers: start, mid, end.
 
 const PALM: StringName = &"palm_cay_dock"
-const LEG_M: float = 3000.0
-const BEARINGS_DEG: Array[float] = [235.0, 250.0, 220.0, 265.0, 205.0, 190.0, 280.0]
+const LEG_M: float = 2500.0  # ticket 100: was 3 km; still over 10 min at 6 kn
+## Ticket 100: west of Palm Cay is now among the islands; the open sea to its north-north-west
+## (the last four) is where a clear straight line to the dock fits.
+const BEARINGS_DEG: Array[float] = [
+	235.0, 250.0, 220.0, 265.0, 205.0, 190.0, 280.0, 340.0, 350.0, 330.0, 10.0
+]
 const PASSAGE_S: float = 600.0
 const MID_S: float = 300.0
 const DT: float = 1.0 / 60.0

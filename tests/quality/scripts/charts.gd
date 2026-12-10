@@ -67,7 +67,7 @@ func _chart_view(t: float) -> void:
 		fc.chart.m_per_px = fc.region_fit_m_per_px()
 		fc.chart.center = Seabed.rect().get_center()
 		fc.hovered = {}
-		fc.set_cursor_px(fc.chart.world_to_view(Vector2(1500.0, 1200.0)))
+		fc.set_cursor_px(fc.chart.world_to_view(old_layout(Vector2(1500.0, 1200.0))))
 		return
 	mark("chart_zoom")
 	var a: AnchorageData = Seabed.region.anchorage(&"blue_lagoon_inside")

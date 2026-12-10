@@ -13,7 +13,7 @@ const DT: float = 1.0 / 60.0
 const SEED: int = 7
 const ISLANDS: Array[StringName] = [&"harlow", &"cedar", &"otter", &"madrona", &"shaw", &"glacier"]
 const DOCKS: Array[StringName] = [&"cedar_dock", &"otter_dock", &"ice_bay_dock"]
-const CEDAR_PASS := Vector2(-1057.0, -2235.0)
+const CEDAR_PASS := Vector2(-557.0, -1399.0)  # ticket 100: moved with Cedar and Otter
 
 var _r: RegionData
 var _clock: Dictionary

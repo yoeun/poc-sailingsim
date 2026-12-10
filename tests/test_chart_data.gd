@@ -68,8 +68,9 @@ func test_land_has_no_soundings() -> void:
 			assert_false(land.has_point(e["p"]), "no sounding on land at %s" % e["p"])
 			assert_gt(float(e["depth"]), ChartStyle.SOUNDING_MIN_M)
 	# 4 x 4 cells of 60 m over 200 m: one sounding each, except the cell that holds land
-	# (pixels 0-11 hold the land block; no soundings crowd the shore)
-	assert_eq(cd.soundings_60m.size(), 15)
+	# (pixels 0-11 hold the land block; no soundings crowd the shore), less the one inner cell of
+	# flat deep water that ChartData thins out (ticket 100: FLAT_EVERY)
+	assert_eq(cd.soundings_60m.size(), 14)
 
 
 func test_marks_become_symbols() -> void:

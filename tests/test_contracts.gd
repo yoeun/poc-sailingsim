@@ -62,7 +62,29 @@ func test_deadline() -> void:
 	assert_almost_eq(_econ.trip_game_s(3704.0) * 1.5, 64800.0, 2.0)
 	var c: Contract = _mail()
 	assert_eq(_econ.accept(c), "")
-	assert_almost_eq(c.deadline, 9.0 * 3600.0 + c.distance_m / (4.0 * 0.514444) * 1.5 * 24.0, 1.0)
+	assert_almost_eq(
+		c.deadline, 9.0 * 3600.0 + (c.distance_m / (4.0 * 0.514444) * 1.5 + 600.0) * 24.0, 1.0
+	)
+
+
+## Ticket 100: a fixed 10 real minute allowance on top of the straight-line deadline.
+func test_deadline_allowance() -> void:
+	assert_eq(_econ.cfg.contract_allowance_real_min, 10.0, "data/economy.tres")
+	var a: DockData = DockData.new()
+	a.position = Vector2.ZERO
+	var b: DockData = DockData.new()
+	b.position = Vector2(3704.0, 0.0)
+	Clock.day_rate = 12.0
+	assert_almost_eq(_econ.make_contract(a, b, &"mail", 5, null).allowed_game_s, 39600.0, 2.0)
+	Clock.day_rate = 24.0
+	var c24: Contract = _econ.make_contract(a, b, &"mail", 5, null)
+	assert_almost_eq(c24.allowed_game_s, 79200.0, 4.0)
+	assert_almost_eq(c24.allowed_game_s / 24.0, 3300.0, 0.2, "the same real seconds")
+	var keep: float = _econ.cfg.contract_allowance_real_min
+	_econ.cfg.contract_allowance_real_min = 0.0
+	Clock.day_rate = 12.0
+	assert_almost_eq(_econ.make_contract(a, b, &"mail", 5, null).allowed_game_s, 32400.0, 1.0)
+	_econ.cfg.contract_allowance_real_min = keep
 
 
 func test_delivered_on_time_pays() -> void:
@@ -190,7 +212,7 @@ func test_before_dark_only_when_timing_allows() -> void:
 			for c: Contract in _econ.roll_offers(d.id, day):
 				if c.before_dark:
 					seen += 1
-					var need: float = _econ.trip_game_s(c.distance_m) * 1.2
+					var need: float = _econ.trip_game_s(c.distance_m) * 1.2 + 600.0 * Clock.day_rate
 					assert_gte(c.sunset_game_time - Clock.game_time, need)
 					assert_almost_eq(c.deadline_if_accepted(Clock.game_time), sunset, 1e-6)
 	assert_gt(seen, 0, "some before-dark offers in the morning")

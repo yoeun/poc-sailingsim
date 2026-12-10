@@ -7,33 +7,33 @@ script = ExtResource("1_spots")
 spots = {
 "bl_moor_approach": {
 "heading_deg": 255.0,
-"pos": Vector2(3142.9, 199.2)
+"pos": Vector2(1822.9, 119.2)
 },
 "bl_outside_pass": {
 "heading_deg": 80.0,
-"pos": Vector2(2263.6, 381.7)
+"pos": Vector2(943.6, 301.7)
 },
 "lee_shore_line": {
-"a": Vector2(-42.8, -3657.2),
-"b": Vector2(31.57, -2657.77),
-"heading_deg": 175.7,
-"pos": Vector2(-5.6, -3157.5)
+"a": Vector2(196.85, -2416.85),
+"b": Vector2(215, -1417.02),
+"heading_deg": 179.0,
+"pos": Vector2(205.93, -1916.93)
 },
 "lee_shore_start": {
 "heading_deg": 165.0,
-"pos": Vector2(1087.5, -3657.7)
+"pos": Vector2(1327.5, -2417.7)
 },
 "open_east": {
 "heading_deg": 90.0,
-"pos": Vector2(1354.65, 278.5)
+"pos": Vector2(834, 198.5)
 },
 "open_south": {
 "heading_deg": 165.0,
-"pos": Vector2(-800.0, 3200.0)
+"pos": Vector2(-500, 2900)
 },
 "palm_bay_approach": {
 "heading_deg": 75.0,
-"pos": Vector2(1276.7, -1445.1)
+"pos": Vector2(236.7, -725.1)
 },
 "pc_clear": {
 "heading_deg": 250.0,
@@ -41,6 +41,6 @@ spots = {
 },
 "pc_inside": {
 "heading_deg": 70.0,
-"pos": Vector2(-349.0, 143.0)
+"pos": Vector2(-349, 143)
 }
 }

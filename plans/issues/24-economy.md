@@ -134,8 +134,8 @@ func tick_game_hours(h: float) -> void
 - Offered at each dock with a market: 3–5, rolled at game midnight (at most once per game day) from `Game.rng_seed(Game.RNG_ECONOMY) + day × 100 + dock index`; also rolled on the first visit.
 - Each contract: destination = another dock (not the same island); cargo = 75% a good produced here (quantity so weight is 60–300 kg, rounded to whole units) or 25% mail (5–20 units). Straight-line distance `d` (m), `nm = d / 1852`.
 - Pay = `40 + 25 × nm + cargo value × 0.3`, cargo value at this market's local base price. Rounded to whole dollars.
-- Deadline (game time) = `now + (d / 2.058) × 1.5 × Clock.day_rate` (4 kn plus 50% slack; spec section 2 table). Shown as "Day 3, 18:00" plus the real minutes left at the current day length ("41 min").
-- "Arrive before dark" (30% of contracts, only when today's sunset is at least `(d / 2.058) × 1.2 × day_rate` game seconds away): deadline = today's sunset; pay × 1.3; tag "Before dark".
+- Deadline (game time) = `now + ((d / 2.058) × 1.5 + 600) × Clock.day_rate` (4 kn plus 50% slack; spec section 2 table; plus a fixed 10 real minutes, `contract_allowance_real_min`, Yoeun 2026-12-09, ticket 100). Shown as "Day 3, 18:00" plus the real minutes left at the current day length ("41 min").
+- "Arrive before dark" (30% of contracts, only when today's sunset is at least `((d / 2.058) × 1.2 + 600) × day_rate` game seconds away; the 600 s allowance since ticket 100): deadline = today's sunset; pay × 1.3; tag "Before dark".
 - Accept (A): needs fewer than 3 active ("You already have 3 contracts") and hold space ("Not enough hold space", spec I7). The shipper loads the cargo free (lots with `contract_id`). These lots can't be sold.
 - Delivery: on docking at the destination dock with the cargo aboard (all units), the contract completes automatically: pay (−50% if late; more than 1 game day late it has already failed), message "Delivered mail to Palm Cay: +$124" (info), `Events.contract_completed(id)`, cargo removed.
 - Failure: more than one game day past the deadline → contract fails, its cargo is forfeit (removed), message "Contract failed: coffee to Isla Verde" (warning).
@@ -195,3 +195,5 @@ Render still `trade_screen` (docked at Palm Cay, Market tab with goods; Contract
 ## Decision (Yoeun, 2026-12-08)
 
 Contract deadlines stay as built (straight line at 4 kn + 50%); no route or upwind allowance.
+
+**Yoeun 2026-12-09 (ticket 100, closer islands):** this changes. Every contract gets a fixed allowance of 10 real minutes on top of its deadline (`EconomyConfig.contract_allowance_real_min`, 10.0 in `data/economy.tres`), multiplied by the day rate at roll time like the distance part: allowed game time = `(d / 2.058 × 1.5 + 600) × day_rate`. The before-dark test adds the same allowance. Pay is unchanged.

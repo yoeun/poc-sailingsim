@@ -1,6 +1,7 @@
 extends QualityScript
 ## lee_sail (ticket 22): the Calder Islands region, 15 kn from 075 deg. Auto-sail takes the boat from
-## 1.5 km east of Mount Ashby's shore south on a reach (the open-water leg, OPEN_START_S until
+## 900 m east-north-east of Mount Ashby's shore south on a reach (ticket 100: kept north of Palm
+## Cay and its lee, now that the islands are closer) (the open-water leg, OPEN_START_S until
 ## the first waypoint), west around the island's south side, through its lee (300 m off the
 ## shore at bearings 235-275 deg from the centre), to 600 m off its west shore and on to 2 km west of
 ## the island. The lee leg is the stretch within LEE_OFF_M of the shore on the lee side (bearing
@@ -14,7 +15,8 @@ const LEE_BEARING_DEG: float = 255.0
 const LEE_HALF_DEG: float = 40.0
 const LEE_OFF_M: float = 600.0
 const OPEN_START_S: float = 60.0
-const START_OFF_M: float = 1500.0
+const START_OFF_M: float = 900.0
+const START_BEARING_DEG: float = 60.0  # ticket 100: north of Palm Cay, now 1.9 km from Ashby
 const START_SPEED_MPS: float = 3.0
 const CHART_M_PER_PX: float = 3.0
 const CHART_HOLD_S: float = 6.0
@@ -30,8 +32,8 @@ const ROUTE: Array = [
 	[270.0, -1.0],
 ]
 const WEST_END_M: float = 2000.0
-const OPEN_LEG_BEARING_DEG: float = 150.0  # the open leg's end: south-south-east of the island
-const OPEN_LEG_OFF_M: float = 1800.0
+const OPEN_LEG_BEARING_DEG: float = 120.0  # the open leg's end: east-south-east of the island
+const OPEN_LEG_OFF_M: float = 700.0
 
 var _c := Vector2.ZERO
 var _shore: PackedFloat32Array = PackedFloat32Array()  # shore radius every 5 deg
@@ -49,7 +51,7 @@ func setup(parent: Node) -> void:
 	_c = Seabed.region.island(ISLAND).position
 	for i: int in 72:
 		_shore.append(_shore_radius(i * 5.0))
-	var start: Vector2 = _at(90.0, START_OFF_M)
+	var start: Vector2 = _at(START_BEARING_DEG, START_OFF_M)
 	var a: Vector2 = start
 	for i: int in ROUTE.size():
 		var b: Vector2 = _waypoint(i)

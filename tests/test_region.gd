@@ -29,18 +29,19 @@ func test_region_loads() -> void:
 
 
 func test_island_table() -> void:
+	# Ticket 100: every centre 0.6 x its first position (the default region's plan in tools/layout_plans/).
 	var expect: Dictionary = {
 		&"port_calder": [IslandData.Type.MARINA, Vector2(0, 0), 350.0],
-		&"palm_cay": [IslandData.Type.HARBOR, Vector2(2600, -1800), 120.0],
-		&"isla_verde": [IslandData.Type.HARBOR, Vector2(-2700, -2200), 150.0],
-		&"coral_bay": [IslandData.Type.HARBOR, Vector2(-2400, 2300), 110.0],
-		&"saltwind": [IslandData.Type.HARBOR, Vector2(2700, 2400), 100.0],
-		&"mount_ashby": [IslandData.Type.HIGH, Vector2(-600, -3100), 600.0],
-		&"blue_lagoon": [IslandData.Type.ATOLL, Vector2(3300, 200), 450.0],
-		&"turtle_reef": [IslandData.Type.ATOLL, Vector2(-3300, 300), 380.0],
-		&"cay_a": [IslandData.Type.CAY, Vector2(1200, -1000), 40.0],
-		&"cay_b": [IslandData.Type.CAY, Vector2(-1100, 1300), 35.0],
-		&"cay_c": [IslandData.Type.CAY, Vector2(900, 2900), 45.0],
+		&"palm_cay": [IslandData.Type.HARBOR, Vector2(1560, -1080), 120.0],
+		&"isla_verde": [IslandData.Type.HARBOR, Vector2(-1620, -1320), 150.0],
+		&"coral_bay": [IslandData.Type.HARBOR, Vector2(-1440, 1380), 110.0],
+		&"saltwind": [IslandData.Type.HARBOR, Vector2(1620, 1440), 100.0],
+		&"mount_ashby": [IslandData.Type.HIGH, Vector2(-360, -1860), 600.0],
+		&"blue_lagoon": [IslandData.Type.ATOLL, Vector2(1980, 120), 450.0],
+		&"turtle_reef": [IslandData.Type.ATOLL, Vector2(-1980, 180), 380.0],
+		&"cay_a": [IslandData.Type.CAY, Vector2(720, -600), 40.0],
+		&"cay_b": [IslandData.Type.CAY, Vector2(-660, 780), 35.0],
+		&"cay_c": [IslandData.Type.CAY, Vector2(540, 1740), 45.0],
 	}
 	for id: StringName in expect:
 		var d: IslandData = _r.island(id)
@@ -48,7 +49,7 @@ func test_island_table() -> void:
 		if d == null:
 			continue
 		assert_eq(d.type, expect[id][0], str(id))
-		assert_eq(d.position, expect[id][1], str(id))
+		assert_lt(d.position.distance_to(expect[id][1]), 0.01, str(id))
 		assert_eq(d.radius_m, expect[id][2], str(id))
 	assert_false(_r.island(&"saltwind").village)
 	assert_true(_r.island(&"mount_ashby").dock_ids.is_empty())

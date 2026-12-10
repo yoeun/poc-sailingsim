@@ -4,11 +4,10 @@ extends NavBot
 ## Faults: "wrong" comes up from the south just west of the pass and leaves the green can 1 to
 ## starboard; "quiz" answers 7 of 10.
 
-const MARKER := Vector2(3182.0, 221.0)
-
 var g1: Vector2
 var g2: Vector2
 var dir: Vector2
+var marker: Vector2
 
 
 func faults() -> Dictionary:
@@ -27,6 +26,7 @@ func _drive() -> void:
 		g1 = gate_centre(&"blue_lagoon_pass", 1)
 		g2 = gate_centre(&"blue_lagoon_pass", 2)
 		dir = (g2 - g1).normalized()
+		marker = mark_pos(StringName(str(runner.lesson.checker_params.get("marker", ""))))
 	trim()
 	if fault == &"wrong":
 		_wrong()
@@ -37,8 +37,8 @@ func _drive() -> void:
 			if past(g1, g2) > 30.0:
 				go(1)
 		1:  # on to the marker
-			follow(g2, MARKER)
-			if dist(MARKER) < 20.0:
+			follow(g2, marker)
+			if dist(marker) < 20.0:
 				go(2)
 		2:  # tack round: main in, through the wind to 200
 			main_to(0.2)
@@ -46,7 +46,7 @@ func _drive() -> void:
 			if absf(angle_difference(p.heading, deg_to_rad(205.0))) < deg_to_rad(10.0):
 				go(3)
 		3:  # out along the centreline
-			follow(MARKER, g2)
+			follow(marker, g2)
 			if dist(g2) < 60.0:
 				go(4)
 		4:
@@ -62,11 +62,11 @@ func _drive() -> void:
 
 ## Up the outside of the reef from the south, green can 1 left to starboard.
 func _wrong() -> void:
-	var a := Vector2(2836.0, 380.0)
+	var a: Vector2 = old_layout(Vector2(2836.0, 380.0))
 	match phase:
 		0:
 			helm_to(a)
 			if dist(a) < 25.0:
 				go(1)
 		1:
-			follow(a, Vector2(2836.0, 150.0))
+			follow(a, old_layout(Vector2(2836.0, 150.0)))

@@ -17,3 +17,4 @@
 [resource]
 script = ExtResource("1_ec")
 goods = Array[ExtResource("1_good")]([ExtResource("2_fruit"), ExtResource("3_fish"), ExtResource("4_ice"), ExtResource("5_coffee"), ExtResource("6_rum"), ExtResource("7_timber"), ExtResource("8_tools"), ExtResource("9_mail"), ExtResource("10_salmon"), ExtResource("11_lumber"), ExtResource("12_oysters")])
+contract_allowance_real_min = 10.0

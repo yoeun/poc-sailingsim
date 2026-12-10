@@ -1,0 +1,66 @@
+{
+  "to": 2,
+  "factor": 0.6,
+  "centre": [
+    0,
+    0
+  ],
+  "attach_m": 600,
+  "groups": [],
+  "moves": {
+    "res://data/lessons/spots.tres#spots/open_south/pos": [
+      -500,
+      2900
+    ],
+    "res://data/lessons/spots.tres#spots/open_east/pos": [
+      834,
+      198.5
+    ],
+    "res://data/lessons/spots.tres#spots/lee_shore_line/a": [
+      196.85,
+      -2416.85
+    ],
+    "res://data/lessons/spots.tres#spots/lee_shore_line/b": [
+      215,
+      -1417.02
+    ],
+    "res://data/lessons/spots.tres#spots/lee_shore_line/pos": [
+      205.93,
+      -1916.93
+    ]
+  },
+  "shelf_run_m": 800,
+  "deep_routes": true,
+  "min_gap_m": 350,
+  "wind_before": {
+    "palm_cay_dock": 0.59,
+    "coral_bay_dock": 0.57,
+    "saltwind_dock": 0.58
+  },
+  "narrows": [],
+  "owners": {
+    "res://data/lessons/spots.tres#spots/bl_outside_pass/pos": "blue_lagoon",
+    "res://data/lessons/spots.tres#spots/lee_shore_start/pos": "mount_ashby",
+    "res://data/lessons/spots.tres#spots/palm_bay_approach/pos": "palm_cay"
+  },
+  "relative": {
+    "res://data/lessons/keelboat/K8.tres#checker_params/mark1": "res://data/lessons/spots.tres#spots/pc_clear/pos",
+    "res://data/lessons/keelboat/K8.tres#checker_params/mark2": "res://data/lessons/spots.tres#spots/pc_clear/pos",
+    "res://data/quiz/chart_spots.tres#spots/0/from": "res://data/quiz/chart_spots.tres#spots/0/center",
+    "res://data/quiz/chart_spots.tres#spots/1/from": "res://data/quiz/chart_spots.tres#spots/1/center",
+    "res://data/quiz/chart_spots.tres#spots/2/from": "res://data/quiz/chart_spots.tres#spots/2/center",
+    "res://data/quiz/chart_spots.tres#spots/3/from": "res://data/quiz/chart_spots.tres#spots/3/center"
+  },
+  "also": [
+    "res://data/lessons/spots.tres",
+    "res://data/lessons/keelboat/K8.tres",
+    "res://data/lessons/coastal/C8.tres",
+    "res://data/lessons/coastal/C13_dragging.tres",
+    "res://data/lessons/coastal/C13_grounding.tres",
+    "res://data/lessons/coastal/C13_engine.tres",
+    "res://data/quiz/chart_spots.tres"
+  ],
+  "notes": [
+    "Hand fixes made after the run (spots.tres edited to match, ticket 100): open_south back out to 2.5-3.5 km south of Port Calder's entrance in deep water (ticket 64's constraint); open_east 700 m west of Blue Lagoon's pass (the 1.5 km of ticket 64 is now Port Calder); palm_bay_approach moves with Palm Cay (900 m at 255 deg from palm_cay_lee); lee_shore_line onto Mount Ashby's new 5 m contour (the shelf_run_m change steepened it)."
+  ]
+}

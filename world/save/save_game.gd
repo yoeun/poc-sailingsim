@@ -20,8 +20,11 @@ extends RefCounted
 ## default type, the Sloop 32).
 ## Version 3 (ticket 87): "livery", the player's boat livery (Livery.to_dict: colours as [r, g, b]
 ## and the boat's name; a file without it keeps the type's default livery).
+## Version 4 (ticket 100): "layout", the region's layout_version when saved (a file without it was
+## made in layout 1); apply() moves an older layout's boat into the current one (SaveRelocate).
+## Upgraders exist from 86/87 on because Yoeun wants to keep his saves: never drop one.
 
-const SAVE_VERSION := 3
+const SAVE_VERSION := 4
 ## The oldest save_version read() upgrades (older files are refused as "older").
 const MIN_READ_VERSION := 2
 
@@ -79,6 +82,7 @@ static func capture(world: Node) -> Dictionary:
 		"saved_at_unix": int(Time.get_unix_time_from_system()),  # file info, not game logic
 		"game_mode": String(Game.mode),
 		"region": String(region.id) if region != null else "",
+		"layout": region.layout_version if region != null else 1,
 		"seed_text": Game.seed_text,
 		"location": SaveSlots.location_of(world),  # slot metadata only (ticket 53); never applied
 		"player": {},  # reserved: the playable character of the next version
@@ -95,6 +99,11 @@ static func apply(world: Node, d: Dictionary) -> void:
 	if seed_text != Game.seed_text:
 		Game.set_seed(seed_text)
 	Game.mode = StringName(str(d.get("game_mode", Game.mode)))
+	var region: RegionData = world.get("region") as RegionData if world != null else null
+	var relocate: bool = SaveRelocate.needed(d, region)
+	if relocate:
+		d = d.duplicate(true)
+		SaveRelocate.mark_stale(d)
 	var systems: Dictionary = d.get("systems", {})
 	for i: int in _names.size():
 		var key: String = String(_names[i])
@@ -112,6 +121,8 @@ static func apply(world: Node, d: Dictionary) -> void:
 	if boat is PlayerBoat and d.get("livery") is Dictionary:
 		var pb: PlayerBoat = boat
 		pb.apply_livery(Livery.from_dict(d["livery"], pb.boat_type))
+	if relocate:
+		SaveRelocate.apply(world, d)
 	if world != null and world.has_method("after_load"):
 		world.call("after_load")
 
@@ -202,8 +213,10 @@ static func migrate(d: Dictionary) -> Dictionary:
 	var v: int = int(d.get("save_version", 0))
 	if v < MIN_READ_VERSION:
 		return d
-	if v == 2:
+	if int(d.get("save_version", 0)) == 2:
 		d = migrate_2_to_3(d)
+	if int(d.get("save_version", 0)) == 3:
+		d = migrate_3_to_4(d)
 	return d
 
 
@@ -211,6 +224,16 @@ static func migrate(d: Dictionary) -> Dictionary:
 static func migrate_2_to_3(d: Dictionary) -> Dictionary:
 	var out: Dictionary = d.duplicate(true)
 	out["save_version"] = 3
+	return out
+
+
+## Version 3 -> 4 (ticket 100): no "layout" means the layout before ticket 100 (1); apply() then
+## relocates the boat (SaveRelocate).
+static func migrate_3_to_4(d: Dictionary) -> Dictionary:
+	var out: Dictionary = d.duplicate(true)
+	if not out.has("layout"):
+		out["layout"] = 1
+	out["save_version"] = 4
 	return out
 
 

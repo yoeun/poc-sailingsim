@@ -9,9 +9,11 @@ extends QualityScript
 
 const ISLAND: StringName = &"mount_ashby"
 const SECOND: StringName = &"isla_verde_red_nun_1"
-const START := Vector2(-1150.0, -2000.0)  # the two landmarks' lines cross at about 60 deg
+## The two landmarks' lines cross at about 60 deg here (layout 1; old_layout() maps it: a free
+## point scales with both landmarks, so the angle is kept).
+const START := Vector2(-1150.0, -2000.0)
 const COURSE_DEG: float = 200.0  # true: a broad reach south-south-west, clear of Turtle Reef
-const GOAL_M: float = 4000.0
+const GOAL_M: float = 2200.0  # ticket 100: short of Coral Bay, now 1.4 km closer
 const START_SPEED_MPS: float = 2.5
 const FIX_AT_S: float = 20.0
 const DR_RUN_S: float = 670.0  # two DR ticks and a bit
@@ -29,10 +31,11 @@ func setup(parent: Node) -> void:
 	set_wind(sc.wind_kn, sc.wind_from_deg, TriangleRun.gustiness_for(sc.weather))
 	main_aoa_deg = NAN
 	jib_aoa_deg = NAN
-	var goal: Vector2 = START + PlotLayer.dir_true(COURSE_DEG) * GOAL_M
-	if min_depth(START, goal) < MIN_DEPTH_M:
-		push_warning("chart_plot: the reach is only %.1f m deep" % min_depth(START, goal))
-	teleport(START, deg_to_rad(COURSE_DEG))
+	var start: Vector2 = old_layout(START)
+	var goal: Vector2 = start + PlotLayer.dir_true(COURSE_DEG) * GOAL_M
+	if min_depth(start, goal) < MIN_DEPTH_M:
+		push_warning("chart_plot: the reach is only %.1f m deep" % min_depth(start, goal))
+	teleport(start, deg_to_rad(COURSE_DEG))
 	boat.physics.u = START_SPEED_MPS
 	boat.autopilot.toggle()
 	boat.autopilot.set_destination(goal, &"point", &"chart_plot")

@@ -117,6 +117,21 @@ func go(next_phase: int) -> void:
 	phase = next_phase
 
 
+## Ticket 100: a position written for the layout before the islands moved closer (layout 1),
+## mapped into the lesson region's current layout (LayoutMap); unchanged without a region.
+func old_layout(pos: Vector2) -> Vector2:
+	var r: RegionData = Seabed.region
+	return LayoutMap.for_region(r, 1).map_point(pos) if r != null else pos
+
+
+## The position of the region's mark `id` (Vector2.ZERO when there is none).
+func mark_pos(id: StringName) -> Vector2:
+	for m: MarkData in Seabed.region.marks if Seabed.region != null else []:
+		if m.id == id:
+			return m.position
+	return Vector2.ZERO
+
+
 # --- helm ---
 
 

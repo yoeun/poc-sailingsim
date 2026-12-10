@@ -31,6 +31,7 @@ default (the game, tests and bake tools use it when given no id).
 | `sky_palette` | `grey` (0..1): the clear-sky colours mixed this far toward the overcast greys, the fog with them; `fog_scale`: the weather's fog density times this (ticket 44); {} = ticket 15's sky. |
 | `patches` | `SeabedPatch` list: finer seabed (default 0.5 m per pixel) for dive sites, wrecks and harbour detail. |
 | `depth_path`, `bottom_path`, `shelter_path`, `wind_map_path`, `current_map_path`, `generator_version` | Written by the bake. |
+| `layout_version`, `layout_moves` | Written only by `tools/scale_region.gd` (ticket 100): the layout's version (1 = as first built) and one entry per move, `{to, factor, centre, attach_m, islands: {id: {from, to}}}`. `LayoutMap` maps an older position through them (old saves, tests). |
 
 ## Recipe
 
@@ -94,6 +95,70 @@ default (the game, tests and bake tools use it when given no id).
 - Docks, quays and breakwaters stand above the region's highest tide (Σ tide amplitudes) plus
   freeboard (`IslandShapes.high_water_m`, set by `RegionLoader` and the bake); marina pontoons
   float with the tide.
+
+## Moving a layout (ticket 100)
+
+A region's islands can be squeezed together (or spread apart) without hand-editing positions.
+The move is a plan file, `tools/layout_plans/<id>_v<N>.json`, kept in the repo as the record of
+what moved:
+
+```json
+{
+  "to": 2, "factor": 0.6, "centre": [0, 0], "attach_m": 600,
+  "groups": [["cedar", "otter"]],
+  "moves": {"islet_6": [1700, -900], "current_passes/2": [-625, -445]},
+  "shelf_run_m": 800, "deep_routes": true,
+  "min_gap_m": 350, "narrows": [{"a": "cedar", "b": "otter", "min_m": 300, "max_m": 420}],
+  "wind_before": {"cedar_dock": 0.48},
+  "owners": {"current_passes/0": "cedar", "current_passes/2": "free"},
+  "relative": {"<file>#<key path>": "<file>#<key path>"},
+  "also": ["res://data/lessons/spots.tres"]
+}
+```
+
+**The mapping rule** (`LayoutMap`): each island's new centre is `centre + (old - centre) ×
+factor`; a `groups` entry moves as one body by its centroid; a `moves` entry then puts an island
+(or a `current_passes/<i>` jet) at a given point: that is how a hand fix is written. A point
+whose nearest island footprint (`radius_m`, or a FJORD's block) is within `attach_m` moves
+rigidly with that island; any other point is scaled. `owners` names the island (or `"free"`)
+for a key where the rule picks wrong: region items by id, jets as `current_passes/<i>`, satellite
+points as `<file>#<key path>` (e.g. `res://data/lessons/spots.tres#spots/pc_clear/pos`).
+`relative` maps a point defined as an offset from another point to that point: it moves by the
+reference's move, so the offset stays exact. `also` lists the other files that hold world
+positions (lessons, quiz spots); they are rewritten as text.
+
+The tool rewrites the islands, anchorages, hand-listed marks, docks the bake keeps, the start
+position, the `current_passes` jets and the seabed patches (moved with their island, snapped to
+the 40 m grid), sets `shelf_run_m` when the plan gives it, raises `layout_version` and appends
+the `layout_moves` entry. Generated docks and marks are left alone: the bake makes them again.
+
+```
+godot --headless --path . -s tools/scale_region.gd -- --region=<id> \
+    --plan=res://tools/layout_plans/<id>_v2.json [--dry-run]
+```
+
+It prints every old → new position with its owner, the leg table (cargo dock to cargo dock, nm
+and minutes at 6 kn) and the gap check, and refuses to run on a region already at the plan's
+`to`. Iterate `moves` and `owners` with `--dry-run` until the gap check passes, run it, then
+**always re-bake** (steps 4-5 of the recipe, and `tools/bake_traffic.tscn` for a region with a
+fleet), and check the baked result with `--check`:
+
+- **Gaps:** the water between every pair of island footprints (land plus water under 3 m at
+  chart datum, from the island shapes on a 20 m grid) is at least `min_gap_m`, or inside its
+  `narrows` range. Nothing touches a FJORD block.
+- **Jets:** a named jet stays within 60 m of the middle of its narrows; a wide unnamed one keeps
+  land beyond its sigma (the tool prints the nearest point that would).
+- **Entrances:** no other island's shallows (under 4 m at chart datum) within 60 m of a dock's
+  entrance (a marina's entrance point, or a T-head's approach point).
+- **Wind:** the baked wind map's speed factor at the prevailing wind is at least 0.6 at every
+  dock entrance and anchorage, or (a harbour in its own island's lee before the move) no more
+  than 0.05 below the plan's `wind_before`.
+- **Deep routes** (`deep_routes: true`): the middle third of every main route (cargo docks on
+  different islands, at most 2 nm, the line 300 m clear of every other island) has 50 m of water
+  at least 550 m from land somewhere within 300 m of the line.
+
+Never hand-edit positions that a plan can express. Saves keep working: a save records the
+layout it was made in, and `SaveRelocate` moves an older one's boat into the new layout.
 
 ## Notes
 

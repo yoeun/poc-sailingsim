@@ -5,12 +5,14 @@ extends GutTest
 const KN: float = 0.514444
 const DT: float = 1.0 / 30.0
 const BOAT_CONFIG: String = "res://data/boats/sloop32_physics.tres"
-const DOLPHIN_WATER := Vector2(2012.5, 392.5)  # 38 m, 0.5 km and more from land
+## Ticket 100: the spots in the layout after the islands moved closer (LayoutMap of the old ones,
+## or new ones where the old rule no longer holds there).
+const DOLPHIN_WATER := Vector2(1207.5, 235.5)  # 25 m, 380 m and more from land
 const WHALE_WATER := Vector2(3857.5, -3867.5)  # 60 m, over 2 km from land
-const WHALE_NEAR_LAND := Vector2(-3912.5, -452.5)  # 57 m, 0.4-1.1 km from land
-const TURTLE_NEAR_CORAL := Vector2(-3332.5, 442.5)  # 7 m, Turtle Reef
-const TURTLE_FAR := Vector2(-1507.5, -3102.5)  # 7 m, over 650 m from any coral
-const LAGOON := Vector2(3352.5, 497.5)  # Blue Lagoon, 7 m of sand
+const WHALE_NEAR_LAND := Vector2(3000.0, -1200.0)  # 59 m, 1.2 km from land
+const TURTLE_NEAR_CORAL := Vector2(-2012.5, 322.5)  # 7 m, Turtle Reef
+const TURTLE_FAR := Vector2(307.5, -1442.5)  # 9 m, over 550 m from any coral
+const LAGOON := Vector2(2032.5, 417.5)  # Blue Lagoon, 7 m of sand
 
 var _region: RegionData
 var _saved_game_time: float = 0.0
@@ -275,7 +277,7 @@ func test_animals_never_touch_the_boat() -> void:
 		with_animals[0] == without[0], "same position %s / %s" % [with_animals[0], without[0]]
 	)
 	assert_true(with_animals[1] == without[1], "same heading")
-	assert_gt((with_animals[0] as Vector2).distance_to(Vector2(2450.0, -400.0)), 300.0, "it sailed")
+	assert_gt((with_animals[0] as Vector2).distance_to(Vector2(1130.0, -480.0)), 300.0, "it sailed")
 
 
 func _auto_sail_run(animals: bool) -> Array:
@@ -298,13 +300,13 @@ func _auto_sail_run(animals: bool) -> Array:
 	)
 	Waves.sea_dir = Vector2(sin(from + PI), -cos(from + PI))
 	var boat: PlayerBoat = w.call("boat")
-	boat.physics.pos = Vector2(2450.0, -400.0)
+	boat.physics.pos = Vector2(1130.0, -480.0)
 	boat.physics.heading = deg_to_rad(20.0)
 	boat.snap_visual()
 	boat.controls.input_enabled = false
 	boat.motor.input_enabled = false
 	boat.autopilot.toggle()
-	boat.autopilot.set_destination(Vector2(3180.0, 220.0), &"point", &"test")
+	boat.autopilot.set_destination(Vector2(1860.0, 140.0), &"point", &"test")
 	var ml: MarineLife = w.get("marine_life")
 	ml.fx.sounds = false
 	if animals:

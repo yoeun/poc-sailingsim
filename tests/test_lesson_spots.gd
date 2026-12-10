@@ -108,11 +108,13 @@ func test_open_east() -> void:
 		(_mark(&"blue_lagoon_red_nun_1").position + _mark(&"blue_lagoon_green_can_1").position)
 		* 0.5
 	)
-	assert_almost_eq(gate.x - c.x, 1500.0, 50.0, "1.5 km west of the pass")
+	# Ticket 100: the islands moved closer, so 1.5 km west of the pass is Port Calder now: 700 m,
+	# in the channel between them (10 m within 250 m, no mark within 400 m).
+	assert_almost_eq(gate.x - c.x, 700.0, 50.0, "700 m west of the pass")
 	assert_almost_eq(c.y, gate.y, 50.0)
-	assert_gte(_least_depth(c, 500.0), 15.0, "15 m within 500 m")
-	assert_gte(_nearest_mark(c), 1000.0)
-	assert_gte(_nearest_island_edge(c), 500.0)
+	assert_gte(_least_depth(c, 250.0), 10.0, "10 m within 250 m")
+	assert_gte(_nearest_mark(c), 400.0)
+	assert_gte(_nearest_island_edge(c), 400.0)
 
 
 func test_bl_outside_pass() -> void:

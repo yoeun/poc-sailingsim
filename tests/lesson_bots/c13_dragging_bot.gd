@@ -1,9 +1,14 @@
 extends EmergBot
 ## C13_dragging (ticket 64): anchored at 3:1 in 18 kn; when the anchor drags, motor up to it while
-## the windlass raises it, motor on into shallower sand, stop, let go, fall back until it sets,
-## then let out 5 m at a time to 7:1. Fault "stay": do nothing (time).
+## the windlass raises it, motor on up wind over the anchorage's sand, stop, let go, fall back
+## until it sets, then let out 5 m at a time to 7:1. Fault "stay": do nothing (time).
 
-const SPOT := Vector2(2290.0, -1700.0)
+## The new spot: this far up wind of the dragged anchor, on the anchorage's flat sand (ticket 100:
+## the shelf beyond it, where the first layout's spot was, is now deeper than 55 m of rode
+## allows at 7:1).
+const SPOT_UPWIND_M: float = 40.0
+
+var spot: Vector2
 
 
 func faults() -> Dictionary:
@@ -15,6 +20,12 @@ func test_limit_s() -> float:
 
 
 func _drive() -> void:
+	if spot == Vector2.ZERO:
+		var from: float = wind_from()
+		spot = (
+			Vector2(runner.lesson.checker_params.get("anchor", p.pos))
+			+ Vector2(sin(from), -cos(from)) * SPOT_UPWIND_M
+		)
 	var alarm: float = float(cval(&"alarm_at"))
 	log_every(
 		3.0,
@@ -29,7 +40,7 @@ func _drive() -> void:
 				anchor.scope(),
 				anchor.dragging,
 				p.sog,
-				dist(SPOT)
+				dist(spot)
 			]
 		)
 	)
@@ -48,9 +59,9 @@ func _drive() -> void:
 			if anchor.state == Anchor.State.UP:
 				go(1)
 		1:  # motor to the new spot
-			helm_to(SPOT)
-			throttle_to(4 if dist(SPOT) > 40.0 else 3)
-			if dist(SPOT) < 12.0:
+			helm_to(spot)
+			throttle_to(4 if dist(spot) > 40.0 else 3)
+			if dist(spot) < 12.0:
 				go(2)
 		2:  # stop head to wind, then let go
 			helm(wind_from())

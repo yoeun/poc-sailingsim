@@ -396,7 +396,8 @@ func roll_offers(dock_id: StringName, day: int) -> Array[Contract]:
 
 ## A contract's pay and time allowed: pay = base + per_nm × nm + value_share × cargo value at
 ## the origin market's local base price (whole dollars); time = the trip at contract_speed_kn
-## × contract_slack, in game seconds at the current day length.
+## × contract_slack plus contract_allowance_real_min (ticket 100), in game seconds at the current
+## day length.
 func make_contract(
 	from: DockData, to: DockData, good_id: StringName, qty: int, m: Market
 ) -> Contract:
@@ -408,7 +409,7 @@ func make_contract(
 	c.distance_m = from.position.distance_to(to.position)
 	var base: float = m.local_base(good_id) if m != null and m.has_good(good_id) else 0.0
 	c.pay = contract_pay(c.distance_m, base * qty)
-	c.allowed_game_s = trip_game_s(c.distance_m) * cfg.contract_slack
+	c.allowed_game_s = trip_game_s(c.distance_m) * cfg.contract_slack + allowance_game_s()
 	return c
 
 
@@ -427,12 +428,20 @@ func trip_game_s(d: float) -> float:
 	return d / (cfg.contract_speed_kn * KN) * Clock.day_rate
 
 
+## Ticket 100: the fixed deadline allowance in game seconds at the current day length.
+func allowance_game_s() -> float:
+	return cfg.contract_allowance_real_min * 60.0 * Clock.day_rate
+
+
 static func sunset_game_time(day: int) -> float:
 	return float(day - 1) * DAY_S + SunCalc.event_hour(day, &"sunset") * 3600.0
 
 
 func _before_dark_ok(distance_m: float, sunset: float) -> bool:
-	return sunset - Clock.game_time >= trip_game_s(distance_m) * cfg.before_dark_slack
+	return (
+		sunset - Clock.game_time
+		>= trip_game_s(distance_m) * cfg.before_dark_slack + allowance_game_s()
+	)
 
 
 ## Accepts an offer: the shipper loads its cargo free. "" on success, else the reason.

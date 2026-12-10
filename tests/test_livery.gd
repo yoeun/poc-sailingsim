@@ -153,7 +153,7 @@ func test_setup_livery_and_save_round_trip() -> void:
 	var boat: PlayerBoat = w.call("boat")
 	assert_true(boat.livery.equals(l), "setup's livery is painted")
 	var d: Dictionary = SaveGame.capture(w)
-	assert_eq(int(d["save_version"]), 3)
+	assert_eq(int(d["save_version"]), SaveGame.SAVE_VERSION)
 	var path: String = TMP_DIR + "livery.json"
 	assert_eq(SaveGame.write(path, d), OK)
 	var back: Dictionary = SaveGame.read(path)
