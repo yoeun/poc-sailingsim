@@ -6,7 +6,8 @@
 // between fade_start_m and fade_end_m (a small boat's lights are visible to 2 nm).
 // Ticket 62: the lamp writes its own fog. The engine's fog would add the fog colour over the
 // whole additive sprite (a grey square in daylight fog), so the light is dimmed by the fog's
-// transmittance instead (global light_fog_density, Weather sets it from the Environment). In
+// transmittance instead (global light_fog_density, Weather sets it from the Environment's
+// density x Weather.LIGHT_FOG_SHARE: ticket 95, a lamp outshines the haze that greys land). In
 // Learn's thick fog (global light_fog_fade_m > 0, FogOverlay) it is drawn as normal inside
 // light_fog_fade_m and fades out by 1.5 x that, without the transmittance.
 shader_type spatial;
@@ -25,6 +26,7 @@ uniform float core_frac = 0.7; // core diameter / sprite diameter
 uniform float toward_cam_m = 0.6; // the sprite is drawn this far toward the camera (no clipping)
 uniform float fade_start_m = 3704.0;
 uniform float fade_end_m = 5556.0;
+const float REF_HEIGHT_PX = 800.0; // project.godot window/size/viewport_height
 global uniform float light_fog_density;
 global uniform float light_fog_fade_m;
 
@@ -48,7 +50,12 @@ void vertex() {
 	v_uv = VERTEX.xy * 2.0;
 	if (sprite) {
 		vec3 center = (MODELVIEW_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
-		float px_m = 2.0 * dist / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y);
+		// Ticket 95: PROJECTION_MATRIX[1][1] is negative here (the projection flips y), so without
+		// abs() px_m was negative and min_px never applied: every lamp shrank to glow_m, a speck
+		// at a few hundred metres. min_px counts pixels of the game's 800 px tall base resolution,
+		// so a lamp keeps its share of the screen on a Retina or 4K display and at any render
+		// scale.
+		float px_m = 2.0 * dist / (abs(PROJECTION_MATRIX[1][1]) * REF_HEIGHT_PX);
 		float diam = max(glow_m, min_px * px_m / core_frac);
 		center += normalize(-center) * min(toward_cam_m, dist * 0.5);
 		VERTEX = center + vec3(VERTEX.xy * diam, 0.0);

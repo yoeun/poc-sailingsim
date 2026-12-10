@@ -9,7 +9,7 @@ The design source these tickets were written from is the "Sailing sim requiremen
 Open tickets are GitHub issues in `yoeun/poc-sailingsim` labelled `ticket`, titled `T<NN> <Ticket title>`: https://github.com/yoeun/poc-sailingsim/issues?q=is%3Aopen+label%3Aticket. The spec stays in `plans/issues/NN-name.md`; the issue links to it and holds the status. Mac and cloud sessions share this one queue.
 
 - Status is labels: `in progress` (a session claimed it), `blocked` (reason in a comment), `needs design` (no spec yet). Done = the issue is closed.
-- Priority is labels named exactly `P0` (now), `P1` (next), `P2` (later), `P3` (someday). Yoeun sets them. Use only the labels listed here (`ticket`, `in progress`, `blocked`, `needs design`, `has plans`, `P0`–`P3`); never create, rename or delete labels.
+- Priority is labels named exactly `P0` (now), `P1` (next), `P2` (later). Yoeun sets them. Use only the labels listed here (`ticket`, `in progress`, `blocked`, `needs design`, `has plans`, `P0`–`P2`); never create, rename or delete labels.
 - The issue body's `Depends on:` line lists the issues that must be closed first (tickets that were already done are listed under `Already done:`).
 - GitHub issue numbers are not ticket numbers. Write `T88` for ticket 88; `#N` always means GitHub issue N.
 - Never commit status changes on `main`. The table at the bottom of this file is an archive of tickets finished before the move; it is no longer updated.

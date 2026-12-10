@@ -38,6 +38,10 @@ const MOON_SKY := Color("#2a3a5c")  # the night colour under a full moon high up
 const NIGHT_AMBIENT := Color("#6a80b8")
 const SKY_OVERCAST_GREY: float = 0.9
 const SKY_FOG_AFFECT: float = 0.5  # half-fogged background: no hard horizon, still blue
+## Ticket 95: share of the fog density that dims navigation lights (nav_light.gdshader). The
+## weather's haze greys land at 2 km, but a lamp outshines it: a buoy 1.3 km off in Sunny keeps
+## about half its brightness, while rain and storm still swallow distant lights.
+const LIGHT_FOG_SHARE: float = 0.25
 const STORMY_INDEX: int = 4
 const HURRICANE: StringName = &"hurricane"
 const START_KIND: StringName = &"sunny"
@@ -394,7 +398,9 @@ func _apply_environment() -> void:
 			environment.fog_sky_affect = 0.0
 		if fog_overlay > 0.0:
 			_apply_fog_overlay()
-		RenderingServer.global_shader_parameter_set(&"light_fog_density", environment.fog_density)
+		RenderingServer.global_shader_parameter_set(
+			&"light_fog_density", environment.fog_density * LIGHT_FOG_SHARE
+		)
 
 
 ## Ticket 62: Learn's thick fog over what the weather shows (fog_overlay 0..1): exponential

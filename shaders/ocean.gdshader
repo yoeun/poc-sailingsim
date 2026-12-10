@@ -407,10 +407,13 @@ void fragment() {
 	FOG = vec4(haze_color, 1.0 - (1.0 - fog_amt) * (1.0 - haze));
 }
 
-// Direct light (ticket 72). LIGHT_COLOR carries the light's energy x PI.
+// Direct light (ticket 72). LIGHT_COLOR carries the light's energy x PI. Only the sun's shadow
+// is softened (v_shadow); an omni or spot light keeps its whole ATTENUATION, which holds its
+// distance falloff (ticket 95: without it every fragment of a cluster the light touches was lit,
+// a blocky square of light on the water round a lamp).
 void light() {
 	float ndl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
-	float att = mix(1.0, ATTENUATION, v_shadow);
+	float att = LIGHT_IS_DIRECTIONAL ? mix(1.0, ATTENUATION, v_shadow) : ATTENUATION;
 	DIFFUSE_LIGHT += LIGHT_COLOR * att * ndl / PI;
 	vec3 h = normalize(VIEW + LIGHT);
 	float ndh = clamp(dot(v_sheen_n, h), 0.0, 1.0);

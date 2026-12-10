@@ -188,7 +188,8 @@ def check_images(sc: dict, rend: dict) -> list:
             c["image"] = s["name"] + ".png"
             out.append(c)
         if s.get("checks") == "light_points":  # ticket 66
-            c = image_checks.check_light_points(image_checks.load(p))
+            want = int(s.get("light_min", image_checks.LIGHT_MIN_POINTS))  # ticket 95
+            c = image_checks.check_light_points(image_checks.load(p), want)
             c["image"] = s["name"] + ".png"
             out.append(c)
         if s.get("checks") == "chart_atlas":  # ticket 20
