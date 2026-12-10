@@ -187,3 +187,43 @@ Up to 5 fix rounds (README step 6), then `## Blocked` with the last scores and t
 - The telephoto stills put mammals 120–300 m from the camera, so the LOD switch distances must stay above those, or the judge sees the far meshes. If they must come in for performance, the Steam Deck pass (32) decides, not this ticket.
 - After this merges: 101 rebases (section 5), then its gate is re-run (`leg_encounters`, `leg_encounters_nw`, and the regression scenarios it lists). Its other blocker, distant night lights, is ticket 95's.
 - **Yoeun 2026-12-10:** seals and orcas are drawn slightly larger than life, `display_scale` 1.2–1.3 (only enough to read at 150–300 m); humpbacks stay at 1.0. Orca pods mix one tall straight-finned adult male with smaller curved-finned females and young (two orca variants; the male's fin about 1.8 m, the others' about 0.9 m, curved back). Baselines stay Yoeun's to accept (no builder `--accept`). The seal on 101's weather buoy is checked only in 101's re-run gate.
+
+## Blocked
+
+2026-12-10, after the 5 gate rounds (README step 6). The work is on branch `issue/115-art-marine-mammals` (not merged, not pushed; worktree removed, branch kept). `--accept` was never run; no baselines changed.
+
+**Gate:** `tools/quality.sh marine_life marine_closeups northwest_tour`. The tool's own gate passes (no image check fails, every line at least 3), but the ticket's target, **Wildlife at least 4** in `marine_life` and `marine_closeups`, was not reached.
+
+| Round | marine_closeups W / O | marine_life W / O | northwest_tour Water / Islands / Sky / Overall | wildlife_ms |
+|---|---|---|---|---|
+| 0 (main, old art) | 2 / 2 | 3 / 3 | 4 / 3 / 4 / 3 (main, run separately) | pass |
+| 1 | 2 / 3 | 3 / 3 | 4 / 3 / 4 / 3 | 3.44 (fail) |
+| 2 | 3 / 3 | 3 / 3 | 4 / 3 / 4 / 3 | pass |
+| 3 | 3 / 3 | 3 / 3 | 4 / 3 / 4 / 3 | 4.13 (fail) |
+| 4 | 3 / 3 | 3 / 3 | 4 / 3 / 4 / 3 | 15.5 (fail) |
+| 5 | 3 / 3 | 3 / 3 | 4 / 3 / 4 / 3 | 0.96 |
+
+`wildlife_ms` is a per-step wall-clock maximum and is noisy on this machine under load: `main` itself measured 2.48, 1.80 and 3.35 ms in three `--only behaviour` runs, the branch 1.75, 4.60 and 0.78. No line dropped against round 0 / main in any scenario.
+
+**Judge, round 0 (old art):** closeups Wildlife 2: "no seals show on the rocks, no humpback or flukes show in the fluke dive, the swimming seals look like fish or dolphins with forked tails rather than heads at the surface, the orcas are flat dark shapes with identical spike fins ... and no white markings, and every blow is a soft round blob". marine_life Wildlife 3: reef fish "a thin ring of tiny dark slivers", "no manta is clearly leaping", "the whale backs are flat featureless humps, and the blows are soft blurry blobs floating apart from them". Dolphins were "recognisable and show well", so the dolphin mesh is out of scope and untouched.
+
+**Judge, round 5 (last):**
+- marine_closeups Wildlife 3 (frame `seal_rocks`): "The orcas (tall male fin, white patches) and the humpback's back and blow read well, but the hauled-out seals are tiny dark slivers with no readable banana pose, the fluke is a striped flat bow-tie on a thin spike, some diving orcas look like flat shards, and the blows are soft round puffs." Overall 3: open-water stills "sparse and flat", the Shaw Rocks waterline's see-through geometry (the terrain, not the seals).
+- marine_life Wildlife 3 (frame `mantas_lagoon`): "the mantas read as flat angular kites with no visible leap, the whale backs are plain dark mounds, and in the clip the dolphins are small and often barely or not at all visible." The rest of this score is out of this ticket's scope (mantas, reef fish, dolphins: section 9).
+
+**What stands in the way of 4:**
+1. `seal_rocks` (150 m, 25 degree lens): a hauled-out seal is about 30-45 px even drawn 2.6x (`RockyFirBuilder.SEAL_SCALE`); the banana pose is in the mesh (a 3x crop shows it) but does not read at that size. Needs a decision: a narrower lens or nearer camera for this still, or a larger SEAL_SCALE than is plausible.
+2. `marine_life` Wildlife is held at 3 mainly by the mantas, reef fish and dolphins (out of scope here); a 4 there needs their own art pass.
+3. Remaining mammal notes: the humpback's back still reads as "plain dark mounds", the fluke as a "bow-tie on a thin spike", blows as "soft round puffs" at 300 m.
+
+**Built on the branch (all tests pass; see its commits):**
+- `MarineMesh`: `Kind.SEAL_HAULED` appended; `build(kind, scale, variant = VARIANT_MALE)` and `build_far(...)`; `LOD_SWITCH_M` (seal 150, hauled seal 400, orca 450, humpback 600), `LOD_MARGIN` 0.05, `TRIANGLES`, `set_lod()`. Per-triangle colour patterns (orca eye patch, chin, belly, flank lobe, grey saddle; seal mottling, spots, dark back, pale belly, eyes and nostrils; humpback top-to-flank shading). Near / far triangles: seal 266 / 76, hauled seal 266 / 76, orca male 382 / 105, female 398 / 107, humpback 575 / 157. Heaviest crowd 10,446 triangles.
+- Orca: blunt head, tall straight male fin (0.257 L), curved female fin; `Animal.setup` picks by group index (0 = male, others female at 0.82, every third young at 0.62). Humpback: 18-sided fuller body, tubercles, hump, knuckles, white flippers, flukes dark above and white-patterned below.
+- `Animal`: far `MeshInstance3D` (`far_instance`), `bob` and `size` (visual only), velocity pitch faded below 0.4 m/s. `MarineLife._build_meshes` puts the far mesh and orca variant on the near mesh's metadata (`_meshes[id]` stays the near `ArrayMesh`); `blow(p, species)`.
+- Poses (visual only; a 10-minute digest test proves positions, states and blows unchanged): seal bottling (`SEAL_PITCH` 0.55, `SEAL_BOB_M` -0.2); `WhaleCycle.ARC` surfacing arc per species and `FLUKE_POSE` (humpback flukes up, orca tail stock). Orcas keep the breach: skipping it would change the state machine.
+- `MarineFx.BLOW_SHAPES` (humpback core rising to 4.9 m plus drifting mist, 140 particles; orca puff 1.4 m, 44), white with `BLOW_EMISSION` 0.5 and darker puffs (`BLOW_SHADE`), night tint kept.
+- `RockyFirBuilder`: Shaw Rocks seals are `SEAL_HAULED` near + far (`FarSeal%d` nodes, gone at `SEAL_FAR_M`), side-on to the sea, `SEAL_SCALE` 2.6, matte.
+- `display_scale`: harbour seal 1.3, orca 1.25 (only that changed in `data/species`).
+- Tests: `tests/test_marine_mesh.gd` (budgets, crowd, LOD wiring, Shaw Rocks seals, colour patterns, blow shapes, behaviour digest; physics shard); `test_meshes_are_low_poly` uses `MarineMesh.TRIANGLES`. Scenario `marine_closeups` (+ runner: a still's `up_m` and `Scenario.clip_shot` for the clip's camera); rubric (115) clause and knobs.
+
+**Ticket 101's rebase (section 5) still holds** if this branch merges first: 101 drops its `_orca` eye-patch hunk (this `_orca` has its own patch), keeps both rubric clauses and test sets, switches `Mark._add_seal` to `Kind.SEAL_HAULED` with `build_far` and `MarineMesh.set_lod`, adds `seal_buoy` to `marine_closeups`. Also: `MarineLife.blow` and `WhaleCycle`'s blow call now pass the species, and `Animal.setup` reads mesh metadata, so 101's `_spawn_group` changes need no edits.
