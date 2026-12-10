@@ -16,7 +16,7 @@ The design source these tickets were written from is the "Sailing sim requiremen
 7. Tick every box in the ticket's **Done when** list.
 8. Set the ticket's status to `done` in this table.
 9. Back in the main checkout: `git merge --squash issue/NN-short-name && git commit -m "#NN <Ticket title>"`. Then clean up: `git worktree remove ../poc-sailingsim-wt/issue-NN-short-name`, `git branch -D issue/NN-short-name`, `git worktree prune`. Never leave a merged worktree or branch behind. Finally run `godot --headless --path . --import` in the main checkout, so its `.godot/` class and import cache knows the merged scripts and assets (otherwise running from source in main fails with "Could not find type …").
-10. Never push, pull or touch any remote: everything stays local (Yoeun, 2026-12-05). No pull requests, no GitHub Actions.
+10. Push `main` to `origin` after each completed ticket's squash merge (Yoeun, 2026-12-09; replaces the 2026-12-05 never-push rule). Only the orchestrator (or a single-ticket session) pushes, from the main checkout, and only `main`: never push issue branches, never force-push, no pull requests, no GitHub Actions. Ticket subagents never push.
 11. Go back to step 1 for the next ticket, unless Yoeun asked for only one. Stop when a ticket is blocked with nothing else buildable, or the next ticket's file does not exist yet.
 
 ## Running many tickets in one session (orchestrator)
