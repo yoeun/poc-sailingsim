@@ -13,7 +13,7 @@ func before_each() -> void:
 	_had_setting = Settings.cfg.has_section_key("hud", "shallow_alarm_m")
 	_saved_setting = Settings.cfg.get_value("hud", "shallow_alarm_m", 3.0)
 	Settings.cfg.set_value("hud", "shallow_alarm_m", 3.0)
-	_p = BoatPhysics.new(load("res://data/boat_config.tres") as BoatConfig)
+	_p = BoatPhysics.new(load("res://data/boats/sloop32_physics.tres") as BoatConfig)
 	_p.pos = Vector2.ZERO
 	_p.heading = 0.0  # north, -z
 	_a = ShallowAlarm.new()

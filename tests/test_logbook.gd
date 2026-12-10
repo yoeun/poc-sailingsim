@@ -31,7 +31,7 @@ var _lb: Logbook
 
 
 func before_all() -> void:
-	_cfg = load("res://data/boat_config.tres") as BoatConfig
+	_cfg = load("res://data/boats/sloop32_physics.tres") as BoatConfig
 	_auto_cfg = LearnMath.auto_config()
 	_progress_saved = LearnProgress.path
 	DirAccess.make_dir_recursive_absolute(TEST_PROGRESS.get_base_dir())

@@ -44,6 +44,7 @@ const _SAVE_FLOATS: Array[String] = [
 ]
 
 var cfg: BoatConfig
+var boat_type: BoatType  # ticket 86: the type PlayerBoat built (BoatTypes.of_physics)
 # state (world)
 var pos: Vector2 = Vector2.ZERO  # x, z metres
 var heading: float = 0.0  # radians, compass

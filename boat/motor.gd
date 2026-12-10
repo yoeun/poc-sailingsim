@@ -13,8 +13,6 @@ signal throttle_changed(step_index: int, throttle: float)
 
 enum State { OFF, STARTING, RUNNING, STOPPING }
 
-const CONFIG_PATH := "res://data/motor_config.tres"
-
 var physics: BoatPhysics:
 	set = _set_physics
 var cfg: MotorConfig
@@ -38,9 +36,12 @@ var _thrust: Callable
 
 func _init() -> void:
 	_thrust = _thrust_force
-	cfg = load(CONFIG_PATH) as MotorConfig
-	if cfg == null:
-		cfg = MotorConfig.new()
+	use_config(BoatTypes.default_type().motor)
+
+
+## Ticket 86: the boat type's motor (a full tank, lever in neutral).
+func use_config(c: MotorConfig) -> void:
+	cfg = c if c != null else MotorConfig.new()
 	fuel_l = cfg.tank_l
 	step_index = _neutral_index()
 

@@ -15,7 +15,6 @@ signal encounter_resolved(other_id: StringName, role: Colregs.Role, cpa_m: float
 const CONFIG_PATH := "res://data/traffic_config.tres"
 const KN: float = 0.514444
 const PLAYER_ID: StringName = &"player"
-const PLAYER_LENGTH_M: float = 9.75
 const HOME_MATCH_M: float = 1.0
 const STOPPED_MPS: float = 0.3
 const HARBOUR_CENTRE_AB := Vector2(95.0, 0.0)  # MarinaShape (a, b) of the slow zone's centre
@@ -568,7 +567,7 @@ func player_vessel() -> Dictionary:
 		"kind": Colregs.Kind.POWER if power else Colregs.Kind.SAIL,
 		"tack": 0 if power else (1 if p.twa >= 0.0 else -1),
 		"in_channel": false,
-		"length": PLAYER_LENGTH_M,
+		"length": p.cfg.loa_m,
 		"wind_from": wf,
 		"twa": p.twa,
 		"id": PLAYER_ID,

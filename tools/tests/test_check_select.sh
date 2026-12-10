@@ -41,7 +41,7 @@ expect "physics" "SELECT gut tests/test_boat_physics.gd"
 expect "physics" "SELECT lint sim/boat_physics.gd"
 
 # The boat config resource: races and the tests that load it, nothing to lint.
-explain data/boat_config.tres
+explain data/boats/sloop32_physics.tres
 expect "boat config" "SELECT full=0 triangle=1 pytest=0"
 expect "boat config" "SELECT gut tests/test_boat_physics.gd"
 reject "boat config" "SELECT lint .*"

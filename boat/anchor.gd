@@ -10,7 +10,6 @@ signal player_used(task: StringName)  # &"anchor": the player pressed the anchor
 
 enum State { UP, DROPPING, SET, RAISING }
 
-const CONFIG_PATH := "res://data/anchor_config.tres"
 const KN: float = 0.514444
 const PROGRESS_EPS_M: float = 0.01  # rode growth under this does not count as progress
 const LOW_TIDE_AHEAD_S: float = 12.0 * 3600.0  # the low tide warning looks this far ahead
@@ -50,7 +49,7 @@ var _force: Callable
 
 func _init() -> void:
 	_force = _rode_force
-	cfg = load(CONFIG_PATH) as AnchorConfig
+	cfg = BoatTypes.default_type().anchor  # PlayerBoat sets its type's (ticket 86)
 	if cfg == null:
 		cfg = AnchorConfig.new()
 

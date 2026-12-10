@@ -6,7 +6,8 @@ extends Node3D
 ## the camera (always in first person) the sails get 4x the triangles and the close-up sail
 ## shader (boat/close_lod/close_sails.gd), and the telltales are drawn larger.
 ## Geometry in the boat frame (x forward of CoG, y up from the waterline, w to starboard),
-## mapped to the node's local space (starboard +X, up +Y, forward -Z).
+## mapped to the node's local space (starboard +X, up +Y, forward -Z). Ticket 86: the rig's
+## sizes come from the boat type (BoatTypes.of).
 
 const CLOTH := Color(0.957, 0.945, 0.918)  # #f4f1ea
 const BUNDLE := Color(0.88, 0.86, 0.82)
@@ -21,12 +22,6 @@ const WINDEX_FIN := Color(0.95, 0.55, 0.12)  # the vane and tabs (ticket 73: rea
 const WINDEX_SCALE: float = 2.2
 const ROPE := Color(0.25, 0.22, 0.18)
 
-const MAST_X: float = 0.9
-const MAST_TOP: float = 14.2
-const GOOSENECK_Y: float = 2.0
-const BOOM_LEN: float = 4.2
-const FULL_LUFF: float = 11.0
-const HEAD_CHORD: float = 0.2
 const MAIN_COLS: int = 6
 const MAIN_ROWS: int = 8
 const CAMBER: float = 0.10  # of chord
@@ -38,17 +33,12 @@ const CRINGLE_STEP_M: float = 1.3
 const REEF_POINT_STEP_M: float = 0.5
 const BUNDLE_R: Array[float] = [0.0, 0.12, 0.18]
 const BUNDLE_DOWN_R: float = 0.24
-const TACK := Vector3(4.9, 1.22, 0.0)  # boat frame (x, y, w)
-const JIB_HEAD_ALONG: float = 12.8
-const JIB_FOOT: float = 5.2
-const JIB_CLEW_RISE: float = 0.4
 const FURL_R0: float = 0.03
 const FURL_R1: float = 0.12
 ## The furled genoa's sacrificial UV strip (ticket 41): the rolled sail on the forestay shows
 ## navy, so a part-furled (storm) jib reads as a sliver of white beside its roll.
 const UV_COVER := Color(0.16, 0.22, 0.38)
 const DRUM_TURNS: float = 4.0
-const POLE_Y: float = 2.2
 const TELLTALE_LEN: float = 0.25
 const TELLTALE_BEHIND: float = 0.3
 const TELLTALE_W: float = 0.035
@@ -57,8 +47,6 @@ const CLOSE_TELLTALE_W: float = TELLTALE_W * 1.5
 const THROUGH_CLOTH: float = 0.45  # close-up: telltale seen through the jib, blended to cloth
 const CLOSE_DENSITY: int = 2  # rows and columns multiplier in close-up (4x the triangles)
 const TELLTALE_V: Array[float] = [0.25, 0.5, 0.75]  # jib luff telltale heights
-const TRAVELLER := Vector3(-2.5, 1.3, 0.0)
-const WINCH := Vector3(-1.8, 1.5, 1.4)
 const LAZY_SAG: float = 0.4
 
 ## Jib luff telltale pair centres (local space) for TELLTALE_V, empty while furled.
@@ -71,6 +59,7 @@ var _cloth := ImmediateMesh.new()
 var _lines := ImmediateMesh.new()
 var _line_mat: StandardMaterial3D
 var _close: CloseSails
+var _t: BoatType
 
 
 func _ready() -> void:
@@ -88,6 +77,13 @@ func _ready() -> void:
 	_close = CloseSails.new()
 	_close.name = "CloseSails"
 	add_child(_close)
+
+
+## The boat type the rig is drawn for (found on first use).
+func rig_type() -> BoatType:
+	if _t == null:
+		_t = BoatTypes.of(self)
+	return _t
 
 
 ## Boat frame (forward, up, starboard) to local space.
@@ -116,11 +112,13 @@ func update(p: BoatPhysics, c: BoatControls, boom: float, jib: float) -> void:
 	_lines.clear_surfaces()
 	_lines.surface_begin(Mesh.PRIMITIVE_LINES, _line_mat)
 	var boom_end: Vector3 = main_info["boom_end"]
-	SailMesh.polyline(_lines, PackedVector3Array([boom_end, bv(TRAVELLER)]))
+	var bt: BoatType = rig_type()
+	SailMesh.polyline(_lines, PackedVector3Array([boom_end, bv(bt.traveller)]))
 	var clew: Vector3 = jib_info["clew"]
 	var work_side: float = signf(jib) if absf(jib) > 1e-3 else lee
-	var work: Vector3 = bv(Vector3(WINCH.x, WINCH.y, WINCH.z * work_side))
-	var lazy: Vector3 = bv(Vector3(WINCH.x, WINCH.y, -WINCH.z * work_side))
+	var wn: Vector3 = bt.winch
+	var work: Vector3 = bv(Vector3(wn.x, wn.y, wn.z * work_side))
+	var lazy: Vector3 = bv(Vector3(wn.x, wn.y, -wn.z * work_side))
 	SailMesh.polyline(_lines, PackedVector3Array([clew, work]))
 	SailMesh.polyline(_lines, SailMesh.sagging(clew, lazy, LAZY_SAG, 3))
 	_lines.surface_end()
@@ -129,19 +127,22 @@ func update(p: BoatPhysics, c: BoatControls, boom: float, jib: float) -> void:
 ## Main sail, bundle, reef points and leech telltales. Returns {"boom_end": Vector3}.
 func _main(p: BoatPhysics, c: BoatControls, boom: float, lee: float, t: float) -> Dictionary:
 	var cfg: BoatConfig = p.cfg
-	var goose: Vector3 = bf(MAST_X, GOOSENECK_Y, 0.0)
+	var bt: BoatType = rig_type()
+	var full_luff: float = cfg.main_luff_m
+	var boom_len: float = bt.boom_length
+	var goose: Vector3 = bf(bt.mast_x(), bt.gooseneck_y(), 0.0)
 	var bdir: Vector3 = bf(-cos(boom), 0.0, sin(boom))
 	var perp: Vector3 = bf(sin(boom), 0.0, cos(boom)) * lee
-	var out: Dictionary = {"boom_end": goose + bdir * BOOM_LEN + Vector3.DOWN * 0.05}
+	var out: Dictionary = {"boom_end": goose + bdir * boom_len + Vector3.DOWN * 0.05}
 	var factors: Array[float] = cfg.reef_area_factor
 	var r0: int = clampi(c.reef if c != null else p.reef, 0, factors.size() - 1)
 	var r1: int = clampi(c.reef_target() if c != null else r0, 0, factors.size() - 1)
 	var prog: float = c.reef_progress() if c != null else 0.0
 	var luff_full: float = lerpf(
-		FULL_LUFF * sqrt(factors[r0]), FULL_LUFF * sqrt(factors[r1]), smoothstep(0.0, 1.0, prog)
+		full_luff * sqrt(factors[r0]), full_luff * sqrt(factors[r1]), smoothstep(0.0, 1.0, prog)
 	)
 	var hoist: float = clampf(p.main_hoist, 0.0, 1.0)
-	var z0: float = FULL_LUFF - luff_full  # height on the full sail of the current foot
+	var z0: float = full_luff - luff_full  # height on the full sail of the current foot
 	var vis: float = luff_full * hoist
 	var bundle_r: float = lerpf(lerpf(BUNDLE_R[r0], BUNDLE_R[r1], prog), BUNDLE_DOWN_R, 1.0 - hoist)
 
@@ -154,7 +155,7 @@ func _main(p: BoatPhysics, c: BoatControls, boom: float, lee: float, t: float) -
 	if not p.main_lift_enabled:
 		depth = 0.0
 	var surf := func(v: float, u: float) -> Vector3:
-		var z: float = z0 + (FULL_LUFF - z0) * v
+		var z: float = z0 + (full_luff - z0) * v
 		var chord: float = _chord(z)
 		var off: float = depth * chord * _camber_shape(u)
 		if luffing:
@@ -166,7 +167,7 @@ func _main(p: BoatPhysics, c: BoatControls, boom: float, lee: float, t: float) -
 		_sail_grid(surf, CloseSails.MAIN, perp, luff, aoa_deg > 20.0 or luffing)
 		# Reef points and cringles that are not tied in.
 		for row in range(r1 + 1, factors.size()):
-			var v: float = (float(row) * CRINGLE_STEP_M - z0) / maxf(FULL_LUFF - z0, 1e-3)
+			var v: float = (float(row) * CRINGLE_STEP_M - z0) / maxf(full_luff - z0, 1e-3)
 			if v > 0.0 and v < 1.0 and r1 == r0:
 				var chord: float = _chord(float(row) * CRINGLE_STEP_M)
 				var x: float = REEF_POINT_STEP_M
@@ -194,10 +195,10 @@ func _main(p: BoatPhysics, c: BoatControls, boom: float, lee: float, t: float) -
 	if bundle_r > 0.01:
 		var y: Vector3 = Vector3.UP * (0.07 + bundle_r)
 		var a: Vector3 = goose + bdir * 0.15 + y
-		var b: Vector3 = goose + bdir * (BOOM_LEN - 0.2) + y
+		var b: Vector3 = goose + bdir * (boom_len - 0.2) + y
 		SailMesh.cylinder(_cloth, a, b, bundle_r, 6, BUNDLE)
 		var x: float = REEF_POINT_STEP_M
-		while x < BOOM_LEN - 0.3:
+		while x < boom_len - 0.3:
 			var m: Vector3 = goose + bdir * x + y
 			SailMesh.cylinder(_cloth, m - bdir * 0.02, m + bdir * 0.02, bundle_r + 0.015, 6, TIE)
 			x += REEF_POINT_STEP_M
@@ -205,9 +206,10 @@ func _main(p: BoatPhysics, c: BoatControls, boom: float, lee: float, t: float) -
 
 
 ## Chord of the full main at height z above its foot.
-static func _chord(z: float) -> float:
-	var f: float = clampf(z / FULL_LUFF, 0.0, 1.0)
-	return lerpf(BOOM_LEN, HEAD_CHORD, f)
+func _chord(z: float) -> float:
+	var bt: BoatType = rig_type()
+	var f: float = clampf(z / bt.physics.main_luff_m, 0.0, 1.0)
+	return lerpf(bt.boom_length, bt.head_chord, f)
 
 
 ## 0 at luff and leech, 1 at CAMBER_AT.
@@ -223,12 +225,13 @@ static func _camber_shape(u: float) -> float:
 func _jib(p: BoatPhysics, ja: float, lee: float, t: float) -> Dictionary:
 	var cfg: BoatConfig = p.cfg
 	var furl: float = clampf(p.jib_furl, 0.0, 1.0)
-	var tack: Vector3 = bv(TACK)
-	var top: Vector3 = bf(MAST_X, MAST_TOP, 0.0)
-	var head: Vector3 = tack + (top - tack).normalized() * JIB_HEAD_ALONG
+	var bt: BoatType = rig_type()
+	var tack: Vector3 = bt.jib_tack
+	var top: Vector3 = bf(bt.mast_x(), bt.mast_top_y, 0.0)
+	var head: Vector3 = tack + (top - tack).normalized() * bt.jib_head_along
 	var fdir: Vector3 = bf(-cos(ja), 0.0, sin(ja))
 	var perp: Vector3 = bf(sin(ja), 0.0, cos(ja)) * lee
-	var clew: Vector3 = tack + fdir * (JIB_FOOT * furl) + Vector3.UP * (JIB_CLEW_RISE * furl)
+	var clew: Vector3 = tack + fdir * (bt.jib_foot * furl) + Vector3.UP * (bt.jib_clew_rise * furl)
 	var luffing: bool = p.jib_luffing
 	var cl: float = SailCoeffs.cl_cd(p.jib_aoa, cfg.jib_cl_max, p.jib_camber_deg).x / cfg.jib_cl_max
 	var depth: float = clampf(absf(cl), 0.0, 1.0) * CAMBER
@@ -287,7 +290,7 @@ func _jib(p: BoatPhysics, ja: float, lee: float, t: float) -> Dictionary:
 	SailMesh.dot(_cloth, mark, Vector3(cos(ang), 0.0, sin(ang)), 0.05, VANE)
 	# Whisker pole.
 	if p.jib_poled:
-		SailMesh.cylinder(_cloth, bf(MAST_X, POLE_Y, 0.0), clew, 0.03, 5, SPAR)
+		SailMesh.cylinder(_cloth, bf(bt.mast_x(), bt.pole_y, 0.0), clew, 0.03, 5, SPAR)
 	return {"clew": clew}
 
 
@@ -308,13 +311,15 @@ func _sail_grid(surf: Callable, sail: int, perp: Vector3, luff: float, flutter: 
 
 
 ## The jib telltale pair centre i (0-2 for TELLTALE_V) on the unfurled jib sheeted to the
-## centreline, in local space (used before the jib has been drawn).
-static func jib_telltale_default(i: int) -> Vector3:
+## centreline, in local space (used before the jib has been drawn); t null = the default type.
+static func jib_telltale_default(i: int, t: BoatType = null) -> Vector3:
+	if t == null:
+		t = BoatTypes.default_type()
 	var v: float = TELLTALE_V[clampi(i, 0, TELLTALE_V.size() - 1)]
-	var tack: Vector3 = bv(TACK)
-	var top: Vector3 = bf(MAST_X, MAST_TOP, 0.0)
-	var head: Vector3 = tack + (top - tack).normalized() * JIB_HEAD_ALONG
-	var clew: Vector3 = tack + bf(-1.0, 0.0, 0.0) * JIB_FOOT + Vector3.UP * JIB_CLEW_RISE
+	var tack: Vector3 = t.jib_tack
+	var top: Vector3 = bf(t.mast_x(), t.mast_top_y, 0.0)
+	var head: Vector3 = tack + (top - tack).normalized() * t.jib_head_along
+	var clew: Vector3 = tack + bf(-1.0, 0.0, 0.0) * t.jib_foot + Vector3.UP * t.jib_clew_rise
 	var l: Vector3 = tack.lerp(head, v)
 	var e: Vector3 = clew.lerp(head, v)
 	var chord: float = maxf(l.distance_to(e), 1e-3)
@@ -336,12 +341,13 @@ func _telltale(q: Vector3, d: Vector3, curl: Vector3, color: Color, face: Vector
 ## reads from the chase camera 15 m back.
 func _windex(p: BoatPhysics) -> void:
 	var k: float = WINDEX_SCALE
-	var c: Vector3 = bf(MAST_X, MAST_TOP + 0.15 * k, 0.0)
+	var bt: BoatType = rig_type()
+	var c: Vector3 = bf(bt.mast_x(), bt.mast_top_y + 0.15 * k, 0.0)
 	var into: Vector3 = bf(cos(p.awa), 0.0, sin(p.awa))
 	var side: Vector3 = into.cross(Vector3.UP).normalized()
 	var tip: Vector3 = c + into * 0.45 * k
 	var tail: Vector3 = c - into * 0.35 * k
-	SailMesh.cylinder(_cloth, bf(MAST_X, MAST_TOP, 0.0), c, 0.015 * k, 4, VANE)
+	SailMesh.cylinder(_cloth, bf(bt.mast_x(), bt.mast_top_y, 0.0), c, 0.015 * k, 4, VANE)
 	SailMesh.ribbon(
 		_cloth, PackedVector3Array([tail, tip - into * 0.1 * k]), 0.03 * k, Vector3.UP, VANE
 	)

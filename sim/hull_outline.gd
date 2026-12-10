@@ -1,28 +1,8 @@
 class_name HullOutline
 extends RefCounted
-## The hull's waterline outline for contact (ticket 65): 12 points in the boat frame, x forward
-## of the centre of gravity and y to starboard, metres. Other boats scale it to their length.
-
-const _STARBOARD: Array[Vector2] = [
-	Vector2(3.6, 0.95),
-	Vector2(2.0, 1.55),
-	Vector2(0.0, 1.78),
-	Vector2(-2.4, 1.65),
-	Vector2(-4.4, 1.35),
-]
-const _BOW_X: float = 4.87
-const _STERN_X: float = -4.87
-
-
-## The design sloop: bow, the starboard side aft, stern, the port side forward.
-static func sloop32() -> PackedVector2Array:
-	var out := PackedVector2Array([Vector2(_BOW_X, 0.0)])
-	for p: Vector2 in _STARBOARD:
-		out.append(p)
-	out.append(Vector2(_STERN_X, 0.0))
-	for i: int in range(_STARBOARD.size() - 1, -1, -1):
-		out.append(Vector2(_STARBOARD[i].x, -_STARBOARD[i].y))
-	return out
+## The hull's waterline outline for contact (ticket 65): points in the boat frame, x forward
+## of the centre of gravity and y to starboard, metres. Ticket 86: each boat type has its own
+## (BoatType.outline); AI boats scale the default type's to their length.
 
 
 ## `src` scaled uniformly so its bow-to-stern length is length_m.

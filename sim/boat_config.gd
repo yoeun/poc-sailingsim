@@ -1,14 +1,16 @@
 class_name BoatConfig
 extends Resource
 ## Every physics constant of the player's boat (the "Sloop 32"). Editable live in the
-## F5 panel (ticket 67). Tuning knobs are marked; change data/boat_config.tres, not formulas.
+## F5 panel (ticket 67). Tuning knobs are marked; change data/boats/<id>_physics.tres
+## (one per boat type, ticket 86), not formulas. The particulars have no defaults; the other
+## defaults are generic starting values that each boat type's file may override.
 
-# particulars
-@export var mass_kg: float = 5126.0
-@export var lwl_m: float = 8.53
-@export var loa_m: float = 9.75
-@export var beam_m: float = 3.56
-@export var draft_m: float = 1.70
+# particulars (no defaults: every boat type's physics file gives them, ticket 86)
+@export var mass_kg: float = 0.0
+@export var lwl_m: float = 0.0
+@export var loa_m: float = 0.0
+@export var beam_m: float = 0.0
+@export var draft_m: float = 0.0
 @export var added_mass_surge: float = 0.06
 @export var added_mass_sway: float = 0.65
 @export var yaw_inertia: float = 42000.0

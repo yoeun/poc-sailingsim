@@ -345,7 +345,7 @@ func test_warning_at_cpa_40_m_names_the_role() -> void:
 
 
 func test_contact_pushes_apart_damages_and_holds() -> void:
-	var cfg: BoatConfig = load("res://data/boat_config.tres") as BoatConfig
+	var cfg: BoatConfig = load("res://data/boats/sloop32_physics.tres") as BoatConfig
 	var bp := BoatPhysics.new(cfg)
 	bp.visuals = false
 	bp.main_hoist = 0.0

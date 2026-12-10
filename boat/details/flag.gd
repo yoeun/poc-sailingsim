@@ -5,9 +5,6 @@ extends MeshInstance3D
 ## 0.5 + 0.25 x AWS Hz (ticket 05's rate) and droops toward the stay in light air. Child of
 ## PlayerBoat (boat local space: starboard +X, up +Y, forward -Z).
 
-const BACKSTAY_TOP := Vector3(0.0, HullMesh.MAST_TOP_Y, HullMesh.MAST_Z)
-const BACKSTAY_FOOT := Vector3(0.0, 0.95, 4.8)
-const HOIST_Y: float = 3.2  # top of the hoist, m above the waterline
 const WIDTH_M: float = 0.75  # ticket 73: a little larger, to read from the chase camera
 const HEIGHT_M: float = 0.5
 const COLS: int = 12  # enough facets for the ripples to show (ticket 73)
@@ -28,8 +25,12 @@ var _mat: ShaderMaterial
 
 
 func _ready() -> void:
-	var t: float = (BACKSTAY_TOP.y - HOIST_Y) / (BACKSTAY_TOP.y - BACKSTAY_FOOT.y)
-	position = BACKSTAY_TOP.lerp(BACKSTAY_FOOT, t)
+	# On the backstay, the top of the hoist at the boat type's flag_hoist_y (ticket 86).
+	var bt: BoatType = BoatTypes.of(self)
+	var top := Vector3(0.0, bt.mast_top_y, bt.mast_z)
+	var foot: Vector3 = bt.backstay_foot
+	var t: float = (top.y - bt.flag_hoist_y) / (top.y - foot.y)
+	position = top.lerp(foot, t)
 	mesh = _build_mesh()
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	custom_aabb = AABB(Vector3(-0.9, -0.9, -0.3), Vector3(1.8, 1.8, 0.6))  # shader moves it

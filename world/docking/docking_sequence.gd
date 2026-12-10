@@ -12,7 +12,6 @@ signal state_changed(state: State)
 enum State { NONE, APPROACHING, DOCKED, CASTING_OFF, MOORING, MOORED }
 
 const KN: float = 0.514444
-const BOW_X: float = 4.87  # HullOutline.sloop32 bow, metres ahead of the CoG
 const ACCEL_MPS2: float = 0.5  # glide speed changes at most this fast (except the final ease)
 const LOOKAHEAD_M: float = 3.0  # bends this far ahead already slow the glide
 const BEND_WINDOW: int = 2  # samples either side whose bend limits a sample's speed
@@ -351,6 +350,11 @@ func cast_off() -> void:
 	_set_state(State.CASTING_OFF)
 
 
+## The boat's bow, metres ahead of the CoG (ticket 86: its boat type's bow_x).
+func _bow_x() -> float:
+	return BoatTypes.of_physics(boat.physics if boat != null else null).bow_x
+
+
 ## Mooring pickup (Cruise): glide to the bow mooring_bow_off_m downwind of the ball, into the wind.
 func start_mooring(ball: MarkData) -> void:
 	if ball == null or is_busy() or is_docked():
@@ -364,7 +368,7 @@ func start_mooring(ball: MarkData) -> void:
 	_take_boat()
 	var p: BoatPhysics = boat.physics
 	var into: float = _wind_from()
-	var end: Vector2 = _ball - DockPath.heading_vec(into) * (cfg.mooring_bow_off_m + BOW_X)
+	var end: Vector2 = _ball - DockPath.heading_vec(into) * (cfg.mooring_bow_off_m + _bow_x())
 	_segments.clear()
 	_queue(DockPath.to_pose(p.pos, p.heading, end, into), false, cfg.mooring_glide_kn * KN, 0.0)
 	_begin_segment(true)
@@ -789,13 +793,13 @@ func _moored() -> void:
 func _pendant_force(bp: BoatPhysics, _water_boat: Vector2) -> Vector4:
 	var f: Vector2 = bp.forward()
 	var s: Vector2 = bp.starboard()
-	var bow: Vector2 = bp.pos + f * BOW_X
+	var bow: Vector2 = bp.pos + f * _bow_x()
 	var d: Vector2 = _ball - bow
 	var dist: float = d.length()
 	if dist <= cfg.mooring_slack_m:
 		return Vector4.ZERO
 	var nrm: Vector2 = d / dist
-	var vel: Vector2 = bp.world_velocity() + bp.yaw_rate * BOW_X * s
+	var vel: Vector2 = bp.world_velocity() + bp.yaw_rate * _bow_x() * s
 	var opening: float = -vel.dot(nrm)
 	var mag: float = maxf(
 		cfg.mooring_spring_n_m * (dist - cfg.mooring_slack_m) + cfg.mooring_damper_ns_m * opening,
@@ -804,7 +808,7 @@ func _pendant_force(bp: BoatPhysics, _water_boat: Vector2) -> Vector4:
 	var fw: Vector2 = nrm * mag
 	var fu: float = fw.dot(f)
 	var fs: float = fw.dot(s)
-	return Vector4(fu, fs, BOW_X * fs, 0.0)
+	return Vector4(fu, fs, _bow_x() * fs, 0.0)
 
 
 ## Drop the pendant and back off on the engine for mooring_astern_s, then control returns.
@@ -873,8 +877,8 @@ func _show_props() -> void:
 		if dd < best and absf((q - p.pos).dot(s)) > 0.5:
 			best = dd
 			side = signf((q - p.pos).dot(s))
-	var bow_end: Vector3 = _line_end(shapes, p.pos + f * (BOW_X + 1.5) + s * side * 2.2)
-	var stern_end: Vector3 = _line_end(shapes, p.pos - f * (BOW_X + 1.0) + s * side * 2.2)
+	var bow_end: Vector3 = _line_end(shapes, p.pos + f * (_bow_x() + 1.5) + s * side * 2.2)
+	var stern_end: Vector3 = _line_end(shapes, p.pos - f * (_bow_x() + 1.0) + s * side * 2.2)
 	boat.props.show_docked(side, bow_end, stern_end)
 
 

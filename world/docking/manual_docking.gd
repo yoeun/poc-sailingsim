@@ -21,10 +21,7 @@ const MOOR_BOW_DIST_M := 2.0
 const MOOR_SPEED_MPS := 0.3
 const PENNANT_M := 8.0
 const KN: float = 0.514444
-const BOW_X: float = 4.6  # the bow point (boat frame x, metres ahead of the CoG)
-const PROP_X: float = -3.4
 ## The hull outline's side points between x = −3 and +3 m (starboard; port mirrors them).
-const SIDE_POINTS: Array[Vector2] = [Vector2(2.0, 1.55), Vector2(0.0, 1.78), Vector2(-2.4, 1.65)]
 const FENDER_GAP_M: float = 0.4  # hull side to the face once secured (the fenders)
 const EASE_S: float = 2.0
 const BERTH_NEAR_M: float = 3.0  # secured_berth: a berth marker this close to the CoG
@@ -54,6 +51,11 @@ var _to_pos: Vector2 = Vector2.ZERO
 var _to_psi: float = 0.0
 var _side: float = 1.0
 var _far_dt: float = 0.0
+
+
+## The boat type of the boat (ticket 86: bow point, propeller, hull side and outline).
+func _type() -> BoatType:
+	return BoatTypes.of_physics(boat.physics if boat != null else null)
 
 
 func _ready() -> void:
@@ -174,7 +176,7 @@ func ball_under_hull(mark: MarkData) -> bool:
 ## while moored to it).
 func prop_near_pennant(mark: MarkData, dist_m: float) -> bool:
 	var p: BoatPhysics = boat.physics
-	var prop: Vector2 = p.pos + p.forward() * PROP_X
+	var prop: Vector2 = p.pos + p.forward() * _type().motor.prop_x_m
 	var end: Vector2 = mark.position
 	var pn: MooringPennant = pennants.get(mark.id)
 	if state == State.MOORED and _ball == mark:
@@ -237,7 +239,7 @@ func secure() -> void:
 	if absf(angle_difference(p.heading, psi)) > PI * 0.5:
 		psi = wrapf(psi + PI, 0.0, TAU)
 	var half_beam: float = 0.0
-	for sp: Vector2 in SIDE_POINTS:
+	for sp: Vector2 in _type().dock_side_points:
 		half_beam = maxf(half_beam, sp.y)
 	_from_pos = p.pos
 	_from_psi = p.heading
@@ -308,7 +310,7 @@ func place_at_berth(id: StringName) -> void:
 			continue
 		var from: float = _wind_from(m.position)
 		var bow: Vector2 = m.position - DockPath.heading_vec(from) * PENNANT_M
-		p.pos = bow - DockPath.heading_vec(from) * BOW_X
+		p.pos = bow - DockPath.heading_vec(from) * _type().bow_point_x
 		p.heading = from
 		p.heel = 0.0
 		_stop(p)
@@ -418,12 +420,12 @@ func _line_force(bp: BoatPhysics, _water_boat: Vector2) -> Vector4:
 		return Vector4.ZERO
 	var f: Vector2 = bp.forward()
 	var s: Vector2 = bp.starboard()
-	var d: Vector2 = _ball.position - (bp.pos + f * BOW_X)
+	var d: Vector2 = _ball.position - (bp.pos + f * _type().bow_point_x)
 	var dist: float = d.length()
 	if dist <= PENNANT_M:
 		return Vector4.ZERO
 	var nrm: Vector2 = d / dist
-	var vel: Vector2 = bp.world_velocity() + bp.yaw_rate * BOW_X * s
+	var vel: Vector2 = bp.world_velocity() + bp.yaw_rate * _type().bow_point_x * s
 	var opening: float = -vel.dot(nrm)
 	var mag: float = maxf(
 		cfg.mooring_spring_n_m * (dist - PENNANT_M) + cfg.mooring_damper_ns_m * maxf(opening, 0.0),
@@ -431,7 +433,7 @@ func _line_force(bp: BoatPhysics, _water_boat: Vector2) -> Vector4:
 	)
 	var fw: Vector2 = nrm * mag
 	var fs: float = fw.dot(s)
-	return Vector4(fw.dot(f), fs, BOW_X * fs, 0.0)
+	return Vector4(fw.dot(f), fs, _type().bow_point_x * fs, 0.0)
 
 
 ## Fenders on the edge's side, bow and stern lines to the nearest points of the edge.
@@ -443,8 +445,8 @@ func _show_props() -> void:
 	var p: BoatPhysics = boat.physics
 	var f: Vector2 = p.forward()
 	var s: Vector2 = p.starboard() * _side
-	var bow: Vector3 = _line_end(p.pos + f * (DockingSequence.BOW_X + 1.5) + s * 2.2)
-	var stern: Vector3 = _line_end(p.pos - f * (DockingSequence.BOW_X + 1.0) + s * 2.2)
+	var bow: Vector3 = _line_end(p.pos + f * (_type().bow_x + 1.5) + s * 2.2)
+	var stern: Vector3 = _line_end(p.pos - f * (_type().bow_x + 1.0) + s * 2.2)
 	boat.props.show_docked(_side, bow, stern)
 
 
@@ -463,7 +465,7 @@ func _side_dist(a: Vector2, b: Vector2, n: Vector2) -> float:
 	var f: Vector2 = p.forward()
 	var s: Vector2 = p.starboard()
 	var best: float = INF
-	for sp: Vector2 in SIDE_POINTS:
+	for sp: Vector2 in _type().dock_side_points:
 		for sgn: float in [1.0, -1.0]:
 			var q: Vector2 = p.pos + f * sp.x + s * sp.y * sgn
 			if (q - a).dot(n) <= 0.0:
@@ -500,14 +502,14 @@ func _dock(id: StringName) -> DockData:
 func _world_outline() -> PackedVector2Array:
 	var p: BoatPhysics = boat.physics
 	var out := PackedVector2Array()
-	for q: Vector2 in HullOutline.sloop32():
+	for q: Vector2 in _type().outline:
 		out.append(p.pos + p.forward() * q.x + p.starboard() * q.y)
 	return out
 
 
 func _bow() -> Vector2:
 	var p: BoatPhysics = boat.physics
-	return p.pos + p.forward() * BOW_X
+	return p.pos + p.forward() * _type().bow_point_x
 
 
 func _wind_from(pos: Vector2) -> float:

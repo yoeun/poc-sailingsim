@@ -35,8 +35,9 @@ func _ready() -> void:
 		_mast_xf = mast.transform
 	if rigging != null:
 		_rig_xf = rigging.transform
-	_pivot = Vector3(0.0, HullMesh.DECK_Y + STUMP_M, HullMesh.MAST_Z)
-	_stump = _make_stump()
+	var t: BoatType = BoatTypes.of(self)  # ticket 86: the mast step per boat type
+	_pivot = Vector3(0.0, t.deck_y + STUMP_M, t.mast_z)
+	_stump = _make_stump(t)
 	_stump.visible = false
 	add_child(_stump)
 
@@ -109,7 +110,7 @@ func _restore() -> void:
 
 
 ## A 1.5 m spar stub with a splinter standing off its broken top.
-func _make_stump() -> MeshInstance3D:
+func _make_stump(t: BoatType) -> MeshInstance3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = SPAR
 	mat.roughness = 0.6
@@ -123,7 +124,7 @@ func _make_stump() -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.name = "MastStump"
 	mi.mesh = cyl
-	mi.position = Vector3(0.0, HullMesh.DECK_Y + STUMP_M * 0.5, HullMesh.MAST_Z)
+	mi.position = Vector3(0.0, t.deck_y + STUMP_M * 0.5, t.mast_z)
 	var sp := BoxMesh.new()
 	sp.size = SPLINTER
 	sp.material = mat

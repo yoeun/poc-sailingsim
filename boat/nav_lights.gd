@@ -23,15 +23,6 @@ const WHITE := Color("#fff4d6")
 const HIGH_PRESET: StringName = &"high"
 const DEFAULT_PRESET: StringName = &"medium"
 ## Mounts on the hull (HullMesh stations: deck 1.1 m at z -4.2, 0.95 m at the transom).
-const PULPIT_Z: float = -4.15
-const PULPIT_DECK_Y: float = 1.1
-const PULPIT_HEIGHT_M: float = 0.9  # sidelights 0.9 m above the deck
-const SIDE_X: float = 0.22
-const PUSHPIT_Z: float = 4.6
-const PUSHPIT_DECK_Y: float = 0.93
-const PUSHPIT_HEIGHT_M: float = 0.75
-const PUSHPIT_HALF_W: float = 0.9
-const STEAMING_Y: float = 7.0
 const MAST_FRONT_M: float = 0.12
 ## The steaming light's glow is drawn this far toward the camera, so the furled jib on the
 ## forestay (2 m ahead of it at 7 m) does not hide it from dead ahead.
@@ -39,7 +30,7 @@ const STEAMING_TOWARD_CAM_M: float = 2.5
 ## ... and the sidelights' this far, so the jib's foot near the tack does not hide the leeward
 ## one from abeam.
 const SIDE_TOWARD_CAM_M: float = 1.2
-const ANCHOR_Y: float = HullMesh.MAST_TOP_Y + 0.12
+const ANCHOR_ABOVE_MAST_M: float = 0.12  # the all-round anchor light on the masthead
 const RAIL_RADIUS_M: float = 0.018
 const RAIL_COLOR := Color(0.78, 0.79, 0.8)
 ## Ticket 60: the breaker each lamp hangs on.
@@ -65,17 +56,18 @@ var _lamps: Dictionary = {}  # StringName -> NavLight
 func _ready() -> void:
 	var preset := StringName(str(Settings.get_value("graphics", "preset", String(DEFAULT_PRESET))))
 	with_omni = preset == HIGH_PRESET
-	_build_rails()
-	var side_y: float = PULPIT_DECK_Y + PULPIT_HEIGHT_M
-	var stern_y: float = PUSHPIT_DECK_Y + PUSHPIT_HEIGHT_M
-	var mast_z: float = HullMesh.MAST_Z
-	var side := Vector3(SIDE_X, side_y, PULPIT_Z)
+	var t: BoatType = BoatTypes.of(self)  # ticket 86: pulpits, mast and lights per boat type
+	_build_rails(t)
+	var side_y: float = t.pulpit_deck_y + t.pulpit_height_m
+	var stern_y: float = t.pushpit_deck_y + t.pushpit_height_m
+	var mast_z: float = t.mast_z
+	var side := Vector3(t.side_light_x, side_y, t.pulpit_z)
 	_add(&"port", side * Vector3(-1, 1, 1), RED, -SIDE_HALF_DEG, SIDE_HALF_DEG, SIDE_TOWARD_CAM_M)
 	_add(&"starboard", side, GREEN, SIDE_HALF_DEG, SIDE_HALF_DEG, SIDE_TOWARD_CAM_M)
-	_add(&"stern", Vector3(0.0, stern_y, PUSHPIT_Z + 0.05), WHITE, 180.0, STERN_HALF_DEG)
-	var steam_pos := Vector3(0.0, STEAMING_Y, mast_z - MAST_FRONT_M)
+	_add(&"stern", Vector3(0.0, stern_y, t.pushpit_z + 0.05), WHITE, 180.0, STERN_HALF_DEG)
+	var steam_pos := Vector3(0.0, t.steaming_y, mast_z - MAST_FRONT_M)
 	_add(&"steaming", steam_pos, WHITE, 0.0, STEAMING_HALF_DEG, STEAMING_TOWARD_CAM_M)
-	_add(&"anchor", Vector3(0.0, ANCHOR_Y, mast_z), WHITE, 0.0, 180.0)
+	_add(&"anchor", Vector3(0.0, t.mast_top_y + ANCHOR_ABOVE_MAST_M, mast_z), WHITE, 0.0, 180.0)
 	if not Events.docked.is_connected(_on_docked):
 		Events.docked.connect(_on_docked)
 	if not Events.cast_off.is_connected(_on_cast_off):
@@ -199,26 +191,28 @@ func _add(
 
 ## Bow pulpit (a hoop over the bow the sidelights sit on) and stern pulpit (a rail across the
 ## stern carrying the stern light).
-func _build_rails() -> void:
-	var top_y: float = PULPIT_DECK_Y + PULPIT_HEIGHT_M - 0.1
-	var bow_tip := Vector3(0.0, top_y, PULPIT_Z - 0.45)
+func _build_rails(t: BoatType) -> void:
+	var pz: float = t.pulpit_z
+	var pdeck: float = t.pulpit_deck_y
+	var sx: float = t.side_light_x
+	var top_y: float = pdeck + t.pulpit_height_m - 0.1
+	var bow_tip := Vector3(0.0, top_y, pz - 0.45)
 	for s: float in [-1.0, 1.0]:
-		var foot := Vector3(s * 0.55, PULPIT_DECK_Y - 0.05, PULPIT_Z + 0.35)
-		var corner := Vector3(s * 0.5, top_y, PULPIT_Z + 0.3)
+		var foot := Vector3(s * 0.55, pdeck - 0.05, pz + 0.35)
+		var corner := Vector3(s * 0.5, top_y, pz + 0.3)
 		_tube(foot, corner)
-		_tube(corner, Vector3(s * SIDE_X, top_y, PULPIT_Z))
-		_tube(Vector3(s * SIDE_X, top_y, PULPIT_Z), bow_tip)
-		_tube(
-			Vector3(s * SIDE_X, PULPIT_DECK_Y + 0.05, PULPIT_Z),
-			Vector3(s * SIDE_X, top_y, PULPIT_Z)
-		)
-	var rail_y: float = PUSHPIT_DECK_Y + PUSHPIT_HEIGHT_M - 0.1
-	var w: float = PUSHPIT_HALF_W
-	_tube(Vector3(-w, rail_y, PUSHPIT_Z), Vector3(w, rail_y, PUSHPIT_Z))
+		_tube(corner, Vector3(s * sx, top_y, pz))
+		_tube(Vector3(s * sx, top_y, pz), bow_tip)
+		_tube(Vector3(s * sx, pdeck + 0.05, pz), Vector3(s * sx, top_y, pz))
+	var sz: float = t.pushpit_z
+	var sdeck: float = t.pushpit_deck_y
+	var rail_y: float = sdeck + t.pushpit_height_m - 0.1
+	var w: float = t.pushpit_half_w
+	_tube(Vector3(-w, rail_y, sz), Vector3(w, rail_y, sz))
 	for x: float in [-w, -w * 0.35, w * 0.35, w]:
-		_tube(Vector3(x, PUSHPIT_DECK_Y - 0.05, PUSHPIT_Z - 0.05), Vector3(x, rail_y, PUSHPIT_Z))
+		_tube(Vector3(x, sdeck - 0.05, sz - 0.05), Vector3(x, rail_y, sz))
 	for s: float in [-1.0, 1.0]:
-		_tube(Vector3(s * w, rail_y, PUSHPIT_Z), Vector3(s * (w + 0.25), rail_y, PUSHPIT_Z - 0.9))
+		_tube(Vector3(s * w, rail_y, sz), Vector3(s * (w + 0.25), rail_y, sz - 0.9))
 
 
 func _tube(a: Vector3, b: Vector3) -> void:

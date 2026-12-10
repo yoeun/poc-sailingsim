@@ -37,7 +37,7 @@ var _msgs: Array[String] = []
 
 func before_all() -> void:
 	_amp_saved = Waves.cfg().amp_scale
-	_cfg = load("res://data/boat_config.tres") as BoatConfig
+	_cfg = load("res://data/boats/sloop32_physics.tres") as BoatConfig
 	_progress_saved = LearnProgress.path
 	DirAccess.make_dir_recursive_absolute(TEST_PROGRESS.get_base_dir())
 	LearnProgress.path = TEST_PROGRESS

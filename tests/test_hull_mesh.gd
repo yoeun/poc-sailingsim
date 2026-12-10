@@ -83,18 +83,17 @@ func test_bounds_and_triangle_count() -> void:
 
 
 func test_attachments() -> void:
+	var bt: BoatType = BoatTypes.default_type()
 	var verts: PackedVector3Array = _hull_arrays()["verts"]
 	var best: float = 100.0
 	for v in verts:
-		best = minf(best, v.distance_to(HullMesh.JIB_TACK))
+		best = minf(best, v.distance_to(bt.jib_tack))
 	assert_lte(best, 0.05, "jib tack is not at the stemhead")
-	assert_almost_eq(SailRig.TACK.x, -HullMesh.JIB_TACK.z, 0.01)
-	assert_almost_eq(SailRig.TACK.y, HullMesh.JIB_TACK.y, 0.01)
 	# The mast base is inside the deck outline.
 	var half: float = 0.0
-	for i in HullMesh.STATIONS.size() - 1:
-		var a: Vector4 = HullMesh.STATIONS[i]
-		var b: Vector4 = HullMesh.STATIONS[i + 1]
-		if HullMesh.MAST_Z >= a.x and HullMesh.MAST_Z <= b.x:
-			half = lerpf(a.y, b.y, (HullMesh.MAST_Z - a.x) / (b.x - a.x))
+	for i in bt.stations.size() - 1:
+		var a: Vector4 = bt.stations[i]
+		var b: Vector4 = bt.stations[i + 1]
+		if bt.mast_z >= a.x and bt.mast_z <= b.x:
+			half = lerpf(a.y, b.y, (bt.mast_z - a.x) / (b.x - a.x))
 	assert_gt(half, 1.0)

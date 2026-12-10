@@ -304,6 +304,7 @@ CHART_TIDE_DAY,Day %d
 CHART_TIDE_HIGH,High
 CHART_TIDE_LOW,Low
 CHART_TIDE_ROW,%s  %s  %.1f m
+BOAT_SLOOP32,Sloop 32
 REGION_CALDER_NAME,Calder Islands
 REGION_CALDER_DESC,"Warm trade winds, coral reefs, two atolls and a marina town in the tropics."
 REGION_NORTHERN_NAME,Northern Sound

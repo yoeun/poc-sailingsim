@@ -1,9 +1,9 @@
 class_name GroundingConfig
 extends Resource
-## Grounding contact model (ticket 19). Change data/grounding_config.tres, not formulas.
+## Grounding contact model (ticket 19). Values per boat type: data/boats/<id>_grounding.tres (ticket 86).
 
 @export var keel_x: float = 0.0  # sample positions, metres forward of CoG (boat frame)
-@export var keel_draft: float = 1.70
+@export var keel_draft: float = 0.0  # the boat type's draft (ticket 86: no default)
 @export var bow_x: float = 4.6
 @export var bow_draft: float = 0.5
 @export var rudder_x: float = -4.2

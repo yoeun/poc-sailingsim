@@ -8,7 +8,7 @@ extends GutTest
 const WORLD_SCENE: String = "res://world/world.tscn"
 const PAUSE_SCENE: String = "res://ui/menus/pause_menu.tscn"
 const LOADING_SCENE: String = "res://ui/menus/loading_screen.tscn"
-const FIXTURE: String = "res://tests/fixtures/saves/v1_sailing.json"
+const FIXTURE: String = "res://tests/fixtures/saves/v2_sailing.json"
 const PAD: int = 0
 
 var _clock: Dictionary

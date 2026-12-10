@@ -27,7 +27,6 @@ const SEACOCKS: Array[StringName] = [
 const EXTINGUISHERS: Array[StringName] = [&"b", &"abc"]
 ## Where the extinguisher's cloud comes out (boat local: the companionway, forward of the
 ## cockpit).
-const COMPANIONWAY := Vector3(0.0, 1.45, 1.7)
 
 var cfg: BoatSystemsConfig
 var physics: BoatPhysics
@@ -426,7 +425,7 @@ func _make_cloud() -> CPUParticles3D:
 	c.emitting = false
 	c.amount = 48
 	c.lifetime = 1.6
-	c.position = COMPANIONWAY
+	c.position = BoatTypes.of_physics(physics).companionway  # ticket 86
 	c.direction = Vector3(0.0, 1.0, 0.0)
 	c.spread = 35.0
 	c.initial_velocity_min = 0.6

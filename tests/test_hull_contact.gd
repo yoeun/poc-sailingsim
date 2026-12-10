@@ -1,7 +1,7 @@
 extends GutTest
 ## Ticket 65: hull contact with docks, pilings and other boats (calm water, no wind, sails down).
 
-const CONFIG_PATH: String = "res://data/boat_config.tres"
+const CONFIG_PATH: String = "res://data/boats/sloop32_physics.tres"
 const DT: float = 1.0 / 60.0
 const H: float = 1.0 / 240.0  # one sub-step
 const HALF_BEAM: float = 1.78
@@ -14,7 +14,7 @@ class OtherBoat:
 	var pos: Vector2 = Vector2.ZERO
 	var heading: float = 0.0
 	var vel: Vector2 = Vector2.ZERO
-	var outline: PackedVector2Array = HullOutline.sloop32()
+	var outline: PackedVector2Array = BoatTypes.default_type().outline
 	var mass: float = 8000.0
 	var step_force: Vector2 = Vector2.ZERO  # summed since the test last cleared it
 
@@ -102,7 +102,7 @@ func _dock_east(face_x: float) -> ContactShape:
 
 
 func test_outline() -> void:
-	var o: PackedVector2Array = HullOutline.sloop32()
+	var o: PackedVector2Array = BoatTypes.default_type().outline
 	assert_eq(o.size(), 12)
 	assert_eq(o[0], Vector2(4.87, 0.0))
 	assert_eq(o[3], Vector2(0.0, 1.78))
@@ -320,7 +320,9 @@ func _touching(bp: BoatPhysics) -> bool:
 	var probe := BoatPhysics.new(_cfg)
 	probe.pos = bp.pos
 	probe.heading = bp.heading
-	var hc := HullContact.new(probe, HullOutline.scaled(HullOutline.sloop32(), 9.74 + 0.6))
+	var hc := HullContact.new(
+		probe, HullOutline.scaled(BoatTypes.default_type().outline, 9.74 + 0.6)
+	)
 	hc._force(probe, Vector2.ZERO)
 	return hc.in_contact
 
@@ -352,7 +354,7 @@ func test_query_performance() -> void:
 		else:
 			_box(c, rng.randf() * TAU, Vector2(rng.randf_range(0.5, 5), rng.randf_range(0.5, 10)))
 	assert_eq(ContactWorld.count(), 200)
-	var r: float = HullOutline.radius(HullOutline.sloop32()) + HullContact.QUERY_MARGIN_M
+	var r: float = HullOutline.radius(BoatTypes.default_type().outline) + HullContact.QUERY_MARGIN_M
 	var found: int = 0
 	var t0: int = Time.get_ticks_usec()
 	for i: int in 10000:

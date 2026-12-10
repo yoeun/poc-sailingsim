@@ -71,9 +71,9 @@ func tick(dt: float, boat: PlayerBoat) -> void:
 		_dir = d
 	if attached and boat != null:
 		var p: BoatPhysics = boat.physics
-		float_pos = p.pos + p.forward() * ManualDocking.BOW_X
+		float_pos = p.pos + p.forward() * BoatTypes.of_physics(p).bow_point_x
 		_bow_world = (
-			boat.props.to_global(BoatProps.BOW_CLEAT)
+			boat.props.to_global(boat.props.bow_cleat())
 			if boat.is_inside_tree()
 			else (Vector3(float_pos.x, 1.0, float_pos.y))
 		)

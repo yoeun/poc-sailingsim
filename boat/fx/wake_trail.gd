@@ -9,13 +9,11 @@ const SEGMENTS := 60
 const LAY_EVERY_S: float = 1.0 / 3.0
 const LIFE_S: float = 20.0
 const MIN_STW_MPS: float = 0.3
-const BASE_WIDTH_M: float = 1.2
 const WIDTH_PER_MPS: float = 0.35
 const SPREAD_MPS: float = 0.15
 const FULL_ALPHA_STW_MPS: float = 3.0
 const RIDE_M: float = 0.03
 const ACROSS: int = 4  # grid cells across the ribbon, each corner on the sea
-const TRANSOM_Z: float = 4.85  # boat local, aft of the CoG (HullMesh STATIONS)
 const NOISE_SIZE: int = 128
 ## Foam at night (ticket 73, Yoeun): the foam is lit by the scene, but white foam under the
 ## moon still stood out far brighter than the dark sea, so its albedo is also tinted down to
@@ -45,8 +43,13 @@ func _ready() -> void:
 	material_override = foam_material()
 
 
-static func width_at_speed(stw_mps: float) -> float:
-	return BASE_WIDTH_M + WIDTH_PER_MPS * maxf(stw_mps, 0.0)
+## base_m: the boat type's wake_base_width_m (ticket 86).
+static func width_at_speed(stw_mps: float, base_m: float) -> float:
+	return base_m + WIDTH_PER_MPS * maxf(stw_mps, 0.0)
+
+
+func _base_width() -> float:
+	return BoatTypes.of_physics(physics).wake_base_width_m
 
 
 ## Albedo factor for foam at the light level now: 1 by day, NIGHT_TINT in the dark.
@@ -108,7 +111,7 @@ func alpha_at(i: int) -> float:
 
 
 func width_at(i: int) -> float:
-	return width_at_speed(_stw[i]) + SPREAD_MPS * age_at(i)
+	return width_at_speed(_stw[i], _base_width()) + SPREAD_MPS * age_at(i)
 
 
 func clear() -> void:
@@ -121,7 +124,8 @@ func clear() -> void:
 func _process(_delta: float) -> void:
 	if physics == null or boat == null:
 		return
-	var t: Vector3 = boat.global_transform * Vector3(0.0, 0.0, TRANSOM_Z)
+	var tz: float = BoatTypes.of_physics(physics).transom_z()  # ticket 86
+	var t: Vector3 = boat.global_transform * Vector3(0.0, 0.0, tz)
 	var transom := Vector2(t.x, t.z)
 	if Clock.sim_time < _now:  # clock went back (snapshot restore)
 		clear()
@@ -152,7 +156,7 @@ func _rebuild(transom: Vector2) -> void:
 		head_alpha = 0.0
 	pts.append(transom)
 	alphas.append(head_alpha)
-	widths.append(width_at_speed(physics.stw))
+	widths.append(width_at_speed(physics.stw, _base_width()))
 	if pts.size() < 2:
 		return
 	# A grid ACROSS cells wide: every vertex sits on the sea under it, so wave facets between

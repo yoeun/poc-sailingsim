@@ -16,7 +16,6 @@ const SPEED_THIN := Vector2(0.5, 0.9)  # initial velocity min, max (m/s)
 const SPEED_THICK := Vector2(0.9, 1.6)
 const AMOUNT: int = 64
 ## Where it pours out (boat local: the companionway hatch at the aft end of the cabin top).
-const HATCH := Vector3(0.0, 1.4, 0.95)
 const RISE_MPS2: float = 0.35  # buoyancy
 const DRIFT_PER_MPS: float = 0.08  # m/s² of drift per m/s of apparent wind (blown to leeward)
 const DRIFT_MAX_MPS: float = 10.0

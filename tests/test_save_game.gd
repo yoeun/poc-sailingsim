@@ -246,9 +246,9 @@ func test_versions() -> void:
 	SaveGame.write(TMP_DIR + "v0.json", old)
 	assert_eq(SaveGame.read(TMP_DIR + "v0.json").get("error"), "older")
 	var new: Dictionary = save.duplicate(true)
-	new["save_version"] = 2
-	SaveGame.write(TMP_DIR + "v2.json", new)
-	assert_eq(SaveGame.read(TMP_DIR + "v2.json").get("error"), "newer")
+	new["save_version"] = SaveGame.SAVE_VERSION + 1
+	SaveGame.write(TMP_DIR + "newer.json", new)
+	assert_eq(SaveGame.read(TMP_DIR + "newer.json").get("error"), "newer")
 	var f := FileAccess.open(TMP_DIR + "garbage.json", FileAccess.WRITE)
 	f.store_string("{ this is not a save ]")
 	f.close()
@@ -261,13 +261,13 @@ func test_versions() -> void:
 ## The committed fixtures load (written once by this test when missing).
 func test_fixtures_load() -> void:
 	_ensure_fixtures()
-	var docked: Dictionary = SaveGame.read(FIXTURES + "v1_docked.json")
-	assert_false(docked.has("error"), "v1_docked.json reads")
+	var docked: Dictionary = SaveGame.read(FIXTURES + "v2_docked.json")
+	assert_false(docked.has("error"), "v2_docked.json reads")
 	var w1: Node = _world(docked)
 	assert_eq((w1.get("docking") as DockingSequence).state, DockingSequence.State.DOCKED)
 	_drop(w1)
-	var sailing: Dictionary = SaveGame.read(FIXTURES + "v1_sailing.json")
-	assert_false(sailing.has("error"), "v1_sailing.json reads")
+	var sailing: Dictionary = SaveGame.read(FIXTURES + "v2_sailing.json")
+	assert_false(sailing.has("error"), "v2_sailing.json reads")
 	var w2: Node = _world(sailing)
 	assert_true(_boat(w2).autopilot.enabled, "auto-sail on")
 	assert_gt(_boat(w2).physics.stw, 0.5, "under way")
@@ -278,20 +278,20 @@ func test_fixtures_load() -> void:
 func _ensure_fixtures() -> void:
 	var dir: String = ProjectSettings.globalize_path(FIXTURES)
 	DirAccess.make_dir_recursive_absolute(dir)
-	if not FileAccess.file_exists(FIXTURES + "v1_docked.json"):
+	if not FileAccess.file_exists(FIXTURES + "v2_docked.json"):
 		var w: Node = _world()
 		var seq: DockingSequence = w.get("docking")
 		var d: DockData = seq.dock_by_id(PALM)
 		seq.dock_now(d, seq.best_berth(d))
 		SimRunner.new(w).run_for(60.0)
 		assert_eq(SaveRules.can_save(w), "", "a save the game allows")
-		SaveGame.write(FIXTURES + "v1_docked.json", SaveGame.capture(w))
+		SaveGame.write(FIXTURES + "v2_docked.json", SaveGame.capture(w))
 		_drop(w)
-	if not FileAccess.file_exists(FIXTURES + "v1_sailing.json"):
+	if not FileAccess.file_exists(FIXTURES + "v2_sailing.json"):
 		var w: Node = _sailing_world()
 		SimRunner.new(w).run_for(120.0)
 		assert_eq(SaveRules.can_save(w), "", "a save the game allows")
-		SaveGame.write(FIXTURES + "v1_sailing.json", SaveGame.capture(w))
+		SaveGame.write(FIXTURES + "v2_sailing.json", SaveGame.capture(w))
 		_drop(w)
 
 

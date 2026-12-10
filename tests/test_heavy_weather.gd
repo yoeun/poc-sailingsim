@@ -6,7 +6,7 @@ extends GutTest
 const KN: float = 0.514444
 const H: float = 3600.0
 const DT: float = 1.0 / 60.0
-const CONFIG_PATH: String = "res://data/boat_config.tres"
+const CONFIG_PATH: String = "res://data/boats/sloop32_physics.tres"
 const HUD_SCENE := preload("res://ui/hud/hud.tscn")
 const WORLD_SCENE: String = "res://world/world.tscn"
 const SEED: int = 7

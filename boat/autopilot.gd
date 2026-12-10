@@ -33,6 +33,7 @@ const PHASE_STATUS: Dictionary = {
 }
 
 var cfg: AutoConfig
+var polar: PolarTable = Polars.table()  # ticket 86: its boat type's (AutoTuning.apply)
 var physics: BoatPhysics
 var controls: BoatControls
 var motor: Motor
@@ -364,7 +365,7 @@ func _sail_heading(dt: float) -> float:
 	var tol: float = deg_to_rad(cfg.layline_tol_deg)
 	match mode:
 		Mode.BEAT:
-			var beat: float = deg_to_rad(Polars.best_upwind_twa(tws_avg_kn()))
+			var beat: float = deg_to_rad(polar.best_upwind_twa(tws_avg_kn()))
 			var lay: float = beat + lw
 			if -_side * off >= lay:
 				return course - _leeway  # laid: straight at it
@@ -430,8 +431,8 @@ func _turn_guard(target: float) -> float:
 
 ## Water speed needed to start a tack: a fraction of the polar speed on a close reach.
 func _tack_min_stw() -> float:
-	var polar: float = Polars.speed_kn(tws_avg_kn(), cfg.build_speed_twa_deg) * KN
-	return cfg.tack_min_speed_frac * polar
+	var v: float = polar.speed_kn(tws_avg_kn(), cfg.build_speed_twa_deg) * KN
+	return cfg.tack_min_speed_frac * v
 
 
 func _update_destination() -> void:
@@ -941,10 +942,10 @@ func _avoid(desired: float, dt: float) -> float:
 		return desired
 	var other: float = INF
 	if mode == Mode.BEAT:
-		other = _wind_from + _side * deg_to_rad(Polars.best_upwind_twa(tws_avg_kn()))
+		other = _wind_from + _side * deg_to_rad(polar.best_upwind_twa(tws_avg_kn()))
 	elif mode == Mode.RUN:
 		other = _wind_from + _side * deg_to_rad(cfg.run_twa_deg)
-	var no_go: float = deg_to_rad(Polars.best_upwind_twa(tws_avg_kn()) - cfg.layline_tol_deg)
+	var no_go: float = deg_to_rad(polar.best_upwind_twa(tws_avg_kn()) - cfg.layline_tol_deg)
 	var best: float = INF
 	var best_cost: float = INF
 	var far_h: float = desired

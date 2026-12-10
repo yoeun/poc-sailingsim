@@ -27,7 +27,7 @@ func before_each() -> void:
 	Game.mode = &"cruise"
 	Seabed.depth_override = func(_p: Vector2) -> float: return 7.0
 	_boat = StubBoat.new()
-	var p := BoatPhysics.new(load("res://data/boat_config.tres") as BoatConfig)
+	var p := BoatPhysics.new(load("res://data/boats/sloop32_physics.tres") as BoatConfig)
 	_boat.physics = p
 	_boat.controls = BoatControls.new()
 	_boat.controls.physics = p

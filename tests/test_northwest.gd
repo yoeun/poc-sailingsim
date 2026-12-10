@@ -6,7 +6,7 @@ extends GutTest
 
 const ID: StringName = &"northwest"
 const WORLD_SCENE: String = "res://world/world.tscn"
-const BOAT_CONFIG: String = "res://data/boat_config.tres"
+const BOAT_CONFIG: String = "res://data/boats/sloop32_physics.tres"
 const KN: float = 0.514444
 const NM: float = 1852.0
 const DT: float = 1.0 / 60.0

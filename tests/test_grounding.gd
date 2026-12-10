@@ -3,7 +3,7 @@ extends GutTest
 
 const KN: float = 0.514444
 const DT: float = 1.0 / 60.0
-const CONFIG_PATH: String = "res://data/boat_config.tres"
+const CONFIG_PATH: String = "res://data/boats/sloop32_physics.tres"
 const SEED: int = 7
 const FULL_ASTERN: int = 0
 const AHEAD_033: int = 3
@@ -26,7 +26,7 @@ var _shakes: Array[Vector2] = []  # Events.camera_shake: (seconds, amplitude)
 func before_all() -> void:
 	_amp_saved = Waves.cfg().amp_scale
 	_cfg = load(CONFIG_PATH) as BoatConfig
-	_gcfg = load(Grounding.CONFIG_PATH) as GroundingConfig
+	_gcfg = BoatTypes.default_type().grounding
 
 
 func before_each() -> void:

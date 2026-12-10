@@ -198,7 +198,7 @@ func test_before_dark_only_when_timing_allows() -> void:
 
 func test_objective_is_nearest_destination() -> void:
 	assert_true(_econ.objective().is_empty())
-	_econ.physics = BoatPhysics.new(load("res://data/boat_config.tres") as BoatConfig)
+	_econ.physics = BoatPhysics.new(load("res://data/boats/sloop32_physics.tres") as BoatConfig)
 	_econ.physics.pos = _calder.position + Vector2(100, 0)
 	var c1: Contract = _mail()
 	_econ.accept(c1)

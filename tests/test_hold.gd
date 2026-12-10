@@ -25,7 +25,7 @@ func after_each() -> void:
 
 
 func _boat_cfg() -> BoatConfig:
-	return load("res://data/boat_config.tres") as BoatConfig
+	return load("res://data/boats/sloop32_physics.tres") as BoatConfig
 
 
 func _on_message(text: String, _kind: StringName) -> void:

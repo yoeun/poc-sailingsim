@@ -59,7 +59,7 @@ var _episode_boat: Object = null
 
 func _init(physics: BoatPhysics, hull: PackedVector2Array = PackedVector2Array()) -> void:
 	_physics = physics
-	outline = hull if not hull.is_empty() else HullOutline.sloop32()
+	outline = hull if not hull.is_empty() else BoatTypes.of_physics(physics).outline
 	_radius = HullOutline.radius(outline)
 	_samples = HullOutline.subdivided(outline, SAMPLES_PER_EDGE)
 	_force_fn = _force

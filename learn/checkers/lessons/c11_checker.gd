@@ -48,7 +48,7 @@ func shore_distance() -> float:
 	if p == null:
 		return INF
 	var best: float = INF
-	for q: Vector2 in HullOutline.sloop32():
+	for q: Vector2 in BoatTypes.of_physics(p).outline:
 		var w: Vector2 = p.pos + p.forward() * q.x + p.starboard() * q.y
 		best = minf(
 			best, w.distance_to(Geometry2D.get_closest_point_to_segment(w, _line_a, _line_b))

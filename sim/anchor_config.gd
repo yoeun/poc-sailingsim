@@ -1,6 +1,7 @@
 class_name AnchorConfig
 extends Resource
-## The anchor, rode and windlass (ticket 07). Change data/anchor_config.tres, not formulas.
+## The anchor, rode and windlass (ticket 07). Values per boat type:
+## data/boats/<id>_anchor.tres (ticket 86), not formulas.
 
 @export var rode_total_m: float = 55.0  # 15 m chain + 40 m nylon
 @export var max_speed_to_drop_mps: float = 1.0

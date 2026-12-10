@@ -43,7 +43,7 @@ Knobs: SpeciesData.display_scale in world/wildlife/species/*.tres (BirdMesh.para
 
 ## First person (33)
 - (33) The three jib states (under-trimmed, right, over-trimmed) can be told apart by the telltales alone; the cockpit and rig read clearly; the horizon tilt is comfortable.
-Knobs: FirstPersonRig.HELM_X (eye offset to windward, line of sight past the mast), FirstPersonRig.FOV, SailRig.THROUGH_CLOTH (telltales seen through the jib).
+Knobs: the boat type's helm_x (data/boats/sloop32.tres; eye offset to windward, line of sight past the mast), FirstPersonRig.FOV, SailRig.THROUGH_CLOTH (telltales seen through the jib).
 
 ## Wake and spray (27)
 - (27) Wake length and spray visibly scale with speed and sea state; foam reads as foam in the low-poly style; no hard edges popping.

@@ -39,8 +39,9 @@ func _sail(w: WakeTrail, t0: float, seconds: float, stw: float, start_z: float =
 
 
 func test_width_at_speed() -> void:
-	assert_almost_eq(WakeTrail.width_at_speed(0.0), 1.2, 1e-6)
-	assert_almost_eq(WakeTrail.width_at_speed(3.0), 2.25, 1e-6)
+	var base: float = BoatTypes.default_type().wake_base_width_m
+	assert_almost_eq(WakeTrail.width_at_speed(0.0, base), 1.2, 1e-6)
+	assert_almost_eq(WakeTrail.width_at_speed(3.0, base), 2.25, 1e-6)
 
 
 func test_trail_full_after_20_s_and_oldest_faded() -> void:

@@ -3,7 +3,7 @@ extends GutTest
 
 const MENU_SCENE := preload("res://ui/menus/main_menu.tscn")
 const WORLD_SCENE := preload("res://world/world.tscn")
-const FIXTURE := "res://tests/fixtures/saves/v1_sailing.json"
+const FIXTURE := "res://tests/fixtures/saves/v2_sailing.json"
 const SLOT_DIR := "user://test_saves/menu_slots/"
 const CALDER_LAT: float = 15.0
 const CALDER_LON: float = -61.0

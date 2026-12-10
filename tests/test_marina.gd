@@ -4,7 +4,7 @@ extends GutTest
 ## hull contact layer's note) every berth's deck above water and its boat clear of every contact
 ## shape at the highest and the lowest tide in both regions.
 
-const CONFIG_PATH: String = "res://data/boat_config.tres"
+const CONFIG_PATH: String = "res://data/boats/sloop32_physics.tres"
 
 var _r: RegionData
 var _cfg: BoatConfig

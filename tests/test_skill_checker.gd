@@ -100,7 +100,7 @@ func test_learn_math() -> void:
 	assert_eq(LearnMath.point_of_sail(90.0), &"beam_reach")
 	assert_eq(LearnMath.point_of_sail(-120.0), &"broad_reach")
 	assert_eq(LearnMath.point_of_sail(170.0), &"run")
-	var p := BoatPhysics.new(load("res://data/boat_config.tres") as BoatConfig)
+	var p := BoatPhysics.new(load("res://data/boats/sloop32_physics.tres") as BoatConfig)
 	p.heading = PI * 0.5
 	p.pos = Vector2(10.0, 0.0)
 	assert_almost_eq(LearnMath.bow_point(p).x, 14.6, 1e-5)

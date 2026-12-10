@@ -6,7 +6,7 @@ extends GutTest
 
 const KN: float = 0.514444
 const HUD_SCENE := preload("res://ui/hud/hud.tscn")
-const BOAT_CONFIG: BoatConfig = preload("res://data/boat_config.tres")
+const BOAT_CONFIG: BoatConfig = preload("res://data/boats/sloop32_physics.tres")
 const HINT_CARD_SCENE := preload("res://ui/hud/hint_card.tscn")
 const LESSON_CARD_W: float = 300.0  # LessonCard.W (it needs a running lesson to build)
 const LESSON_CARD_H: float = 220.0

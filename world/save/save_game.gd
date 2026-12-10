@@ -14,8 +14,10 @@ extends RefCounted
 ## newer one ("newer"). From the first public release on, every bump adds a function
 ## `migrate_N_to_N+1(d: Dictionary) -> Dictionary` here, and read() runs them in order from the
 ## file's version up to SAVE_VERSION before the version check. No migrations exist yet.
+## Version 2 (ticket 86): "boat_type", the player's boat type id (a file without it loads the
+## default type, the Sloop 32).
 
-const SAVE_VERSION := 1
+const SAVE_VERSION := 2
 
 ## Owner World of the registry (World clears it on exit only when it is still its own).
 static var owner: Node = null
@@ -74,6 +76,7 @@ static func capture(world: Node) -> Dictionary:
 		"seed_text": Game.seed_text,
 		"location": SaveSlots.location_of(world),  # slot metadata only (ticket 53); never applied
 		"player": {},  # reserved: the playable character of the next version
+		"boat_type": String(_boat_type_of(world)),
 		"systems": systems,
 	}
 
@@ -100,6 +103,19 @@ static func apply(world: Node, d: Dictionary) -> void:
 			SaveVars.apply(o, exact)
 	if world != null and world.has_method("after_load"):
 		world.call("after_load")
+
+
+## The player's boat type id in a save (ticket 86); the default type when it has none.
+static func boat_type_id(d: Dictionary) -> StringName:
+	var id: String = str(d.get("boat_type", ""))
+	return StringName(id) if id != "" else BoatTypes.DEFAULT_ID
+
+
+static func _boat_type_of(world: Node) -> StringName:
+	var boat: Variant = world.call("boat") if world != null and world.has_method("boat") else null
+	if boat is PlayerBoat and (boat as PlayerBoat).boat_type != null:
+		return (boat as PlayerBoat).boat_type.id
+	return BoatTypes.DEFAULT_ID
 
 
 ## The region file a World must load for this save ("" = open water).

@@ -3,7 +3,6 @@ extends RefCounted
 ## Static helpers the lesson and logbook checkers share (ticket 57): trim held, irons, point of
 ## sail, bow point. WindowTimer (learn/window_timer.gd) is the "held for X s" timer.
 
-const BOW_X_M := 4.6
 const TRIM_TOLERANCE_DEG := 5.0
 const EASED_SHEET := 0.97  # a sheet eased this far is "all the way out"
 const IRONS_STW_KN := 0.5
@@ -14,10 +13,11 @@ const AUTO_CONFIG_PATH := "res://data/auto_config.tres"
 static var _auto: AutoConfig
 
 
-## The bow in world x, z (BOW_X_M forward of the boat's reference point).
+## The bow in world x, z (the boat type's bow_point_x forward of its reference point).
 static func bow_point(physics: BoatPhysics) -> Vector2:
 	var h: float = physics.heading
-	return physics.pos + BOW_X_M * Vector2(sin(h), -cos(h))
+	var bow_x: float = BoatTypes.of_physics(physics).bow_point_x  # ticket 86
+	return physics.pos + bow_x * Vector2(sin(h), -cos(h))
 
 
 ## |angle of attack - best| <= 5 degrees for &"main" or &"jib"; best = AutoConfig main_aoa_deg /

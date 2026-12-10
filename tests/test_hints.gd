@@ -46,7 +46,7 @@ func after_each() -> void:
 func _make() -> Hints:
 	_ap = Autopilot.new()
 	add_child_autofree(_ap)
-	_p = BoatPhysics.new(load("res://data/boat_config.tres") as BoatConfig)
+	_p = BoatPhysics.new(load("res://data/boats/sloop32_physics.tres") as BoatConfig)
 	# A well-trimmed boat on a reach by default: nothing triggers by itself.
 	_p.main_aoa = deg_to_rad(Hints.BEST_AOA_DEG)
 	_p.jib_aoa = deg_to_rad(Hints.BEST_AOA_DEG)

@@ -5,7 +5,7 @@ extends GutTest
 ## before or between the renames leaves the old save loadable.
 
 const WORLD_SCENE: String = "res://world/world.tscn"
-const FIXTURE: String = "res://tests/fixtures/saves/v1_docked.json"
+const FIXTURE: String = "res://tests/fixtures/saves/v2_docked.json"
 const DIR: String = "user://test_saves/slots/"
 const PALM: StringName = &"palm_cay_dock"
 const SCREEN_SCENE := preload("res://ui/menus/save_load_screen.tscn")

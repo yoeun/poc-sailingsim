@@ -3,7 +3,7 @@ extends GutTest
 ## (CurrentField through Waves.current), the anchor's low tide warning and the skip time stop.
 
 const WORLD_SCENE: String = "res://world/world.tscn"
-const BOAT_CONFIG: String = "res://data/boat_config.tres"
+const BOAT_CONFIG: String = "res://data/boats/sloop32_physics.tres"
 const KN: float = 0.514444
 const DT: float = 1.0 / 60.0
 const H: float = 3600.0

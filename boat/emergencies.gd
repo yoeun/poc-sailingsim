@@ -595,7 +595,7 @@ func _show_smoke(on: bool) -> void:
 	var b: Node3D = boat as Node3D
 	if on and _smoke == null and b != null:
 		_smoke = SMOKE_SCENE.instantiate() as FireSmoke
-		_smoke.position = FireSmoke.HATCH
+		_smoke.position = BoatTypes.of(b).hatch  # the forehatch (ticket 86)
 		b.add_child(_smoke)
 	if _smoke != null:
 		_smoke.emitting = on

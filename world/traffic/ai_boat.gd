@@ -116,7 +116,7 @@ func setup(d: AiBoatData, c: TrafficConfig, seed_value: int) -> void:
 	type = d.type as Type
 	mass = d.mass_kg
 	_rng.seed = seed_value
-	var hull: PackedVector2Array = HullOutline.sloop32()
+	var hull: PackedVector2Array = BoatTypes.default_type().outline  # the design sloop's shape
 	outline = HullOutline.scaled(hull, d.length_m)
 	if type == Type.FREIGHTER:  # a box-like ship: widen the sloop outline to its beam
 		var w: PackedVector2Array = PackedVector2Array()
@@ -124,7 +124,7 @@ func setup(d: AiBoatData, c: TrafficConfig, seed_value: int) -> void:
 		for p: Vector2 in outline:
 			w.append(Vector2(p.x, p.y * k))
 		outline = w
-	var bc: BoatConfig = load("res://data/boat_config.tres") as BoatConfig
+	var bc: BoatConfig = load("res://data/boats/sloop32_physics.tres") as BoatConfig
 	if bc != null:
 		_substep_h = 1.0 / maxf(bc.substep_hz, 1.0)
 	pos = d.home_pos

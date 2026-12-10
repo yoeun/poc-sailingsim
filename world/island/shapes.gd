@@ -347,7 +347,7 @@ class MarinaShape:
 	const FINGER_LEN: float = 8.0
 	const FINGER_W: float = 0.9
 	const SLIP_BOW_GAP_M: float = 0.6  # a berthed bow stops this far off the walkway
-	const BOAT_HALF_LEN: float = 4.87  # design boat (HullOutline.sloop32)
+	const BOAT_HALF_LEN: float = 4.87  # design boat (the Sloop 32 type's bow_x)
 	const FREE_SLIPS: int = 6  # visitor berths (ticket 23)
 	const FLOAT_TOP_M: float = 0.5  # pontoon deck above the water
 	const FUEL_DOCK := Rect2(60.0, 94.5, 24.0, 3.0)  # floating fuel pontoon (a, b, size a, size b)

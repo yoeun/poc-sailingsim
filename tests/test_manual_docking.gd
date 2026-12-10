@@ -308,7 +308,7 @@ func test_mooring_pick_up_swing_and_drop() -> void:
 	var from: float = deg_to_rad(75.0)
 	var psi: float = from + deg_to_rad(40.0)  # approaching 40 deg off the wind
 	var bow: Vector2 = ball.position - DockPath.heading_vec(psi) * 1.5
-	_place(bow - DockPath.heading_vec(psi) * ManualDocking.BOW_X, psi, 0.2)
+	_place(bow - DockPath.heading_vec(psi) * BoatTypes.default_type().bow_point_x, psi, 0.2)
 	_step(DT)
 	assert_eq(_md.prompt_kind(), &"mooring")
 	_hold_a()
@@ -321,7 +321,9 @@ func test_mooring_pick_up_swing_and_drop() -> void:
 	var t_head: float = -1.0
 	for i: int in 60 * 60:
 		_world.call("sim_step", DT)
-		var bd: float = (_p.pos + _p.forward() * ManualDocking.BOW_X).distance_to(ball.position)
+		var bd: float = (_p.pos + _p.forward() * BoatTypes.default_type().bow_point_x).distance_to(
+			ball.position
+		)
 		far = maxf(far, bd)
 		var off: float = absf(rad_to_deg(angle_difference(_p.heading, from)))
 		if t_head < 0.0 and off < 20.0:
@@ -361,7 +363,9 @@ func test_c9_helpers() -> void:
 	var across: Vector2 = Vector2(-line.y, line.x)
 	var prop: Vector2 = mid + across * 1.5
 	var heading: float = DockPath.bearing(Vector2.ZERO, line)
-	_place(prop - DockPath.heading_vec(heading) * ManualDocking.PROP_X, heading, 0.0)
+	_place(
+		prop - DockPath.heading_vec(heading) * BoatTypes.default_type().motor.prop_x_m, heading, 0.0
+	)
 	assert_true(_md.prop_near_pennant(ball, 2.0), "prop 1.5 m from the pennant")
 	assert_false(_md.prop_near_pennant(ball, 1.0))
 
@@ -385,7 +389,7 @@ func test_place_at_berth() -> void:
 	var ball: MarkData = _visitor_ball()
 	_md.place_at_berth(ball.id)
 	assert_eq(_md.state, ManualDocking.State.MOORED)
-	var bow: Vector2 = _p.pos + _p.forward() * ManualDocking.BOW_X
+	var bow: Vector2 = _p.pos + _p.forward() * BoatTypes.default_type().bow_point_x
 	assert_almost_eq(bow.distance_to(ball.position), ManualDocking.PENNANT_M, 0.01)
 	assert_true(LessonData.berths_supported(), "berth lessons are playable")
 

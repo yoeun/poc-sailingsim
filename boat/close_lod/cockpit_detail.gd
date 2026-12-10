@@ -11,15 +11,10 @@ const WINCH_METAL := Color(0.72, 0.73, 0.75)
 const BLACK := Color(0.1, 0.1, 0.11)
 const CARD := Color(0.95, 0.93, 0.86)
 const NORTH := Color(0.85, 0.15, 0.1)
-const COCKPIT_Z := Vector2(1.6, 3.9)  # fore and aft ends of the cockpit
-const SEAT_X: float = 1.0
 const SEAT_W: float = 0.42
-const SEAT_TOP: float = HullMesh.DECK_Y + 0.42
-const COAMING_X: float = 1.3
-const COAMING_TOP: float = HullMesh.DECK_Y + 0.62
-const WINCH_Z: float = 1.8  # SailRig.WINCH, boat frame x -1.8
-const COMPASS_Y: float = Wheel.HUB_Y + 0.2
-const COMPASS_Z: float = Wheel.PEDESTAL_Z - 0.1
+const SEAT_ABOVE_DECK: float = 0.42
+const COAMING_ABOVE_DECK: float = 0.62
+const COMPASS_ABOVE_HUB: float = 0.2
 const COMPASS_R: float = 0.11
 
 ## null = follow CloseLod.is_close, true / false = forced (tests).
@@ -29,28 +24,37 @@ var _card: Node3D
 
 
 func _ready() -> void:
-	var length: float = COCKPIT_Z.y - COCKPIT_Z.x
-	var mid_z: float = (COCKPIT_Z.x + COCKPIT_Z.y) * 0.5
+	var t: BoatType = BoatTypes.of(self)
+	var deck: float = t.deck_y
+	var cz: Vector2 = t.cockpit_z
+	var seat_top: float = seat_top_y(t)
+	var coaming_top: float = coaming_top_y(t)
+	var length: float = cz.y - cz.x
+	var mid_z: float = (cz.x + cz.y) * 0.5
 	for s: float in [-1.0, 1.0]:
 		var seat := BoxMesh.new()
-		seat.size = Vector3(SEAT_W, SEAT_TOP - HullMesh.DECK_Y, length)
-		add_child(
-			HullMesh.flat(
-				seat, TEAK, Vector3(s * SEAT_X, (SEAT_TOP + HullMesh.DECK_Y) * 0.5, mid_z)
-			)
-		)
+		seat.size = Vector3(SEAT_W, seat_top - deck, length)
+		add_child(HullMesh.flat(seat, TEAK, Vector3(s * t.seat_x, (seat_top + deck) * 0.5, mid_z)))
 		var coaming := BoxMesh.new()
-		coaming.size = Vector3(0.05, COAMING_TOP - HullMesh.DECK_Y, length + 0.4)
+		coaming.size = Vector3(0.05, coaming_top - deck, length + 0.4)
 		add_child(
 			HullMesh.flat(
-				coaming,
-				GELCOAT,
-				Vector3(s * COAMING_X, (COAMING_TOP + HullMesh.DECK_Y) * 0.5, mid_z - 0.2)
+				coaming, GELCOAT, Vector3(s * t.coaming_x, (coaming_top + deck) * 0.5, mid_z - 0.2)
 			)
 		)
-		add_child(_winch(Vector3(s * (COAMING_X + 0.1), COAMING_TOP, WINCH_Z)))
-		add_child(_winch(Vector3(s * (COAMING_X + 0.05), COAMING_TOP, COCKPIT_Z.x - 0.1)))
-	_add_compass()
+		var winch_z: float = -t.winch.x  # the sheet winch (SailRig, boat frame)
+		add_child(_winch(Vector3(s * (t.coaming_x + 0.1), coaming_top, winch_z)))
+		add_child(_winch(Vector3(s * (t.coaming_x + 0.05), coaming_top, cz.x - 0.1)))
+	_add_compass(t)
+
+
+## Tops of the cockpit seats and coamings above the waterline (ticket 86: per boat type).
+static func seat_top_y(t: BoatType) -> float:
+	return t.deck_y + SEAT_ABOVE_DECK
+
+
+static func coaming_top_y(t: BoatType) -> float:
+	return t.deck_y + COAMING_ABOVE_DECK
 
 
 func _winch(base: Vector3) -> Node3D:
@@ -73,14 +77,16 @@ func _winch(base: Vector3) -> Node3D:
 	return n
 
 
-func _add_compass() -> void:
+func _add_compass(t: BoatType) -> void:
+	var hub: float = Wheel.hub_y(t)
+	var compass_y: float = hub + COMPASS_ABOVE_HUB
 	var c := Node3D.new()
 	c.name = "Compass"
-	c.position = Vector3(0.0, COMPASS_Y, COMPASS_Z)
+	c.position = Vector3(0.0, compass_y, t.pedestal_z - 0.1)
 	add_child(c)
 	var post := BoxMesh.new()
-	post.size = Vector3(0.12, COMPASS_Y - Wheel.HUB_Y, 0.12)
-	c.add_child(HullMesh.flat(post, BLACK, Vector3(0.0, -(COMPASS_Y - Wheel.HUB_Y) * 0.5, 0.0)))
+	post.size = Vector3(0.12, compass_y - hub, 0.12)
+	c.add_child(HullMesh.flat(post, BLACK, Vector3(0.0, -(compass_y - hub) * 0.5, 0.0)))
 	var bowl := CylinderMesh.new()
 	bowl.top_radius = COMPASS_R + 0.02
 	bowl.bottom_radius = COMPASS_R * 0.8

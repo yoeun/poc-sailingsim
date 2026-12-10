@@ -14,7 +14,6 @@ const BUOY_COLOR := Color(1.0, 0.45, 0.05)
 const BUOY_RADIUS_M: float = 0.22
 const BALL_COLOR := Color(0.03, 0.03, 0.03)
 const BALL_RADIUS_M: float = 0.3
-const BALL_POS := Vector3(0.0, 4.0, -3.0)  # in the foretriangle, 4 m up
 const NIGHT_ELEV_DEG: float = -6.0  # night: the sun 6 degrees below the horizon (ticket 14)
 const SEABED_CLEAR_M: float = 0.05
 
@@ -57,7 +56,7 @@ func _ready() -> void:
 	_ball = MeshInstance3D.new()
 	_ball.mesh = ball_mesh
 	_ball.material_override = _material(BALL_COLOR, false)
-	_ball.position = BALL_POS
+	_ball.position = BoatTypes.of(self).anchor_ball  # in the foretriangle (ticket 86)
 	add_child(_ball)
 	refresh()
 

@@ -1,7 +1,7 @@
 extends GutTest
 ## Ticket 71: sail camber. A sheeted, cambered sail draws at AoA 0; a free sail feathers.
 
-const CONFIG_PATH: String = "res://data/boat_config.tres"
+const CONFIG_PATH: String = "res://data/boats/sloop32_physics.tres"
 
 var _cfg: BoatConfig
 

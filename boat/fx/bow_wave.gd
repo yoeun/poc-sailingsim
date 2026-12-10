@@ -10,7 +10,6 @@ const FULL_KN: float = 7.0
 const FADE_IN_KN: float = 0.5  # fades in over 3.0-3.5 kn instead of popping
 const LENGTH_M := Vector2(3.0, 8.0)
 const HEIGHT_M := Vector2(0.1, 0.4)
-const STEM_Z: float = -4.9  # boat local
 const HALF_ANGLE_DEG: float = 35.0  # clears the hull's flare (half beam 1.5 m at 3 m aft)
 const WIDTH_M := Vector2(0.9, 2.4)  # foam band width at the stem and at the end (ticket 73:
 ## wide enough to read from the 15 m chase camera)
@@ -61,7 +60,7 @@ func _process(_delta: float) -> void:
 	if not visible:
 		return
 	var xf: Transform3D = boat.global_transform
-	var stem3: Vector3 = xf * Vector3(0.0, 0.0, STEM_Z)
+	var stem3: Vector3 = xf * Vector3(0.0, 0.0, BoatTypes.of_physics(physics).stem_z())
 	var stem := Vector2(stem3.x, stem3.z)
 	var fwd := Vector2(sin(physics.heading), -cos(physics.heading))
 	var stbd := Vector2(-fwd.y, fwd.x)

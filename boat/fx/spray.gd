@@ -19,8 +19,6 @@ const EMIT_SPEED_MPS := Vector2(3.0, 6.0)
 const EMIT_UP: float = 1.0  # emission direction (boat frame): up ...
 const EMIT_FORWARD: float = 0.5  # ... and forward
 const SPREAD_DEG: float = 25.0
-const BOW_Z: float = -4.4  # boat local; Waves sampled here
-const BOW_Y: float = 0.9
 const DROP_SIZE_M := Vector2(0.05, 0.2)  # soft round droplets (ticket 73: not specks)
 const DROP_GROW: float = 1.8  # droplets spread into mist over their life
 const COLOR := Color(0.88, 0.94, 1.0, 0.85)  # white-blue
@@ -201,14 +199,16 @@ func _process(_delta: float) -> void:
 	_last_time = now
 	if dt <= 0.0:
 		return  # paused or restored
-	var rel: float = bow_relative_vz(physics, -BOW_Z)
+	var bt: BoatType = BoatTypes.of_physics(physics)  # ticket 86: the spray point per type
+	var rel: float = bow_relative_vz(physics, -bt.spray_bow_z)
 	if tick(dt, rel, physics.heel, Waves.significant_height()):
 		_fire()
 
 
 func _fire() -> void:
 	var xf: Transform3D = boat.global_transform
-	global_position = xf * Vector3(0.0, BOW_Y, BOW_Z)
+	var bt: BoatType = BoatTypes.of_physics(physics)
+	global_position = xf * Vector3(0.0, bt.spray_bow_y, bt.spray_bow_z)
 	var fwd: Vector3 = -xf.basis.z.normalized()
 	var emit_dir: Vector3 = (Vector3.UP * EMIT_UP + fwd * EMIT_FORWARD).normalized()
 	var speed: float = (EMIT_SPEED_MPS.x + EMIT_SPEED_MPS.y) * 0.5

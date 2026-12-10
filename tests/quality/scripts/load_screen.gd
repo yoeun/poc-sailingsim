@@ -23,9 +23,9 @@ func setup(parent: Node) -> void:
 	for s: StringName in SaveSlots.SLOTS:
 		for ext: String in [".json", ".json.bak", ".png"]:
 			DirAccess.remove_absolute(SLOT_DIR + String(s) + ext)
-	_write(&"slot1", "v1_docked.json", 0, {"kind": "docked", "place": "Palm Cay"}, 1240.0)
-	_write(&"auto", "v1_sailing.json", 0, {"kind": "sailing", "place": "Isla Verde"}, 860.0)
-	_write(&"slot3", "v1_sailing.json", -1, {"kind": "anchored", "place": "Coral Bay"}, 310.0)
+	_write(&"slot1", "v2_docked.json", 0, {"kind": "docked", "place": "Palm Cay"}, 1240.0)
+	_write(&"auto", "v2_sailing.json", 0, {"kind": "sailing", "place": "Isla Verde"}, 860.0)
+	_write(&"slot3", "v2_sailing.json", -1, {"kind": "anchored", "place": "Coral Bay"}, 310.0)
 	menu = (load(MENU_SCENE) as PackedScene).instantiate() as MainMenu
 	menu.capture_loading_bg = false
 	menu.change_scene = func(_p: String) -> void: pass

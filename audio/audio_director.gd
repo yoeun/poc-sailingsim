@@ -82,14 +82,6 @@ const LAYERS: Dictionary = {
 	&"music_calm": &"2d",
 	&"music_tense": &"2d",
 }
-const POINTS: Dictionary = {
-	&"bow": Vector3(0.0, 0.6, -4.6),
-	&"mid": Vector3(0.0, 0.3, 0.0),
-	&"stern": Vector3(0.0, 0.6, 4.4),
-	&"cabin": Vector3(0.0, 1.45, 1.7),  # the companionway (BoatSystems.COMPANIONWAY)
-	&"main": Vector3(0.0, 5.0, 0.8),
-	&"jib": Vector3(0.0, 4.0, -2.8),
-}
 
 var table: CueTable
 var boat: PlayerBoat
@@ -331,7 +323,7 @@ func _make_players() -> void:
 				add_child(p3)
 			else:
 				boat.add_child(p3)
-				p3.position = POINTS[where]
+				p3.position = _points()[where]
 			p = p3
 		p.name = "Layer_" + String(layer)
 		p.set(&"stream", cue.streams[0])
@@ -445,7 +437,7 @@ func _watch_lines(dt: float) -> void:
 		_winch_t = WINCH_CLICK_S  # the first click comes at once
 	if absf(furl - float(_prev.get(&"furl", furl))) > 1e-5 and _furler_t <= 0.0:
 		_furler_t = FURLER_GAP_S
-		Cues.play(&"furler_run", _boat_point(POINTS[&"jib"]))
+		Cues.play(&"furler_run", _boat_point(_points()[&"jib"]))
 	_prev[&"main"] = main
 	_prev[&"jib"] = jib
 	_prev[&"furl"] = furl
@@ -460,7 +452,7 @@ func _flogging(dt: float) -> void:
 		_flog_t[sail] = float(_flog_t[sail]) - dt
 		if float(_flog_t[sail]) <= 0.0:
 			_flog_t[sail] = _rng.randf_range(FLOG_GAP_S.x, FLOG_GAP_S.y)
-			Cues.play(&"sail_flog", _boat_point(POINTS[sail]))
+			Cues.play(&"sail_flog", _boat_point(_points()[sail]))
 
 
 func _gulls(dt: float) -> void:
@@ -495,6 +487,14 @@ func _listener() -> Vector3:
 
 
 ## A boat-local point in world space (INF = play 2D when there is no boat).
+## Where the boat's sounds come from (boat local), from its boat type (ticket 86): bow, mid,
+## stern, cabin (the companionway), main and jib.
+func _points() -> Dictionary:
+	return (
+		BoatTypes.of(boat).sound_points if boat != null else BoatTypes.default_type().sound_points
+	)
+
+
 func _boat_point(local: Vector3) -> Vector3:
 	if boat == null or not boat.is_inside_tree():
 		return Vector3.INF
@@ -502,7 +502,7 @@ func _boat_point(local: Vector3) -> Vector3:
 
 
 func _on_crash_jibe() -> void:
-	Cues.play(&"boom_bang", _boat_point(POINTS[&"main"]))
+	Cues.play(&"boom_bang", _boat_point(_points()[&"main"]))
 
 
 func _on_thunder(distance_m: float) -> void:
@@ -516,13 +516,13 @@ func _on_grounded(severity: float) -> void:
 	var kind: Seabed.Bottom = grounding.contact_kind if grounding != null else Seabed.Bottom.SAND
 	var soft: bool = kind in [Seabed.Bottom.SAND, Seabed.Bottom.MUD, Seabed.Bottom.WEED]
 	var db: float = linear_to_db(lerpf(0.4, 1.0, clampf(severity, 0.0, 1.0)))
-	Cues.play(&"ground_scrape" if soft else &"ground_crunch", _boat_point(POINTS[&"mid"]), db)
+	Cues.play(&"ground_scrape" if soft else &"ground_crunch", _boat_point(_points()[&"mid"]), db)
 	Cues.play(&"alarm_grounding")
 
 
 func _on_hull_contact(speed_mps: float, hard: bool, _damage_pct: float) -> void:
 	var db: float = linear_to_db(clampf(0.4 + speed_mps, 0.4, 1.0))
-	Cues.play(&"hull_bump_hard" if hard else &"hull_bump_soft", _boat_point(POINTS[&"mid"]), db)
+	Cues.play(&"hull_bump_hard" if hard else &"hull_bump_soft", _boat_point(_points()[&"mid"]), db)
 
 
 func _on_payment(_amount: float) -> void:
@@ -531,14 +531,14 @@ func _on_payment(_amount: float) -> void:
 
 func _on_motor_state(state: Motor.State) -> void:
 	if state == Motor.State.STARTING:
-		Cues.play(&"engine_start", _boat_point(POINTS[&"stern"]))
+		Cues.play(&"engine_start", _boat_point(_points()[&"stern"]))
 	elif state == Motor.State.STOPPING:
-		Cues.play(&"engine_stop", _boat_point(POINTS[&"stern"]))
+		Cues.play(&"engine_stop", _boat_point(_points()[&"stern"]))
 
 
 func _on_anchor_state(state: Anchor.State, _dragging: bool) -> void:
 	if state == Anchor.State.DROPPING and int(_prev.get(&"anchor_state", -1)) != int(state):
-		Cues.play(&"anchor_splash", _boat_point(POINTS[&"bow"] + Vector3(0.0, -0.6, -0.4)))
+		Cues.play(&"anchor_splash", _boat_point(_points()[&"bow"] + Vector3(0.0, -0.6, -0.4)))
 	_prev[&"anchor_state"] = int(state)
 
 

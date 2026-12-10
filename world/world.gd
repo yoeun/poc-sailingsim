@@ -276,7 +276,7 @@ func _seabed_ready() -> bool:
 ## docking, tow, economy, audio, debug, the save registry, autosave.
 func _build_systems() -> void:
 	var from_deg: float = START_WIND_FROM_DEG
-	grounding = Grounding.new(_boat.physics, load(Grounding.CONFIG_PATH) as GroundingConfig)
+	grounding = Grounding.new(_boat.physics, _boat.boat_type.grounding)  # ticket 86
 	hull_contact = HullContact.new(_boat.physics)
 	Events.towed.connect(_on_towed)
 	if region != null:

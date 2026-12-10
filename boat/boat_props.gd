@@ -4,16 +4,12 @@ extends Node3D
 ## berth side and a bow and a stern line from the boat's cleats to the nearest points of the dock,
 ## simple stretched boxes, no animation. On a mooring: the pendant from the bow to the ball, kept
 ## on it every frame as the boat swings. Child of PlayerBoat (boat-local: −Z bow, +X starboard).
+## Ticket 86: fender stations and heights and the cleats come from the boat type.
 
-const FENDER_X: Array[float] = [-2.4, 0.0, 2.2]  # along the hull (+Z aft), metres from the CoG
 const FENDER_R: float = 0.16
 const FENDER_LEN: float = 0.75
-const FENDER_Y: float = 0.35  # centre above the waterline
 ## Fender centre off the hull side (ticket 58: they hug the topsides; the hull narrows forward).
 const HULL_SIDE_GAP_M: float = 0.02
-const BOW_CLEAT := Vector3(0.0, 1.05, -4.5)
-const STERN_CLEAT_X: float = 1.2  # stern cleats on the quarters
-const STERN_CLEAT := Vector3(0.0, 0.95, 4.2)
 const LINE_W: float = 0.05
 const WHITE := Color(0.95, 0.95, 0.93)
 const LINE := Color(0.88, 0.85, 0.74)
@@ -30,8 +26,9 @@ var _pendant_to: Vector3 = Vector3.INF
 func show_docked(side: float, bow_end: Vector3, stern_end: Vector3) -> void:
 	hide_props()
 	shown = true
+	var t: BoatType = BoatTypes.of(self)
 	var white := _mat(WHITE)
-	for x: float in FENDER_X:
+	for x: float in t.fender_z:
 		var m := MeshInstance3D.new()
 		var cyl := CylinderMesh.new()
 		cyl.top_radius = FENDER_R
@@ -41,13 +38,13 @@ func show_docked(side: float, bow_end: Vector3, stern_end: Vector3) -> void:
 		cyl.rings = 1
 		cyl.material = white
 		m.mesh = cyl
-		m.position = Vector3(side * (half_beam(x) + FENDER_R + HULL_SIDE_GAP_M), FENDER_Y, x)
+		m.position = Vector3(side * (t.half_beam(x) + FENDER_R + HULL_SIDE_GAP_M), t.fender_y, x)
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_add(m)
 	var inv: Transform3D = global_transform.affine_inverse() if is_inside_tree() else Transform3D()
-	var stern := Vector3(side * STERN_CLEAT_X, STERN_CLEAT.y, STERN_CLEAT.z)
+	var stern := Vector3(side * t.stern_cleat.x, t.stern_cleat.y, t.stern_cleat.z)
 	if bow_end != Vector3.INF:
-		_line(BOW_CLEAT, inv * bow_end)
+		_line(t.bow_cleat, inv * bow_end)
 	if stern_end != Vector3.INF:
 		_line(stern, inv * stern_end)
 
@@ -67,15 +64,9 @@ func show_pendant(ball: Vector3) -> void:
 	_place_pendant()
 
 
-## The hull's half beam at boat-local z (+ aft), from HullMesh's stations.
-static func half_beam(z: float) -> float:
-	var st: Array[Vector4] = HullMesh.STATIONS
-	if z <= st[0].x:
-		return st[0].y
-	for i: int in range(1, st.size()):
-		if z <= st[i].x:
-			return lerpf(st[i - 1].y, st[i].y, (z - st[i - 1].x) / (st[i].x - st[i - 1].x))
-	return st[st.size() - 1].y
+## The bow cleat (boat local) the pendant and bow line start from.
+func bow_cleat() -> Vector3:
+	return BoatTypes.of(self).bow_cleat
 
 
 func hide_props() -> void:
@@ -103,11 +94,12 @@ func _place_pendant() -> void:
 			+ Vector3(0.0, Waves.height(Vector2(_pendant_to.x, _pendant_to.z)) + 0.2, 0.0)
 		)
 	)
-	var d: Vector3 = to - BOW_CLEAT
+	var cleat: Vector3 = bow_cleat()
+	var d: Vector3 = to - cleat
 	var length: float = maxf(d.length(), 0.05)
 	var up: Vector3 = Vector3.UP if absf(d.normalized().dot(Vector3.UP)) < 0.99 else Vector3.RIGHT
 	_pendant.transform = Transform3D(
-		Basis.looking_at(d, up).scaled_local(Vector3(1.0, 1.0, length)), (BOW_CLEAT + to) * 0.5
+		Basis.looking_at(d, up).scaled_local(Vector3(1.0, 1.0, length)), (cleat + to) * 0.5
 	)
 
 

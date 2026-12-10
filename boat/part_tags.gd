@@ -10,6 +10,8 @@ extends RefCounted
 ## detail, the sails set on starboard tack's leeward side) plus the deck gear the sailing model
 ## leaves out (spreaders, stanchions and lifelines, pulpits, cleats, vang, topping lift,
 ## traveler, companionway). Boat local space: starboard +X, up +Y, forward -Z, waterline y 0.
+## Ticket 86: the display boat is the default boat type (the Sloop 32); the rig, deck and
+## stations come from it, the label points below are the display model's.
 
 const GOLD := Color("#e2b33c")
 const PULSE_HZ: float = 1.0
@@ -26,9 +28,7 @@ const ROPE := Color(0.85, 0.83, 0.76)
 const TUBE_R: float = 0.018
 const STANCHION_Z: Array[float] = [-2.6, -1.2, 0.3, 1.8, 3.2]
 const STANCHION_H: float = 0.62
-const SPREADER_Y: float = HullMesh.MAST_TOP_Y * 0.7
 const SPREADER_HALF: float = 0.85
-const CHAINPLATE := Vector3(1.6, HullMesh.DECK_Y, -0.4)
 const TRAVELLER_Z: float = 2.5
 const TRAVELLER_Y: float = 1.3
 const VANG_ALONG: float = 1.3
@@ -51,21 +51,22 @@ static func has(id: StringName) -> bool:
 
 ## Main sail corners and edges, jib corners (boat local) for the display boat's set sails.
 static func sail_points() -> Dictionary:
-	var goose := Vector3(0.0, SailRig.GOOSENECK_Y, -SailRig.MAST_X)
+	var t: BoatType = BoatTypes.default_type()
+	var goose := Vector3(0.0, t.gooseneck_y(), t.mast_z)
 	var bdir := Vector3(sin(BOOM_ANGLE), 0.0, cos(BOOM_ANGLE))
-	var head: Vector3 = goose + Vector3.UP * SailRig.FULL_LUFF
-	var tack: Vector3 = SailRig.bv(SailRig.TACK)
-	var top: Vector3 = SailRig.bf(SailRig.MAST_X, SailRig.MAST_TOP, 0.0)
-	var jhead: Vector3 = tack + (top - tack).normalized() * SailRig.JIB_HEAD_ALONG
+	var head: Vector3 = goose + Vector3.UP * t.physics.main_luff_m
+	var tack: Vector3 = t.jib_tack
+	var top: Vector3 = SailRig.bf(t.mast_x(), t.mast_top_y, 0.0)
+	var jhead: Vector3 = tack + (top - tack).normalized() * t.jib_head_along
 	var fdir := Vector3(sin(JIB_ANGLE), 0.0, cos(JIB_ANGLE))
 	return {
 		"tack": goose,
 		"head": head,
-		"head_aft": head + bdir * SailRig.HEAD_CHORD,
-		"clew": goose + bdir * SailRig.BOOM_LEN,
+		"head_aft": head + bdir * t.head_chord,
+		"clew": goose + bdir * t.boom_length,
 		"jib_tack": tack,
 		"jib_head": jhead,
-		"jib_clew": tack + fdir * SailRig.JIB_FOOT + Vector3.UP * SailRig.JIB_CLEW_RISE,
+		"jib_clew": tack + fdir * t.jib_foot + Vector3.UP * t.jib_clew_rise,
 		"masthead": top,
 		"boom_dir": bdir,
 	}
@@ -83,9 +84,11 @@ static func parts() -> Dictionary:
 	var jt: Vector3 = s["jib_tack"]
 	var jh: Vector3 = s["jib_head"]
 	var jc: Vector3 = s["jib_clew"]
-	var dy: float = HullMesh.DECK_Y
-	var spr := Vector3(0.0, SPREADER_Y, -SailRig.MAST_X)
-	var winch := Vector3(CockpitDetail.COAMING_X + 0.1, CockpitDetail.COAMING_TOP + 0.1, 1.8)
+	var t: BoatType = BoatTypes.default_type()
+	var dy: float = t.deck_y
+	var spr: Vector3 = _spreader(t)
+	var chainplate: Vector3 = t.chainplate
+	var winch := Vector3(t.coaming_x + 0.1, CockpitDetail.coaming_top_y(t) + 0.1, -t.winch.x)
 	var car := Vector3(0.0, TRAVELLER_Y, TRAVELLER_Z)
 	var life_y: float = STANCHION_H
 	var side_s: Array[Vector3] = _side(1.0)
@@ -179,8 +182,8 @@ static func parts() -> Dictionary:
 		{
 			"lines":
 			[
-				[top, spr + Vector3(SPREADER_HALF, 0, 0), CHAINPLATE],
-				[top, spr - Vector3(SPREADER_HALF, 0, 0), _mx(CHAINPLATE)]
+				[top, spr + Vector3(SPREADER_HALF, 0, 0), chainplate],
+				[top, spr - Vector3(SPREADER_HALF, 0, 0), _mx(chainplate)]
 			],
 			"look": Vector3(0.0, 7.0, -0.7),
 			"eye": Vector3(11.0, 6.0, 6.0),
@@ -305,9 +308,14 @@ static func _mx(v: Vector3) -> Vector3:
 	return Vector3(-v.x, v.y, v.z)
 
 
-## Half beam and deck height of the hull at z (linear between HullMesh stations).
+## The spreaders' centre on the mast.
+static func _spreader(t: BoatType) -> Vector3:
+	return Vector3(0.0, t.mast_top_y * t.spreader_share, t.mast_z)
+
+
+## Half beam and deck height of the hull at z (linear between the boat type's stations).
 static func deck_at(z: float) -> Vector2:
-	var st: Array[Vector4] = HullMesh.STATIONS
+	var st: Array[Vector4] = BoatTypes.default_type().stations
 	for i: int in st.size() - 1:
 		var a: Vector4 = st[i]
 		var b: Vector4 = st[i + 1]
@@ -403,8 +411,7 @@ static func build_boat(root: Node3D) -> Node3D:
 
 ## The sails drawn once, set for a close reach on starboard tack (wind from port).
 static func _set_sails(rig: SailRig) -> void:
-	var cfg := load("res://data/boat_config.tres") as BoatConfig
-	var p := BoatPhysics.new(cfg)
+	var p := BoatPhysics.new(BoatTypes.default_type().physics)
 	p.awa = deg_to_rad(-55.0)
 	p.aws = 5.0
 	p.main_aoa = deg_to_rad(12.0)
@@ -423,7 +430,8 @@ static func _add_gear(root: Node3D) -> void:
 	var top: Vector3 = s["masthead"]
 	var goose: Vector3 = s["tack"]
 	var bdir: Vector3 = s["boom_dir"]
-	var spr := Vector3(0.0, SPREADER_Y, -SailRig.MAST_X)
+	var t: BoatType = BoatTypes.default_type()
+	var spr: Vector3 = _spreader(t)
 	var spreaders := Node3D.new()
 	spreaders.name = "Spreaders"
 	root.add_child(spreaders)
@@ -436,7 +444,7 @@ static func _add_gear(root: Node3D) -> void:
 	)
 	for sd: float in [1.0, -1.0]:
 		var tip: Vector3 = spr + Vector3(sd * SPREADER_HALF, 0, 0)
-		var plate := Vector3(sd * CHAINPLATE.x, CHAINPLATE.y, CHAINPLATE.z)
+		var plate := Vector3(sd * t.chainplate.x, t.chainplate.y, t.chainplate.z)
 		_tube(g, top, tip, 0.012, WIRE)
 		_tube(g, tip, plate, 0.012, WIRE)
 		var pts: Array[Vector3] = _lifeline(sd, STANCHION_H)

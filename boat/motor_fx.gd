@@ -8,13 +8,9 @@ const PUFF_EVERY_S: float = 0.6
 const PUFF_SIZE_M: float = 0.3
 const PUFF_RISE_M: float = 0.5
 const PUFF_LIFE_S: float = 1.5
-const EXHAUST_X: float = -4.8  # boat frame, + forward
-const EXHAUST_Y: float = 0.4
-const EXHAUST_PORT_M: float = 0.6
 const FOAM_THROTTLE: float = 0.3
 const FOAM_LENGTH_M: float = 8.0
 const FOAM_LIFE_S: float = 2.5
-const FOAM_X: float = -4.2
 const FOAM_AMOUNT: int = 60
 const FOAM_SIZE_M: float = 0.9
 const PUFF_COLOR := Color(0.45, 0.45, 0.47, 0.6)
@@ -50,7 +46,7 @@ func update_tint() -> void:
 func _make_exhaust() -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	p.name = "Exhaust"
-	p.position = Vector3(-EXHAUST_PORT_M, EXHAUST_Y, -EXHAUST_X)
+	p.position = BoatTypes.of(self).exhaust  # ticket 86: per boat type
 	p.emitting = false
 	p.lifetime = PUFF_LIFE_S
 	p.amount = ceili(PUFF_LIFE_S / PUFF_EVERY_S)  # one new puff every PUFF_EVERY_S
@@ -74,7 +70,7 @@ func _make_exhaust() -> CPUParticles3D:
 func _make_foam() -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	p.name = "PropWash"
-	p.position = Vector3(0.0, 0.05, -FOAM_X)
+	p.position = Vector3(0.0, 0.05, BoatTypes.of(self).prop_foam_z)
 	p.emitting = false
 	p.lifetime = FOAM_LIFE_S
 	p.amount = FOAM_AMOUNT

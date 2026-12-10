@@ -10,7 +10,6 @@ signal state_changed(state: State)
 
 enum State { AFLOAT, GROUNDED }
 
-const CONFIG_PATH := "res://data/grounding_config.tres"
 const SEVERITY_MPS: float = 3.0  # Events.grounded severity = impact speed / this (spec M18)
 const SETTLE_S: float = 1.0  # contact at any speed for this long grounds the boat (falling tide)
 const GRAD_STEP_M: float = 2.5  # central differences of Seabed.depth for the up-slope normal

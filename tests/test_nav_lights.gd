@@ -144,7 +144,9 @@ func test_colours_and_mounts() -> void:
 	assert_gt(_lights.lamp(&"starboard").position.x, 0.0)
 	assert_gt(_lights.lamp(&"stern").position.z, 4.0, "stern light aft")
 	assert_almost_eq(_lights.lamp(&"steaming").position.y, 7.0, 0.01)
-	assert_gt(_lights.lamp(&"anchor").position.y, HullMesh.MAST_TOP_Y, "at the masthead")
+	assert_gt(
+		_lights.lamp(&"anchor").position.y, BoatTypes.default_type().mast_top_y, "at the masthead"
+	)
 
 
 func test_omni_only_on_high_preset() -> void:

@@ -1,7 +1,7 @@
 class_name MotorConfig
 extends Resource
 ## The auxiliary inboard diesel (ticket 06). Tuning knobs are marked; change
-## data/motor_config.tres, not formulas.
+## data/boats/<id>_motor.tres (one per boat type, ticket 86), not formulas.
 
 @export var thrust_ahead_n: float = 2400.0  # tuning knob 2000-2800
 @export var thrust_astern_n: float = 1300.0

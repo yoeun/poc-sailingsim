@@ -16,7 +16,7 @@ var _saved_captions: bool = true
 
 
 func before_each() -> void:
-	_p = BoatPhysics.new(load("res://data/boat_config.tres") as BoatConfig)
+	_p = BoatPhysics.new(load("res://data/boats/sloop32_physics.tres") as BoatConfig)
 	_played.clear()
 	_captions.clear()
 	_saved_captions = Cues.captions_enabled
@@ -106,7 +106,7 @@ func test_hull_contact_hard_and_soft() -> void:
 
 
 func test_grounding_on_sand_scrapes_and_on_coral_crunches() -> void:
-	var g := Grounding.new(_p, load(Grounding.CONFIG_PATH) as GroundingConfig)
+	var g := Grounding.new(_p, BoatTypes.default_type().grounding)
 	var d: AudioDirector = _director()
 	d.grounding = g
 	g.contact_kind = Seabed.Bottom.SAND

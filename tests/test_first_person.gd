@@ -52,7 +52,7 @@ func after_all() -> void:
 
 func _boat(heel_deg: float = 0.0) -> DummyBoat:
 	var b := DummyBoat.new()
-	var cfg := load("res://data/boat_config.tres") as BoatConfig
+	var cfg := load("res://data/boats/sloop32_physics.tres") as BoatConfig
 	b.physics = BoatPhysics.new(cfg)
 	b.physics.heel = deg_to_rad(heel_deg)
 	add_child_autofree(b)
@@ -189,7 +189,7 @@ func test_tack_moves_eye_across_in_0_8_s() -> void:
 	_run(fp, 1.0)
 	assert_eq(fp.side, -1, "heeled to starboard: port helm")
 	var start_x: float = fp.eye_local().x
-	assert_almost_eq(start_x, -FirstPersonRig.HELM_X, 1e-6)
+	assert_almost_eq(start_x, -BoatTypes.default_type().helm_x, 1e-6)
 	b.physics.heel = deg_to_rad(-15.0)
 	var t: float = 0.0
 	var move_start: float = -1.0
@@ -200,7 +200,7 @@ func test_tack_moves_eye_across_in_0_8_s() -> void:
 		var x: float = fp.eye_local().x
 		if move_start < 0.0 and x != start_x:
 			move_start = t - DT
-		if move_end < 0.0 and is_equal_approx(x, FirstPersonRig.HELM_X):
+		if move_end < 0.0 and is_equal_approx(x, BoatTypes.default_type().helm_x):
 			move_end = t
 	assert_eq(fp.side, 1)
 	assert_almost_eq(move_start, 0.8, 0.05, "waits 0.8 s past 5 deg on the new side")
@@ -297,7 +297,9 @@ func test_boom_nudge() -> void:
 	var fp: FirstPersonRig = _fp(b)
 	_run(fp, 1.0)
 	var normal: float = fp.eye_local().y
-	assert_almost_eq(normal, Wheel.SOLE_Y + 1.65, 1e-6, "1.65 m above the sole")
+	assert_almost_eq(
+		normal, Wheel.sole_y(BoatTypes.default_type()) + 1.65, 1e-6, "1.65 m above the sole"
+	)
 	assert_gt(FirstPersonRig.boom_distance(fp.eye_local(), 0.0), 0.4, "boom clear at the helm")
 
 

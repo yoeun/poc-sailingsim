@@ -13,8 +13,10 @@ extends Node3D
 ## battery, breakers, VHF, pumps, seacocks, tiller, extinguishers) ticks first each step.
 ## Ticket 61: its Emergencies (World wires the hull, tow and docking and ticks it after the
 ## docking) and RigVisuals (the dismasted look).
+## Ticket 86: every boat-specific number comes from boat_type (a BoatType; setup() before the
+## boat enters the tree, else the save's type or the default). Children read it through
+## BoatTypes.of(self).
 
-const CONFIG_PATH := "res://data/boat_config.tres"
 const DEBUG_DEST_M: float = 1852.0  # F8 (debug builds): destination 1 nm upwind
 
 var physics: BoatPhysics
@@ -29,6 +31,8 @@ var rig_visuals: RigVisuals  # ticket 61: the dismasted look
 var props: BoatProps  # ticket 23: fenders and dock lines
 var docking: DockingSequence  # ticket 23; null = no docking (open water tests)
 var heading: float = 0.0  # interpolated visual heading, rad (compass); read by CameraRig
+var boat_type: BoatType  # ticket 86
+var livery: Variant = null  # ticket 87
 
 var _boom: Node3D
 var _rudder: Node3D
@@ -38,14 +42,22 @@ var _prev: PackedFloat32Array
 var _cur: PackedFloat32Array
 
 
+## Ticket 86: the boat type to build (and the livery, ticket 87; null = the default). Call
+## before the boat enters the tree.
+func setup(type: BoatType, boat_livery: Variant = null) -> void:
+	assert(not is_inside_tree(), "PlayerBoat.setup: call before adding the boat")
+	boat_type = type
+	livery = boat_livery
+
+
 func _ready() -> void:
-	var cfg := load(CONFIG_PATH) as BoatConfig
-	if cfg == null:
-		cfg = BoatConfig.new()
-	physics = BoatPhysics.new(cfg)
+	if boat_type == null:
+		boat_type = BoatTypes.get_type(SaveGame.boat_type_id(Game.pending_load))
+	physics = BoatPhysics.new(boat_type.physics)
+	physics.boat_type = boat_type
 	physics.pos = Vector2(position.x, position.z)
 	physics.heading = wrapf(-rotation.y, 0.0, TAU)
-	var parts: Dictionary = HullMesh.build(self)
+	var parts: Dictionary = HullMesh.build(self, boat_type)
 	_boom = parts["boom"]
 	_rudder = parts["rudder"]
 	controls = BoatControls.new()
@@ -54,6 +66,7 @@ func _ready() -> void:
 	add_child(controls)
 	motor = Motor.new()
 	motor.name = "Motor"
+	motor.use_config(boat_type.motor)
 	motor.physics = physics
 	add_child(motor)
 	systems = BoatSystems.new()
@@ -64,12 +77,14 @@ func _ready() -> void:
 	add_child(systems)
 	anchor = Anchor.new()
 	anchor.name = "Anchor"
+	anchor.cfg = boat_type.anchor
 	anchor.physics = physics
 	add_child(anchor)
 	autopilot = Autopilot.new()
 	autopilot.name = "Autopilot"
 	add_child(autopilot)
 	autopilot.setup(physics, controls, motor, anchor)
+	AutoTuning.apply(autopilot, boat_type)
 	if not Settings.changed.is_connected(_on_settings_changed):
 		Settings.changed.connect(_on_settings_changed)
 	if not InputRouter.command.is_connected(_on_command):

@@ -21,11 +21,11 @@ const EASE_S := 0.25  # R3 tap / hold / release ease time
 const SIDE_HEEL := deg_to_rad(5)
 const SIDE_HOLD_S := 0.8  # heel past SIDE_HEEL on the new side this long before switching
 const SIDE_MOVE_S := 0.8  # eye crossing time
-const SOLE_Y: float = Wheel.SOLE_Y
-const HELM_Z: float = Wheel.PEDESTAL_Z + 0.5  # behind the wheel (boat local, aft is +Z)
-## Off the centreline toward the windward side: beside the windward half of the wheel, far
-## enough out that the line of sight to the jib luff telltales clears the mast.
-const HELM_X: float = 1.0
+## The helm: HELM_BEHIND_M aft of the boat type's wheel pedestal (boat local, aft is +Z) and
+## helm_x off the centreline toward the windward side (ticket 86: per boat type): beside the
+## windward half of the wheel, far enough out that the line of sight to the jib luff telltales
+## clears the mast.
+const HELM_BEHIND_M: float = 0.5
 const BOOM_CLEAR := 0.4  # nudge the eye down when the boom passes closer than this
 const BOOM_NUDGE := 0.2
 const NUDGE_RATE := 8.0  # 1/s, nudge easing
@@ -58,7 +58,19 @@ var _saved := Vector2.ZERO  # look before R3 hold
 
 ## Eye position in boat space (starboard +X, up +Y, forward -Z).
 func eye_local() -> Vector3:
-	return Vector3(_side_pos * HELM_X, SOLE_Y + EYE_HEIGHT - _nudge, HELM_Z)
+	return _eye(_nudge)
+
+
+## The boat type the rig sits in (the default with no boat).
+func boat_type_of() -> BoatType:
+	return BoatTypes.of(boat) if boat != null else BoatTypes.default_type()
+
+
+func _eye(nudge: float) -> Vector3:
+	var t: BoatType = boat_type_of()
+	return Vector3(
+		_side_pos * t.helm_x, Wheel.sole_y(t) + EYE_HEIGHT - nudge, t.pedestal_z + HELM_BEHIND_M
+	)
 
 
 ## R3 hold: eases to the jib's 50% telltale pair and keeps tracking it until release.
@@ -172,7 +184,7 @@ func telltale_aim() -> Vector2:
 ## World position of a jib telltale pair (0 = 25%, 1 = 50%, 2 = 75% up the luff), from the
 ## SailRig when it has drawn the jib, else from the rig geometry.
 func telltale_global(i: int) -> Vector3:
-	var local: Vector3 = SailRig.jib_telltale_default(i)
+	var local: Vector3 = SailRig.jib_telltale_default(i, boat_type_of())
 	if boat == null:
 		return local
 	var rig := boat.get_node_or_null(^"SailRig") as SailRig
@@ -242,16 +254,18 @@ func _step_nudge(delta: float) -> void:
 	var p: BoatPhysics = _physics()
 	var want: float = 0.0
 	if p != null:
-		var eye: Vector3 = Vector3(_side_pos * HELM_X, SOLE_Y + EYE_HEIGHT, HELM_Z)
-		if boom_distance(eye, p.boom) < BOOM_CLEAR:
+		if boom_distance(_eye(0.0), p.boom, boat_type_of()) < BOOM_CLEAR:
 			want = BOOM_NUDGE
 	_nudge = move_toward(_nudge, want, BOOM_NUDGE * NUDGE_RATE * delta)
 
 
 ## Distance from a boat-space point to the boom (gooseneck to boom end) at a boom angle.
-static func boom_distance(pt: Vector3, boom: float) -> float:
-	var goose := Vector3(0.0, HullMesh.DECK_Y + HullMesh.BOOM_ABOVE_DECK, HullMesh.MAST_Z)
-	var end: Vector3 = goose + Vector3(sin(boom), 0.0, cos(boom)) * HullMesh.BOOM_LENGTH
+## bt: the boat type (null = the default).
+static func boom_distance(pt: Vector3, boom: float, bt: BoatType = null) -> float:
+	if bt == null:
+		bt = BoatTypes.default_type()
+	var goose := Vector3(0.0, bt.deck_y + bt.boom_above_deck, bt.mast_z)
+	var end: Vector3 = goose + Vector3(sin(boom), 0.0, cos(boom)) * bt.boom_length
 	var ab: Vector3 = end - goose
 	var t: float = clampf((pt - goose).dot(ab) / ab.length_squared(), 0.0, 1.0)
 	return pt.distance_to(goose + ab * t)

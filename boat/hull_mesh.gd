@@ -3,7 +3,10 @@ extends RefCounted
 ## Procedural low-poly Sloop 32: hull with boot stripe, deck, teak cockpit, cabin, keel,
 ## rudder, mast and boom (wheel steering: boat/details/wheel.gd). Flat shaded, vertex
 ## coloured. Bow points to -Z, waterline y = 0.
-## Visual sizes only; the physics lives in BoatConfig.
+## Visual sizes only; the physics lives in BoatConfig. Ticket 86: every size comes from the
+## BoatType (data/boats/<id>.tres).
+
+const SUBDIV: int = 3  # smooth sections per station interval
 
 const WHITE := Color(0.93, 0.93, 0.9)
 const STRIPE := Color(0.1, 0.3, 0.68)
@@ -14,101 +17,79 @@ const SPAR := Color(0.75, 0.76, 0.78)
 const LEAD := Color(0.2, 0.2, 0.22)
 const RIG := Color(0.15, 0.15, 0.15)
 
-const MAST_Z: float = -0.9  # SailRig.MAST_X forward of CoG
-const MAST_TOP_Y: float = 14.2  # above the waterline
-const DECK_Y: float = 0.85
-const BOOM_ABOVE_DECK: float = 1.15  # gooseneck 2.0 m above the waterline
-const BOOM_LENGTH: float = 4.2
-const RUDDER_Z: float = 4.2
-const JIB_TACK := Vector3(0.0, 1.22, -4.9)  # stemhead, SailRig.TACK
-## Stations bow to stern: z, half beam, deck height, keel line height. The first station is
-## a point (half beam 0: the stem line); the last is the sloped transom.
-const STATIONS: Array[Vector4] = [
-	Vector4(-4.9, 0.0, 1.22, 0.3),
-	Vector4(-4.2, 0.62, 1.1, -0.15),
-	Vector4(-3.3, 1.12, 1.02, -0.38),
-	Vector4(-2.2, 1.5, 0.92, -0.52),
-	Vector4(-0.9, 1.72, 0.86, -0.6),
-	Vector4(0.5, 1.75, 0.84, -0.62),
-	Vector4(1.9, 1.7, 0.84, -0.56),
-	Vector4(3.3, 1.55, 0.87, -0.42),
-	Vector4(4.85, 1.25, 0.95, -0.15),
-]
-## Per station: flare (the hull narrows below the deck edge) and rake (lower profile points
-## move aft by rake * height below the deck edge; negative on the transom slopes it).
-const SUBDIV: int = 3  # smooth sections per station interval
-const FLARE: Array[float] = [0.12, 0.1, 0.07, 0.04, 0.02, 0.0, 0.0, 0.0, 0.0]
-const RAKE: Array[float] = [0.55, 0.35, 0.15, 0.0, 0.0, 0.0, 0.0, 0.0, -0.12]
-
 static var _material: StandardMaterial3D
 static var _hull_material: StandardMaterial3D
 
 
 ## Builds the boat under `root`; returns {"boom": Node3D pivot, "rudder": Node3D pivot, "mast":
 ## MeshInstance3D, "rigging": MeshInstance3D} (ticket 61's RigVisuals drops the mast).
-static func build(root: Node3D) -> Dictionary:
-	root.add_child(_hull())
+## t: the boat type (null = the default).
+static func build(root: Node3D, t: BoatType = null) -> Dictionary:
+	if t == null:
+		t = BoatTypes.default_type()
+	root.add_child(_hull(t))
 	var cabin := BoxMesh.new()
-	cabin.size = Vector3(2.1, 0.5, 3.0)
-	root.add_child(_instance(cabin, DECK, Vector3(0.0, DECK_Y + 0.25, -0.4)))
+	cabin.size = t.cabin_size
+	root.add_child(_instance(cabin, DECK, t.cabin_pos))
 	var cockpit := BoxMesh.new()
-	cockpit.size = Vector3(1.7, 0.06, 2.2)
-	root.add_child(_instance(cockpit, TEAK, Vector3(0.0, DECK_Y + 0.03, 2.9)))
+	cockpit.size = t.cockpit_size
+	root.add_child(_instance(cockpit, TEAK, t.cockpit_pos))
 	var keel := BoxMesh.new()
-	keel.size = Vector3(0.18, 1.0, 1.3)
-	root.add_child(_instance(keel, BOTTOM, Vector3(0.0, -1.0, 0.0)))
+	keel.size = t.keel_size
+	root.add_child(_instance(keel, BOTTOM, t.keel_pos))
 	var bulb := BoxMesh.new()
-	bulb.size = Vector3(0.4, 0.3, 1.8)
-	root.add_child(_instance(bulb, LEAD, Vector3(0.0, -1.55, 0.1)))
+	bulb.size = t.bulb_size
+	root.add_child(_instance(bulb, LEAD, t.bulb_pos))
 
 	var rudder := Node3D.new()
 	rudder.name = "Rudder"
-	rudder.position = Vector3(0.0, 0.0, RUDDER_Z)
+	rudder.position = Vector3(0.0, 0.0, t.rudder_z)
 	root.add_child(rudder)
 	var blade := BoxMesh.new()
-	blade.size = Vector3(0.08, 1.3, 0.6)
-	rudder.add_child(_instance(blade, BOTTOM, Vector3(0.0, -0.6, 0.3)))
+	blade.size = t.rudder_blade_size
+	rudder.add_child(_instance(blade, BOTTOM, t.rudder_blade_pos))
 
 	var mast := CylinderMesh.new()
 	mast.top_radius = 0.06
 	mast.bottom_radius = 0.09
-	mast.height = MAST_TOP_Y - DECK_Y
+	mast.height = t.mast_top_y - t.deck_y
 	mast.radial_segments = 6
 	mast.rings = 1
 	var mast_mi: MeshInstance3D = _instance(
-		mast, SPAR, Vector3(0.0, DECK_Y + mast.height * 0.5, MAST_Z)
+		mast, SPAR, Vector3(0.0, t.deck_y + mast.height * 0.5, t.mast_z)
 	)
 	mast_mi.name = "Mast"
 	root.add_child(mast_mi)
 	var boom := Node3D.new()
 	boom.name = "Boom"
-	boom.position = Vector3(0.0, DECK_Y + BOOM_ABOVE_DECK, MAST_Z)
+	boom.position = Vector3(0.0, t.deck_y + t.boom_above_deck, t.mast_z)
 	root.add_child(boom)
 	var boom_mesh := BoxMesh.new()
-	boom_mesh.size = Vector3(0.1, 0.14, BOOM_LENGTH + 0.15)
-	boom.add_child(_instance(boom_mesh, SPAR, Vector3(0.0, 0.0, BOOM_LENGTH * 0.5)))
-	var rigging: MeshInstance3D = _rigging()
+	boom_mesh.size = Vector3(0.1, 0.14, t.boom_length + 0.15)
+	boom.add_child(_instance(boom_mesh, SPAR, Vector3(0.0, 0.0, t.boom_length * 0.5)))
+	var rigging: MeshInstance3D = _rigging(t)
 	root.add_child(rigging)
 	return {"boom": boom, "rudder": rudder, "mast": mast_mi, "rigging": rigging}
 
 
-static func _hull() -> MeshInstance3D:
+static func _hull(t: BoatType) -> MeshInstance3D:
+	var stations: Array[Vector4] = t.stations
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var colors: Array[Color] = [WHITE, STRIPE, BOTTOM, BOTTOM]
-	var n: int = (STATIONS.size() - 1) * SUBDIV
+	var n: int = (stations.size() - 1) * SUBDIV
 	for i in n:
-		var pa: Array[Vector3] = _profile(float(i) / SUBDIV, -1.0)
-		var sa: Array[Vector3] = _profile(float(i) / SUBDIV, 1.0)
-		var pb: Array[Vector3] = _profile(float(i + 1) / SUBDIV, -1.0)
-		var sb: Array[Vector3] = _profile(float(i + 1) / SUBDIV, 1.0)
+		var pa: Array[Vector3] = _profile(t, float(i) / SUBDIV, -1.0)
+		var sa: Array[Vector3] = _profile(t, float(i) / SUBDIV, 1.0)
+		var pb: Array[Vector3] = _profile(t, float(i + 1) / SUBDIV, -1.0)
+		var sb: Array[Vector3] = _profile(t, float(i + 1) / SUBDIV, 1.0)
 		for k in colors.size():
 			_quad(st, sa[k], sa[k + 1], sb[k + 1], sb[k], colors[k])
 			_quad(st, pa[k], pb[k], pb[k + 1], pa[k + 1], colors[k])
 		_quad(st, pa[0], sa[0], sb[0], pb[0], DECK)
 	# Transom.
-	var sp: Array[Vector3] = _profile(float(STATIONS.size() - 1), -1.0)
-	var ss: Array[Vector3] = _profile(float(STATIONS.size() - 1), 1.0)
+	var sp: Array[Vector3] = _profile(t, float(stations.size() - 1), -1.0)
+	var ss: Array[Vector3] = _profile(t, float(stations.size() - 1), 1.0)
 	_quad(st, sp[0], ss[0], ss[1], sp[1], WHITE)
 	_quad(st, sp[1], ss[1], ss[2], sp[2], STRIPE)
 	_quad(st, sp[2], ss[2], ss[3], sp[3], BOTTOM)
@@ -121,17 +102,17 @@ static func _hull() -> MeshInstance3D:
 	return mi
 
 
-## Smooth (Catmull-Rom) section at station coordinate u (0 = bow ... STATIONS.size() - 1 =
+## Smooth (Catmull-Rom) section at station coordinate u (0 = bow ... stations.size() - 1 =
 ## transom): z, half beam, deck height, keel height, flare, rake.
-static func _section(u: float) -> PackedFloat32Array:
-	var last: int = STATIONS.size() - 1
+static func _section(t_type: BoatType, u: float) -> PackedFloat32Array:
+	var last: int = t_type.stations.size() - 1
 	var i: int = mini(int(u), last - 1)
 	var t: float = u - i
 	var out := PackedFloat32Array()
 	for c in 6:
 		var v: Array[float] = []
 		for j in [i - 1, i, i + 1, i + 2]:
-			v.append(_param(clampi(j, 0, last), c))
+			v.append(_param(t_type, clampi(j, 0, last), c))
 		var t2: float = t * t
 		var t3: float = t2 * t
 		out.append(
@@ -148,20 +129,20 @@ static func _section(u: float) -> PackedFloat32Array:
 	return out
 
 
-static func _param(i: int, c: int) -> float:
+static func _param(t: BoatType, i: int, c: int) -> float:
 	match c:
 		4:
-			return FLARE[i]
+			return t.flare[i]
 		5:
-			return RAKE[i]
+			return t.rake[i]
 		_:
-			var s: Vector4 = STATIONS[i]
+			var s: Vector4 = t.stations[i]
 			return [s.x, s.y, s.z, s.w][c]
 
 
 ## Deck edge, stripe top, stripe bottom, bilge, keel line for one section and side.
-static func _profile(u: float, side: float) -> Array[Vector3]:
-	var s: PackedFloat32Array = _section(u)
+static func _profile(t: BoatType, u: float, side: float) -> Array[Vector3]:
+	var s: PackedFloat32Array = _section(t, u)
 	var half: float = maxf(s[1], 0.0)
 	var f: float = s[4]
 	var keel: float = s[3]
@@ -180,18 +161,18 @@ static func _profile(u: float, side: float) -> Array[Vector3]:
 	return out
 
 
-static func _rigging() -> MeshInstance3D:
-	var top := Vector3(0.0, MAST_TOP_Y, MAST_Z)
-	var spreader := Vector3(0.0, MAST_TOP_Y * 0.7, MAST_Z)
+static func _rigging(t: BoatType) -> MeshInstance3D:
+	var top := Vector3(0.0, t.mast_top_y, t.mast_z)
+	var spreader := Vector3(0.0, t.mast_top_y * t.spreader_share, t.mast_z)
 	var pts: Array[Vector3] = [
-		JIB_TACK,
+		t.jib_tack,
 		top,
 		top,
-		Vector3(0.0, 0.95, 4.8),
+		t.backstay_foot,
 		spreader,
-		Vector3(1.6, DECK_Y, -0.4),
+		t.chainplate,
 		spreader,
-		Vector3(-1.6, DECK_Y, -0.4),
+		t.chainplate * Vector3(-1.0, 1.0, 1.0),
 	]
 	var im := ImmediateMesh.new()
 	im.surface_begin(Mesh.PRIMITIVE_LINES)

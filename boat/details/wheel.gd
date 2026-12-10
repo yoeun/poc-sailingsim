@@ -2,12 +2,12 @@ class_name Wheel
 extends Node3D
 ## Steering wheel on a pedestal at the aft end of the cockpit: it turns RATIO times the rudder
 ## angle (clockwise, seen from the helm behind it, for a positive rudder that turns the bow to
-## starboard). Child of PlayerBoat (boat local: starboard +X, up +Y, forward -Z).
+## starboard). Child of PlayerBoat (boat local: starboard +X, up +Y, forward -Z). Ticket 86:
+## the pedestal stands at its boat type's pedestal_z.
 
 const RATIO: float = 3.0
-const PEDESTAL_Z: float = 3.3
-const SOLE_Y: float = HullMesh.DECK_Y + 0.06
-const HUB_Y: float = HullMesh.DECK_Y + 0.6
+const SOLE_ABOVE_DECK: float = 0.06  # the cockpit sole (ticket 86: the deck is the type's)
+const HUB_ABOVE_DECK: float = 0.6
 const RIM_R: float = 0.42
 const RIM_TUBE: float = 0.025
 const SPOKES: int = 6
@@ -17,13 +17,25 @@ const BLACK := Color(0.12, 0.12, 0.13)
 var _wheel: Node3D
 
 
+## The cockpit sole and the wheel hub above the waterline, metres.
+static func sole_y(t: BoatType) -> float:
+	return t.deck_y + SOLE_ABOVE_DECK
+
+
+static func hub_y(t: BoatType) -> float:
+	return t.deck_y + HUB_ABOVE_DECK
+
+
 func _ready() -> void:
+	var t: BoatType = BoatTypes.of(self)
+	var hub_at: float = hub_y(t)
+	var sole: float = sole_y(t)
 	var ped := BoxMesh.new()
-	ped.size = Vector3(0.14, HUB_Y - SOLE_Y, 0.14)
-	add_child(HullMesh.flat(ped, BLACK, Vector3(0.0, (HUB_Y + SOLE_Y) * 0.5, PEDESTAL_Z - 0.1)))
+	ped.size = Vector3(0.14, hub_at - sole, 0.14)
+	add_child(HullMesh.flat(ped, BLACK, Vector3(0.0, (hub_at + sole) * 0.5, t.pedestal_z - 0.1)))
 	_wheel = Node3D.new()
 	_wheel.name = "Wheel"
-	_wheel.position = Vector3(0.0, HUB_Y, PEDESTAL_Z + 0.06)  # aft of the pedestal
+	_wheel.position = Vector3(0.0, hub_at, t.pedestal_z + 0.06)  # aft of the pedestal
 	add_child(_wheel)
 	var rim := TorusMesh.new()
 	rim.inner_radius = RIM_R - RIM_TUBE

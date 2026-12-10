@@ -277,7 +277,7 @@ func _open_chart() -> FullChart:
 			depth.append_array(PackedByteArray([cm >> 8, cm & 0xff]))
 			bottom.append(Seabed.CODE_SAND)
 	Seabed.set_maps(r, W, W, depth, bottom, 1, 1, PackedByteArray([255]))
-	_p = BoatPhysics.new(load("res://data/boat_config.tres") as BoatConfig)
+	_p = BoatPhysics.new(load("res://data/boats/sloop32_physics.tres") as BoatConfig)
 	_p.pos = Vector2.ZERO
 	_ap = Autopilot.new()
 	_ap.physics = _p
