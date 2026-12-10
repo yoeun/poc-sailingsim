@@ -4,7 +4,7 @@ Milestone: M2 Weather and sky · Status: see README
 
 ## 1. Goal
 
-The sun rises and sets at the right times for the islands' latitude and the time of year, the moon goes through its phases and lights the night, and the clock pill shows the game time. One game day lasts 2 real hours (day rate 12), so sunsets come round often; while docked or anchored the player can skip ahead to the next sunrise, midday, sunset or nightfall.
+The sun rises and sets at the right times for the islands' latitude and the time of year, the moon goes through its phases and lights the night, and the clock pill shows the game time. One game day lasts 1 real hour (day rate 24 since ticket 99; it was 2 real hours at day rate 12), so sunsets come round often; while docked or anchored the player can skip ahead to the next sunrise, midday, sunset or nightfall.
 
 ## 2. Depends on
 

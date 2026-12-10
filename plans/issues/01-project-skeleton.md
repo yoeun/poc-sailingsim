@@ -35,7 +35,7 @@ Create (paths from the repo root):
 ```gdscript
 # sim/time_config.gd
 class_name TimeConfig extends Resource
-@export var cruise_day_rate: float = 12.0        # game seconds per real second in Cruise
+@export var cruise_day_rate: float = 24.0        # game seconds per real second in Cruise (12 until ticket 99)
 @export var learn_day_rate: float = 1.0          # game seconds per real second in Learn
 @export var passage_speeds: Array[int] = [2, 4, 8, 16]
 @export var passage_allowed: bool = true
@@ -54,7 +54,7 @@ signal day_changed(day: int)
 var config: TimeConfig                 # loaded from res://data/time_config.tres in _ready()
 var sim_time: float = 0.0              # real seconds of play (physics, waves, wind noise, fuel, holds)
 var game_time: float = 0.0             # game seconds since day 1 00:00
-var day_rate: float = 12.0             # game seconds per real second; set from config by set_mode()
+var day_rate: float = 24.0             # game seconds per real second; set from config by set_mode() (12 until ticket 99)
 var passage_factor: int = 1            # 1 normally; 2/4/8/16 in passage mode (ticket 55)
 var paused: bool = false               # true while a pausing screen is open (ticket 50)
 func set_mode(mode: StringName) -> void          # &"cruise" -> config.cruise_day_rate, &"learn" -> config.learn_day_rate
@@ -142,7 +142,7 @@ If the file is missing or fails to parse, start from an empty ConfigFile and sav
   - `internationalization/locale/translations` includes `res://data/text/en.en.translation` (Godot 4 names CSV imports `<file>.<locale>.translation`); fallback locale `en`.
 - **Two clocks** (the core time rule of the game, used by every later ticket):
   - `Clock.sim_time` is real seconds of play. Physics, waves, wind gust noise, sea-state ramps, fuel burn, engine hours, hold timers, hoist and reef timers, auto-sail retries and the ship's log read it.
-  - `Clock.game_time` is game seconds since day 1 00:00 and advances `day_rate` game seconds per real second (12 in Cruise, so one game day = 2 real hours; 1 in Learn). Sun, moon, sky, weather steps, tides, markets, contracts and forecasts read it.
+  - `Clock.game_time` is game seconds since day 1 00:00 and advances `day_rate` game seconds per real second (24 in Cruise since ticket 99, so one game day = 1 real hour; it was 12 (2 real hours) before; 1 in Learn). Sun, moon, sky, weather steps, tides, markets, contracts and forecasts read it.
   - Physics is never shown sped up. `passage_factor` is 1 except in passage mode (ticket 55), which hides the 3D view.
   - Both clocks stop while `Clock.paused` is true.
   - `time_of_day() = fmod(game_time / 3600.0, 24.0)`; `day() = int(game_time / 86400.0) + 1`.
@@ -185,7 +185,7 @@ Run tools/check.sh before every merge. Never edit poc/ (old proof of concept, re
 `tests/test_clock.gd` (extends `GutTest`; set `Clock.paused = false`, `sim_time = 0`, `game_time = 0`, `passage_factor = 1` in `before_each`):
 
 - `set_mode(&"cruise")`, call `advance(1.0/60.0)` 3600 times (60 s) → `sim_time` = 60 ± 1e-6, `game_time` = 720 ± 1e-4.
-- With `config.cruise_day_rate = 24`, `set_mode(&"cruise")`, 60 s → `game_time` = 1440. Restore 12 after.
+- With `config.cruise_day_rate = 24`, `set_mode(&"cruise")`, 60 s → `game_time` = 1440. Restore the loaded config value after (24 since ticket 99).
 - `set_mode(&"learn")`, 60 s → `game_time` = 60.
 - `paused = true`, 60 s → both unchanged.
 - `passage_factor = 16`, 1 s of `advance` → still `sim_time` 1, `game_time` 12 (ticket 55; the ×16 clock test is in `tests/test_passage.gd`, through `World.sim_step`).
