@@ -35,6 +35,23 @@ Open tickets are GitHub issues in `yoeun/poc-sailingsim` titled `T<NN> <Ticket t
 
 When asked to build several tickets, the main session is only an orchestrator, so its context stays small: it never reads ticket bodies or code itself. Loop: do steps 1 and 2; then launch ONE subagent (Agent tool, general-purpose) with the prompt "Build ticket NN (GitHub issue #<issue>; its body is the spec: `gh issue view <issue> --repo yoeun/poc-sailingsim`) following plans/issues/README.md steps 3 to 10 exactly: own worktree, tools/check.sh, tools/quality.sh if the ticket has quality gates, squash-merge into main with `Closes #<issue>`, push main, remove the worktree and branch. Reply in at most 8 lines: merged or blocked, what changed, anything the next tickets should know." Wait for it; confirm with `git log --oneline -1`, `git worktree list` and `gh issue view <issue>` that it merged, cleaned up and closed the issue (if blocked, check the issue's `Blocked:` comment and labels). Then the next ticket. One ticket at a time, because each merges into `main`.
 
+### Rules every build subagent gets (learned 2026-12-05 to 12-10)
+
+Put these in each build subagent's prompt, with the Notes / Build notes of the tickets it depends on that matter:
+
+- Never run `tools/quality.sh --accept`: only Yoeun accepts baselines. Report which baselines changed or need a first accept (also in the closing issue comment).
+- Godot is `/Applications/Godot.app/Contents/MacOS/Godot`. macOS has no `timeout` command. Never open the Godot editor. If a Godot run rewrites `project.godot` unintentionally, restore it.
+- New GUT test files go into a shard list at the top of `tools/check.sh`. `boat/autopilot.gd` is at the gdlint line limit (1200): new auto-sail code goes in separate files (`auto_*.gd`).
+- Known non-gating failures and flakes: `triangle_06` (light air), `triangle_23` (storm beat, T91), `test_seabed_real` 2 s limit under load, the FFT water-height test, a save-timestamp test; `gut_lessons_c` can take ~11 min under load. Rerun before blaming the change.
+- Windowed quality renders compete with Yoeun's game window for the GPU; headless checks are fine. Run Godot only inside the ticket's worktree, except the final import in main.
+- Leave no Godot, check or polling process running when reporting (a hung GUT run once spun 39 min in a deleted worktree: `lsof -p <pid> -d cwd`).
+- Never touch other sessions' worktrees and branches (`plans/*`, e.g. `../poc-sailingsim-wt/plans-1950s-era`). Never edit `poc/`.
+- Parked, unmerged branches: `issue/75-art-first-person` (Yoeun's choice), `issue/101-leg-encounters` (#17, waits on #27), `issue/115-art-marine-mammals` (#27, blocked on a Wildlife gate decision for Yoeun). Don't delete them; a resumed ticket continues from its branch.
+- A ticket blocked by its quality gate: the `## Blocked` note goes into the issue body (the spec) plus a comment; `in progress` off, `blocked` on.
+- Commit messages end with the Co-Authored-By (and Claude-Session, if given) trailer lines from the session's attribution.
+
+After each merge the orchestrator verifies: `git log --oneline -1`, `git worktree list`, `git branch`, `ls ../poc-sailingsim-wt/`, `git status --porcelain` empty, `git rev-list --left-right --count main...origin/main` is `0 0`, the issue is closed, and no Godot process of ours is left (other projects' Godot processes, e.g. poc-village, are not ours).
+
 Reference files for tickets live in `ref/` (approved HUD mockup images, a Python check of the boat model). They are inputs, not code to ship.
 
 Rules that apply to every ticket:
