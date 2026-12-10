@@ -7,16 +7,15 @@ Run from the main checkout after `git pull --ff-only origin main`:
     python3 tools/next_ticket.py --all    # every open ticket with why it is or isn't buildable
 
 Rules: open issue titled `T<NN> ...`, not labelled `in progress`, `blocked` or `needs design`,
-every issue it is "blocked by" (GitHub's native dependency links) closed, and its spec file
-present in this checkout.
+every issue it is "blocked by" (GitHub's native dependency links) closed
+(the issue body is the spec).
 Order: priority label `P0`, then `P1`, `P2`, then no P label;
 within one priority, the lowest ticket number (the T number in the title).
-Output for the pick: `<issue number> <ticket number> <spec path> <title>` (tab separated).
+Output for the pick: `<issue number> <ticket number> <title>` (tab separated).
 Exit status 0 with a pick, 1 when nothing is buildable. Needs `gh` logged in to GitHub.
 """
 
 import json
-import os
 import re
 import subprocess
 import sys
@@ -44,15 +43,12 @@ def fetch_tickets() -> list[dict]:
 
 
 def parse(issue: dict) -> dict:
-    body = issue.get("body") or ""
-    spec = re.search(r"^Spec: \[(plans/issues/[^\]]+)\]", body, re.M)
     tnum = re.match(r"T(\d+)", issue["title"])
     return {
         "number": issue["number"],
         "title": issue["title"],
         "open": issue["state"] == "open",
         "labels": {lab["name"] for lab in issue["labels"]},
-        "spec": spec.group(1) if spec else "",
         "ticket": int(tnum.group(1)) if tnum else 10**6,
     }
 
@@ -92,8 +88,6 @@ def main() -> int:
             why = "blocked"
         elif blockers := open_blockers(t["number"]):
             why = "blocked by " + ", ".join(f"#{d}" for d in blockers)
-        elif not t["spec"] or not os.path.exists(t["spec"]):
-            why = "spec file not on main yet"
         if show_all:
             print(f"#{t['number']}\t{t['title']}\t{why or 'BUILDABLE'}")
         if not why and pick is None:
@@ -105,7 +99,7 @@ def main() -> int:
             print("No buildable ticket.", file=sys.stderr)
         return 1
     if not show_all:
-        print(f"{pick['number']}\t{pick['ticket']}\t{pick['spec']}\t{pick['title']}")
+        print(f"{pick['number']}\t{pick['ticket']}\t{pick['title']}")
     return 0
 
 
