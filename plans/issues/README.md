@@ -6,14 +6,14 @@ The design source these tickets were written from is the "Sailing sim requiremen
 
 ## Where the backlog lives (Yoeun, 2026-12-10)
 
-Open tickets are GitHub issues in `yoeun/poc-sailingsim` labelled `ticket`, titled `T<NN> <Ticket title>`: https://github.com/yoeun/poc-sailingsim/issues?q=is%3Aopen+label%3Aticket. The spec stays in `plans/issues/NN-name.md`; the issue links to it and holds the status. Mac and cloud sessions share this one queue.
+Open tickets are GitHub issues in `yoeun/poc-sailingsim` titled `T<NN> <Ticket title>`: https://github.com/yoeun/poc-sailingsim/issues?q=is%3Aopen. The spec stays in `plans/issues/NN-name.md`; the issue links to it and holds the status. Mac and cloud sessions share this one queue.
 
 - Status is labels: `in progress` (a session claimed it), `blocked` (reason in a comment), `needs design` (no spec yet). Done = the issue is closed.
-- Priority is labels named exactly `P0` (now), `P1` (next), `P2` (later). Yoeun sets them. Use only the labels listed here (`ticket`, `in progress`, `blocked`, `needs design`, `has plans`, `P0`–`P2`); never create, rename or delete labels.
-- The issue body's `Depends on:` line lists the issues that must be closed first (tickets that were already done are listed under `Already done:`).
+- Priority is labels named exactly `P0` (now), `P1` (next), `P2` (later). Yoeun sets them. Use only the labels listed here (`in progress`, `blocked`, `needs design`, `P0`–`P2`; Yoeun dropped `ticket` and `has plans` on 2026-12-10); never create, rename or delete labels. `blocked` is only for something outside GitHub (a failed gate, missing hardware); waiting on another issue is a blocked-by link.
+- Dependencies are GitHub's native "blocked by" links: an issue is buildable only when every issue it is blocked by is closed. Add them with `gh api -X POST repos/yoeun/poc-sailingsim/issues/<N>/dependencies/blocked_by -F issue_id=<blocking issue's id, not its number>`. The `Depends on:` / `Already done:` lines in older issue bodies are informational only; `tools/next_ticket.py` reads the links.
 - GitHub issue numbers are not ticket numbers. Write `T88` for ticket 88; `#N` always means GitHub issue N.
 - Never commit status changes on `main`. The table at the bottom of this file is an archive of tickets finished before the move; it is no longer updated.
-- New ticket (planning sessions): add the spec file on a branch and open a pull request, and create its issue (label `ticket`, a P label, body in the same format as the others: `Spec:` link, `Depends on:`, `Already done:`). Step 1 skips an issue until its spec file is on `main`.
+- New ticket (planning sessions): add the spec file on a branch and open a pull request, and create its issue (title `T<NN> <Ticket title>`, a P label, body with the `Spec:` link in the same format as the others) and add its blocked-by links. Step 1 skips an issue until its spec file is on `main`.
 
 ## How to build a ticket (Claude Code, Sonnet)
 
