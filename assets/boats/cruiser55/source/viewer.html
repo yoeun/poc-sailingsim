@@ -1,0 +1,24 @@
+<!DOCTYPE html><html><head><style>body{margin:0;background:#9cc3dc}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head>
+<body><script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const W=1600,H=1000;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+r.setSize(W,H); document.body.appendChild(r.domElement);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x9cc3dc);
+scene.add(new THREE.HemisphereLight(0xeef6ff,0x557788,2.2));
+const sun=new THREE.DirectionalLight(0xffffff,1.8); sun.position.set(30,45,20); scene.add(sun);
+const water=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshStandardMaterial({color:0x2a6f8f,transparent:true,opacity:0.55,roughness:0.4}));
+water.rotation.x=-Math.PI/2; scene.add(water);
+const cam=new THREE.PerspectiveCamera(35,W/H,0.1,1000);
+window.ready=new Promise(res=>new GLTFLoader().load('../out/'+(new URLSearchParams(location.search).get('f')||'cruiser55.glb'),g=>{window.boat=g.scene;scene.add(g.scene);res(g.scene.children.map(c=>c.name))}));
+window.shot=(pos,tgt,opts={})=>{
+  const b=window.boat;const n=k=>b.getObjectByName(k);
+  water.visible=!opts.nowater;
+  n('Boom').rotation.y=opts.boom||0; n('Jib').rotation.y=opts.jib||0;
+  for(const s of ['Port','Stbd']){n('Rudder'+s).rotation.y=opts.rudder||0;n('Wheel'+s).rotation.z=opts.wheel||0;}
+  n('SwimPlatform').rotation.x=opts.platform||0;
+  cam.fov=opts.fov||35;cam.updateProjectionMatrix();
+  cam.position.set(...pos);cam.lookAt(...tgt);r.render(scene,cam);return true;};
+</script></body></html>
