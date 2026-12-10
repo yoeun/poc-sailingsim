@@ -8,20 +8,24 @@ func _hull_arrays() -> Dictionary:
 	var root := Node3D.new()
 	HullMesh.build(root)
 	var mi: MeshInstance3D = root.get_node("Hull")
-	var arrays: Array = mi.mesh.surface_get_arrays(0)
-	root.free()
-	var raw: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	var idx := PackedInt32Array()
-	if arrays[Mesh.ARRAY_INDEX] != null:
-		idx = arrays[Mesh.ARRAY_INDEX]
+	# Ticket 87: one surface per colour region; the hull is all of them together.
+	var all := PackedVector3Array()
 	var tris: Array[PackedVector3Array] = []
-	if idx.is_empty():
-		for i in range(0, raw.size() - 2, 3):
-			tris.append(PackedVector3Array([raw[i], raw[i + 1], raw[i + 2]]))
-	else:
-		for i in range(0, idx.size() - 2, 3):
-			tris.append(PackedVector3Array([raw[idx[i]], raw[idx[i + 1]], raw[idx[i + 2]]]))
-	return {"verts": raw, "tris": tris}
+	for sfc in mi.mesh.get_surface_count():
+		var arrays: Array = mi.mesh.surface_get_arrays(sfc)
+		var raw: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		all.append_array(raw)
+		var idx := PackedInt32Array()
+		if arrays[Mesh.ARRAY_INDEX] != null:
+			idx = arrays[Mesh.ARRAY_INDEX]
+		if idx.is_empty():
+			for i in range(0, raw.size() - 2, 3):
+				tris.append(PackedVector3Array([raw[i], raw[i + 1], raw[i + 2]]))
+		else:
+			for i in range(0, idx.size() - 2, 3):
+				tris.append(PackedVector3Array([raw[idx[i]], raw[idx[i + 1]], raw[idx[i + 2]]]))
+	root.free()
+	return {"verts": all, "tris": tris}
 
 
 func _key(v: Vector3) -> Vector3i:

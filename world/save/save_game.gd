@@ -13,11 +13,17 @@ extends RefCounted
 ## first public release there are no upgraders: read() refuses an older file ("older") and a
 ## newer one ("newer"). From the first public release on, every bump adds a function
 ## `migrate_N_to_N+1(d: Dictionary) -> Dictionary` here, and read() runs them in order from the
-## file's version up to SAVE_VERSION before the version check. No migrations exist yet.
+## file's version up to SAVE_VERSION before the version check. Ticket 87 added the first
+## (migrate_2_to_3, so saves made since ticket 86 survive); MIN_READ_VERSION is the oldest
+## version a migration chain reaches from.
 ## Version 2 (ticket 86): "boat_type", the player's boat type id (a file without it loads the
 ## default type, the Sloop 32).
+## Version 3 (ticket 87): "livery", the player's boat livery (Livery.to_dict: colours as [r, g, b]
+## and the boat's name; a file without it keeps the type's default livery).
 
-const SAVE_VERSION := 2
+const SAVE_VERSION := 3
+## The oldest save_version read() upgrades (older files are refused as "older").
+const MIN_READ_VERSION := 2
 
 ## Owner World of the registry (World clears it on exit only when it is still its own).
 static var owner: Node = null
@@ -77,6 +83,7 @@ static func capture(world: Node) -> Dictionary:
 		"location": SaveSlots.location_of(world),  # slot metadata only (ticket 53); never applied
 		"player": {},  # reserved: the playable character of the next version
 		"boat_type": String(_boat_type_of(world)),
+		"livery": _livery_of(world),
 		"systems": systems,
 	}
 
@@ -101,6 +108,10 @@ static func apply(world: Node, d: Dictionary) -> void:
 		o.call("from_dict", s)
 		if _exact[i] and not exact.is_empty():
 			SaveVars.apply(o, exact)
+	var boat: Variant = world.call("boat") if world != null and world.has_method("boat") else null
+	if boat is PlayerBoat and d.get("livery") is Dictionary:
+		var pb: PlayerBoat = boat
+		pb.apply_livery(Livery.from_dict(d["livery"], pb.boat_type))
 	if world != null and world.has_method("after_load"):
 		world.call("after_load")
 
@@ -116,6 +127,13 @@ static func _boat_type_of(world: Node) -> StringName:
 	if boat is PlayerBoat and (boat as PlayerBoat).boat_type != null:
 		return (boat as PlayerBoat).boat_type.id
 	return BoatTypes.DEFAULT_ID
+
+
+static func _livery_of(world: Node) -> Dictionary:
+	var boat: Variant = world.call("boat") if world != null and world.has_method("boat") else null
+	if boat is PlayerBoat and (boat as PlayerBoat).livery != null:
+		return (boat as PlayerBoat).livery.to_dict()
+	return {}
 
 
 ## The region file a World must load for this save ("" = open water).
@@ -171,10 +189,29 @@ static func read(path: String) -> Dictionary:
 	var d: Dictionary = json.data
 	if not d.has("save_version") or not d.has("systems"):
 		return {"error": "corrupt"}
+	d = migrate(d)
 	var v: String = check_version(d)
 	if v != "":
 		return {"error": v}
 	return d
+
+
+## d upgraded from its save_version to SAVE_VERSION, one migrate_N_to_N+1 at a time (from
+## MIN_READ_VERSION on; anything older is left for check_version to refuse).
+static func migrate(d: Dictionary) -> Dictionary:
+	var v: int = int(d.get("save_version", 0))
+	if v < MIN_READ_VERSION:
+		return d
+	if v == 2:
+		d = migrate_2_to_3(d)
+	return d
+
+
+## Version 2 -> 3 (ticket 87): no "livery"; the boat keeps its type's default livery.
+static func migrate_2_to_3(d: Dictionary) -> Dictionary:
+	var out: Dictionary = d.duplicate(true)
+	out["save_version"] = 3
+	return out
 
 
 ## "" when this build reads the file, else "older" or "newer".

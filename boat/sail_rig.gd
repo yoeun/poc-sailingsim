@@ -10,7 +10,8 @@ extends Node3D
 ## sizes come from the boat type (BoatTypes.of).
 
 const CLOTH := Color(0.957, 0.945, 0.918)  # #f4f1ea
-const BUNDLE := Color(0.88, 0.86, 0.82)
+const BUNDLE_SHADE := Color(0.92, 0.91, 0.893)  # folded cloth in the reef bundle (was 0.88, 0.86, 0.82)
+const COVER_BELOW_HOIST: float = 0.02  # the main counts as stowed (cover on) below this hoist
 const TIE := Color(0.2, 0.25, 0.45)
 const REEF_DOT := Color(0.35, 0.35, 0.38)
 const CRINGLE := Color(0.7, 0.7, 0.72)
@@ -51,6 +52,10 @@ const LAZY_SAG: float = 0.4
 
 ## Jib luff telltale pair centres (local space) for TELLTALE_V, empty while furled.
 var jib_telltales := PackedVector3Array()
+## Ticket 87: the livery's sail cloth and sail cover (the stowed main's cover and the furled
+## jib's UV strip); PlayerBoat.apply_livery sets them.
+var cloth: Color = CLOTH
+var cover: Color = UV_COVER
 ## Close-up level of detail; null = follow CloseLod.is_close, true / false = forced (tests).
 var close_override: Variant = null
 var close: bool = false
@@ -196,13 +201,20 @@ func _main(p: BoatPhysics, c: BoatControls, boom: float, lee: float, t: float) -
 		var y: Vector3 = Vector3.UP * (0.07 + bundle_r)
 		var a: Vector3 = goose + bdir * 0.15 + y
 		var b: Vector3 = goose + bdir * (boom_len - 0.2) + y
-		SailMesh.cylinder(_cloth, a, b, bundle_r, 6, BUNDLE)
+		SailMesh.cylinder(_cloth, a, b, bundle_r, 6, bundle_color(hoist))
 		var x: float = REEF_POINT_STEP_M
 		while x < boom_len - 0.3:
 			var m: Vector3 = goose + bdir * x + y
 			SailMesh.cylinder(_cloth, m - bdir * 0.02, m + bdir * 0.02, bundle_r + 0.015, 6, TIE)
 			x += REEF_POINT_STEP_M
 	return out
+
+
+## The bundle along the boom: the sail cover once the main is down, else the folded cloth.
+func bundle_color(hoist: float) -> Color:
+	if hoist <= COVER_BELOW_HOIST:
+		return cover
+	return cloth * BUNDLE_SHADE
 
 
 ## Chord of the full main at height z above its foot.
@@ -278,9 +290,9 @@ func _jib(p: BoatPhysics, ja: float, lee: float, t: float) -> Dictionary:
 				if close:
 					# Seen through the cloth from the other side (the jib window): a faint
 					# copy just off the opposite face, under that face's own telltale.
-					_telltale(q - n * 0.015, d, curl, col.lerp(CLOTH, THROUGH_CLOTH), -n)
+					_telltale(q - n * 0.015, d, curl, col.lerp(cloth, THROUGH_CLOTH), -n)
 	# Furled sail on the forestay.
-	var roll_col: Color = CLOTH if furl >= cfg.furl_full_out else UV_COVER
+	var roll_col: Color = cloth if furl >= cfg.furl_full_out else cover
 	SailMesh.cylinder(_cloth, tack, head, FURL_R0 + FURL_R1 * (1.0 - furl), 6, roll_col)
 	# Furler drum with a mark that turns 4 times from out to in.
 	var drum_b: Vector3 = tack + Vector3.DOWN * 0.12
@@ -305,9 +317,9 @@ func _sail_grid(surf: Callable, sail: int, perp: Vector3, luff: float, flutter: 
 		for k in cols + 1:
 			pts.append(surf.call(float(i) / rows, float(k) / cols))
 	if close:
-		_close.sail(sail, pts, cols, rows, CLOTH, perp, luff, 1.0 if flutter else 0.0)
+		_close.sail(sail, pts, cols, rows, cloth, perp, luff, 1.0 if flutter else 0.0)
 	else:
-		SailMesh.grid(_cloth, pts, cols, rows, CLOTH)
+		SailMesh.grid(_cloth, pts, cols, rows, cloth)
 
 
 ## The jib telltale pair centre i (0-2 for TELLTALE_V) on the unfurled jib sheeted to the

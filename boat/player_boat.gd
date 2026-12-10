@@ -15,7 +15,7 @@ extends Node3D
 ## docking) and RigVisuals (the dismasted look).
 ## Ticket 86: every boat-specific number comes from boat_type (a BoatType; setup() before the
 ## boat enters the tree, else the save's type or the default). Children read it through
-## BoatTypes.of(self).
+## BoatTypes.of(self). Ticket 87: its livery (apply_livery; saved by SaveGame).
 
 const DEBUG_DEST_M: float = 1852.0  # F8 (debug builds): destination 1 nm upwind
 
@@ -32,9 +32,10 @@ var props: BoatProps  # ticket 23: fenders and dock lines
 var docking: DockingSequence  # ticket 23; null = no docking (open water tests)
 var heading: float = 0.0  # interpolated visual heading, rad (compass); read by CameraRig
 var boat_type: BoatType  # ticket 86
-var livery: Variant = null  # ticket 87
+var livery: Livery  # ticket 87: apply_livery(); the type's default until then
 
 var _boom: Node3D
+var _hull: MeshInstance3D
 var _rudder: Node3D
 var _rig: SailRig
 var _wheel: Wheel
@@ -44,7 +45,7 @@ var _cur: PackedFloat32Array
 
 ## Ticket 86: the boat type to build (and the livery, ticket 87; null = the default). Call
 ## before the boat enters the tree.
-func setup(type: BoatType, boat_livery: Variant = null) -> void:
+func setup(type: BoatType, boat_livery: Livery = null) -> void:
 	assert(not is_inside_tree(), "PlayerBoat.setup: call before adding the boat")
 	boat_type = type
 	livery = boat_livery
@@ -59,6 +60,7 @@ func _ready() -> void:
 	physics.heading = wrapf(-rotation.y, 0.0, TAU)
 	var parts: Dictionary = HullMesh.build(self, boat_type)
 	_boom = parts["boom"]
+	_hull = parts["hull"]
 	_rudder = parts["rudder"]
 	controls = BoatControls.new()
 	controls.name = "BoatControls"
@@ -129,9 +131,22 @@ func _ready() -> void:
 	props.name = "BoatProps"
 	add_child(props)
 	_add_water_fx()
+	apply_livery(livery)
 	_cur = _snapshot()
 	_prev = _cur
 	_place(1.0)
+
+
+## Ticket 87: paints the boat in livery l (null = the type's default) at any time: hull,
+## stripes, the name on the transom, sail cloth and covers. No rebuild; physics untouched.
+func apply_livery(l: Livery) -> void:
+	if _hull == null:
+		livery = l  # not built yet: _ready paints it
+		return
+	livery = l if l != null else Livery.for_type(boat_type)
+	HullMesh.paint(_hull, livery)
+	_rig.cloth = livery.sail_cloth
+	_rig.cover = livery.sail_cover
 
 
 func _add_water_fx() -> void:

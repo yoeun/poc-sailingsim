@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"livery"
+course = &"script"
+script_path = "res://tests/quality/scripts/livery.gd"
+requires_ticket = 87
+tickets = Array[int]([87])
+weather = &"sunny"
+wind_kn = 12.0
+wind_from_deg = 270.0
+time_of_day_h = 11.0
+duration_s = 100.0
+rubric = Array[String](["Boat details", "Overall"])
+stills = Array[Dictionary]([{"name": "chase_day", "camera": &"chase", "t": 35.0, "settle_s": 6.0, "game_time_h": 11.0}, {"name": "side_golden", "camera": &"side", "t": 75.0, "settle_s": 6.0}, {"name": "stern_close", "camera": &"chase", "t": 95.0, "settle_s": 6.0, "zoom": 0.4, "hud": false}])
+classify = {"chase_day": "Calder Wind", "stern_close": "Marlin Bay"}
+classify_labels = Array[String](["Blue Heron", "Calder Wind", "Kestrel", "Marlin Bay", "Morning Star", "Sea Spray"])
+judge_notes = "Ticket 87, boat liveries. A beam reach in 12 kn. 'chase_day' (late morning, the default chase view): the navy preset, a navy hull with a red boot stripe and cove line, a white sheer stripe, white sails, and the boat's name in red lettering on the transom. 'side_golden' (from the windward side, about 40 minutes before sunset): the cream preset, a cream hull with dark green boot stripe, sheer stripe and cove line, tan bark (red-brown) sails. 'stern_close' (the chase camera zoomed in, golden hour): the same cream boat from astern, the name in dark green on the transom. Read the name on the transom in 'chase_day' and 'stern_close' and classify each still by it. The name must read left to right (not mirrored) and sit flat on the transom."

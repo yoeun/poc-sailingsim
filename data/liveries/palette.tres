@@ -1,0 +1,112 @@
+[gd_resource type="Resource" script_class="LiveryPalette" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://sim/livery_palette.gd" id="1_pal"]
+[ext_resource type="Script" path="res://sim/livery.gd" id="2_liv"]
+
+[sub_resource type="Resource" id="Livery_classic"]
+script = ExtResource("2_liv")
+resource_name = "classic"
+hull = Color(0.957, 0.945, 0.918, 1)
+boot_stripe = Color(0.1, 0.16, 0.34, 1)
+sheer_stripe = Color(0.1, 0.16, 0.34, 1)
+cove_line = Color(0.1, 0.16, 0.34, 1)
+sail_cloth = Color(0.957, 0.945, 0.918, 1)
+sail_cover = Color(0.1, 0.16, 0.34, 1)
+name_color = Color(0.1, 0.16, 0.34, 1)
+
+[sub_resource type="Resource" id="Livery_navy"]
+script = ExtResource("2_liv")
+resource_name = "navy"
+hull = Color(0.1, 0.16, 0.34, 1)
+boot_stripe = Color(0.72, 0.12, 0.1, 1)
+sheer_stripe = Color(0.957, 0.945, 0.918, 1)
+cove_line = Color(0.72, 0.12, 0.1, 1)
+sail_cloth = Color(0.957, 0.945, 0.918, 1)
+sail_cover = Color(0.1, 0.16, 0.34, 1)
+name_color = Color(0.72, 0.12, 0.1, 1)
+
+[sub_resource type="Resource" id="Livery_cream"]
+script = ExtResource("2_liv")
+resource_name = "cream"
+hull = Color(0.92, 0.87, 0.74, 1)
+boot_stripe = Color(0.08, 0.26, 0.17, 1)
+sheer_stripe = Color(0.08, 0.26, 0.17, 1)
+cove_line = Color(0.08, 0.26, 0.17, 1)
+sail_cloth = Color(0.6, 0.38, 0.24, 1)
+sail_cover = Color(0.7, 0.6, 0.44, 1)
+name_color = Color(0.08, 0.26, 0.17, 1)
+
+[sub_resource type="Resource" id="Livery_red"]
+script = ExtResource("2_liv")
+resource_name = "red"
+hull = Color(0.72, 0.12, 0.1, 1)
+boot_stripe = Color(0.957, 0.945, 0.918, 1)
+sheer_stripe = Color(0.957, 0.945, 0.918, 1)
+cove_line = Color(0.07, 0.07, 0.08, 1)
+sail_cloth = Color(0.957, 0.945, 0.918, 1)
+sail_cover = Color(0.55, 0.57, 0.58, 1)
+name_color = Color(0.957, 0.945, 0.918, 1)
+
+[sub_resource type="Resource" id="Livery_dark_green"]
+script = ExtResource("2_liv")
+resource_name = "dark_green"
+hull = Color(0.08, 0.26, 0.17, 1)
+boot_stripe = Color(0.92, 0.87, 0.74, 1)
+sheer_stripe = Color(0.92, 0.87, 0.74, 1)
+cove_line = Color(0.72, 0.12, 0.1, 1)
+sail_cloth = Color(0.92, 0.87, 0.74, 1)
+sail_cover = Color(0.13, 0.38, 0.22, 1)
+name_color = Color(0.92, 0.87, 0.74, 1)
+
+[sub_resource type="Resource" id="Livery_black"]
+script = ExtResource("2_liv")
+resource_name = "black"
+hull = Color(0.07, 0.07, 0.08, 1)
+boot_stripe = Color(0.72, 0.12, 0.1, 1)
+sheer_stripe = Color(0.55, 0.57, 0.58, 1)
+cove_line = Color(0.72, 0.12, 0.1, 1)
+sail_cloth = Color(0.55, 0.57, 0.58, 1)
+sail_cover = Color(0.72, 0.12, 0.1, 1)
+name_color = Color(0.957, 0.945, 0.918, 1)
+
+[sub_resource type="Resource" id="Livery_light_blue"]
+script = ExtResource("2_liv")
+resource_name = "light_blue"
+hull = Color(0.55, 0.72, 0.86, 1)
+boot_stripe = Color(0.1, 0.16, 0.34, 1)
+sheer_stripe = Color(0.1, 0.16, 0.34, 1)
+cove_line = Color(0.957, 0.945, 0.918, 1)
+sail_cloth = Color(0.957, 0.945, 0.918, 1)
+sail_cover = Color(0.1, 0.16, 0.34, 1)
+name_color = Color(0.1, 0.16, 0.34, 1)
+
+[sub_resource type="Resource" id="Livery_grey"]
+script = ExtResource("2_liv")
+resource_name = "grey"
+hull = Color(0.55, 0.57, 0.58, 1)
+boot_stripe = Color(0.07, 0.07, 0.08, 1)
+sheer_stripe = Color(0.07, 0.07, 0.08, 1)
+cove_line = Color(0.957, 0.945, 0.918, 1)
+sail_cloth = Color(0.92, 0.87, 0.74, 1)
+sail_cover = Color(0.55, 0.57, 0.58, 1)
+name_color = Color(0.07, 0.07, 0.08, 1)
+
+[resource]
+script = ExtResource("1_pal")
+colors = {
+&"white": Color(0.957, 0.945, 0.918, 1),
+&"cream": Color(0.92, 0.87, 0.74, 1),
+&"navy": Color(0.1, 0.16, 0.34, 1),
+&"dark_green": Color(0.08, 0.26, 0.17, 1),
+&"red": Color(0.72, 0.12, 0.1, 1),
+&"light_blue": Color(0.55, 0.72, 0.86, 1),
+&"black": Color(0.07, 0.07, 0.08, 1),
+&"grey": Color(0.55, 0.57, 0.58, 1),
+&"tan_bark": Color(0.6, 0.38, 0.24, 1),
+&"green": Color(0.13, 0.38, 0.22, 1),
+&"tan": Color(0.7, 0.6, 0.44, 1)
+}
+hull_ids = Array[StringName]([&"white", &"cream", &"navy", &"dark_green", &"red", &"light_blue", &"black", &"grey"])
+sail_cloth_ids = Array[StringName]([&"white", &"cream", &"tan_bark", &"grey"])
+sail_cover_ids = Array[StringName]([&"navy", &"green", &"red", &"tan", &"grey"])
+presets = Array[ExtResource("2_liv")]([SubResource("Livery_classic"), SubResource("Livery_navy"), SubResource("Livery_cream"), SubResource("Livery_red"), SubResource("Livery_dark_green"), SubResource("Livery_black"), SubResource("Livery_light_blue"), SubResource("Livery_grey")])

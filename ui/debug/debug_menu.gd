@@ -10,6 +10,7 @@ const TRIANGLE_CONDITIONS: Array[String] = ["12", "06", "18", "23"]
 
 ## Items other tickets registered: [{ label: String, action: Callable }], in order.
 static var _registry: Array[Dictionary] = []
+static var _livery_i: int = 0  # ticket 87: the last livery preset cycled to
 
 var world: Node  # the World (boat(), set_test_seabed())
 var list: MenuList
@@ -78,6 +79,7 @@ func rebuild() -> void:
 		var label: String = "Sail in region: %s" % RegionIndex.main().display_name(id)
 		list.add_button(StringName("region_" + String(id)), label, _run.bind(sail_in.bind(id)))
 	list.add_button(&"dest", "Toggle auto-sail destination 1 nm upwind", _run.bind(_toggle_dest))
+	list.add_button(&"livery", "Cycle boat livery preset", _run.bind(cycle_livery))
 	list.add_button(&"seabed_on", "Set seabed: 6 m sand everywhere", _run.bind(_seabed.bind(true)))
 	list.add_button(&"seabed_off", "Clear seabed override", _run.bind(_seabed.bind(false)))
 	list.add_button(&"chart_png", "Save chart base PNG (user://)", _run.bind(_save_chart))
@@ -131,6 +133,18 @@ func _spawn(id: StringName) -> void:
 	var ml: MarineLife = world.get("marine_life") as MarineLife if world != null else null
 	if ml != null:
 		ml.force_spawn(id)
+
+
+## Ticket 87: paints the player's boat in the next livery preset (the boat keeps its name).
+func cycle_livery() -> void:
+	var boat: PlayerBoat = world.call("boat") as PlayerBoat if world != null else null
+	if boat == null:
+		return
+	_livery_i += 1
+	var pal: LiveryPalette = LiveryPalette.main()
+	boat.apply_livery(pal.preset(_livery_i, boat.livery.name if boat.livery != null else ""))
+	if not pal.presets.is_empty():
+		print("Livery preset: " + pal.presets[posmod(_livery_i, pal.presets.size())].resource_name)
 
 
 func _seabed(on: bool) -> void:

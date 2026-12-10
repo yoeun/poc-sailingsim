@@ -36,8 +36,9 @@ const BOAT_AREAS: Array[StringName] = [
 	&"windage_front_m2",
 	&"windage_side_m2",
 ]
-## Recorded on main before the move (ticket 86).
-const HULL_VERTS: int = 1308
+## Recorded on main before the move (ticket 86); ticket 87's sheer stripe and cove line add
+## vertices on the same topsides (the AABB is unchanged).
+const HULL_VERTS: int = 2190
 const HULL_AABB := AABB(Vector3(-1.752963, -0.6214815, -4.9), Vector3(3.505926, 1.8414814, 9.75))
 
 var _clock: Dictionary
@@ -82,8 +83,10 @@ func test_hull_and_outline_unchanged() -> void:
 	add_child_autofree(root)
 	HullMesh.build(root, BoatTypes.default_type())
 	var hull := root.get_child(0) as MeshInstance3D
-	var verts: PackedVector3Array = hull.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-	assert_eq(verts.size(), HULL_VERTS)
+	var n: int = 0
+	for sfc in hull.mesh.get_surface_count():
+		n += (hull.mesh.surface_get_arrays(sfc)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	assert_eq(n, HULL_VERTS)
 	var aabb: AABB = hull.mesh.get_aabb()
 	assert_almost_eq(aabb.position, HULL_AABB.position, Vector3.ONE * 1e-5)
 	assert_almost_eq(aabb.size, HULL_AABB.size, Vector3.ONE * 1e-5)
@@ -99,7 +102,7 @@ func test_save_without_type_loads_the_sloop() -> void:
 	assert_eq(SaveGame.boat_type_id({}), &"sloop32")
 	assert_eq(SaveGame.boat_type_id({"boat_type": ""}), &"sloop32")
 	assert_eq(SaveGame.boat_type_id({"boat_type": "sloop32"}), &"sloop32")
-	assert_eq(SaveGame.SAVE_VERSION, 2)
+	assert_eq(SaveGame.SAVE_VERSION, 3)
 
 
 func test_capture_saves_the_type() -> void:

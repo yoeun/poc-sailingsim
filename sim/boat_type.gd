@@ -12,6 +12,8 @@ extends Resource
 @export var name_key: String = ""
 ## Purchase price at a boatyard (ticket 90), dollars.
 @export var price: int = 0
+## The livery a new boat of this type gets (ticket 87; Livery.for_type copies it).
+@export var default_livery: Livery
 
 @export_group("Systems")
 @export var physics: BoatConfig

@@ -40,7 +40,9 @@ func _write(
 	slot: StringName, fixture: String, version_delta: int, loc: Dictionary, money: float
 ) -> void:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FIXTURES + fixture))
-	d["save_version"] = SaveGame.SAVE_VERSION + version_delta
+	# An older build's save: older than any version this build upgrades (ticket 87).
+	var base: int = SaveGame.SAVE_VERSION if version_delta >= 0 else SaveGame.MIN_READ_VERSION
+	d["save_version"] = base + version_delta
 	d["saved_at_unix"] = SAVED_AT + (3 * 3600 if slot == &"auto" else 0)
 	d["location"] = loc
 	((d["systems"] as Dictionary)["economy"] as Dictionary)["money"] = money

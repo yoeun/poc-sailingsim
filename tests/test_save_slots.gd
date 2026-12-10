@@ -139,7 +139,7 @@ func test_damaged_slot_loads_the_bak_and_both_damaged_is_damaged() -> void:
 
 func test_other_builds_are_greyed_with_the_text() -> void:
 	var d: Dictionary = _fixture()
-	d["save_version"] = SaveGame.SAVE_VERSION - 1
+	d["save_version"] = SaveGame.MIN_READ_VERSION - 1
 	SaveGame.write(SaveSlots.path(&"slot1"), d)
 	var n: Dictionary = _fixture()
 	n["save_version"] = SaveGame.SAVE_VERSION + 1

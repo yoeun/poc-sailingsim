@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BoatType" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="BoatType" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://sim/boat_type.gd" id="1_type"]
 [ext_resource type="Resource" path="res://data/boats/sloop32_physics.tres" id="2_phys"]
@@ -6,11 +6,17 @@
 [ext_resource type="Resource" path="res://data/boats/sloop32_anchor.tres" id="4_anchor"]
 [ext_resource type="Resource" path="res://data/boats/sloop32_grounding.tres" id="5_ground"]
 [ext_resource type="Resource" path="res://data/boats/sloop32_polar.tres" id="6_polar"]
+[ext_resource type="Script" path="res://sim/livery.gd" id="7_livery"]
+
+[sub_resource type="Resource" id="Livery_default"]
+script = ExtResource("7_livery")
+name = "Calder Wind"
 
 [resource]
 script = ExtResource("1_type")
 id = &"sloop32"
 name_key = "BOAT_SLOOP32"
+default_livery = SubResource("Livery_default")
 physics = ExtResource("2_phys")
 motor = ExtResource("3_motor")
 anchor = ExtResource("4_anchor")
