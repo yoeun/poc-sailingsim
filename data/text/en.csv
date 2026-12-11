@@ -306,6 +306,7 @@ CHART_TIDE_LOW,Low
 CHART_TIDE_ROW,%s  %s  %.1f m
 BOAT_SLOOP32,Sloop 32
 BOAT_DAYSAILER26,Day sailer 26
+BOAT_CRUISER40,Cruiser 40
 LIVERY_COLOR_WHITE,White
 LIVERY_COLOR_CREAM,Cream
 LIVERY_COLOR_NAVY,Navy
@@ -352,6 +353,7 @@ MSG_DOCKING_CANCELLED,Docking cancelled
 MSG_BASIN_LIMIT,Slow: 3 kn limit
 MSG_CLEAR_OF_DOCK,"Clear of the dock. Hold X to hoist the main, Y to unfurl the jib"
 MSG_DOCK_FULL,No free berth here
+MSG_DOCK_TOO_SMALL,No berth here is big enough for this boat
 MSG_MOORED,Moored. Hold A to cast off
 TRADE_MONEY_NONE,—
 TRADE_TAB_DOCK,Dock

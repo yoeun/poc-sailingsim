@@ -1,0 +1,110 @@
+[gd_resource type="Resource" script_class="BoatType" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://sim/boat_type.gd" id="1_type"]
+[ext_resource type="Resource" path="res://data/boats/cruiser40_physics.tres" id="2_phys"]
+[ext_resource type="Resource" path="res://data/boats/cruiser40_motor.tres" id="3_motor"]
+[ext_resource type="Resource" path="res://data/boats/cruiser40_anchor.tres" id="4_anchor"]
+[ext_resource type="Resource" path="res://data/boats/cruiser40_grounding.tres" id="5_ground"]
+[ext_resource type="Resource" path="res://data/boats/cruiser40_polar.tres" id="6_polar"]
+[ext_resource type="Script" path="res://sim/livery.gd" id="7_livery"]
+
+[sub_resource type="Resource" id="Livery_default"]
+script = ExtResource("7_livery")
+name = "Sea Meadow"
+
+[resource]
+script = ExtResource("1_type")
+id = &"cruiser40"
+name_key = "BOAT_CRUISER40"
+price = 120000
+default_livery = SubResource("Livery_default")
+physics = ExtResource("2_phys")
+motor = ExtResource("3_motor")
+anchor = ExtResource("4_anchor")
+grounding = ExtResource("5_ground")
+polar = ExtResource("6_polar")
+cargo_capacity_kg = 1500.0
+cargo_capacity_m3 = 5.0
+auto_overrides = {
+"gust_heel_deg": 21.0,
+"heel_reef_deg": 24.0,
+"jib_furl_kn": 32.0,
+"jib_unfurl_kn": 28.0,
+"reef1_kn": 18.0,
+"reef2_kn": 24.0,
+"storm_jib_kn": 27.0,
+"storm_jib_off_kn": 25.0
+}
+stations = Array[Vector4]([Vector4(-6.125, 0, 1.403, 0.36), Vector4(-5.25, 0.694, 1.265, -0.18), Vector4(-4.125, 1.254, 1.173, -0.456), Vector4(-2.75, 1.68, 1.058, -0.624), Vector4(-1.125, 1.926, 0.989, -0.72), Vector4(0.625, 1.96, 0.966, -0.744), Vector4(2.375, 1.904, 0.966, -0.672), Vector4(4.125, 1.736, 1, -0.504), Vector4(6.062, 1.4, 1.092, -0.18)])
+flare = Array[float]([0.12, 0.1, 0.07, 0.04, 0.02, 0.0, 0.0, 0.0, 0.0])
+rake = Array[float]([0.55, 0.35, 0.15, 0.0, 0.0, 0.0, 0.0, 0.0, -0.12])
+deck_y = 0.977
+cabin_size = Vector3(2.352, 0.575, 3.75)
+cabin_pos = Vector3(0, 1.265, -0.5)
+cockpit_size = Vector3(1.904, 0.069, 2.75)
+cockpit_pos = Vector3(0, 1.012, 3.625)
+keel_size = Vector3(0.198, 1.12, 1.56)
+keel_pos = Vector3(0, -1.15, 0)
+bulb_size = Vector3(0.46, 0.345, 2.16)
+bulb_pos = Vector3(0, -1.75, 0.125)
+rudder_z = 5.25
+rudder_blade_size = Vector3(0.088, 1.495, 0.72)
+rudder_blade_pos = Vector3(0, -0.69, 0.375)
+outline = PackedVector2Array(6.088, 0, 4.5, 1.064, 2.5, 1.736, 0, 1.994, -3, 1.848, -5.5, 1.512, -6.088, 0, -5.5, -1.512, -3, -1.848, 0, -1.994, 2.5, -1.736, 4.5, -1.064)
+dock_side_points = PackedVector2Array(2.5, 1.736, 0, 1.994, -3, 1.848)
+mast_z = -1.125
+mast_top_y = 17.3
+spreader_share = 0.7
+boom_above_deck = 1.265
+boom_length = 5.103
+jib_tack = Vector3(0, 1.403, -6.125)
+backstay_foot = Vector3(0, 1.092, 6)
+chainplate = Vector3(1.792, 0.977, -0.5)
+head_chord = 0.23
+jib_head_along = 15.232
+jib_foot = 6.76
+jib_clew_rise = 0.44
+pole_y = 2.53
+traveller = Vector3(-3.125, 1.495, 0)
+winch = Vector3(-2.25, 1.725, 1.568)
+cockpit_z = Vector2(2, 4.9)
+seat_x = 1.12
+coaming_x = 1.456
+pedestal_z = 4.125
+helm_x = 1.12
+flag_hoist_y = 3.68
+pulpit_z = -5.188
+pulpit_deck_y = 1.265
+pulpit_height_m = 0.9
+side_light_x = 0.22
+pushpit_z = 5.75
+pushpit_deck_y = 1.069
+pushpit_height_m = 0.75
+pushpit_half_w = 1.008
+steaming_y = 8.4
+anchor_ball = Vector3(0, 4.6, -3.75)
+fender_z = Array[float]([-3.0, 0.0, 2.8])
+fender_y = 0.385
+bow_cleat = Vector3(0, 1.208, -5.625)
+stern_cleat = Vector3(1.344, 1.092, 5.25)
+companionway = Vector3(0, 1.667, 2.125)
+hatch = Vector3(0, 1.61, 1.188)
+bow_x = 6.088
+bow_point_x = 5.75
+spray_bow_z = -5.5
+spray_bow_y = 0.99
+wake_base_width_m = 1.44
+exhaust = Vector3(-0.672, 0.46, 6)
+prop_foam_z = 5.25
+dodger_size = Vector3(2.2, 0.75, 1.1)
+dodger_pos = Vector3(0, 1.7, 1.55)
+bimini_size = Vector3(2.5, 0.06, 1.6)
+bimini_pos = Vector3(0, 2.75, 4.2)
+sound_points = {
+&"bow": Vector3(0, 0.69, -5.75),
+&"cabin": Vector3(0, 1.667, 2.125),
+&"jib": Vector3(0, 4.6, -3.5),
+&"main": Vector3(0, 5.75, 1),
+&"mid": Vector3(0, 0.345, 0),
+&"stern": Vector3(0, 0.69, 5.5)
+}

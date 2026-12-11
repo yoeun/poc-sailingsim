@@ -245,6 +245,49 @@ func free_berths(d: DockData) -> Array[int]:
 	return out
 
 
+## Issue #8: berth i of dock d takes the player's boat (its type's length, beam and draft).
+func fits(d: DockData, i: int) -> bool:
+	var t: BoatType = BoatTypes.of_physics(boat.physics) if boat != null else null
+	if t == null:
+		return true
+	return d.berth_fits(i, t.berth_length_m(), t.berth_beam_m(), t.berth_draft_m())
+
+
+## The free berths of d that the player's boat fits; berths too small for it are not offered.
+func fitting_berths(d: DockData) -> Array[int]:
+	var out: Array[int] = []
+	for i: int in free_berths(d):
+		if fits(d, i):
+			out.append(i)
+	return out
+
+
+## Issue #8: where to put the boat near `from` (a new game, a relocated save): `prefer` when it
+## has a free berth that fits, else the nearest dock that has one, else `prefer` (nothing fits).
+func dock_with_room(prefer: DockData, from: Vector2) -> DockData:
+	if prefer != null and not fitting_berths(prefer).is_empty():
+		return prefer
+	var best: DockData = prefer
+	var best_d: float = INF
+	for d: DockData in docks:
+		if fitting_berths(d).is_empty():
+			continue
+		var dist: float = d.position.distance_to(from)
+		if dist < best_d:
+			best_d = dist
+			best = d
+	return best
+
+
+## The free berth of d to use: one that fits, else the first free one (-1 with none free).
+func room_berth(d: DockData) -> int:
+	var fit: Array[int] = fitting_berths(d)
+	if not fit.is_empty():
+		return fit[0]
+	var free: Array[int] = free_berths(d)
+	return free[0] if not free.is_empty() else -1
+
+
 ## Issue #66: an AI boat takes a berth; refused when the harbour would keep fewer than 2 free.
 func reserve_berth(d: DockData, i: int) -> bool:
 	var free: Array[int] = free_berths(d)
@@ -266,7 +309,7 @@ func best_berth(d: DockData) -> int:
 	var best: int = -1
 	var best_cost: float = INF
 	var p: BoatPhysics = boat.physics
-	for i: int in free_berths(d):
+	for i: int in fitting_berths(d):
 		var c: Curve2D = DockPath.approach(p.pos, p.heading, d, d.berths[i])
 		var pts: PackedVector2Array = DockPath.sample(c)
 		var cost: float = c.get_baked_length()
@@ -284,7 +327,8 @@ func dock_at_best(d: DockData) -> bool:
 		return false
 	var i: int = best_berth(d)
 	if i < 0:
-		Events.message.emit(tr("MSG_DOCK_FULL"), &"warning")
+		var too_small: bool = not free_berths(d).is_empty()  # #8: free, but none fits this boat
+		Events.message.emit(tr("MSG_DOCK_TOO_SMALL" if too_small else "MSG_DOCK_FULL"), &"warning")
 		return false
 	start_docking(d, i)
 	return true
@@ -294,7 +338,7 @@ func dock_at_best(d: DockData) -> bool:
 
 
 func start_docking(d: DockData, i: int) -> void:
-	if d == null or i < 0 or i >= d.berths.size() or is_busy() or is_docked():
+	if d == null or i < 0 or i >= d.berths.size() or is_busy() or is_docked() or not fits(d, i):
 		return
 	_withdraw_all_prompts()
 	dock = d

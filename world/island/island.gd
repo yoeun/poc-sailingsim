@@ -596,11 +596,13 @@ func _build_dock(rng: RandomNumberGenerator, simple: SurfaceTool) -> void:
 	var hc: Vector3 = _world * _dock.head_center
 	dd.position = Vector2(hc.x, hc.z)
 	dd.heading_deg = _s.dock_heading_deg()
+	var limits: Array[Vector3] = _dock.berth_limits()
 	for i: int in berths.size():
 		var m := Marker3D.new()
 		m.transform = berths[i]
 		_adopt(m, names[i])
 		dd.berths.append(_world * berths[i])
+		dd.berth_max.append(limits[i])
 	var ap: Vector3 = _world * _dock.approach_point()
 	dd.approach_point = Vector2(ap.x, ap.z)
 	var am := Marker3D.new()

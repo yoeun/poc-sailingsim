@@ -19,6 +19,13 @@ const CLEAT_STEP: float = 4.0
 const BERTH_OFF: float = 2.2  # berth centreline from the T-head edge
 const BOAT_LEN: float = 9.75  # design boat (32 ft sloop)
 const APPROACH_M: float = 30.0
+## Issue #8: the biggest boat a berth takes (length, beam). The seaward berth lies along the
+## 16 m T-head, the shoreward one is pushed along it clear of the pier; draft is the depth
+## under the T-head less DRAFT_MARGIN_M.
+const SEA_BERTH_MAX_LOA: float = 14.0
+const SHORE_BERTH_MAX_LOA: float = 11.0
+const BERTH_MAX_BEAM: float = 4.4
+const DRAFT_MARGIN_M: float = 0.7
 const HEAD_DEPTH: float = 4.2  # seabed under the T-head is lowered to this
 const HEAD_CLEAR_M: float = 20.0  # ... within this radius of the T-head centre
 const HEAD_BLEND_M: float = 6.0  # full depth inside HEAD_CLEAR_M − HEAD_BLEND_M
@@ -92,6 +99,15 @@ func berths() -> Array[Transform3D]:
 	var sea := Vector3(head_center.x, 0.0, head_center.z) + dir * off
 	var shore := Vector3(head_center.x, 0.0, head_center.z) - dir * off + side * shore_shift
 	return [Transform3D(b, sea), Transform3D(b, shore)]
+
+
+## The biggest boat each of berths(): Vector3(length overall, beam, draft), metres.
+func berth_limits() -> Array[Vector3]:
+	var draft: float = head_depth - DRAFT_MARGIN_M
+	return [
+		Vector3(SEA_BERTH_MAX_LOA, BERTH_MAX_BEAM, draft),
+		Vector3(SHORE_BERTH_MAX_LOA, BERTH_MAX_BEAM, draft),
+	]
 
 
 func approach_point() -> Vector3:

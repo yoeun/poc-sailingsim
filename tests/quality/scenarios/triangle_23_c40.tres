@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"triangle_23_c40"
+boat_type = &"cruiser40"
+weather = &"stormy"
+wind_kn = 23.0
+requires_issue = 8
+issues = Array[int]([8])
+known_issue = "storm beat, as the Sloop 32 (triangle_23): in 23 kn with 30-36 kn gusts and 2.3 m seas the boat reefs to reef 2 at once and drops to 1-3 kn through the water; it loses way in every tack, falls into irons and cannot beat a nautical mile (#8: tuning the reef thresholds and heel limits did not change it; waiting on the same fix as #36/#40)"
+squall_every_s = 360.0
+stills = Array[Dictionary]([{"name": "beat", "camera": &"chase", "at": "beat", "settle_s": 20.0}, {"name": "reach", "camera": &"side", "at": "leg2_mid", "settle_s": 20.0}, {"name": "leg3", "camera": &"top_down", "at": "leg3_mid", "settle_s": 20.0}])
+clip_at = "clip_jibe_m3"
+rubric = Array[String](["Boat details", "Boat motion", "Weather", "Overall"])
+judge_notes = "This is the Cruiser 40, a 12.2 m masthead sloop with a wheel, a dodger over the companionway and a bimini over the cockpit, a big roller-furling genoa, heavier and steadier than the Sloop 32. Boat details: the wheel, Windex, telltales, dodger, bimini and flag should behave plausibly."

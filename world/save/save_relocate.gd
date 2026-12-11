@@ -106,9 +106,11 @@ static func _relocate_free(
 	if at == Vector2.INF:
 		out["how"] = &"start"
 		var dd: DockData = seq.dock_by_id(r.start_dock_id) if seq != null else null
-		var free: Array[int] = seq.free_berths(dd) if dd != null else []
-		if not free.is_empty():
-			seq.dock_now(dd, free[0], false)
+		if dd != null:
+			dd = seq.dock_with_room(dd, mapped)  # #8: a big boat goes where it fits
+		var bi: int = seq.room_berth(dd) if dd != null else -1
+		if bi >= 0:
+			seq.dock_now(dd, bi, false)
 			at = p.pos
 		else:
 			at = r.start_position

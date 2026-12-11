@@ -112,11 +112,17 @@ func can_tow() -> bool:
 	return Game.mode != &"learn" and not is_docked() and not towing and not reasons().is_empty()
 
 
-## Straight-line nearest dock (any dock has a free berth in v1); null with no docks.
+## Straight-line nearest dock (any dock has a free berth in v1); null with no docks. Docks with
+## no berth the boat fits are skipped (#8), unless none has one.
 func nearest_dock() -> DockData:
 	var best: DockData = null
 	var best_d: float = INF
-	for d: DockData in _docks():
+	var all: Array[DockData] = _docks()
+	var fitting: Array[DockData] = []
+	for d: DockData in all:
+		if _has_fitting_berth(d):
+			fitting.append(d)
+	for d: DockData in fitting if not fitting.is_empty() else all:
 		var b: Vector3 = berth_of(d)
 		var dist: float = boat.physics.pos.distance_to(Vector2(b.x, b.y))
 		if dist < best_d:
@@ -190,10 +196,28 @@ func _docks() -> Array[DockData]:
 	return out
 
 
-## The dock's first berth as Vector3(x, z, heading): heading (compass rad) from its −Z.
+func _has_fitting_berth(d: DockData) -> bool:
+	if docking == null:
+		return true
+	for i: int in d.berths.size():
+		if docking.fits(d, i):
+			return true
+	return d.berths.is_empty()
+
+
+## The dock's first berth the boat fits (#8; the first berth if none does).
+func berth_index_of(d: DockData) -> int:
+	if docking != null:
+		for i: int in d.berths.size():
+			if docking.fits(d, i):
+				return i
+	return 0
+
+
+## That berth as Vector3(x, z, heading): heading (compass rad) from its −Z.
 func berth_of(d: DockData) -> Vector3:
 	if not d.berths.is_empty():
-		var t: Transform3D = d.berths[0]
+		var t: Transform3D = d.berths[berth_index_of(d)]
 		var fwd: Vector3 = -t.basis.z
 		return Vector3(t.origin.x, t.origin.z, wrapf(atan2(fwd.x, -fwd.z), 0.0, TAU))
 	# No built berths (a dock outside the loaded scene): its approach point, bow to the dock.
@@ -235,7 +259,7 @@ func _place(dock: DockData, free: bool) -> void:
 		grounding.reset()
 	boat.snap_visual()
 	if docking != null:
-		docking.dock_now(dock, 0)  # emits Events.docked
+		docking.dock_now(dock, berth_index_of(dock))  # emits Events.docked
 	else:
 		Events.docked.emit(dock.id)
 	Clock.skip_game_seconds((d / TOW_SPEED_MPS) * Clock.day_rate)

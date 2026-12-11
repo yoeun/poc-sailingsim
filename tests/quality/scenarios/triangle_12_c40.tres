@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"triangle_12_c40"
+boat_type = &"cruiser40"
+weather = &"partly_cloudy"
+wind_kn = 12.0
+requires_issue = 8
+issues = Array[int]([8])
+stills = Array[Dictionary]([{"name": "beat", "camera": &"chase", "at": "beat", "settle_s": 20.0}, {"name": "reach", "camera": &"side", "at": "leg2_mid", "settle_s": 20.0}, {"name": "leg3", "camera": &"top_down", "at": "leg3_mid", "settle_s": 20.0, "game_time_h": 12.0}])
+clip_at = "clip_jibe_m3"
+rubric = Array[String](["Boat details", "Boat motion", "Sails", "Overall"])
+judge_notes = "This is the Cruiser 40, a 12.2 m masthead sloop with a wheel, a dodger over the companionway and a bimini over the cockpit, a big roller-furling genoa, heavier and steadier than the Sloop 32. Boat details: the wheel, Windex, telltales, dodger, bimini and flag should behave plausibly."

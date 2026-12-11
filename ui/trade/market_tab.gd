@@ -96,10 +96,8 @@ func refresh() -> void:
 	if econ == null or market == null:
 		return
 	var u: Vector2 = econ.hold_used()
-	_header.text = (
-		tr("TRADE_HOLD")
-		% [Economy.money_text(econ.money), u.x, econ.cfg.hold_kg, u.y, econ.cfg.hold_m3]
-	)
+	var cap: Vector2 = econ.hold_capacity()  # #8: this boat type's hold
+	_header.text = tr("TRADE_HOLD") % [Economy.money_text(econ.money), u.x, cap.x, u.y, cap.y]
 	for gid: Variant in rows:
 		var r: Dictionary = rows[gid]
 		(r["buy"] as Button).text = tr("TRADE_BUY") % Economy.price_text(market.price(gid))

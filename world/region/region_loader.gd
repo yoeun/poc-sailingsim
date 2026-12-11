@@ -171,6 +171,7 @@ static func build_island(parent: Node3D, r: RegionData, d: IslandData) -> Array[
 				dd.position = built.position
 				dd.heading_deg = built.heading_deg
 				dd.berths = built.berths
+				dd.berth_max = built.berth_max
 				dd.approach_point = built.approach_point
 				dd.entrance_point = built.entrance_point
 	return [isl]

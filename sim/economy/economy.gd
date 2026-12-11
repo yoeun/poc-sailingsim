@@ -121,12 +121,23 @@ func hold_used() -> Vector2:
 	return out
 
 
+## The hold's room (kg, m³) (issue #8): the boat type's cargo_capacity_kg and _m3, else the
+## economy config's (the Sloop 32's, and what the type 0 means).
+func hold_capacity() -> Vector2:
+	var t: BoatType = physics.boat_type if physics != null else null
+	var out := Vector2(cfg.hold_kg, cfg.hold_m3)
+	if t != null:
+		if t.cargo_capacity_kg > 0.0:
+			out.x = t.cargo_capacity_kg
+		if t.cargo_capacity_m3 > 0.0:
+			out.y = t.cargo_capacity_m3
+	return out
+
+
 func can_fit(g: Good, qty: int) -> bool:
 	var u: Vector2 = hold_used()
-	return (
-		u.x + g.weight_kg * qty <= cfg.hold_kg + EPS
-		and u.y + g.volume_m3 * qty <= cfg.hold_m3 + EPS
-	)
+	var cap: Vector2 = hold_capacity()
+	return u.x + g.weight_kg * qty <= cap.x + EPS and u.y + g.volume_m3 * qty <= cap.y + EPS
 
 
 ## Units of a good aboard that are the player's own (not contract cargo).

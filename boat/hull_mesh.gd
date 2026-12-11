@@ -17,6 +17,7 @@ const TEAK := Color(0.62, 0.45, 0.27)
 const SPAR := Color(0.75, 0.76, 0.78)
 const LEAD := Color(0.2, 0.2, 0.22)
 const RIG := Color(0.15, 0.15, 0.15)
+const CANVAS := Color(0.16, 0.22, 0.38)  # dodger and bimini cloth (#8)
 
 ## Issue #111: hull surfaces, one per colour region (livery: the first four).
 const TOPSIDES_R: int = 0
@@ -53,6 +54,7 @@ static func build(root: Node3D, t: BoatType = null) -> Dictionary:
 	var cabin := BoxMesh.new()
 	cabin.size = t.cabin_size
 	root.add_child(_instance(cabin, DECK, t.cabin_pos))
+	_add_canvas(root, t)
 	var cockpit := BoxMesh.new()
 	cockpit.size = t.cockpit_size
 	root.add_child(_instance(cockpit, TEAK, t.cockpit_pos))
@@ -92,6 +94,35 @@ static func build(root: Node3D, t: BoatType = null) -> Dictionary:
 	var rigging: MeshInstance3D = _rigging(t)
 	root.add_child(rigging)
 	return {"boom": boom, "rudder": rudder, "mast": mast_mi, "rigging": rigging, "hull": hull}
+
+
+## Issue #8: the dodger (a box over the companionway) and the bimini (a slab on four posts),
+## where the type has them.
+static func _add_canvas(root: Node3D, t: BoatType) -> void:
+	if t.dodger_size != Vector3.ZERO:
+		var dodger := BoxMesh.new()
+		dodger.size = t.dodger_size
+		var mi: MeshInstance3D = _instance(dodger, CANVAS, t.dodger_pos)
+		mi.name = "Dodger"
+		root.add_child(mi)
+	if t.bimini_size != Vector3.ZERO:
+		var bimini := BoxMesh.new()
+		bimini.size = t.bimini_size
+		var top: MeshInstance3D = _instance(bimini, CANVAS, t.bimini_pos)
+		top.name = "Bimini"
+		root.add_child(top)
+		var base_y: float = t.deck_y
+		var h: float = t.bimini_pos.y - base_y
+		var post := BoxMesh.new()
+		post.size = Vector3(0.05, h, 0.05)
+		for sx: float in [-1.0, 1.0]:
+			for sz: float in [-1.0, 1.0]:
+				var p := Vector3(
+					sx * (t.bimini_size.x * 0.5 - 0.05),
+					base_y + h * 0.5,
+					t.bimini_pos.z + sz * (t.bimini_size.z * 0.5 - 0.05)
+				)
+				root.add_child(_instance(post, SPAR, p))
 
 
 static func _hull(t: BoatType) -> MeshInstance3D:

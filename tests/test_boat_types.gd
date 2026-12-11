@@ -54,13 +54,13 @@ func after_each() -> void:
 
 
 func test_index_lists_the_sloop() -> void:
-	assert_eq(BoatTypes.main().ids, [&"sloop32", &"daysailer26"] as Array[StringName])
+	assert_eq(BoatTypes.main().ids, [&"sloop32", &"daysailer26", &"cruiser40"] as Array[StringName])
 	var t: BoatType = BoatTypes.get_type(&"sloop32")
 	assert_not_null(t)
 	assert_eq(t.id, &"sloop32")
 	assert_eq(BoatTypes.default_type(), t)
 	assert_eq(BoatTypes.get_type(&"no_such_boat"), t, "an unknown id gives the default")
-	assert_eq(BoatTypes.all().size(), 2)
+	assert_eq(BoatTypes.all().size(), 3)
 	assert_eq(tr(t.name_key), "Sloop 32")
 	for r: Resource in [t.physics, t.motor, t.anchor, t.grounding, t.polar]:
 		assert_not_null(r)

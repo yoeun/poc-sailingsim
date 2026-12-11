@@ -357,6 +357,17 @@ class MarinaShape:
 	const FREIGHTER_A: float = 31.0  # centre; 34 m long, 8 m beam, alongside the cargo quay
 	const FREIGHTER_HALF := Vector2(4.0, 17.0)
 	const APPROACH_M: float = 30.0
+	## Issue #8: the biggest boat a berth takes, Vector3(length overall, beam, draft): a slip
+	## (the finger and walkway fit the 9.75 m design boat), an alongside quay or pontoon berth
+	## (quay berths 13 m apart, fuel pontoon berths 11.5 m apart, so each its own limit). Draft:
+	## the basin's depth less 1 m.
+	const SLIP_MAX := Vector3(11.0, SLIP_W - 0.8, -BASIN_Y - 1.0)
+	const ALONGSIDE_MAX := Vector3(13.0, 6.0, -BASIN_Y - 1.0)
+	## The fuel pontoon (60..84 m along a): berth 0 (a = 66.25) takes up to 12.5 m, from the
+	## pontoon's end, berth 1 (a = 77.75) up to 10.5 m; half of each limit adds up to the 11.5 m
+	## between them, so two boats at their limits do not overlap.
+	const FUEL_MAX_LONG := Vector3(12.5, 6.0, -BASIN_Y - 1.0)
+	const FUEL_MAX_SHORT := Vector3(10.5, 6.0, -BASIN_Y - 1.0)
 
 	var p0 := Vector2.ZERO  # town quay origin, local
 	var quay_y: float = QUAY_Y

@@ -828,9 +828,10 @@ func _start_new_game(opts: Dictionary) -> void:
 	if region != null and region.start_dock_id != &"":
 		d = docking.dock_by_id(region.start_dock_id)
 	if d != null:
-		var free: Array[int] = docking.free_berths(d)
-		if not free.is_empty():
-			docking.dock_now(d, free[0], false)
+		d = docking.dock_with_room(d, d.position)  # #8: a big boat starts where it fits
+		var i: int = docking.room_berth(d)
+		if i >= 0:
+			docking.dock_now(d, i, false)
 	var ap: Autopilot = _boat.autopilot
 	ap.auto_anchor = true
 	if not ap.enabled and PlayerBoat.auto_allowed():

@@ -12,6 +12,10 @@ extends Resource
 @export var name_key: String = ""
 ## Purchase price at a boatyard (#9), dollars.
 @export var price: int = 0
+## The hold (issue #8; Economy.hold_capacity): kg and m3 of cargo. 0 = the economy config's
+## hold (data/economy.tres), which is the Sloop 32's.
+@export var cargo_capacity_kg: float = 0.0
+@export var cargo_capacity_m3: float = 0.0
 ## The livery a new boat of this type gets (#111; Livery.for_type copies it).
 @export var default_livery: Livery
 
@@ -35,6 +39,12 @@ extends Resource
 @export var rake: Array[float] = []
 @export var deck_y: float = 0.0  # the deck the fittings stand on
 @export var cabin_size := Vector3.ZERO
+## Issue #8: an optional spray dodger over the companionway and bimini over the cockpit (box
+## size and centre; a zero size = none).
+@export var dodger_size := Vector3.ZERO
+@export var dodger_pos := Vector3.ZERO
+@export var bimini_size := Vector3.ZERO
+@export var bimini_pos := Vector3.ZERO
 @export var cabin_pos := Vector3.ZERO
 @export var cockpit_size := Vector3.ZERO  # the teak cockpit sole
 @export var cockpit_pos := Vector3.ZERO

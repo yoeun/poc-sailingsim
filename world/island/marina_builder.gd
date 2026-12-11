@@ -147,11 +147,30 @@ static func docks(s: IslandShapes.MarinaShape) -> Array[DockData]:
 	var cargo: Array[Transform3D] = s.cargo_berths()
 	var cb: float = s.CARGO_QUAY.end.y + s.BERTH_OFF_M
 	var ca: float = (s.CARGO_BERTHS_A[0] + s.CARGO_BERTHS_A[-1]) * 0.5
-	out.append(_dock(s, base + "_cargo", cargo, s.approach_ab(ca, cb, 0.0, 1.0), s.dir_ab(0, 1)))
+	out.append(
+		_dock(
+			s,
+			base + "_cargo",
+			cargo,
+			s.approach_ab(ca, cb, 0.0, 1.0),
+			s.dir_ab(0, 1),
+			s.ALONGSIDE_MAX
+		)
+	)
 	var fuel: Array[Transform3D] = s.fuel_berths()
 	var fb: float = s.FUEL_DOCK.position.y - s.BERTH_OFF_M
 	var fa: float = (s.FUEL_BERTHS_A[0] + s.FUEL_BERTHS_A[-1]) * 0.5
-	out.append(_dock(s, base + "_fuel", fuel, s.approach_ab(fa, fb, 0.0, -1.0), s.dir_ab(0, -1)))
+	out.append(
+		_dock(
+			s,
+			base + "_fuel",
+			fuel,
+			s.approach_ab(fa, fb, 0.0, -1.0),
+			s.dir_ab(0, -1),
+			s.FUEL_MAX_LONG
+		)
+	)
+	out[1].berth_max[1] = s.FUEL_MAX_SHORT  # the second berth is shorter, see FUEL_MAX_LONG
 	var slips: Array[Transform3D] = s.slips()
 	var free: Array[Transform3D] = []
 	var mean_b: float = 0.0
@@ -162,7 +181,7 @@ static func docks(s: IslandShapes.MarinaShape) -> Array[DockData]:
 		mean_b += q.y / s.FREE_SLIPS
 		max_a = maxf(max_a, q.x)
 	var vp: Vector2 = s.approach_ab(max_a, mean_b, 1.0, 0.0)
-	out.append(_dock(s, base + "_visitor", free, vp, s.dir_ab(1, 0)))
+	out.append(_dock(s, base + "_visitor", free, vp, s.dir_ab(1, 0), s.SLIP_MAX))
 	for dd: DockData in out:
 		dd.entrance_point = Vector2(entrance.x, entrance.z)
 	out[0].services = PackedStringArray(["cargo", "market"])
@@ -177,7 +196,8 @@ static func _dock(
 	id: String,
 	berths: Array[Transform3D],
 	approach: Vector2,
-	out_dir: Vector3
+	out_dir: Vector3,
+	limit: Vector3
 ) -> DockData:
 	var dd := DockData.new()
 	dd.id = StringName(id)
@@ -186,6 +206,7 @@ static func _dock(
 	for b: Transform3D in berths:
 		var w: Transform3D = s.world * b
 		dd.berths.append(w)
+		dd.berth_max.append(limit)
 		c += w.origin / berths.size()
 	dd.position = Vector2(c.x, c.z)
 	var wd: Vector3 = s.world.basis * out_dir
