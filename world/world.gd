@@ -45,6 +45,7 @@ const DEBUG_ROOT_SCENE := "res://ui/debug/debug_root.tscn"
 const FPS_LAYER: int = 11  # above the HUD (10), below the pause menu and debug panels
 const SKIP_STEP_S: float = 600.0  # skip time runs in 10 game-minute steps
 const SKIP_FADE_S: float = 0.3
+const SWAP_FADE_S: float = 0.6  # #9: the boatyard's boat swap fades out before the reload
 const ORDER_SKIP: int = 50  # pause menu order
 const TIDE_KEEL_M: float = 0.3  # skip time stops when the tide leaves less water under the keel
 const ALARM_EVERY: int = 15  # sim steps between shallow alarm checks (4 a second)
@@ -567,6 +568,25 @@ func start_skip(kind: StringName) -> void:
 		func() -> void:
 			skipping = false
 			Clock.paused = was_paused
+	)
+
+
+## Issue #9: the boatyard bought a boat. Closes the trade screen, fades to black and restarts the
+## game from `save` (Boatyard.swap_save of a capture) through the loading screen, so the new
+## boat is built at its berth.
+func swap_boat(save: Dictionary) -> void:
+	if trade_screen != null and trade_screen.is_open():
+		trade_screen.close()
+	var was_paused: bool = Clock.paused
+	Clock.paused = true
+	var tw: Tween = _fade.create_tween()
+	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tw.tween_property(_fade, "color:a", 1.0, SWAP_FADE_S)
+	tw.tween_callback(
+		func() -> void:
+			Clock.paused = was_paused
+			Game.pending_load = save
+			get_tree().change_scene_to_file(LoadingScreen.SCENE_PATH)
 	)
 
 

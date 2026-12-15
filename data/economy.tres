@@ -18,3 +18,9 @@
 script = ExtResource("1_ec")
 goods = Array[ExtResource("1_good")]([ExtResource("2_fruit"), ExtResource("3_fish"), ExtResource("4_ice"), ExtResource("5_coffee"), ExtResource("6_rum"), ExtResource("7_timber"), ExtResource("8_tools"), ExtResource("9_mail"), ExtResource("10_salmon"), ExtResource("11_lumber"), ExtResource("12_oysters")])
 contract_allowance_real_min = 10.0
+trade_in_share = 0.7
+repaint_hull_price = 1200.0
+repaint_stripe_price = 300.0
+repaint_sails_price = 800.0
+repaint_cover_price = 200.0
+rename_price = 50.0

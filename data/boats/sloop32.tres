@@ -16,6 +16,7 @@ name = "Calder Wind"
 script = ExtResource("1_type")
 id = &"sloop32"
 name_key = "BOAT_SLOOP32"
+price = 40000
 default_livery = SubResource("Livery_default")
 physics = ExtResource("2_phys")
 motor = ExtResource("3_motor")

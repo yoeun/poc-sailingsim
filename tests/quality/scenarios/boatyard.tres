@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"boatyard"
+course = &"script"
+script_path = "res://tests/quality/scripts/boatyard.gd"
+wind_kn = 10.0
+wind_from_deg = 75.0
+weather = &"sunny"
+time_of_day_h = 10.0
+duration_s = 60.0
+requires_issue = 9
+issues = Array[int]([9])
+rubric = Array[String](["HUD"])
+stills = Array[Dictionary]([{"name": "boats_tab", "camera": &"chase", "at": "boats", "offset": 2.0, "settle_s": 4.0}, {"name": "repaint_tab", "camera": &"chase", "at": "repaint", "offset": 2.0, "settle_s": 2.0}])
+judge_notes = "#9, the boatyard: docked at Port Calder's visitor slips with the trade screen open on the Boatyard tab (a centred 760 x 560 px dark panel with a gold border; header with the dock's name and the money in gold; tabs Contracts, Services, Boatyard, the Boatyard tab selected). Left column: a small 3D turntable of a boat on a transparent background (a white-hulled sailing yacht seen from the starboard bow with its sails set) and under it the boat's name and price, its length, draft and hold, and a one line description. Right column: three mode buttons Boats, Repaint, Rename; 'boats_tab' lists three rows (Sloop 32 'yours' and greyed with its trade-in, Day sailer 26 and Cruiser 40 with the price after the trade-in), the Day sailer row focused (the preview shows the Day sailer 26, a smaller tiller boat). 'repaint_tab': six rows (Hull, Boot stripe, Sheer stripe, Cove line, Sail cloth, Sail cover) each with a colour swatch, the colour's name between < > and the price of a changed item, a Repaint button with its total ($2,000), the Hull row focused; the preview boat wears the new hull and sail colours. The footer Stay docked and Cast off buttons. Judge readability, a clear focus, the preview reading as a boat and nothing clipped or overlapping. Score the HUD line."

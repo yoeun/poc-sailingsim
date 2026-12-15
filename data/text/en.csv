@@ -1111,3 +1111,34 @@ QUIZ_SHORT,%d of %d: you need %d
 QUIZ_MISSED,Missed questions
 QUIZ_ANSWER,Answer: %s
 QUIZ_ALL_RIGHT,Every answer right.
+TRADE_TAB_BOATYARD,Boatyard
+BOAT_DESC_SLOOP32,"A sound 32 foot sloop: a good all-round cruiser for one or two."
+BOAT_DESC_DAYSAILER26,"A light 26 foot day sailer: quick and lively, a tiny tank and hold."
+BOAT_DESC_CRUISER40,"A heavy 40 foot cruiser: a big hold and tank, slow in light air."
+BOATYARD_MODE_BOATS,Boats
+BOATYARD_MODE_REPAINT,Repaint
+BOATYARD_MODE_RENAME,Rename
+BOATYARD_YOURS,"%s (yours): trade-in %s"
+BOATYARD_ROW,"%s: %s after trade-in"
+BOATYARD_CONFIRM,"Press again to buy %s for %s"
+BOATYARD_SPECS,"Length %.1f m · Draft %.1f m · Hold %.0f kg, %.1f m³"
+BOATYARD_REPAINT,"Repaint: %s"
+BOATYARD_RENAME,"Rename: %s"
+BOATYARD_CUSTOM,Custom
+BOATYARD_SLOT_HULL,Hull
+BOATYARD_SLOT_BOOT,Boot stripe
+BOATYARD_SLOT_SHEER,Sheer stripe
+BOATYARD_SLOT_COVE,Cove line
+BOATYARD_SLOT_SAILS,Sail cloth
+BOATYARD_SLOT_COVER,Sail cover
+BOATYARD_NOT_HERE,There is no boatyard here
+BOATYARD_UNKNOWN,No such boat
+BOATYARD_OWN,You already own this boat
+BOATYARD_UNLOAD,Unload your cargo first
+BOATYARD_CONTRACTS,Contracts in progress
+BOATYARD_NOT_DOCKED,Dock at the boatyard first
+BOATYARD_NO_BERTH,No berth here is big enough for it
+BOATYARD_NO_CHANGE,Nothing to change
+BOATYARD_NAME_EMPTY,Give the boat a name
+BOATYARD_ROW_BACK,"%s: you get %s back after trade-in"
+BOATYARD_CONFIRM_BACK,"Press again to buy %s and get %s back"

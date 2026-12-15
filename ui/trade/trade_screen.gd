@@ -137,6 +137,10 @@ func _finish(cast: bool) -> void:
 func _input(event: InputEvent) -> void:
 	if not _open:
 		return
+	# Typing in a text field (the boatyard's boat name) must not fire the screen's own keys:
+	# J would stay docked and Q / E would switch tabs. Esc still casts off.
+	if event is InputEventKey and _typing() and not event.is_action_pressed(&"ui_cancel"):
+		return
 	if event.is_action_pressed(&"ui_tab_prev"):
 		select_tab(tab_index - 1)
 	elif event.is_action_pressed(&"ui_tab_next"):
@@ -148,6 +152,10 @@ func _input(event: InputEvent) -> void:
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+func _typing() -> bool:
+	return is_inside_tree() and get_viewport().gui_get_focus_owner() is LineEdit
 
 
 func _dock_title(d: DockData) -> String:

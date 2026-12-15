@@ -312,6 +312,8 @@ func test_trade_screen_shell() -> void:
 	await wait_process_frames(2)
 	var want: Array[String] = []
 	for t: Dictionary in TradeScreen.tabs():
+		if t["id"] == &"boatyard" and not Boatyard.is_yard(_dock):
+			continue  # #9: the Boatyard tab only at a marina's slips and quay
 		want.append(tr(String(t["title_key"])))
 	assert_eq(ts.tab_titles(), want, "#56's tabs at a market dock")
 	var r: Rect2 = ts.panel_rect()

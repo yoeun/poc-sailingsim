@@ -47,5 +47,14 @@ extends Resource
 @export var ice_life_game_h: float = 24.0
 @export var repeat_s: float = 0.15  # holding A or X in the market repeats
 @export var repeat_delay_s: float = 0.4
+## Issue #9, the boatyard (Yoeun 2026-12-08): the trade-in of the current boat is this share of its
+## price (minus the hull repair cost), repaint is priced per item changed, a new name costs
+## rename_price.
+@export var trade_in_share: float = 0.7
+@export var repaint_hull_price: float = 1200.0
+@export var repaint_stripe_price: float = 300.0  # each of the boot stripe, sheer stripe, cove line
+@export var repaint_sails_price: float = 800.0
+@export var repaint_cover_price: float = 200.0
+@export var rename_price: float = 50.0
 @export var goods: Array[Good] = []
 @export var markets: Array[Dictionary] = []
