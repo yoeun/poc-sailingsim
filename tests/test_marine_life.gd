@@ -372,15 +372,17 @@ func test_meshes_are_low_poly() -> void:
 		MarineMesh.Kind.TURTLE: 150,
 		MarineMesh.Kind.MANTA: 120,
 		MarineMesh.Kind.SHARK: 150,
-		MarineMesh.Kind.HUMPBACK: 400,
 	}
+	# #27: the marine mammals' targets are MarineMesh.TRIANGLES (near: 60% to 100%).
+	for kind: int in MarineMesh.TRIANGLES:
+		targets[kind] = MarineMesh.TRIANGLES[kind][0]
 	for kind: int in targets:
 		var mesh: ArrayMesh = MarineMesh.build(kind)
 		var n: int = MarineMesh.triangle_count(mesh)
 		var want: int = targets[kind]
-		assert_between(
-			n, roundi(want * 0.75), roundi(want * 1.2), "kind %d: %d triangles" % [kind, n]
-		)
+		var lo: int = roundi(want * (0.6 if MarineMesh.TRIANGLES.has(kind) else 0.75))
+		var hi: int = want if MarineMesh.TRIANGLES.has(kind) else roundi(want * 1.2)
+		assert_between(n, lo, hi, "kind %d: %d triangles" % [kind, n])
 		var aabb: AABB = mesh.get_aabb()
 		var length: float = float(MarineMesh.params(kind)["length"])
 		var size: float = maxf(aabb.size.z, aabb.size.x)

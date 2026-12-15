@@ -39,6 +39,8 @@ extends Resource
 @export var clip_offset_s: float = 0.0  # added to the clip_at marker
 @export var clip_s: float = 20.0
 @export var clip_camera: StringName = &"chase"
+## Issue #27: camera fields for the clip, as in a still (bearing_deg, pitch_deg, fov_deg, ...).
+@export var clip_shot: Dictionary = {}
 ## Issue #49: > 0 = a squall forms upwind of the boat every this many sim seconds (the weather is
 ## locked, so none form by themselves); the triangle course (TriangleRun) places them.
 @export var squall_every_s: float = 0.0

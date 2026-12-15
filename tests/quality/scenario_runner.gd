@@ -298,7 +298,9 @@ func _plan_shots() -> void:
 		if is_nan(ct):
 			_skipped.append("clip")
 		else:
-			_shots.append({"kind": "clip", "t": ct, "camera": sc.clip_camera, "name": "clip"})
+			var clip: Dictionary = sc.clip_shot.duplicate()
+			clip.merge({"kind": "clip", "t": ct, "camera": sc.clip_camera, "name": "clip"}, true)
+			_shots.append(clip)
 	_shots.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["t"] < b["t"])
 
 
@@ -531,13 +533,14 @@ func _place_camera() -> void:
 				+ (-fwd * cos(TOP_DOWN_PITCH) + Vector3.UP * sin(TOP_DOWN_PITCH)) * TOP_DOWN_DIST_M
 			)
 		&"look":
-			# Near the stern, 4.5 m up, looking along a compass bearing (still: bearing_deg,
+			# Near the stern, 4.5 m up (still: up_m), looking along a compass bearing (bearing_deg,
 			# pitch_deg) with the boat small in the foreground: the sky and the horizon (#49).
 			var br: float = deg_to_rad(float(_shot.get("bearing_deg", 0.0)))
 			var pt: float = deg_to_rad(float(_shot.get("pitch_deg", 8.0)))
 			var dir := Vector3(sin(br), 0.0, -cos(br))
 			var back: float = float(_shot.get("back_m", LOOK_CAM_BACK_M))  # < 0: ahead of the boat
-			pos = Vector3(bp.x, LOOK_CAM_UP_M, bp.z) - dir * back
+			var up: float = float(_shot.get("up_m", LOOK_CAM_UP_M))  # #27: lower
+			pos = Vector3(bp.x, up, bp.z) - dir * back
 			look = pos + (dir * cos(pt) + Vector3.UP * sin(pt)) * 100.0
 		&"side":
 			# 90 degrees off the bow on the windward side: the deck and the sails' faces show.

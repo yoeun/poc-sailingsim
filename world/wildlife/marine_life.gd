@@ -319,11 +319,12 @@ func splash(p: Vector3, count: int) -> void:
 	fx.splash(Vector3(p.x, Waves.height(Vector2(p.x, p.z)), p.z), count)
 
 
-func blow(p: Vector3) -> void:
+## A whale's blow at p, shaped for the species (#27: MarineFx.BLOW_SHAPES).
+func blow(p: Vector3, species: StringName = &"humpback") -> void:
 	var wind: Vector2 = (
 		Wind.main.velocity_at(Vector2(p.x, p.z)) if Wind.main != null else Vector2.ZERO
 	)
-	fx.blow(p, wind)
+	fx.blow(p, wind, species)
 
 
 ## "Whale ahead: keep clear", once per whale.
@@ -487,9 +488,24 @@ func _build_meshes() -> void:
 		var u: Dictionary = MarineMesh.swim_uniforms(kind, sp.display_scale)
 		for k: String in u:
 			mat.set_shader_parameter(k, u[k])
-		var mesh: ArrayMesh = MarineMesh.build(kind, sp.display_scale)
-		mesh.surface_set_material(0, mat)
-		_meshes[id] = mesh
+		# #27: the far LOD as metadata on the near mesh (meta "far", "lod_m"), the orca's
+		# female variant as meta "variants" (Animal.setup reads both).
+		var variants: Array[int] = [MarineMesh.VARIANT_MALE]
+		if kind == MarineMesh.Kind.ORCA:
+			variants.append(MarineMesh.VARIANT_FEMALE)
+		var built: Array[ArrayMesh] = []
+		for v: int in variants:
+			var mesh: ArrayMesh = MarineMesh.build(kind, sp.display_scale, v)
+			mesh.surface_set_material(0, mat)
+			if MarineMesh.LOD_SWITCH_M.has(kind):
+				var far: ArrayMesh = MarineMesh.build_far(kind, sp.display_scale, v)
+				far.surface_set_material(0, mat)
+				mesh.set_meta(&"far", far)
+				mesh.set_meta(&"lod_m", MarineMesh.LOD_SWITCH_M[kind])
+			built.append(mesh)
+		if built.size() > 1:
+			built[0].set_meta(&"variants", built.slice(1))
+		_meshes[id] = built[0]
 
 
 func _camera_pos() -> Vector3:

@@ -13,5 +13,6 @@ chance_per_game_h = 0.05
 behaviours = PackedStringArray("whale_cycle")
 length_m = 7.0
 swim_speed_mps = 3.0
+display_scale = 1.25
 min_boat_distance_m = 100.0
 depth_pref_m = Vector2(1, 30)

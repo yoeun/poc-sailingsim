@@ -38,6 +38,7 @@ tests/test_autopilot.gd      ^data/(auto_config\.tres$|boats/)
 tests/test_boat_physics.gd   ^data/boats/
 tests/test_boat_types.gd     ^(data/boats/|sim/boat_types?\.gd$)
 tests/test_marine_life.gd    ^(world/wildlife/|data/species/|shaders/swim\.gdshader$|data/regions/)
+tests/test_marine_mesh.gd    ^(world/wildlife/|world/island/rocky_fir_builder\.gd$|data/species/|data/regions/)
 tests/test_audio.gd          ^(audio/|tools/audio/)
 tests/test_region_format.gd  ^(data/regions/|data/text/en\.csv$|world/wildlife/species/)
 tests/test_region.gd         ^data/regions/

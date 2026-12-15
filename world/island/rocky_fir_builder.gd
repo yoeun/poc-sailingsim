@@ -37,9 +37,10 @@ const MADRONE_Y := Vector2(3.0, 14.0)
 const MADRONE_FAR_M: float = 1500.0
 const DOCK_CLEAR_M: float = 16.0  # no trees this close to the pier or the cabin
 const SEALS := Vector2i(9, 14)  # hauled out on a bare rock
-const SEAL_SCALE: float = 1.3  # drawn a little larger than life to read from the boat
+const SEAL_SCALE: float = 2.6  # drawn a little larger than life to read from the boat
 const SEAL_Y := Vector2(0.4, 3.5)
 const SEAL_FAR_M: float = 1500.0
+const SEAL_LIFT_M: float = 0.1  # the hauled-out seal's belly (y = 0) above the rock
 const SOUTH_FACING: float = 0.12  # a slope's normal points this far south (+Z) for meadows
 
 
@@ -350,14 +351,19 @@ static func _add_madrones(
 		)
 
 
-## Harbour seals hauled out on the bare rock near the water line, heads to the sea.
+## Harbour seals hauled out on the bare rock near the water line, heads half to the sea. #27:
+## the hauled-out seal (banana pose, belly at y = 0) near, its far LOD beyond
+## MarineMesh.LOD_SWITCH_M, gone at SEAL_FAR_M.
 static func _add_seals(
 	isl: Island, s: IslandShapes.RockyFirShape, rng: RandomNumberGenerator
 ) -> void:
-	var mesh: ArrayMesh = MarineMesh.build(MarineMesh.Kind.SEAL)
+	var mesh: ArrayMesh = MarineMesh.build(MarineMesh.Kind.SEAL_HAULED)
+	var far: ArrayMesh = MarineMesh.build_far(MarineMesh.Kind.SEAL_HAULED)
+	var lod_m: float = MarineMesh.LOD_SWITCH_M[MarineMesh.Kind.SEAL_HAULED]
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
-	mat.roughness = 0.6
+	mat.roughness = 0.9  # #27: a matte coat, no sun sheen washing it out on the rock
+	mat.metallic_specular = 0.1
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var want: int = rng.randi_range(SEALS.x, SEALS.y)
 	var xforms: Array[Transform3D] = []
@@ -377,12 +383,20 @@ static func _add_seals(
 		if not clear:
 			continue
 		var out := Vector3(cos(a), 0.0, sin(a))
-		var yaw: float = atan2(out.x, out.z) + PI + rng.randf_range(-0.7, 0.7)  # nose (−Z) out
+		# #27: side-on to the sea, heads half turned to it (the banana reads from a boat).
+		var turn: float = rng.randf_range(-1.0, 1.0)
+		var yaw: float = atan2(out.x, out.z) + PI + signf(turn) * (0.9 + absf(turn) * 0.6)
 		var b := Basis(Vector3.UP, yaw).scaled(Vector3.ONE * SEAL_SCALE)
-		xforms.append(Transform3D(b, p + Vector3.UP * 0.18))
+		xforms.append(Transform3D(b, p + Vector3.UP * SEAL_LIFT_M))
 	for i: int in xforms.size():
-		var mi := MeshInstance3D.new()
-		mi.mesh = mesh
-		mi.material_override = mat
-		mi.transform = xforms[i]
-		isl.adopt(mi, "Seal%d" % i, 0.0, SEAL_FAR_M)
+		var near_mi := MeshInstance3D.new()
+		near_mi.mesh = mesh
+		near_mi.material_override = mat
+		near_mi.transform = xforms[i]
+		isl.adopt(near_mi, "Seal%d" % i, 0.0, lod_m)
+		var far_mi := MeshInstance3D.new()
+		far_mi.mesh = far
+		far_mi.material_override = mat
+		far_mi.transform = xforms[i]
+		isl.adopt(far_mi, "FarSeal%d" % i, lod_m, SEAL_FAR_M)
+		MarineMesh.set_lod(near_mi, far_mi, lod_m, SEAL_FAR_M)

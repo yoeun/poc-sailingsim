@@ -14,6 +14,6 @@ chance_per_game_h = 0.25
 behaviours = PackedStringArray("surface_breathe")
 length_m = 1.6
 swim_speed_mps = 1.5
-display_scale = 1.2
+display_scale = 1.3
 min_boat_distance_m = 15.0
 depth_pref_m = Vector2(0.5, 3)

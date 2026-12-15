@@ -4,12 +4,19 @@ extends Node3D
 ## world/wildlife/behaviours/), drawn as a low-poly MeshInstance3D swimming in
 ## shaders/swim.gdshader (anim_phase, anim_amp per instance). Moves in world space (MarineLife
 ## sits at the origin). Visual only: never applies a force, not in the hull contact layer, not
-## saved.
+## saved. #27: a far LOD instance when the mesh has one (meta "far" and "lod_m", see
+## MarineLife._build_meshes), orca variants by the index in the group (meta "variants": the first
+## animal the adult male, the others females and young, drawn smaller), and `bob`, a visual
+## height offset for the poses (the behaviours' positions are unchanged by it).
 
 const GRAVITY: float = 9.81
 const MAX_PITCH: float = 1.3  # rad, nose up or down while swimming
 const FLOOR_CLEARANCE_M: float = 0.4  # never deeper than the sea floor minus this
 const MIN_BEAT: float = 0.3  # beat rate at rest, as a fraction of the cruising beat
+const PITCH_FULL_MPS: float = 0.4  # the velocity pitch is drawn in full from this speed up
+const VARIANT_SIZE: float = 0.82  # females, drawn this much smaller than the male (#27)
+const YOUNG_SIZE: float = 0.62  # young: every YOUNG_EVERY-th animal of a group with variants
+const YOUNG_EVERY: int = 3
 
 var species: SpeciesData
 var group: MarineGroup
@@ -24,10 +31,13 @@ var phase: float = 0.0
 var amp: float = 1.0  # beat amplitude 0..1 (0 = gliding)
 var roll: float = 0.0  # rad about the body axis
 var pitch_bias: float = 0.0  # rad added nose-up (turtle breathing, whale fluke-dive)
+var bob: float = 0.0  # m, visual only: the body is drawn this much above pos (#27 poses)
+var size: float = 1.0  # visual only: the drawn body's scale (#27: orca females, young)
 var warned: bool = false  # whales: "keep clear" shown
 var leaps: int = 0
 var rng := RandomNumberGenerator.new()
 var mesh_instance: MeshInstance3D
+var far_instance: MeshInstance3D  # the far LOD, or null
 
 var _dir := Vector3.FORWARD  # last horizontal heading (unit)
 
@@ -42,11 +52,24 @@ func setup(
 	rng.seed = seed_value
 	phase = rng.randf() * TAU
 	name = "%s_%d" % [sp.id, i]
-	mesh_instance = MeshInstance3D.new()
-	mesh_instance.name = "Mesh"
-	mesh_instance.mesh = mesh
-	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mesh_instance)
+	var near: Mesh = mesh
+	var variants: Array = mesh.get_meta(&"variants", []) if mesh != null else []
+	if i > 0 and not variants.is_empty():
+		near = variants[(i - 1) % variants.size()]
+		size = YOUNG_SIZE if i % YOUNG_EVERY == 0 else VARIANT_SIZE
+	mesh_instance = _instance("Mesh", near)
+	if near != null and near.has_meta(&"far"):
+		far_instance = _instance("MeshFar", near.get_meta(&"far"))
+		MarineMesh.set_lod(mesh_instance, far_instance, float(near.get_meta(&"lod_m")))
+
+
+func _instance(node_name: String, mesh: Mesh) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = node_name
+	mi.mesh = mesh
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	return mi
 
 
 ## Sets the heading (horizontal direction, x z) the animal faces before it has moved.
@@ -129,13 +152,17 @@ func update_visual(dt: float) -> void:
 		_dir = Vector3(hz.x, 0.0, hz.y)
 	var pitch: float = atan2(vel.y, Vector2(vel.x, vel.z).length()) if speed > 0.05 else 0.0
 	if not airborne:
-		pitch = clampf(pitch, -MAX_PITCH, MAX_PITCH)
+		# #27: barely moving, the velocity's direction is noise; its pitch fades out.
+		pitch = clampf(pitch, -MAX_PITCH, MAX_PITCH) * smoothstep(0.05, PITCH_FULL_MPS, speed)
 	pitch = clampf(pitch + pitch_bias, -1.5, 1.5)
 	var fwd: Vector3 = _dir * cos(pitch) + Vector3.UP * sin(pitch)
 	var b := Basis.looking_at(fwd, Vector3.UP if absf(pitch) < 1.45 else -_dir)
 	if absf(roll) > 1e-4:
 		b = Basis(fwd.normalized(), roll) * b
-	transform = Transform3D(b, pos)
-	if mesh_instance != null:
-		mesh_instance.set_instance_shader_parameter(&"anim_phase", phase)
-		mesh_instance.set_instance_shader_parameter(&"anim_amp", amp)
+	if size != 1.0:
+		b = b.scaled(Vector3.ONE * size)
+	transform = Transform3D(b, pos + Vector3.UP * bob)
+	for mi: MeshInstance3D in [mesh_instance, far_instance]:
+		if mi != null:
+			mi.set_instance_shader_parameter(&"anim_phase", phase)
+			mi.set_instance_shader_parameter(&"anim_amp", amp)
