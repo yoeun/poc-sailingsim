@@ -286,3 +286,85 @@ func test_multimesh_instances_follow_the_birds() -> void:
 		for o: Vector3 in origins:
 			found = found or o.distance_to(p) < 1e-3
 		assert_true(found, "instance at %s" % p)
+
+
+# ---------------------------------------------------------------- #17: flocks, perches
+
+
+## A feeding flock stays at least 8 m up except during a plunge, which goes down to the surface
+## and back up within 3 s.
+func test_feed_flock_plunges_and_climbs_back() -> void:
+	var b: Birds = _birds(Vector3(5000.0, 0.0, -5000.0))
+	var splashes: Array[int] = [0]
+	b.splash_fn = func(_p: Vector3, _n: int) -> void: splashes[0] += 1
+	var id: int = b.add_flock(Vector2(5150.0, -5000.0), BirdMesh.Kind.BOOBY, 8, &"feed", 60.0)
+	assert_eq(b.group_birds(id).size(), 8)
+	var low_since: Dictionary = {}
+	var longest: float = 0.0
+	var plunges: int = 0
+	var t: float = 0.0
+	while t < 55.0:
+		b.step(DT)
+		t += DT
+		for bird: Birds.Bird in b.group_birds(id):
+			if bird.pos.y < Birds.MIN_ALT_M:
+				assert_gte(bird.plunge_t, 0.0, "below 8 m only in a plunge")
+				if not low_since.has(bird):
+					low_since[bird] = t
+					plunges += 1
+				longest = maxf(longest, t - float(low_since[bird]))
+			else:
+				low_since.erase(bird)
+	assert_gt(plunges, 3, "plunges (%d)" % plunges)
+	assert_lt(longest, 3.0, "back up within 3 s (%.2f s low)" % longest)
+	assert_gt(splashes[0], 3, "a splash per plunge")
+	assert_true(b.flock_alive(id), "alive during its life")
+	_run(b, 30.0)
+	assert_false(b.flock_alive(id), "it left and was removed after its life")
+
+
+func test_pass_flock_crosses_ahead_of_the_bow() -> void:
+	var b: Birds = _birds(Vector3(5000.0, 0.0, -5000.0))
+	var id: int = b.add_flock(Vector2(5150.0, -5150.0), BirdMesh.Kind.GULL, 6, &"pass", 60.0)
+	var crossed: bool = false
+	var low: float = INF
+	for i: int in roundi(40.0 / DT):
+		b.step(DT)
+		for bird: Birds.Bird in b.group_birds(id):
+			low = minf(low, bird.pos.y)
+			if absf(bird.pos.x - 5000.0) < 10.0 and bird.pos.z < -5000.0:
+				crossed = true
+	assert_true(crossed, "crosses the line ahead of the bow")
+	assert_lt(low, 14.0, "low over the water")
+
+
+func test_perched_birds_flush_and_land_again() -> void:
+	var b: Birds = _birds(Vector3(5000.0, 0.0, -5000.0))
+	var p := Vector3(5200.0, 0.45, -5000.0)
+	var id: int = b.add_perch(PackedVector3Array([p]), BirdMesh.Kind.BOOBY)
+	var bird: Birds.Bird = b.group_birds(id)[0]
+	_run(b, 2.0)
+	assert_eq(bird.mode, Birds.Mode.PERCH, "sitting")
+	assert_eq(bird.folded, 1.0, "wings folded")
+	assert_eq(
+		b.instance_buffer(BirdMesh.Kind.BOOBY)[15], Birds.SITTING, "sitting in the instance data"
+	)
+	_boat.position = Vector3(5185.0, 0.0, -5000.0)  # 15 m off
+	_run(b, 1.0)
+	assert_eq(bird.mode, Birds.Mode.PERCH_FLY, "takes off within 30 m")
+	_run(b, 5.0)
+	assert_gt(bird.pos.y, 3.0, "up in the air")
+	_run(b, 30.0)
+	assert_eq(bird.mode, Birds.Mode.PERCH, "lands again")
+	assert_almost_eq(Vector2(bird.pos.x, bird.pos.z), Vector2(p.x, p.z), Vector2.ONE * 0.01)
+
+
+func test_flocks_and_perches_hide_at_night() -> void:
+	var b: Birds = _birds(Vector3(5000.0, 0.0, -5000.0))
+	b.add_flock(Vector2(5150.0, -5000.0), BirdMesh.Kind.BOOBY, 8, &"feed", 600.0)
+	b.add_perch(PackedVector3Array([Vector3(5100.0, 0.45, -5000.0)]), BirdMesh.Kind.GULL)
+	_run(b, 3.0)
+	assert_gt(b.drawn_count(), 8, "out by day")
+	_set_hour(23.0)
+	_run(b, Birds.EXIT_S + 1.0)
+	assert_eq(b.drawn_count(), 0, "hidden at night")

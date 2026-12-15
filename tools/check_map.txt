@@ -38,6 +38,8 @@ tests/test_autopilot.gd      ^data/(auto_config\.tres$|boats/)
 tests/test_boat_physics.gd   ^data/boats/
 tests/test_boat_types.gd     ^(data/boats/|sim/boat_types?\.gd$)
 tests/test_marine_life.gd    ^(world/wildlife/|data/species/|shaders/swim\.gdshader$|data/regions/)
+tests/test_leg_planner.gd    ^(world/encounters/|data/encounter_config\.tres$|world/wildlife/|world/traffic/|world/marks/|data/regions/|data/species/|boat/(autopilot|anchor)\.gd$|world/docking/docking_sequence\.gd$)
+tests/test_route_buoys.gd    ^(world/marks/|world/encounters/encounter_config\.gd$|data/encounter_config\.tres$|data/regions/|world/region/(mark_data|region_data)\.gd$|ui/chart/|tools/bake_region\.gd$|data/text/en\.csv$)
 tests/test_marine_mesh.gd    ^(world/wildlife/|world/island/rocky_fir_builder\.gd$|data/species/|data/regions/)
 tests/test_audio.gd          ^(audio/|tools/audio/)
 tests/test_region_format.gd  ^(data/regions/|data/text/en\.csv$|world/wildlife/species/)
@@ -65,3 +67,4 @@ tests/test_boat_systems.gd   ^(boat/|sim/(boat_physics|boat_systems_config)\.gd$
 # #114: moving a layout (region files, plans, the tool) and relocating old saves.
 tests/test_scale_region.gd   ^(data/regions/|tools/layout_plans/|tools/(scale_region|layout_scaler|layout_checks)\.gd$|world/region/layout_map\.gd$|data/lessons/|data/quiz/chart_spots)
 tests/test_save_relocate.gd  ^(data/regions/|tools/layout_plans/|world/region/layout_map\.gd$|world/save/|tests/fixtures/saves/|world/traffic/traffic\.gd$)
+tests/test_birds.gd          ^(world/wildlife/(birds|bird_flocks|bird_mesh)\.gd$|shaders/bird_flap\.gdshader$)

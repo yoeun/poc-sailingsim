@@ -3,8 +3,8 @@ extends RefCounted
 ## Light characteristics of navigation marks (#91): "Fl R 4s", "Fl(2) W 5s", "Mo(A) W 8s",
 ## "F R", "Q G". Timing is in real sim seconds (Clock.sim_time), so a flash lasts what it says.
 ## Fl: one 0.5 s flash every P s (a lighthouse's Fl W 10s or longer: a 1.0 s flash). Fl(2): two
-## 0.5 s flashes 1.0 s apart. Mo(A): Morse A, short 0.5 s, gap 0.5 s, long 1.5 s. F: fixed.
-## Q: 0.5 s on, 0.5 s off.
+## 0.5 s flashes 1.0 s apart (Fl(3) to Fl(5) likewise, #17). Mo(A): Morse A, short 0.5 s,
+## gap 0.5 s, long 1.5 s. F: fixed. Q: 0.5 s on, 0.5 s off.
 
 const FLASH_S: float = 0.5
 const LONG_FLASH_S: float = 1.0  # Fl with a period of LONG_FLASH_FROM_S or more (lighthouses)
@@ -46,10 +46,8 @@ static func parse(text: String) -> Dictionary:
 		"Fl":
 			var f: float = LONG_FLASH_S if period >= LONG_FLASH_FROM_S else FLASH_S
 			pattern = PackedFloat32Array([f, period - f])
-		"Fl(2)":
-			pattern = PackedFloat32Array(
-				[FLASH_S, GROUP_GAP_S, FLASH_S, period - FLASH_S * 2.0 - GROUP_GAP_S]
-			)
+		"Fl(2)", "Fl(3)", "Fl(4)", "Fl(5)":
+			pattern = group_pattern(int(code.substr(3, 1)), period)
 		"Mo(A)":
 			pattern = PackedFloat32Array(
 				[
@@ -67,6 +65,16 @@ static func parse(text: String) -> Dictionary:
 			period = 0.0
 	var out: Dictionary = {"color": color, "period": period, "pattern": pattern, "fixed": fixed}
 	_cache[text] = out
+	return out
+
+
+## Fl(n): n 0.5 s flashes GROUP_GAP_S apart, then dark to the end of the period (#17's
+## weather buoy: Fl(5) Y 20s).
+static func group_pattern(n: int, period: float) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	for i: int in n:
+		out.append(FLASH_S)
+		out.append(GROUP_GAP_S if i < n - 1 else period - n * FLASH_S - (n - 1) * GROUP_GAP_S)
 	return out
 
 

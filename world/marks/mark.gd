@@ -16,11 +16,20 @@ const C_WHITE := Color(0.95, 0.95, 0.92)
 const C_BLACK := Color(0.08, 0.08, 0.09)
 const C_YELLOW := Color(0.98, 0.80, 0.15)
 const C_BLUE := Color(0.15, 0.35, 0.75)
+const C_PANEL := Color(0.08, 0.12, 0.24)  # a solar panel
 const C_METAL := Color(0.24, 0.25, 0.27)
 const C_LANTERN := Color(1.0, 0.92, 0.6)
 const SIDES: int = 8
 ## Lamp height above the mark's origin, by kind (MarkData.Kind order).
-const LAMP_Y: Array[float] = [2.75, 2.45, 3.3, 4.05, 0.0, 14.75, 0.0, 0.0, 0.0, 4.75]
+const LAMP_Y: Array[float] = [2.75, 2.45, 3.3, 4.05, 0.0, 14.75, 0.0, 0.0, 0.0, 4.75, 3.35, 0.0]
+const C_ORANGE := Color(0.95, 0.42, 0.1)
+## Issue #17: the weather buoy's deck height (perches) and a float's top.
+const DISCUS_DECK_Y: float = 0.45
+const FLOAT_TOP_Y: float = 0.32
+const SEAL_SCALE: float = 1.4
+const SEAL_AT_RAD: float = 0.3  # where on the deck rim it lies (it lies along the rim)
+const SEAL_RIM_M: float = 0.72
+const SEAL_LIFT_M: float = 0.02  # the hauled-out mesh has its belly at y = 0
 
 static var _meshes: Dictionary = {}  # "<kind>/<colour>" -> ArrayMesh
 
@@ -41,6 +50,7 @@ var _tilt := Vector2.ZERO
 var _settled: bool = false
 var _level: float = -1.0
 var _letter: Label3D  # #77: colour-blind marks ("R" / "G"), made when first shown
+var _seal: Node3D  # #17: a harbour seal hauled out on the weather buoy (near and far mesh)
 
 
 ## Builds the mark for `d` with tuning `cfg`; base_y is the ground under a fixed mark.
@@ -63,7 +73,66 @@ func setup(d: MarkData, cfg: MarksConfig, base_y: float) -> Mark:
 		lit_range_m = range_nm(d.kind, cfg) * NM
 		_add_lamp(lighthouse)
 	set_lamp(0.0)
+	if d.perch == &"harbor_seal":
+		_add_seal()
 	return self
+
+
+## Issue #17: where perched birds sit on this mark (local, above its origin); empty for marks
+## without a perch of birds.
+func perch_points() -> PackedVector3Array:
+	var out := PackedVector3Array()
+	if data == null or not data.perch in [&"gull", &"booby"]:
+		return out
+	if data.kind == MarkData.Kind.SPECIAL:
+		for a: float in [0.6, 2.4, 4.3]:
+			out.append(Vector3(cos(a) * 1.15, DISCUS_DECK_Y, sin(a) * 1.15))
+	else:
+		out.append(Vector3(0.0, FLOAT_TOP_Y, 0.0))
+	return out
+
+
+## Issue #17: the hauled-out seal (false: it has slid into the water).
+func set_seal_out(out: bool) -> void:
+	if _seal != null:
+		_seal.visible = out
+
+
+func seal_out() -> bool:
+	return _seal != null and _seal.visible
+
+
+func has_seal() -> bool:
+	return _seal != null
+
+
+## The hauled-out seal of #27 (near, and its far LOD beyond MarineMesh.LOD_SWITCH_M).
+func _add_seal() -> void:
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.roughness = 0.9  # a matte coat, as on Shaw Rocks
+	mat.metallic_specular = 0.1
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_seal = Node3D.new()
+	_seal.name = "Seal"
+	# Lying along the deck rim, clear of the mast (the banana pose is in the mesh).
+	var b := Basis(Vector3.UP, -SEAL_AT_RAD)
+	var at := Vector3(cos(SEAL_AT_RAD), 0.0, sin(SEAL_AT_RAD)) * SEAL_RIM_M
+	_seal.transform = Transform3D(
+		b.scaled(Vector3.ONE * SEAL_SCALE), at + Vector3.UP * (DISCUS_DECK_Y + SEAL_LIFT_M)
+	)
+	var kind: MarineMesh.Kind = MarineMesh.Kind.SEAL_HAULED
+	var near_mi := MeshInstance3D.new()
+	near_mi.mesh = MarineMesh.build(kind)
+	var far_mi := MeshInstance3D.new()
+	far_mi.mesh = MarineMesh.build_far(kind)
+	for mi: MeshInstance3D in [near_mi, far_mi]:
+		mi.material_override = mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_seal.add_child(mi)
+	var end_m: float = _cfg.buoy_draw_m if _cfg != null else 2500.0
+	MarineMesh.set_lod(near_mi, far_mi, MarineMesh.LOD_SWITCH_M[kind], end_m)
+	add_child(_seal)
 
 
 ## Colour-blind marks (#77): "R" on red lateral marks, "G" on green, "" otherwise (their
@@ -241,6 +310,11 @@ static func mesh_for(d: MarkData) -> ArrayMesh:
 	var key: String = (
 		"%d/%s" % [d.kind, top.to_html() if d.kind == MarkData.Kind.BREAKWATER_LIGHT else ""]
 	)
+	var style: String = float_style()
+	var alt: bool = false
+	if d.kind == MarkData.Kind.FLOAT:
+		alt = (hash(String(d.id)) & 1) == 1
+		key += "%s/%d" % [style, int(alt)]
 	if _meshes.has(key):
 		return _meshes[key]
 	var st: SurfaceTool = LowPoly.new_st()
@@ -267,6 +341,13 @@ static func mesh_for(d: MarkData) -> ArrayMesh:
 			LowPoly.blob(st, Vector3.UP * 0.3, Vector3.ONE * 0.5, C_YELLOW, rng, 0.04, 0.0)
 		MarkData.Kind.BREAKWATER_LIGHT:
 			_breakwater_light(st, top)
+		MarkData.Kind.SPECIAL:
+			_weather_buoy(st)
+		MarkData.Kind.FLOAT:
+			if style == "crab_pot":
+				_crab_pot(st, alt)
+			else:
+				_trap_float(st, alt, rng)
 	var mesh: ArrayMesh = st.commit()
 	_meshes[key] = mesh
 	return mesh
@@ -407,3 +488,50 @@ static func _breakwater_light(st: SurfaceTool, top: Color) -> void:
 	LowPoly.prism(st, Vector3.DOWN * 1.0, Vector3.UP * 4.0, 0.45, 0.35, SIDES, C_WHITE)
 	LowPoly.prism(st, Vector3.UP * 4.0, Vector3.UP * 4.5, 0.4, 0.4, SIDES, top)
 	LowPoly.prism(st, Vector3.UP * 4.5, Vector3.UP * 4.6, 0.3, 0.3, SIDES, C_METAL)
+
+
+## Issue #17: the loaded region's float look ("trap" or "crab_pot"; RegionData.route_buoys).
+static func float_style() -> String:
+	var r: RegionData = Seabed.region
+	return String(r.route_buoys.get("float_style", "trap")) if r != null else "trap"
+
+
+## Weather buoy (IALA special mark): a 3 m yellow discus, a mast with the lamp, a yellow X
+## topmark, an anemometer, a wind vane and a solar panel.
+static func _weather_buoy(st: SurfaceTool) -> void:
+	LowPoly.prism(
+		st, Vector3.DOWN * 0.35, Vector3.UP * 0.25, 1.5, 1.5, SIDES, C_YELLOW, false, true
+	)
+	LowPoly.prism(st, Vector3.UP * 0.25, Vector3.UP * DISCUS_DECK_Y, 1.5, 1.2, SIDES, C_YELLOW)
+	LowPoly.prism(st, Vector3.UP * DISCUS_DECK_Y, Vector3.UP * 4.35, 0.09, 0.06, 4, C_YELLOW, false)
+	# Solar panel, angled on the mast.
+	var panel := Basis(Vector3.RIGHT, -0.6)
+	LowPoly.box(st, Transform3D(panel, Vector3(0.0, 1.9, 0.22)), Vector3(0.45, 0.32, 0.03), C_PANEL)
+	# Yellow X topmark (two crossed bars, faced both ways).
+	for a: float in [PI * 0.25, -PI * 0.25]:
+		var b := Basis(Vector3.BACK, a)
+		LowPoly.box(st, Transform3D(b, Vector3.UP * 3.9), Vector3(0.12, 0.75, 0.06), C_YELLOW)
+	# Anemometer: an arm with two cups; a wind vane beside it.
+	LowPoly.box(st, Transform3D(Basis(), Vector3.UP * 4.42), Vector3(0.5, 0.04, 0.04), C_METAL)
+	for x: float in [-0.25, 0.25]:
+		LowPoly.box(st, Transform3D(Basis(), Vector3(x, 4.42, 0.0)), Vector3.ONE * 0.09, C_WHITE)
+	LowPoly.box(
+		st, Transform3D(Basis(), Vector3(0.0, 4.6, -0.12)), Vector3(0.03, 0.14, 0.3), C_WHITE
+	)
+	_lamp_post(st, 3.0, LAMP_Y[MarkData.Kind.SPECIAL] - 0.1)
+
+
+## A fish-trap float: a small orange (or white) ball with a short line.
+static func _trap_float(st: SurfaceTool, white: bool, rng: RandomNumberGenerator) -> void:
+	var col: Color = C_WHITE if white else C_ORANGE
+	LowPoly.blob(st, Vector3.UP * 0.08, Vector3.ONE * 0.24, col, rng, 0.03, 0.0)
+	LowPoly.prism(st, Vector3.UP * 0.25, Vector3.UP * FLOAT_TOP_Y, 0.02, 0.02, 4, C_BLACK, false)
+
+
+## A crab-pot float: a two-colour bullet with a short stick.
+static func _crab_pot(st: SurfaceTool, alt: bool) -> void:
+	var a: Color = C_ORANGE if not alt else C_YELLOW
+	var b: Color = C_WHITE if not alt else C_GREEN
+	LowPoly.prism(st, Vector3.DOWN * 0.15, Vector3.UP * 0.1, 0.16, 0.18, 6, a, false, true)
+	LowPoly.prism(st, Vector3.UP * 0.1, Vector3.UP * 0.25, 0.18, 0.06, 6, b)
+	LowPoly.prism(st, Vector3.UP * 0.25, Vector3.UP * FLOAT_TOP_Y, 0.025, 0.025, 4, C_BLACK, false)

@@ -42,7 +42,8 @@ Knobs: WaterConfig amp_scale (0.4-1.2), wavelength_scale (0.6-1.2), wind_exponen
 - (-) Birds read clearly from the chase camera (drawn larger than life for that, a clear silhouette against sky and water); within 2 km of land, 3 gulls follow over the stern in the chase view.
 - (-) Each marine species in view is recognisable in the low-poly style (reef fish schools, manta rays, dolphins, a humpback's back and blow); swimming, leaping and blowing look natural; animals under water show through clear shallow water.
 - (#27) Seals, orcas and humpbacks read as real animals at their encounter distances: a seal's round head and muzzle in the water, a hauled-out seal's banana shape and mottled coat on the rock, an orca's black body with white eye patch, belly and flank and grey saddle behind a tall dorsal fin, a humpback's dark back, small dorsal hump, long white flippers and flukes. Whales roll through a surfacing arc. A blow is a bushy white column (small and short for an orca) that drifts downwind and hangs as mist, visible against both sky and water, not a round or blue blob.
-Knobs: SpeciesData.display_scale in world/wildlife/species/*.tres (BirdMesh.params scale; not the species spans). Marine life (#61): display_scale in data/species/*.tres (fish drawn 7x), MarineMesh.params colours, BowRide BREATHE_*, WhaleCycle SURFACE_Y_M, MarineFx BLOW_* and SPLASH_*. Marine mammals (#27): MarineMesh ring tables (SEAL_RINGS, HAULED_RINGS, ORCA_RINGS, WHALE_RINGS and their _FAR_ tables), params colours, the _orca_colour / _seal_colour patches, fin sizes, LOD_SWITCH_M; display_scale (seals and orcas 1.2-1.3, humpback 1.0); RockyFirBuilder SEAL_SCALE, SEAL_Y, SEAL_LIFT_M; SurfaceBreathe SEAL_PITCH, SEAL_BOB_M; WhaleCycle ARC and FLUKE_POSE; MarineFx BLOW_SHAPES, BLOW_EMISSION, BLOW_SHADE.
+- (#17) On a leg, the bait ball reads as a feeding frenzy: seabirds circling and plunging into one patch of churned, splashing water, dolphins (in the north, seals) breaking the surface around it. Perched birds sit on a buoy with folded wings. A seal lies hauled out on the weather buoy. A whale is seen at a respectful distance.
+Knobs: SpeciesData.display_scale in world/wildlife/species/*.tres (BirdMesh.params scale; not the species spans). Marine life (#61): display_scale in data/species/*.tres (fish drawn 7x), MarineMesh.params colours, BowRide BREATHE_*, WhaleCycle SURFACE_Y_M, MarineFx BLOW_* and SPLASH_*. Marine mammals (#27): MarineMesh ring tables (SEAL_RINGS, HAULED_RINGS, ORCA_RINGS, WHALE_RINGS and their _FAR_ tables), params colours, the _orca_colour / _seal_colour patches, fin sizes, LOD_SWITCH_M; display_scale (seals and orcas 1.2-1.3, humpback 1.0); RockyFirBuilder SEAL_SCALE, SEAL_Y, SEAL_LIFT_M; SurfaceBreathe SEAL_PITCH, SEAL_BOB_M; WhaleCycle ARC and FLUKE_POSE; MarineFx BLOW_SHAPES, BLOW_EMISSION, BLOW_SHADE. #17: data/encounter_config.tres (rings, flock sizes and lives, bait_ball_* splash rate and counts, bait_plunge_every_s, plunge_every_s), BirdFlocks PLUNGE_* and the folded-wing shape in shaders/bird_flap.gdshader.
 
 ## First person
 - (-) The three jib states (under-trimmed, right, over-trimmed) can be told apart by the telltales alone; the cockpit and rig read clearly; the horizon tilt is comfortable.
@@ -60,7 +61,8 @@ Knobs: the boat type's helm_x (data/boats/sloop32.tres; eye offset to windward, 
 
 ## Boats
 - (-) The AI boats look like their types in the low-poly style (a sloop with its sails set to leeward or furled under power, a motorboat, a small cargo ship), sit in the water at a believable size and move believably (bow first, sensible speeds, turning in arcs, no sliding sideways); at night their navigation lights are correct for their type and the side they are seen from (sidelights red to port and green to starboard, a white stern light, white masthead or steaming lights on power-driven vessels, the ship's aft masthead light higher than the forward one).
-Knobs: AiLights lamp positions, AiBoatMeshes sail trim, TrafficConfig harbour_kn and turn rates.
+- (#17) A crossing boat passes ahead at a clear, safe distance.
+Knobs: AiLights lamp positions, AiBoatMeshes sail trim, TrafficConfig harbour_kn and turn rates. #17: EncounterConfig boat_spawn_m, boat_angle_deg, boat_miss_m.
 
 ## Chart
 - (-) Reads like a real nautical chart: clean, continuous contour lines, readable soundings, land, reefs and depth bands clearly told apart, no clutter, island names legible.
@@ -90,7 +92,8 @@ Knobs: RockyFirBuilder colours and FIR_* numbers, RockyFirShape ELONGATION and n
 
 ## Marks
 - (-) Navigation marks are the right shapes and colours (red cone-topped nuns, green flat-topped cans, red-and-white safe-water pillar with a red ball, a white lighthouse with a red band and lantern, white mooring balls, yellow practice marks); red right returning is visible (entering a pass or harbour from sea the red marks are on the right); at night the lights flash as small, crisp, readable points at distance, without blooming into blobs.
-Knobs: data/marks_config.tres (min_px, energy, buoy_glow_m, lighthouse_glow_m, ranges), Mark LAMP_Y.
+- (#17) The weather buoy reads as a yellow special-mark buoy (a discus with a yellow X topmark and instruments). Trap and crab-pot floats read as small floats in a line. At night the weather buoy shows a small yellow flashing light.
+Knobs: data/marks_config.tres (min_px, energy, buoy_glow_m, lighthouse_glow_m, ranges), Mark LAMP_Y. #17: Mark _weather_buoy, _trap_float, _crab_pot (sizes, colours), DISCUS_DECK_Y.
 
 ## Sky and light
 - (-) A northern region's sky and light read cooler and greyer than the tropics (a paler, greyer blue, grey haze toward the horizon), while a clear day still looks like a clear day.

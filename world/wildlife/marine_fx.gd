@@ -9,7 +9,7 @@ extends Node3D
 ## the puffs is a darker grey for form. Small pools of one-shot GPUParticles3D (a core and a
 ## mist emitter per blow), top level in world space; each plays its sound cue.
 
-const SPLASH_POOL: int = 4
+const SPLASH_POOL: int = 8  # a bait ball (#17) keeps several going
 const BLOW_POOL: int = 3
 const SPLASH_MAX: int = 60
 const SPLASH_MIN: int = 20

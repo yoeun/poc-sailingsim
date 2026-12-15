@@ -967,6 +967,12 @@ METRICS = {
     "traffic_roles_wrong": _info_metric("encounters_wrong"),
     "traffic_trips": _info_metric("trips"),
     "channel_marks_wrong": _info_metric("channel_wrong"),
+    "enc_count": _info_metric("enc_count"),
+    "enc_gap_min_s": _info_metric("enc_gap_min_s"),
+    "enc_repeats": _info_metric("enc_repeats"),
+    "enc_in_quiet": _info_metric("enc_in_quiet"),
+    "enc_boat_cpa_min_m": _info_metric("enc_boat_cpa_min_m"),
+    "enc_contacts": _info_metric("enc_contacts"),
     **{k: _sky_metric(k) for k in SKY_STILLS},
 }
 

@@ -54,6 +54,8 @@ func build(region: RegionData) -> void:
 	_build_soundings()
 	symbols.clear()
 	for m: MarkData in region.marks:
+		if m.kind == MarkData.Kind.FLOAT:
+			continue  # #17: trap and crab-pot floats are not charted
 		(
 			symbols
 			. append(

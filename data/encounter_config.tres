@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="EncounterConfig" format=3]
+
+[ext_resource type="Script" path="res://world/encounters/encounter_config.gd" id="1_enc"]
+
+[resource]
+script = ExtResource("1_enc")
+bait_splash_every_s = Vector2(0.2, 0.5)
+bait_splash_count = Vector2i(30, 55)

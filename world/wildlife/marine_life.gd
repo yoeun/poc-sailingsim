@@ -17,8 +17,14 @@ extends Node3D
 ##
 ## Wiring (world.gd): `boat` = the player boat's BoatPhysics, `sun_elevation_source` and
 ## `weather_index_source`, then setup() after the region loaded.
+##
+## Issue #17: planned spawns (spawn_planned, the leg planner's) add a tagged group and never
+## replace or remove one; they may take the group count one over MAX_GROUPS, and natural rolls
+## count them as taking room. `spawned` fires for natural groups only, `planned_spawned` for
+## planned ones.
 
 signal spawned(species: StringName, count: int)
+signal planned_spawned(species: StringName, count: int, tag: StringName)
 
 const SPECIES_DIR: String = "res://data/species/"
 const SHADER_PATH: String = "res://shaders/swim.gdshader"
@@ -180,6 +186,38 @@ func force_spawn(
 	if not at.is_finite():
 		at = boat_pos() + Vector2.from_angle(rng.randf() * TAU) * SPAWN_RING_M.x
 	return _spawn_group(sp, at, count)
+
+
+## Issue #17: adds a group of `species` around `near` (x, z) tagged `tag`, never replacing or
+## removing one (natural or planned), of `count` animals (-1: from the species' group_size).
+## `behaviour` replaces the species' own (&"circle_patrol" circles centre.call() -> Vector2, a
+## centre that can move). Returns [] when MAX_GROUPS + 1 groups exist (or an unknown species).
+func spawn_planned(
+	species: StringName,
+	near: Vector2,
+	tag: StringName,
+	count: int = -1,
+	behaviour: StringName = &"",
+	centre: Callable = Callable()
+) -> Array[Animal]:
+	var sp: SpeciesData = _species.get(species)
+	if sp == null or species == FISH or _groups.size() >= MAX_GROUPS + 1:
+		return []
+	return _spawn_group(sp, near, count, tag, behaviour, centre)
+
+
+## &"" for an animal of a natural group, else its planned spawn's tag.
+func group_tag(a: Animal) -> StringName:
+	return a.group.tag if a != null and a.group != null else &""
+
+
+## Planned groups in play.
+func planned_count() -> int:
+	var n: int = 0
+	for g: MarineGroup in _groups:
+		if g.tag != &"":
+			n += 1
+	return n
 
 
 ## Every mobile animal still in play.
@@ -384,20 +422,30 @@ func _spawn_point(sp: SpeciesData) -> Vector2:
 	return Vector2.INF
 
 
-func _spawn_group(sp: SpeciesData, at: Vector2, count: int = -1) -> Array[Animal]:
+func _spawn_group(
+	sp: SpeciesData,
+	at: Vector2,
+	count: int = -1,
+	tag: StringName = &"",
+	behaviour: StringName = &"",
+	centre: Callable = Callable()
+) -> Array[Animal]:
 	var out: Array[Animal] = []
 	var kind: String = sp.behaviours[0] if not sp.behaviours.is_empty() else ""
+	if behaviour != &"":
+		kind = String(behaviour)
 	if make_behaviour(kind) == null:
 		return out
 	var g := MarineGroup.new()
 	g.species = sp
 	g.home = at
 	g.t0 = time
+	g.tag = tag
 	var n: int = rng.randi_range(sp.group_size.x, sp.group_size.y)
 	if count > 0:
 		n = count
 	var face: Vector2 = (bow() - at).normalized() if boat != null else Vector2(0.0, -1.0)
-	if sp.behaviours.has("whale_cycle"):
+	if kind == "whale_cycle":
 		# Whales pass across the boat's line of sight.
 		var side: float = 1.0 if rng.randf() < 0.5 else -1.0
 		face = face.rotated(side * PI * 0.5 + rng.randf_range(-0.4, 0.4))
@@ -405,7 +453,10 @@ func _spawn_group(sp: SpeciesData, at: Vector2, count: int = -1) -> Array[Animal
 	for i: int in n:
 		var a := Animal.new()
 		_seq += 1
-		a.setup(sp, i, g, make_behaviour(kind), _meshes[sp.id], rng.randi() + _seq)
+		var b: AnimalBehaviour = make_behaviour(kind)
+		if b is CirclePatrol and centre.is_valid():
+			(b as CirclePatrol).centre_fn = centre
+		a.setup(sp, i, g, b, _meshes[sp.id], rng.randi() + _seq)
 		var off: Vector2 = (
 			Vector2.from_angle(rng.randf() * TAU) * sp.length_m * GROUP_SPREAD_M * rng.randf()
 		)
@@ -422,7 +473,10 @@ func _spawn_group(sp: SpeciesData, at: Vector2, count: int = -1) -> Array[Animal
 	for a: Animal in out:
 		a.behaviour.start(a, self)
 		a.update_visual(0.0)
-	spawned.emit(sp.id, n)
+	if tag == &"":
+		spawned.emit(sp.id, n)
+	else:
+		planned_spawned.emit(sp.id, n, tag)
 	return out
 
 

@@ -43,6 +43,8 @@ static func parts(m: MarkData) -> Array[String]:
 			key = "MARK_INFO_ISOLATED_DANGER"
 		MarkData.Kind.DAY_BEACON:
 			key = "MARK_INFO_DAY_BEACON"
+		MarkData.Kind.SPECIAL:
+			key = "MARK_WEATHER_BUOY" if String(m.id).contains("weather_buoy") else ""
 	if key != "":
 		out.append(_tr(key))
 	return out
@@ -72,6 +74,8 @@ static func light_words(light: String) -> String:
 			return _tr("LIGHT_FL") % [c, period]
 		"Fl(2)":
 			return _tr("LIGHT_FL2") % [c, period]
+		"Fl(5)":
+			return _tr("LIGHT_FL5") % [c, period]
 		"Mo(A)":
 			return _tr("LIGHT_MO_A") % [c, period]
 		"Q":

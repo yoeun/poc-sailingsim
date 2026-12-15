@@ -110,6 +110,10 @@ var logbook: Logbook
 ## Issue #66: put the region's fleet on the water even when this is not the player's game
 ## (tests, quality scenarios); set before the World enters the tree.
 var ai_traffic: bool = false
+## Issue #17: run the leg planner (encounters on harbour legs) even when this is not the player's
+## Cruise game (quality scenarios); set before the World enters the tree.
+var leg_encounters: bool = false
+var leg_planner: LegPlanner  # #17; off (held) unless Cruise or leg_encounters
 var docking: DockingSequence  # #55: docking, the docked state, moorings
 var manual_docking: ManualDocking  # #83: Learn only (secure by hand, moorings); else null
 var command_wheel: CommandWheel  # #84: Learn only (crew calls and the horn); else null
@@ -332,6 +336,7 @@ func _build_systems() -> void:
 	_add_emergencies()
 	_add_mob()
 	_add_traffic()
+	_add_leg_planner()
 	if Game.mode == &"learn" and not attract:
 		_add_fog()
 	_add_logbook()
@@ -458,8 +463,15 @@ func _physics_process(delta: float) -> void:
 ## One simulation tick (1/60 s in play). The only place the simulation advances, so a headless
 ## run (tests/helpers/sim_runner.gd) is the same simulation as play. Passage mode (#80)
 ## runs the inner step Clock.passage_factor times: the same simulation, more of it per frame;
-## its stop rules are checked after each inner step, and a stop ends the frame's loop.
+## its stop rules are checked after each inner step, and a stop ends the frame's loop. Ticket
+## #17's leg planner runs once per frame after them, on the frame's real dt.
 func sim_step(dt: float) -> void:
+	_sim_steps(dt)
+	if leg_planner != null:
+		leg_planner.frame(dt)
+
+
+func _sim_steps(dt: float) -> void:
 	for i: int in maxi(1, Clock.passage_factor):
 		if Clock.paused:
 			return
@@ -970,6 +982,30 @@ func _add_traffic() -> void:
 	var cruise: bool = lesson == null and Game.mode == &"cruise" and is_game_world()
 	if ai_traffic or attract or cruise or (lesson != null and lesson.ai_traffic):
 		traffic.spawn_fleet()
+
+
+## Issue #17: the leg planner (always made; it runs in the Cruise game, with leg_encounters or
+## in a lesson that asks for it) and the route buoys' perched birds and seal.
+func _add_leg_planner() -> void:
+	leg_planner = LegPlanner.new()
+	leg_planner.boat = _boat.physics
+	leg_planner.autopilot = _boat.autopilot
+	leg_planner.anchor = _boat.anchor
+	leg_planner.docking = docking
+	leg_planner.marine = marine_life
+	leg_planner.birds = _birds
+	leg_planner.traffic = traffic
+	leg_planner.passage = passage
+	leg_planner.lesson = lesson
+	leg_planner.marks_layer = marks_layer
+	leg_planner.stormy_source = func() -> bool: return weather.is_stormy()
+	leg_planner.sun_elevation_source = _birds.sun_elevation_source
+	var cruise: bool = lesson == null and Game.mode == &"cruise" and is_game_world()
+	leg_planner.active = (
+		not attract and (leg_encounters or cruise or (lesson != null and lesson.leg_encounters))
+	)
+	add_child(leg_planner)
+	leg_planner.setup()
 
 
 ## Issue #72: the skills logbook in Cruise (red right returning's warnings, #67, run in

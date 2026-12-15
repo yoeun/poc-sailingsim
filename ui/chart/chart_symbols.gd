@@ -34,6 +34,8 @@ static func draw_symbol(
 			ci.draw_circle(c, 5.0, ChartStyle.INK, false, 1.0, true)
 		&"breakwater_light":
 			flare(ci, c, 0.7)
+		&"special":
+			special(ci, c)
 		&"dock":
 			dock(ci, c, float(e.get("heading", 0.0)) + rot)
 
@@ -112,6 +114,19 @@ static func day_beacon(ci: CanvasItem, c: Vector2) -> void:
 		[c + Vector2(0, -S * 0.5), c + Vector2(4.0, -S * 0.1), c + Vector2(-4.0, -S * 0.1)]
 	)
 	ci.draw_colored_polygon(pts, ChartStyle.INK)
+
+
+## Special mark (#17, the weather buoy): a yellow buoy shape with an X above, and its light
+## flare.
+static func special(ci: CanvasItem, c: Vector2) -> void:
+	flare(ci, c, 0.7)
+	var r: float = S * 0.35
+	ci.draw_circle(c, r, ChartStyle.YELLOW, true, -1.0, true)
+	ci.draw_circle(c, r, ChartStyle.INK, false, 1.0, true)
+	var x: Vector2 = c + Vector2(0, -S * 0.75)
+	var h: float = S * 0.22
+	ci.draw_line(x + Vector2(-h, -h), x + Vector2(h, h), ChartStyle.INK, 1.5, true)
+	ci.draw_line(x + Vector2(-h, h), x + Vector2(h, -h), ChartStyle.INK, 1.5, true)
 
 
 ## Lighthouse: a magenta teardrop with a star.

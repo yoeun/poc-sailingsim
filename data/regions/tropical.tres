@@ -695,6 +695,136 @@ position = Vector2(-1654.2739, 219.0312)
 label = "9"
 generated = true
 
+[sub_resource type="Resource" id="Resource_w6e1c"]
+script = ExtResource("4_il8py")
+id = &"tropical_weather_buoy_1"
+kind = 10
+position = Vector2(-67.645744, 1260.8157)
+light = "Fl(5) Y 20s"
+generated = true
+perch = &"booby"
+
+[sub_resource type="Resource" id="Resource_ot48j"]
+script = ExtResource("4_il8py")
+id = &"tropical_float_1"
+kind = 11
+position = Vector2(454.26382, 678.69885)
+label = "1"
+generated = true
+
+[sub_resource type="Resource" id="Resource_8ledl"]
+script = ExtResource("4_il8py")
+id = &"tropical_float_2"
+kind = 11
+position = Vector2(466.7011, 687.08417)
+label = "1"
+generated = true
+
+[sub_resource type="Resource" id="Resource_7fms0"]
+script = ExtResource("4_il8py")
+id = &"tropical_float_3"
+kind = 11
+position = Vector2(479.13843, 695.4695)
+label = "1"
+generated = true
+
+[sub_resource type="Resource" id="Resource_m7tuc"]
+script = ExtResource("4_il8py")
+id = &"tropical_float_4"
+kind = 11
+position = Vector2(491.57574, 703.8548)
+label = "1"
+generated = true
+
+[sub_resource type="Resource" id="Resource_w2ne2"]
+script = ExtResource("4_il8py")
+id = &"tropical_float_5"
+kind = 11
+position = Vector2(504.01303, 712.2401)
+label = "1"
+generated = true
+perch = &"gull"
+
+[sub_resource type="Resource" id="Resource_d5b75"]
+script = ExtResource("4_il8py")
+id = &"tropical_float_6"
+kind = 11
+position = Vector2(-1234.9769, -816.9003)
+label = "2"
+generated = true
+
+[sub_resource type="Resource" id="Resource_7jlcx"]
+script = ExtResource("4_il8py")
+id = &"tropical_float_7"
+kind = 11
+position = Vector2(-1245.2854, -827.7969)
+label = "2"
+generated = true
+
+[sub_resource type="Resource" id="Resource_apwjf"]
+script = ExtResource("4_il8py")
+id = &"tropical_float_8"
+kind = 11
+position = Vector2(-1255.5939, -838.6935)
+label = "2"
+generated = true
+
+[sub_resource type="Resource" id="Resource_ql33t"]
+script = ExtResource("4_il8py")
+id = &"tropical_float_9"
+kind = 11
+position = Vector2(-1265.9023, -849.5901)
+label = "2"
+generated = true
+
+[sub_resource type="Resource" id="Resource_yrhym"]
+script = ExtResource("4_il8py")
+id = &"tropical_float_10"
+kind = 11
+position = Vector2(-1276.2108, -860.48663)
+label = "2"
+generated = true
+
+[sub_resource type="Resource" id="Resource_civ8w"]
+script = ExtResource("4_il8py")
+id = &"tropical_float_11"
+kind = 11
+position = Vector2(-848.9699, 788.47046)
+label = "3"
+generated = true
+
+[sub_resource type="Resource" id="Resource_k8trc"]
+script = ExtResource("4_il8py")
+id = &"tropical_float_12"
+kind = 11
+position = Vector2(-858.89685, 799.71576)
+label = "3"
+generated = true
+
+[sub_resource type="Resource" id="Resource_sontw"]
+script = ExtResource("4_il8py")
+id = &"tropical_float_13"
+kind = 11
+position = Vector2(-868.8238, 810.961)
+label = "3"
+generated = true
+
+[sub_resource type="Resource" id="Resource_pnohj"]
+script = ExtResource("4_il8py")
+id = &"tropical_float_14"
+kind = 11
+position = Vector2(-878.75073, 822.20624)
+label = "3"
+generated = true
+
+[sub_resource type="Resource" id="Resource_g22ux"]
+script = ExtResource("4_il8py")
+id = &"tropical_float_15"
+kind = 11
+position = Vector2(-888.6777, 833.45154)
+label = "3"
+generated = true
+
 [sub_resource type="Resource" id="Resource_turtle_wall"]
 script = ExtResource("6_sp")
 id = &"turtle_reef_wall"
@@ -729,7 +859,7 @@ tide_harmonics = Array[Dictionary]([{
 islands = Array[ExtResource("3_4jn8q")]([SubResource("Resource_ga77m"), SubResource("Resource_ci3v5"), SubResource("Resource_d1fwe"), SubResource("Resource_c0khb"), SubResource("Resource_p1uyu"), SubResource("Resource_t0kaw"), SubResource("Resource_tu3tw"), SubResource("Resource_671jk"), SubResource("Resource_g4xru"), SubResource("Resource_w5y7r"), SubResource("Resource_io838")])
 docks = Array[ExtResource("2_kivvs")]([SubResource("Resource_1igfg"), SubResource("Resource_flt3u"), SubResource("Resource_bhrwv"), SubResource("Resource_pvh8q"), SubResource("Resource_kjb6n"), SubResource("Resource_pixyk"), SubResource("Resource_8b72j")])
 anchorages = Array[ExtResource("1_iv525")]([SubResource("Resource_o3vgp"), SubResource("Resource_vikyd"), SubResource("Resource_7ae8h"), SubResource("Resource_q4ek8"), SubResource("Resource_wa7u3"), SubResource("Resource_nycpq"), SubResource("Anch_calder_roads")])
-marks = Array[ExtResource("4_il8py")]([SubResource("Resource_h2h6x"), SubResource("Resource_x11qd"), SubResource("Resource_5rq04"), SubResource("Resource_xi5h1"), SubResource("Resource_op523"), SubResource("Resource_42ngd"), SubResource("Resource_hkbk4"), SubResource("Resource_kdry7"), SubResource("Resource_emem2"), SubResource("Resource_g10f2"), SubResource("Resource_rr4bj"), SubResource("Resource_k585k"), SubResource("Resource_6w0jf"), SubResource("Resource_yy8ko"), SubResource("Resource_ww5lt"), SubResource("Resource_t1q5i"), SubResource("Resource_w05pl"), SubResource("Resource_vcac5"), SubResource("Resource_251is"), SubResource("Resource_0pgk2"), SubResource("Resource_ibnsh"), SubResource("Resource_kbejv"), SubResource("Resource_xtdbw"), SubResource("Resource_gsgun"), SubResource("Resource_qnh3q"), SubResource("Resource_x2jjx"), SubResource("Resource_oxeg8"), SubResource("Resource_l5ge5"), SubResource("Resource_qbegj"), SubResource("Resource_7q6ta"), SubResource("Resource_pcxl2"), SubResource("Resource_crp74"), SubResource("Resource_ytwx2"), SubResource("Resource_rumpc"), SubResource("Resource_amwh3"), SubResource("Resource_vanib"), SubResource("Resource_tyt8i"), SubResource("Resource_whyek"), SubResource("Resource_bcres"), SubResource("Resource_rysrd"), SubResource("Resource_5iccx"), SubResource("Resource_njv4x"), SubResource("Resource_nvba6"), SubResource("Resource_es8x5"), SubResource("Resource_bucdd"), SubResource("Resource_iaffs"), SubResource("Resource_fhru4")])
+marks = Array[ExtResource("4_il8py")]([SubResource("Resource_h2h6x"), SubResource("Resource_x11qd"), SubResource("Resource_5rq04"), SubResource("Resource_xi5h1"), SubResource("Resource_op523"), SubResource("Resource_42ngd"), SubResource("Resource_hkbk4"), SubResource("Resource_kdry7"), SubResource("Resource_emem2"), SubResource("Resource_g10f2"), SubResource("Resource_rr4bj"), SubResource("Resource_k585k"), SubResource("Resource_6w0jf"), SubResource("Resource_yy8ko"), SubResource("Resource_ww5lt"), SubResource("Resource_t1q5i"), SubResource("Resource_w05pl"), SubResource("Resource_vcac5"), SubResource("Resource_251is"), SubResource("Resource_0pgk2"), SubResource("Resource_ibnsh"), SubResource("Resource_kbejv"), SubResource("Resource_xtdbw"), SubResource("Resource_gsgun"), SubResource("Resource_qnh3q"), SubResource("Resource_x2jjx"), SubResource("Resource_oxeg8"), SubResource("Resource_l5ge5"), SubResource("Resource_qbegj"), SubResource("Resource_7q6ta"), SubResource("Resource_pcxl2"), SubResource("Resource_crp74"), SubResource("Resource_ytwx2"), SubResource("Resource_rumpc"), SubResource("Resource_amwh3"), SubResource("Resource_vanib"), SubResource("Resource_tyt8i"), SubResource("Resource_whyek"), SubResource("Resource_bcres"), SubResource("Resource_rysrd"), SubResource("Resource_5iccx"), SubResource("Resource_njv4x"), SubResource("Resource_nvba6"), SubResource("Resource_es8x5"), SubResource("Resource_bucdd"), SubResource("Resource_iaffs"), SubResource("Resource_fhru4"), SubResource("Resource_w6e1c"), SubResource("Resource_ot48j"), SubResource("Resource_8ledl"), SubResource("Resource_7fms0"), SubResource("Resource_m7tuc"), SubResource("Resource_w2ne2"), SubResource("Resource_d5b75"), SubResource("Resource_7jlcx"), SubResource("Resource_apwjf"), SubResource("Resource_ql33t"), SubResource("Resource_yrhym"), SubResource("Resource_civ8w"), SubResource("Resource_k8trc"), SubResource("Resource_sontw"), SubResource("Resource_pnohj"), SubResource("Resource_g22ux")])
 depth_path = "res://data/regions/tropical/depth.png"
 bottom_path = "res://data/regions/tropical/bottom.png"
 shelter_path = "res://data/regions/tropical/shelter.png"
@@ -748,6 +878,14 @@ water_palette = {
 "sand": Color(0.902, 0.847, 0.659, 1),
 "shallow": Color(0.31, 0.82, 0.773, 1),
 "visibility_m": 16.0
+}
+route_buoys = {
+"float_perch": "gull",
+"float_style": "trap",
+"floats_per_string": Vector2i(3, 5),
+"trap_strings": 3,
+"weather": 1,
+"weather_perch": "booby"
 }
 patches = Array[ExtResource("6_sp")]([SubResource("Resource_turtle_wall")])
 layout_version = 2

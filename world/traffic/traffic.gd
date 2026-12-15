@@ -594,11 +594,16 @@ func alarm_text() -> String:
 
 ## A boat on a collision course with the player (CPA 0 at the player's course and speed),
 ## relative = { "distance_m" (default 1.5 nm), "angle_deg" (turns the other's heading from the
-## kind's default), "speed_kn" }. Kinds: KINDS.
+## kind's default), "speed_kn" }. Kinds: KINDS. #17's &"crossing_clear" (the leg
+## planner): relative = {distance_m, angle_deg (where it starts, off the bow, + to starboard),
+## speed_kn, miss_m, type}: like crossing_power_starboard, but it crosses miss_m ahead (the CPA
+## about miss_m, not 0); see ClearCrossing.
 func spawn_encounter(kind: StringName, relative: Dictionary) -> AiBoat:
 	var own: Dictionary = player_vessel()
 	if own.is_empty():
 		return null
+	if kind == &"crossing_clear":
+		return _spawn_clear(own, relative)
 	var h: float = float(own["heading"])
 	var twa: float = float(own.get("twa", 0.0))
 	var wf: float = float(own.get("wind_from", 0.0))
@@ -657,6 +662,44 @@ func spawn_encounter(kind: StringName, relative: Dictionary) -> AiBoat:
 	b.setup(d, cfg, Game.rng_seed(Game.RNG_TRAFFIC) + 977 * _spawned)
 	b.force_channel = kind == &"ship_in_channel"
 	b.start_run(start, oh, kn, kn * KN * t * 2.0 + 500.0)
+	_add(b)
+	return b
+
+
+## Issue #17: the run a crossing_clear encounter would make now ({} when none fits).
+func plan_clear(relative: Dictionary) -> Dictionary:
+	var own: Dictionary = player_vessel()
+	if own.is_empty():
+		return {}
+	var wind := Vector2(10.0, 0.0)
+	if Wind.main != null:
+		var sf: Vector2 = Wind.main.speed_from_at(own["pos"])
+		wind = Vector2(sf.x / KN, sf.y)
+	return ClearCrossing.plan(own, relative, wind)
+
+
+## Issue #17: a straight run in clear water (ClearCrossing.run_clear).
+func run_clear(start: Vector2, heading: float, length_m: float, draft_m: float) -> bool:
+	return ClearCrossing.run_clear(start, heading, length_m, draft_m)
+
+
+func _spawn_clear(_own: Dictionary, relative: Dictionary) -> AiBoat:
+	var plan: Dictionary = plan_clear(relative)
+	if plan.is_empty():
+		return null
+	var d := AiBoatData.new()
+	_spawned += 1
+	d.id = StringName("encounter_%d" % _spawned)
+	d.type = int(plan["type"])
+	d.length_m = 10.0
+	d.mass_kg = 5000.0 if d.type == AiBoat.Type.SLOOP else 4000.0
+	d.reverse_out = false
+	var kn: float = minf(float(plan["kn"]), speed_cap_mps / KN)
+	d.speed_kn = kn
+	var b := AiBoat.new()
+	add_child(b)
+	b.setup(d, cfg, Game.rng_seed(Game.RNG_TRAFFIC) + 977 * _spawned)
+	b.start_run(plan["start"], float(plan["heading"]), kn, float(plan["length_m"]))
 	_add(b)
 	return b
 

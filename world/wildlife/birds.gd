@@ -10,8 +10,12 @@ extends Node3D
 ## Wiring: `setup(islands)` with the region's Island nodes (#79 builds them), `boat` = the
 ## player boat. Until #45 and #46 exist, `sun_elevation_source` defaults to a simple day
 ## curve from Clock and `stormy_source` to never stormy; they replace those callables.
+##
+## Issue #17: the leg planner's flocks (add_flock: `feed` with plunge dives, `pass` across the
+## bow; end_flock) and birds perched on route buoys (add_perch), moved by BirdFlocks and drawn
+## here with the rest (wings folded: custom data w = 1 in bird_flap.gdshader).
 
-enum Mode { CIRCLE, FOLLOW, JOIN, PEEL }
+enum Mode { CIRCLE, FOLLOW, JOIN, PEEL, FLOCK, PERCH, PERCH_FLY }
 
 const PER_ISLAND: int = 5
 const PER_MARINA: int = 10
@@ -39,6 +43,9 @@ const SNAP_DECAY_S: float = 1.0  # a mode switch hands over smoothly over about 
 const EXIT_S: float = 20.0  # night and storm exit, and the return
 const NIGHT_ELEVATION_DEG: float = -4.0
 const CULL_M: float = 1500.0
+const PERCH_PITCH: float = 0.8  # rad, a perched bird sits this upright (#17)
+const PERCH_LIFT_F: float = 0.28  # ... its body centre this share of its length above the perch
+const SITTING: float = 2.0  # custom data w: the sitting pose (bird_flap.gdshader)
 const GLIDE_FRACTION: float = 0.4
 const GLIDE_CYCLE_S := Vector2(8.0, 14.0)
 const FLAP_HZ := Vector2(2.2, 2.8)
@@ -84,6 +91,14 @@ class Bird:
 	var seed: int = 0
 	var lane: float = 0.0  # followers: -1 port, 0 centre, +1 starboard
 	var drawn: bool = false
+	# #17 (BirdFlocks): a flock's or a perch's bird.
+	var flock: int = -1
+	var perch_id: int = -1
+	var perch := Vector3.ZERO  # the perch point (world, y above the still sea)
+	var plunge_t: float = -1.0  # s into a plunge (perched: s since take-off); -1 none
+	var plunge_from := Vector3.ZERO
+	var fade: float = 1.0  # its own fade (fading in, under water, leaving)
+	var folded: float = 0.0  # 1 = wings folded (perched, plunging)
 
 
 ## () -> float, sun elevation in radians. #46 sets it to the real sun.
@@ -91,6 +106,13 @@ var sun_elevation_source: Callable = default_sun_elevation
 ## () -> bool, true from Stormy up. #45 sets it from Weather.kind.
 var stormy_source: Callable = func() -> bool: return false
 var boat: Node3D
+## Issue #17: (p: Vector3, count: int) -> void, a plunging bird's splash (MarineFx).
+var splash_fn: Callable = Callable()
+var flocks: BirdFlocks
+## Issue #17: the leg planner steps the flocks and perches on the simulation's frames
+## (step_flocks), so they are the same in a headless run and a rendered one; step() then only
+## draws them.
+var flocks_external: bool = false
 
 var _islands: Array[Island] = []
 var _birds: Array[Bird] = []
@@ -104,11 +126,13 @@ var _boat_prev := Vector3.INF
 var _boat_vel := Vector3.ZERO
 var _noise := FastNoiseLite.new()
 var _camera_override: Variant = null  # tests: Vector3 camera position, or null = viewport
+var _realloc: bool = false  # #17: flock birds came or went since the last _alloc
 
 
 func _init() -> void:
 	for path: String in SPECIES_PATHS:
 		_species.append(load(path) as SpeciesData)
+	flocks = BirdFlocks.new(self)
 
 
 func _ready() -> void:
@@ -150,6 +174,8 @@ func _process(delta: float) -> void:
 func setup(islands: Array[Island]) -> void:
 	_islands = islands
 	_birds.clear()
+	flocks.flocks.clear()
+	flocks.perches.clear()
 	_t = 0.0
 	_noise.seed = Game.rng_seed(Game.RNG_WILDLIFE)
 	_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
@@ -176,6 +202,8 @@ func setup(islands: Array[Island]) -> void:
 func step(dt: float) -> void:
 	_t += dt
 	_track_boat(dt)
+	if not flocks_external:
+		flocks.tick(dt)
 	var want: float = 1.0 if _out_allowed() else 0.0
 	if _forced_hidden:
 		_presence = 0.0
@@ -188,10 +216,19 @@ func step(dt: float) -> void:
 		return
 	var near_land: bool = _boat_near_land()
 	var cam: Vector3 = _camera_pos()
+	var gone: Array[Bird] = []
 	for b: Bird in _birds:
+		if b.flock >= 0 or b.perch_id >= 0:
+			if flocks_external:
+				b.drawn = b.fade > 0.0 and cam.distance_squared_to(b.pos) <= CULL_M * CULL_M
+			elif not _update_extra(b, dt, cam):
+				gone.append(b)
+			continue
 		if b.follower:
 			_update_follower_mode(b, near_land)
 		_update_bird(b, dt, cam)
+	for b: Bird in gone:
+		remove_bird(b)
 	_draw()
 
 
@@ -239,6 +276,106 @@ func set_forced_hidden(h: bool) -> void:
 		_presence = 1.0 if _out_allowed() else 0.0
 	else:
 		_presence = 0.0
+
+
+# ---------------------------------------------------------------- #17: flocks, perches
+
+
+## A flock of `count` birds of `kind` at `at` (x, z): mode &"feed" (circling and plunging over
+## the point) or &"pass" (crossing the boat's bow, then off to the nearest island), for life_s
+## seconds; `cfg` tunes it (EncounterKinds passes the EncounterConfig values). Returns its id.
+func add_flock(
+	at: Vector2, kind: int, count: int, mode: StringName, life_s: float, cfg: Dictionary = {}
+) -> int:
+	return flocks.add(at, kind, count, mode, life_s, cfg)
+
+
+func move_flock(id: int, at: Vector2) -> void:
+	flocks.move(id, at)
+
+
+## Advances the flocks and perches by dt (flocks_external: the leg planner's frame).
+func step_flocks(dt: float) -> void:
+	flocks.tick(dt)
+	if _presence <= 0.0:
+		return
+	var cam: Vector3 = _camera_pos()
+	var gone: Array[Bird] = []
+	for b: Bird in _birds:
+		if (b.flock >= 0 or b.perch_id >= 0) and not _update_extra(b, dt, cam):
+			gone.append(b)
+	for b: Bird in gone:
+		remove_bird(b)
+
+
+## The flock's birds leave toward the nearest island and are removed.
+func end_flock(id: int) -> void:
+	flocks.end(id)
+
+
+## True until the flock's last bird is removed.
+func flock_alive(id: int) -> bool:
+	return flocks.alive(id)
+
+
+## Birds sitting on a mark, one per point (world, y above the still sea). Returns its id.
+func add_perch(points: PackedVector3Array, kind: int) -> int:
+	return flocks.add_perch(points, kind)
+
+
+## The birds of a flock or a perch (tests, the planner).
+func group_birds(id: int) -> Array:
+	if flocks.flocks.has(id):
+		return flocks.flocks[id]["birds"]
+	return flocks.perches.get(id, [])
+
+
+## BirdFlocks: the common seeded fields of a new bird.
+func init_bird(b: Bird, rng: RandomNumberGenerator) -> void:
+	_init_common(b, rng)
+
+
+## Adds a flock's or perch's bird (realloc_buffers() once after a batch).
+func add_bird(b: Bird) -> void:
+	_birds.append(b)
+	_realloc = true
+
+
+func remove_bird(b: Bird) -> void:
+	_birds.erase(b)
+	_realloc = true
+
+
+## Resizes the MultiMesh buffers after birds were added or removed.
+func realloc_buffers() -> void:
+	if _realloc and not _mmi.is_empty():
+		_alloc()
+	_realloc = false
+
+
+func nearest_island_index(p: Vector2) -> int:
+	return _nearest_island(p)
+
+
+func island_centre(i: int) -> Vector2:
+	return _islands[i].data.position
+
+
+func boat_xz() -> Vector2:
+	return Vector2(boat.global_position.x, boat.global_position.z) if boat != null else Vector2.ZERO
+
+
+func boat_forward() -> Vector2:
+	if boat == null:
+		return Vector2(0.0, -1.0)
+	var f: Vector3 = -boat.global_basis.z
+	var v := Vector2(f.x, f.z)
+	return v.normalized() if v.length_squared() > 1e-6 else Vector2(0.0, -1.0)
+
+
+func splash(p: Vector3, count: int) -> void:
+	if splash_fn.is_valid():
+		splash_fn.call(p, count)
 
 
 ## Display scale of a species' mesh (SpeciesData.display_scale; #99).
@@ -593,6 +730,23 @@ func _bank_from_motion(old_vel: Vector3, new_vel: Vector3, dt: float) -> float:
 	return signf(omega) * bank_angle(speed, speed / absf(omega))
 
 
+## A flock's or a perch's bird; false when it is to be removed.
+func _update_extra(b: Bird, dt: float, cam: Vector3) -> bool:
+	var old_vel: Vector3 = b.vel
+	if not flocks.update(b, dt, boat_xz()):
+		return false
+	if _presence < 1.0:
+		b.pos = _roost_blend(b, b.pos)
+	b.bank = lerpf(b.bank, _bank_from_motion(old_vel, b.vel, dt), 1.0 - exp(-dt * 3.0))
+	if b.folded > 0.5:
+		b.flapping = 0.0
+		b.bank = 0.0
+	else:
+		_update_flap(b, dt, false)
+	b.drawn = b.fade > 0.0 and cam.distance_squared_to(b.pos) <= CULL_M * CULL_M
+	return true
+
+
 func _update_flap(b: Bird, dt: float, circling: bool) -> void:
 	var flap: bool = true
 	var cyc: float = fposmod(_t / b.glide_cycle + b.glide_off, 1.0)
@@ -695,6 +849,7 @@ func _alloc() -> void:
 
 
 func _draw() -> void:
+	realloc_buffers()
 	if _mmi.is_empty():
 		return
 	var fade: float = smoothstep(0.0, 1.0, _presence)
@@ -724,8 +879,8 @@ func _draw() -> void:
 				buf[o + 11] = x.origin.z
 				buf[o + 12] = b.flap_ph
 				buf[o + 13] = b.flapping
-				buf[o + 14] = fade
-				buf[o + 15] = 0.0
+				buf[o + 14] = fade * b.fade
+				buf[o + 15] = SITTING if b.mode == Mode.PERCH else b.folded
 				n += 1
 		if n > 0:
 			mm.buffer = buf
@@ -746,4 +901,8 @@ func _bird_transform(b: Bird) -> Transform3D:
 	v.y = clampf(v.y, -0.4 * v.length(), 0.4 * v.length())
 	var look := Basis.looking_at(v.normalized(), Vector3.UP)
 	var fwd: Vector3 = -look.z
+	if b.mode == Mode.PERCH:  # #17: sitting up on its mark, not lying along the deck
+		look = look * Basis(Vector3.RIGHT, PERCH_PITCH)
+		var length: float = BirdMesh.params(b.kind, display_scale(b.kind))["length"]
+		return Transform3D(look, b.pos + Vector3.UP * PERCH_LIFT_F * length)
 	return Transform3D(Basis(fwd, b.bank) * look, b.pos)

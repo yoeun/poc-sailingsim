@@ -544,7 +544,16 @@ func _fill_marks() -> void:
 		func(p: Vector2) -> float: return Seabed.depth_below_lat(p),
 		func(p: Vector2) -> int: return Seabed.bottom(p)
 	)
+	# #17: the route buoys on the main routes (printed with each route's clearance).
+	var rm := RouteMarks.new()
+	var cfg := load(RouteMarks.CONFIG_PATH) as EncounterConfig
+	var routes: Array[Dictionary] = rm.main_routes(_r, cfg.route_max_nm, cfg.route_shore_clear_m)
+	print("main routes: %d\n%s" % [routes.size(), RouteMarks.describe(routes)])
+	var route: Array[MarkData] = rm.marks(_r)
 	Seabed.unload()
 	marks.append_array(beacons)
+	marks.append_array(route)
 	_r.marks = marks
-	print("marks: %d (%d day beacons)" % [marks.size(), beacons.size()])
+	print(
+		"marks: %d (%d day beacons, %d route buoys)" % [marks.size(), beacons.size(), route.size()]
+	)

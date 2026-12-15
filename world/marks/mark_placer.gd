@@ -75,6 +75,12 @@ static func marks_for(island: IslandData, region: RegionData) -> Array[MarkData]
 	return out
 
 
+## Issue #17: the route buoys of `region` (RegionData.route_buoys; RouteMarks): the weather
+## buoy and the float strings on its main routes. Seabed must hold the region's images.
+static func route_marks(region: RegionData) -> Array[MarkData]:
+	return RouteMarks.new().marks(region)
+
+
 ## Issue #67: "<island>_<suffix>" (suffix pass, entrance or approach).
 static func channel_id(island: StringName, suffix: StringName) -> StringName:
 	return StringName("%s_%s" % [island, suffix])

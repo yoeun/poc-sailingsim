@@ -356,6 +356,9 @@ func _physics_process(_delta: float) -> void:
 
 
 func _begin_settle() -> void:
+	# #17: a script may add camera fields to a shot (the clip has none of its own).
+	if driver != null and driver.has_method("shot_overrides"):
+		_shot.merge(driver.call("shot_overrides", String(_shot.get("name", ""))), true)
 	var gt: Variant = _shot.get("game_time_h", null)
 	if gt != null:
 		Clock.game_time = float(gt) * 3600.0
@@ -536,6 +539,13 @@ func _place_camera() -> void:
 			# Near the stern, 4.5 m up (still: up_m), looking along a compass bearing (bearing_deg,
 			# pitch_deg) with the boat small in the foreground: the sky and the horizon (#49).
 			var br: float = deg_to_rad(float(_shot.get("bearing_deg", 0.0)))
+			# #17: a script may aim the look camera at something it placed.
+			if driver != null and driver.has_method("look_bearing_deg"):
+				var aim: float = float(
+					driver.call("look_bearing_deg", String(_shot.get("name", "")))
+				)
+				if not is_nan(aim):
+					br = deg_to_rad(aim)
 			var pt: float = deg_to_rad(float(_shot.get("pitch_deg", 8.0)))
 			var dir := Vector3(sin(br), 0.0, -cos(br))
 			var back: float = float(_shot.get("back_m", LOOK_CAM_BACK_M))  # < 0: ahead of the boat

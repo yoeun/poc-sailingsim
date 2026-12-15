@@ -419,6 +419,168 @@ kind = 4
 position = Vector2(-429.98566, 193.87073)
 generated = true
 
+[sub_resource type="Resource" id="Resource_ckhi4"]
+script = ExtResource("4_2ftep")
+id = &"northwest_weather_buoy_1"
+kind = 10
+position = Vector2(1523.6326, 1559.0428)
+light = "Fl(5) Y 20s"
+generated = true
+perch = &"harbor_seal"
+
+[sub_resource type="Resource" id="Resource_0tcu1"]
+script = ExtResource("4_2ftep")
+id = &"northwest_float_1"
+kind = 11
+position = Vector2(-830.4308, -313.75247)
+label = "1"
+generated = true
+
+[sub_resource type="Resource" id="Resource_0opte"]
+script = ExtResource("4_2ftep")
+id = &"northwest_float_2"
+kind = 11
+position = Vector2(-819.3195, -323.82913)
+label = "1"
+generated = true
+
+[sub_resource type="Resource" id="Resource_avgnt"]
+script = ExtResource("4_2ftep")
+id = &"northwest_float_3"
+kind = 11
+position = Vector2(-808.2082, -333.90576)
+label = "1"
+generated = true
+
+[sub_resource type="Resource" id="Resource_tsg7u"]
+script = ExtResource("4_2ftep")
+id = &"northwest_float_4"
+kind = 11
+position = Vector2(-797.09686, -343.9824)
+label = "1"
+generated = true
+
+[sub_resource type="Resource" id="Resource_7pucn"]
+script = ExtResource("4_2ftep")
+id = &"northwest_float_5"
+kind = 11
+position = Vector2(-785.9856, -354.05905)
+label = "1"
+generated = true
+perch = &"gull"
+
+[sub_resource type="Resource" id="Resource_ghlnd"]
+script = ExtResource("4_2ftep")
+id = &"northwest_float_6"
+kind = 11
+position = Vector2(-839.08325, 558.21564)
+label = "2"
+generated = true
+
+[sub_resource type="Resource" id="Resource_uh47k"]
+script = ExtResource("4_2ftep")
+id = &"northwest_float_7"
+kind = 11
+position = Vector2(-853.9089, 555.93536)
+label = "2"
+generated = true
+
+[sub_resource type="Resource" id="Resource_linyx"]
+script = ExtResource("4_2ftep")
+id = &"northwest_float_8"
+kind = 11
+position = Vector2(-868.73456, 553.6551)
+label = "2"
+generated = true
+
+[sub_resource type="Resource" id="Resource_vdg4g"]
+script = ExtResource("4_2ftep")
+id = &"northwest_float_9"
+kind = 11
+position = Vector2(-883.56024, 551.3748)
+label = "2"
+generated = true
+
+[sub_resource type="Resource" id="Resource_vr18f"]
+script = ExtResource("4_2ftep")
+id = &"northwest_float_10"
+kind = 11
+position = Vector2(-898.38586, 549.09454)
+label = "2"
+generated = true
+
+[sub_resource type="Resource" id="Resource_k45jo"]
+script = ExtResource("4_2ftep")
+id = &"northwest_float_11"
+kind = 11
+position = Vector2(218.96759, -504.14017)
+label = "3"
+generated = true
+
+[sub_resource type="Resource" id="Resource_wwd27"]
+script = ExtResource("4_2ftep")
+id = &"northwest_float_12"
+kind = 11
+position = Vector2(217.15855, -519.0307)
+label = "3"
+generated = true
+
+[sub_resource type="Resource" id="Resource_5bq8w"]
+script = ExtResource("4_2ftep")
+id = &"northwest_float_13"
+kind = 11
+position = Vector2(215.34953, -533.9212)
+label = "3"
+generated = true
+
+[sub_resource type="Resource" id="Resource_pef4j"]
+script = ExtResource("4_2ftep")
+id = &"northwest_float_14"
+kind = 11
+position = Vector2(213.5405, -548.8117)
+label = "3"
+generated = true
+
+[sub_resource type="Resource" id="Resource_p38y7"]
+script = ExtResource("4_2ftep")
+id = &"northwest_float_15"
+kind = 11
+position = Vector2(-638.0425, -507.44443)
+label = "4"
+generated = true
+
+[sub_resource type="Resource" id="Resource_52wgm"]
+script = ExtResource("4_2ftep")
+id = &"northwest_float_16"
+kind = 11
+position = Vector2(-626.93115, -517.52106)
+label = "4"
+generated = true
+
+[sub_resource type="Resource" id="Resource_mqxbq"]
+script = ExtResource("4_2ftep")
+id = &"northwest_float_17"
+kind = 11
+position = Vector2(-615.8198, -527.5977)
+label = "4"
+generated = true
+
+[sub_resource type="Resource" id="Resource_miexn"]
+script = ExtResource("4_2ftep")
+id = &"northwest_float_18"
+kind = 11
+position = Vector2(-604.7085, -537.6744)
+label = "4"
+generated = true
+
+[sub_resource type="Resource" id="Resource_lr6ar"]
+script = ExtResource("4_2ftep")
+id = &"northwest_float_19"
+kind = 11
+position = Vector2(-593.59717, -547.751)
+label = "4"
+generated = true
+
 [resource]
 script = ExtResource("5_reg")
 id = &"northwest"
@@ -457,7 +619,7 @@ tide_harmonics = Array[Dictionary]([{
 islands = Array[ExtResource("3_isl")]([SubResource("Isl_harlow"), SubResource("Isl_cedar"), SubResource("Isl_otter"), SubResource("Isl_madrona"), SubResource("Isl_shaw"), SubResource("Isl_glacier"), SubResource("Isl_islet_1"), SubResource("Isl_islet_2"), SubResource("Isl_islet_3"), SubResource("Isl_islet_4"), SubResource("Isl_islet_5"), SubResource("Isl_islet_6")])
 docks = Array[ExtResource("2_dock")]([SubResource("Resource_81216"), SubResource("Resource_7wphv"), SubResource("Resource_s3itk"), SubResource("Resource_gn7ii"), SubResource("Resource_rfiur"), SubResource("Resource_jq624")])
 anchorages = Array[ExtResource("1_fgv0m")]([SubResource("Anch_harlow_cove"), SubResource("Anch_cedar_bay"), SubResource("Anch_otter_cove"), SubResource("Anch_madrona_bay"), SubResource("Anch_ice_bay")])
-marks = Array[ExtResource("4_2ftep")]([SubResource("Mark_cedar_r2"), SubResource("Mark_cedar_g1"), SubResource("Mark_otter_r2"), SubResource("Mark_otter_g1"), SubResource("Mark_ice_bay_r2"), SubResource("Mark_ice_bay_g1"), SubResource("Mark_narrows_r4"), SubResource("Mark_narrows_g3"), SubResource("Mark_shaw_light"), SubResource("Resource_bsoe4"), SubResource("Resource_g4b5j"), SubResource("Resource_du6b8"), SubResource("Resource_pqnma"), SubResource("Resource_cmmxq"), SubResource("Resource_y36a0"), SubResource("Resource_st4to"), SubResource("Resource_b4o87")])
+marks = Array[ExtResource("4_2ftep")]([SubResource("Mark_cedar_r2"), SubResource("Mark_cedar_g1"), SubResource("Mark_otter_r2"), SubResource("Mark_otter_g1"), SubResource("Mark_ice_bay_r2"), SubResource("Mark_ice_bay_g1"), SubResource("Mark_narrows_r4"), SubResource("Mark_narrows_g3"), SubResource("Mark_shaw_light"), SubResource("Resource_bsoe4"), SubResource("Resource_g4b5j"), SubResource("Resource_du6b8"), SubResource("Resource_pqnma"), SubResource("Resource_cmmxq"), SubResource("Resource_y36a0"), SubResource("Resource_st4to"), SubResource("Resource_b4o87"), SubResource("Resource_ckhi4"), SubResource("Resource_0tcu1"), SubResource("Resource_0opte"), SubResource("Resource_avgnt"), SubResource("Resource_tsg7u"), SubResource("Resource_7pucn"), SubResource("Resource_ghlnd"), SubResource("Resource_uh47k"), SubResource("Resource_linyx"), SubResource("Resource_vdg4g"), SubResource("Resource_vr18f"), SubResource("Resource_k45jo"), SubResource("Resource_wwd27"), SubResource("Resource_5bq8w"), SubResource("Resource_pef4j"), SubResource("Resource_p38y7"), SubResource("Resource_52wgm"), SubResource("Resource_mqxbq"), SubResource("Resource_miexn"), SubResource("Resource_lr6ar")])
 depth_path = "res://data/regions/northwest/depth.png"
 bottom_path = "res://data/regions/northwest/bottom.png"
 shelter_path = "res://data/regions/northwest/shelter.png"
@@ -518,6 +680,14 @@ water_palette = {
 sky_palette = {
 "fog_scale": 0.45,
 "grey": 0.3
+}
+route_buoys = {
+"float_perch": "gull",
+"float_style": "crab_pot",
+"floats_per_string": Vector2i(3, 5),
+"trap_strings": 4,
+"weather": 1,
+"weather_perch": "harbor_seal"
 }
 seabed_look = {
 "rock_algae": 0.15,

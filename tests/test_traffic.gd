@@ -468,3 +468,49 @@ func test_save_and_load_restore_every_boat() -> void:
 	for x: AiBoat in a.boats():
 		var y: AiBoat = b2.boat_by_id(x.id)
 		assert_almost_eq(y.pos.distance_to(x.pos), 0.0, 1e-2, "%s after 60 s" % x.id)
+
+
+# --- #17: crossing_clear ---
+
+
+func test_crossing_clear_passes_at_its_miss_distance() -> void:
+	for ang: float in [-65.0, -45.0, 40.0, 55.0, 70.0]:
+		_player(0.0, 6.0, false, false)
+		var t: Traffic = _traffic()
+		var miss: float = 250.0
+		var rel: Dictionary = {
+			"distance_m": 1000.0, "angle_deg": ang, "miss_m": miss, "speed_kn": 8.0, "type": 1
+		}
+		var b: AiBoat = t.spawn_encounter(&"crossing_clear", rel)
+		assert_not_null(b, "spawned at %.0f" % ang)
+		if b == null:
+			continue
+		var min_d: float = INF
+		for i: int in roundi(500.0 / STEP):
+			t.tick(STEP)
+			var h: float = _p["heading"]
+			_p["pos"] = (
+				(_p["pos"] as Vector2) + Vector2(sin(h), -cos(h)) * float(_p["speed"]) * STEP
+			)
+			if not is_instance_valid(b):
+				break
+			min_d = minf(min_d, b.pos.distance_to(_p["pos"]))
+		assert_between(min_d, miss * 0.9, miss * 1.1, "angle %.0f: CPA %.0f m" % [ang, min_d])
+		assert_false(t.warning.active, "no warning")
+		t.queue_free()
+
+
+func test_run_clear_truth() -> void:
+	assert_true(ClearCrossing.run_clear(Vector2.ZERO, 0.0, 2000.0, 1.8), "open sea, no region")
+	Seabed.load_region(load(RegionIndex.default_path()) as RegionData)
+	var r: RegionData = Seabed.region
+	var ashby: IslandData = r.island(&"mount_ashby")
+	var south: Vector2 = ashby.position + Vector2(0.0, ashby.radius_m + 900.0)
+	assert_false(ClearCrossing.run_clear(south, 0.0, 2000.0, 1.8), "straight over Mount Ashby")
+	var e: Dictionary = RouteMarks.dock_entrances(r)
+	var a: Vector2 = e[&"port_calder_cargo"][0]
+	var b: Vector2 = e[&"saltwind_dock"][0]
+	var mid: Vector2 = a.lerp(b, 0.4)
+	var h: float = atan2((b - a).x, -(b - a).y)
+	assert_true(ClearCrossing.run_clear(mid, h, 400.0, 1.8), "along a main route's open water")
+	Seabed.unload()

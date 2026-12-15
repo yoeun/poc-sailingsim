@@ -10,8 +10,9 @@ extends QualityScript
 ## 120 m west ("orca_near" just after the first blow, and the clip). (4) 80 s: a pod 300 m west
 ## ("orca_far"). (5) 110 s: a humpback 300 m west blows, the camera low ("blow_sky").
 ## (6) 135 s: a humpback 150 m west blows once ("humpback_back"), swims shallow and fluke-dives
-## 200 m off ("humpback_fluke"). Markers: at_rocks, seals, seals_up, orcas, orca_blow, orcas_far,
-## orca_far_blow, sky_whale, sky_blow, whale, whale_blow, fluke.
+## 200 m off ("humpback_fluke"). (7) 185 s: 40 m off the weather buoy with its hauled-out seal
+## (#17, "seal_buoy"). Markers: at_rocks, seals, seals_up, orcas, orca_blow, orcas_far,
+## orca_far_blow, sky_whale, sky_blow, whale, whale_blow, fluke, at_buoy.
 
 const REGION: StringName = &"northwest"
 const SUMMER_DAYS: float = 120.0  # day 60 + 120: day 180
@@ -38,6 +39,8 @@ const WHALE_M: float = 155.0  # just outside WhaleCycle.AVOID_NEAR_M: it keeps c
 const POD_GAP_M: float = 14.0  # the pod strung out along its course (no clump in the telephoto)
 const FLUKE_M: float = 200.0
 const FLUKE_AWAY_DEG: float = 35.0
+const BUOY_AT_S: float = 185.0
+const BUOY_CAM_M: float = 40.0
 const LOOK_AHEAD_M: float = 8.0  # the stills' back_m -8
 
 var _ml: MarineLife
@@ -115,10 +118,12 @@ func tick(t: float) -> void:
 		var b: float = deg_to_rad(WEST + FLUKE_AWAY_DEG)
 		_whale.behaviour.set("_course", Vector2(sin(b), -cos(b)))
 		mark("whale_blow")
-	if has_mark("whale_blow") and not has_mark("fluke"):
+	if has_mark("whale_blow") and not has_mark("fluke") and not has_mark("at_buoy"):
 		if _whale.behaviour.state == WhaleCycle.State.FLUKE:
 			_recentre(&"humpback", FLUKE_M)
 			mark("fluke")
+	if t >= BUOY_AT_S and not has_mark("at_buoy"):
+		_at_buoy()
 	drive()
 
 
@@ -148,6 +153,15 @@ func _shaw() -> Vector2:
 			best_n = n
 			best = c / float(n)
 	return best
+
+
+## 40 m off the weather buoy, clear of animals (its seal slides in only within 30 m).
+func _at_buoy() -> void:
+	_ml.clear()
+	for m: MarkData in (world.get("region") as RegionData).marks:
+		if m.kind == MarkData.Kind.SPECIAL:
+			_place_for(m.position, WEST, BUOY_CAM_M + LOOK_AHEAD_M)
+	mark("at_buoy")
 
 
 ## Moves the boat (heading north) so `at` lies on compass bearing `bearing_deg`, `dist` m off.

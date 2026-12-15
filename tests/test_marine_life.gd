@@ -420,3 +420,75 @@ func test_manta_glides_in_the_lagoon() -> void:
 		assert_lt(a.pos.y, 0.0, "under the surface")
 		assert_gt(a.pos.y, -2.0, "just under the surface (%.2f)" % a.pos.y)
 		assert_lt(a.xz().distance_to(LAGOON), 80.0, "loops near home")
+
+
+# ---------------------------------------------------------------- #17: planned spawns
+
+
+func test_spawn_planned_is_additive_and_tagged() -> void:
+	Seabed.depth_override = func(_p: Vector2) -> float: return 50.0
+	var ml: MarineLife = _ml(false)
+	_place(Vector2.ZERO, 0.0, 0.0)
+	var natural: Array[int] = [0]
+	var planned: Array[StringName] = []
+	ml.spawned.connect(func(_s: StringName, _n: int) -> void: natural[0] += 1)
+	ml.planned_spawned.connect(
+		func(_s: StringName, _n: int, tag: StringName) -> void: planned.append(tag)
+	)
+	var pod: Array[Animal] = ml.force_spawn(&"dolphin", Vector2(200.0, 0.0))
+	_run(ml, 2.0)
+	var state: String = pod[0].behaviour.state_name()
+	var where: Vector3 = pod[0].pos
+	var second: Array[Animal] = ml.spawn_planned(&"dolphin", Vector2(-200.0, 0.0), &"leg")
+	assert_eq(ml.group_count(&"dolphin"), 2, "a second pod: the natural one stays")
+	assert_false(pod[0].done, "the natural pod keeps its animals")
+	assert_eq(pod[0].behaviour.state_name(), state, "... and its state")
+	assert_eq(pod[0].pos, where)
+	assert_eq(ml.group_tag(pod[0]), &"", "natural: no tag")
+	assert_eq(ml.group_tag(second[0]), &"leg", "planned: tagged")
+	assert_eq(natural[0], 1, "spawned fired for the natural pod only")
+	assert_eq(planned, [&"leg"] as Array[StringName], "planned_spawned for the planned one")
+	assert_eq(ml.planned_count(), 1)
+	assert_false(ml.can_spawn(ml.species(&"dolphin")), "no natural roll while a pod holds the slot")
+	ml.clear()
+	for id: StringName in [&"sea_turtle", &"manta", &"reef_shark", &"humpback"]:
+		ml.force_spawn(id, Vector2(300.0, 300.0))
+	assert_eq(ml.group_count(), MarineLife.MAX_GROUPS, "4 natural groups")
+	assert_false(ml.spawn_planned(&"dolphin", Vector2(200.0, 0.0), &"leg").is_empty(), "a fifth")
+	assert_true(ml.spawn_planned(&"orca", Vector2(200.0, 0.0), &"leg").is_empty(), "no sixth")
+	assert_eq(ml.group_count(), MarineLife.MAX_GROUPS + 1)
+
+
+func test_circle_patrol_round_a_moving_centre() -> void:
+	Seabed.depth_override = func(_p: Vector2) -> float: return 40.0
+	var ml: MarineLife = _ml(false)
+	_place(Vector2(0.0, 300.0), 0.0, 0.0)
+	var c: Array[Vector2] = [Vector2.ZERO]
+	var hunters: Array[Animal] = ml.spawn_planned(
+		&"dolphin", Vector2(15.0, 0.0), &"leg", 3, &"circle_patrol", func() -> Vector2: return c[0]
+	)
+	assert_eq(hunters.size(), 3)
+	assert_true(hunters[0].behaviour is CirclePatrol, "the behaviour override")
+	var t: float = 0.0
+	var far: float = 0.0
+	while t < 60.0:
+		c[0] += Vector2(0.3, 0.0) * DT  # the centre drifts
+		ml.step(DT)
+		t += DT
+		if t > 10.0:
+			for a: Animal in hunters:
+				far = maxf(far, a.xz().distance_to(c[0]))
+	assert_lt(far, 30.0, "they keep circling the moving centre (%.1f m)" % far)
+	assert_gt(ml.fx.splash_count, 2, "breaking the surface")
+	# The boat comes close: they keep their distance.
+	_place(c[0], 0.0, 0.0)
+	var closest: float = INF
+	for i: int in roundi(10.0 / DT):
+		ml.step(DT)
+		for a: Animal in hunters:
+			closest = minf(closest, ml.hull_distance(a.xz()))
+	assert_gte(closest, ml.species(&"dolphin").min_boat_distance_m - 0.01, "min distance kept")
+	for a: Animal in hunters:
+		(a.behaviour as CirclePatrol).finish(a, ml)
+	_run(ml, 31.0)
+	assert_eq(ml.group_count(&"dolphin"), 0, "gone 30 s after the end")

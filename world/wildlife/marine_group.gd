@@ -9,6 +9,8 @@ var animals: Array[Animal] = []
 var home := Vector2.ZERO  # where the group was spawned (x, z)
 var t0: float = 0.0  # MarineLife.time at spawn
 var shared: Dictionary = {}
+## Issue #17: &"" for a natural group; else the tag of the planned spawn that made it (&"leg").
+var tag: StringName = &""
 
 
 ## True when every animal has finished its behaviour.

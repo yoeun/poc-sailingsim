@@ -14,6 +14,8 @@ enum Kind {
 	ANCHORAGE,
 	PRACTICE,
 	BREAKWATER_LIGHT,
+	SPECIAL,  # #17: the weather buoy (IALA special mark, yellow X)
+	FLOAT,  # #17: trap and crab-pot floats (unlit, not charted)
 }
 
 ## Unique in the region: "<island>_<kind>_<n>" (e.g. "blue_lagoon_red_nun_1"); the full chart
@@ -32,3 +34,6 @@ enum Kind {
 ## harbour or lagoon. Both marks of a pair share the order. Returning = increasing order.
 @export var channel_id: StringName = &""
 @export var channel_order: int = 0
+## Issue #17: an animal on this mark: &"gull", &"booby" (perched birds) or &"harbor_seal"
+## (hauled out); &"" for none.
+@export var perch: StringName = &""

@@ -7,6 +7,8 @@ extends Node3D
 ## within 10 m of its fish spreads the ball out and pushes it away, and it gathers again after.
 ## Only schools within 400 m of the camera are drawn. One MultiMesh per colour variant. Visual
 ## only: not saved, rebuilt after a load.
+## Issue #17: one temporary ball at a time can be added (add_ball: the bait ball's fish), moved
+## (move_ball, it drifts and sinks away at the end) and removed; it never scatters.
 
 const DRAW_M: float = 400.0
 const CULL_EVERY_S: float = 0.5
@@ -40,6 +42,7 @@ class School:
 	var scatter: float = 0.0
 	var away := Vector2.RIGHT
 	var drawn: bool = false
+	var temporary: bool = false
 
 
 var species: SpeciesData
@@ -124,11 +127,51 @@ func update(dt: float, cam: Vector3, ml: MarineLife) -> void:
 		_cull_t = CULL_EVERY_S
 		_cull(cam)
 	for s: School in _schools:
-		if s.drawn:
+		if s.drawn and not s.temporary:
 			_scatter(s, dt, ml)
 	if _dirty:
 		_draw()
 	update_usec = Time.get_ticks_usec() - t0
+
+
+## Issue #17: a temporary ball of `n` silver fish milling round `centre` (world; y relative to
+## the tide) on `radius` m. Returns it for move_ball and remove_ball.
+func add_ball(centre: Vector3, n: int, radius: float, seed_value: int) -> School:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var s := School.new()
+	s.temporary = true
+	s.variant = 0
+	s.count = n
+	s.radius = radius
+	s.centre = centre
+	s.base = _school_data(s, radius * LAYER_F, rng)
+	s.block = s.base.duplicate()
+	s.drawn = true
+	_schools.append(s)
+	_alloc()
+	return s
+
+
+## Moves a temporary ball's centre (its fish keep milling round it).
+func move_ball(s: School, centre: Vector3) -> void:
+	var d: Vector3 = centre - s.centre
+	if d.length_squared() < 1e-8:
+		return
+	s.centre = centre
+	for i: int in s.count:
+		var o: int = i * FLOATS
+		for k: int in [3, 7, 11]:
+			var dk: float = d.x if k == 3 else (d.y if k == 7 else d.z)
+			s.base[o + k] += dk
+			s.block[o + k] += dk
+	_dirty = true
+
+
+func remove_ball(s: School) -> void:
+	if _schools.has(s):
+		_schools.erase(s)
+		_alloc()
 
 
 func count() -> int:

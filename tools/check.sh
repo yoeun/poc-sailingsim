@@ -47,7 +47,7 @@ GUT_SHARD_misc="test_hud_layout test_hud_overlaps test_hud_night test_event_bar 
 	test_marina_gate test_market test_contracts test_hold test_save_rules test_hints test_remap
 	test_autosave test_robustness test_heavy_weather test_learn_progress test_skill_checker
 	test_learn_screens test_colregs test_channels test_plotting test_logbook test_fog test_quiz
-	test_quiz_banks test_lesson_spots test_scale_region"
+	test_quiz_banks test_lesson_spots test_scale_region test_leg_planner test_route_buoys"
 # #89: the lesson courses played by their bots (long; one shard each).
 GUT_SHARD_lessons_k="test_lessons_keelboat"
 GUT_SHARD_lessons_c="test_lessons_coastal"

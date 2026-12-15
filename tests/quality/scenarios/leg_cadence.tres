@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"leg_cadence"
+seed = "42"
+
+
+course = &"script"
+script_path = "res://tests/quality/scripts/leg_cadence.gd"
+requires_issue = 17
+issues = Array[int]([17])
+weather = &"sunny"
+wind_kn = 12.0
+wind_from_deg = 75.0
+time_of_day_h = 8.0
+duration_s = 2700.0
+judge_notes = "#17, behaviour only (no stills): 45 sim minutes of auto-sail harbour legs in the Calder Islands with the leg planner on. Gates: at least 5 encounters, never closer than 170 s apart, never the same kind twice in a row, none in a quiet zone, every crossing AI boat at least 150 m off, no contact, no AI grounding, the wildlife frame cost under 2 ms. encounters in the JSON lists each one (kind, real time, distance)."

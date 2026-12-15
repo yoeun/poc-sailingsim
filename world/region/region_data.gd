@@ -78,6 +78,10 @@ extends Resource
 ## overcast greys, so a northern sky and its fog read cooler and greyer; "fog_scale" multiplies
 ## the weather's fog density (clear northern air over a wide sound); {} = #47's.
 @export var sky_palette: Dictionary = {}
+## Issue #17: the route buoys MarkPlacer.route_marks() bakes on the main routes; {} = none.
+## {"weather": 1, "trap_strings": 3, "floats_per_string": Vector2i(3, 5), "float_style": "trap" or
+## "crab_pot", "weather_perch": "booby" / "harbor_seal" / "", "float_perch": "gull" / ""}.
+@export var route_buoys: Dictionary = {}
 ## Issue #106: sea floor shader knobs (shaders/seabed.gdshader uniform name -> value), e.g. a
 ## greyer sand and no seagrass for cold water; {} = the shader's (warm-water) defaults.
 @export var seabed_look: Dictionary = {}

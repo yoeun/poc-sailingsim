@@ -275,6 +275,8 @@ MARK_MOORING,Mooring
 MARK_ANCHORAGE,Anchorage mark
 MARK_PRACTICE,Practice mark
 MARK_BREAKWATER_LIGHT,Breakwater light
+MARK_SPECIAL,Special mark
+MARK_FLOAT,Float
 CHART_DEST_SET,Destination: %s
 CHART_DEST_CLEARED,Destination cleared
 CHART_LAND,That's land
@@ -773,6 +775,8 @@ MARK_INFO_DAY_BEACON,Day beacon: an unlit mark on a rock; keep well clear
 MARK_INFO_RANGE,range %s nm
 LIGHT_FL,flashes %s every %s seconds
 LIGHT_FL2,two %s flashes every %s seconds
+LIGHT_FL5,five %s flashes every %s seconds
+MARK_WEATHER_BUOY,Weather buoy: keep clear
 LIGHT_MO_A,"Morse A (short, long) in %s every %s seconds"
 LIGHT_Q,quick flashing %s
 LIGHT_F,fixed %s

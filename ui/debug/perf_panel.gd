@@ -88,6 +88,9 @@ func text() -> String:
 	var ml: MarineLife = world.get("marine_life") as MarineLife if world != null else null
 	if ml != null:
 		lines.append(PerfPanel.wildlife_line(ml))
+	var lp: LegPlanner = world.get("leg_planner") as LegPlanner if world != null else null
+	if lp != null:
+		lines.append(lp.status_line())  # #17
 	var boat: PlayerBoat = world.call("boat") as PlayerBoat if world != null else null
 	if boat != null:
 		lines.append("")

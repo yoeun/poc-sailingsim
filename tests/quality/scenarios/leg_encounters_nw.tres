@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"leg_encounters_nw"
+course = &"script"
+script_path = "res://tests/quality/scripts/leg_encounters_nw.gd"
+requires_issue = 17
+issues = Array[int]([17])
+weather = &"sunny"
+wind_kn = 12.0
+wind_from_deg = 225.0
+time_of_day_h = 10.0
+duration_s = 200.0
+rubric = Array[String](["Wildlife", "Marks", "Islands", "Overall"])
+stills = Array[Dictionary]([{"name": "enc_seal_buoy", "camera": &"look", "t": 8.0, "settle_s": 6.0, "pitch_deg": -4.0, "fov_deg": 10.0, "back_m": -6.0}, {"name": "enc_crab_pots", "camera": &"look", "at": "at_pots", "offset": 6.0, "settle_s": 4.0, "pitch_deg": -5.0, "fov_deg": 24.0, "back_m": -6.0}, {"name": "enc_orca", "camera": &"look", "at": "orca_blow", "offset": 1.2, "settle_s": 8.0, "pitch_deg": -0.5, "fov_deg": 8.0, "back_m": -8.0}])
+judge_notes = "#17 in the Northern Sound (cold water, fir-covered islands, a greyer northern sky), summer, 10:00. 'enc_seal_buoy' (a 10 degree telephoto from just ahead of the boat, 60 m off): the weather buoy, a yellow 3 m discus with a yellow X topmark, a mast with an anemometer, a wind vane and a small solar panel, with a grey harbour seal (1.6 m) hauled out on its deck, lying along the rim. 'enc_crab_pots' (a 24 degree lens from beyond one end of the string): a line of 3-5 small two-colour crab-pot floats (bullet floats, about 40 cm) 15 m apart on the water. 'enc_orca' (telephoto from the boat): orcas (black and white, tall dorsal fins) surfacing about 250 m off, one just blown. Judge the animals and the marks."

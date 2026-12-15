@@ -57,12 +57,13 @@ static func params(kind: Kind, scale: float = 1.0) -> Dictionary:
 	}
 
 
-## Shader uniforms that match the mesh geometry: wing_root and wing_elbow (m).
+## Shader uniforms that match the mesh geometry: wing_root, wing_elbow and
+## body_length (m).
 static func wing_uniforms(kind: Kind, scale: float = 1.0) -> Dictionary:
 	var p: Dictionary = params(kind, scale)
 	var w0: float = _shoulder_x(p)
 	var reach: float = float(p["span"]) * 0.5 - w0
-	return {"wing_root": w0, "wing_elbow": reach * ELBOW_F}
+	return {"wing_root": w0, "wing_elbow": reach * ELBOW_F, "body_length": p["length"]}
 
 
 static func build(kind: Kind, scale: float = 1.0) -> ArrayMesh:

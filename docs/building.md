@@ -46,7 +46,7 @@ Put these in each build subagent's prompt, with the Notes / Build notes of the t
 - Windowed quality renders compete with Yoeun's game window for the GPU; headless checks are fine. Run Godot only inside the ticket's worktree, except the final import in main.
 - Leave no Godot, check or polling process running when reporting (a hung GUT run once spun 39 min in a deleted worktree: `lsof -p <pid> -d cwd`).
 - Never touch other sessions' worktrees and branches (`plans/*`, e.g. `../poc-sailingsim-wt/plans-1950s-era`). Never edit `poc/`.
-- Parked, unmerged branches: `issue/75-art-first-person` (#6, Yoeun's choice), `issue/101-leg-encounters` (#17). Don't delete them; a resumed ticket continues from its branch. These two keep their old-number names; new branches use the issue number.
+- Parked, unmerged branch: `issue/75-art-first-person` (#6, Yoeun's choice). Don't delete it; a resumed ticket continues from its branch. It keeps its old-number name; new branches use the issue number.
 - A ticket blocked by its quality gate: the `## Blocked` note goes into the issue body (the spec) plus a comment; `in progress` off, `blocked` on.
 - IDs are GitHub issue numbers only, written `#N`; in quality data `requires_issue`, `issues`, target `issue`, rubric `(#N)`. `tools/tests/test_no_ticket_numbers.py` enforces it.
 - Commit messages end with the Co-Authored-By (and Claude-Session, if given) trailer lines from the session's attribution.
