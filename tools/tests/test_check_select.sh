@@ -53,8 +53,8 @@ expect "test file" "SELECT gut tests/test_clock.gd"
 expect "test file" "SELECT lint tests/test_clock.gd"
 reject "test file" "SELECT gut tests/test_autopilot.gd"
 
-# project.godot, addons, the check itself: full check.
-for p in project.godot addons/gut/gut.gd tools/check.sh .gutconfig.json; do
+# project.godot, addons, GUT's config: full check.
+for p in project.godot addons/gut/gut.gd .gutconfig.json; do
 	explain "$p"
 	expect "$p" "SELECT full=1 triangle=0 pytest=0"
 done
@@ -76,6 +76,97 @@ expect "scenario" "SELECT full=0 triangle=1 pytest=0"
 explain docs/building.md
 expect "docs" "SELECT full=0 triangle=0 pytest=0"
 reject "docs" "SELECT (gut|lint) .*"
+
+# ---- The check's own two files (#116): compared with their old version, not always a full check.
+# Old and new versions are made from the current files, so no case depends on the git history.
+
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
+NONE="SELECT full=0 triangle=0 pytest=0"
+FULL="SELECT full=1 triangle=0 pytest=0"
+
+edited() { # source file, sed script, output name: an edited copy that must differ from the source
+	sed -e "$2" "$1" >"$TMP/$3"
+	if cmp -s "$1" "$TMP/$3"; then
+		echo "FAIL test setup: '$2' changes nothing in $1"
+		FAILS=$((FAILS + 1))
+	fi
+}
+
+explain_sh() { # old version, new version
+	OUTPUT=$(CHECK_OLD_SH="$1" CHECK_NEW_SH="$2" tools/check.sh --explain tools/check.sh 2>&1)
+}
+
+explain_map() { # old version, new version
+	OUTPUT=$(CHECK_OLD_MAP="$1" CHECK_NEW_MAP="$2" tools/check.sh --explain tools/check_map.txt 2>&1)
+}
+
+only_gut() { # description, the one test file that must be selected
+	expect "$1" "$NONE"
+	expect "$1" "SELECT gut $2"
+	if [ "$(printf '%s\n' "$OUTPUT" | grep -c '^SELECT gut ')" != 1 ]; then
+		echo "FAIL $1: more than one test selected"
+		FAILS=$((FAILS + 1))
+	fi
+}
+
+nothing() { # description
+	expect "$1" "$NONE"
+	reject "$1" "SELECT gut .*"
+}
+
+SH=tools/check.sh
+RULES=tools/check_map.txt
+edited $SH 's/ test_clock / /' sh_without
+edited "$TMP/sh_without" 's/^GUT_SHARD_misc="/&test_clock /' sh_moved
+edited $SH 's/ test_clock /  test_clock\
+		/' sh_wrapped
+edited $SH 's/^OUT=.*/OUT=tests\/out\/other/' sh_logic
+edited "$TMP/sh_without" 's/^OUT=.*/OUT=tests\/out\/other/' sh_both
+edited $SH 's/^GUT_SHARDS="/&extra /' sh_shards
+edited $SH 's/^GUT_SHARD_misc="/&$(date) /' sh_code_in_list
+
+explain_sh "$TMP/sh_without" $SH
+only_gut "shard name added" tests/test_clock.gd
+expect "shard name added" "  GUT tests/test_clock.gd: added to a shard list"
+explain_sh $SH "$TMP/sh_moved"
+only_gut "shard name moved" tests/test_clock.gd
+explain_sh $SH "$TMP/sh_without"
+nothing "shard name removed"
+explain_sh $SH "$TMP/sh_wrapped"
+nothing "shard list rewrapped"
+explain_sh $SH "$TMP/sh_logic"
+expect "check logic" "$FULL"
+expect "check logic" "  full check: tools/check.sh changed outside the shard lists"
+for v in sh_both sh_shards sh_code_in_list missing; do
+	explain_sh $SH "$TMP/$v"
+	expect "new check.sh: $v" "$FULL"
+done
+explain_sh "$TMP/missing" $SH
+expect "old check.sh missing" "$FULL"
+
+edited $RULES '/^tests\/test_audio\.gd /d' map_without
+edited $RULES 's/^\(tests\/test_audio\.gd .*\)(audio/\1(sounds|audio/' map_regex
+edited $RULES 's/^# One rule per line/# A rule per line/' map_comment
+edited $RULES 's/^PYTEST .*quality\/$/&\
+TRIANGLE  ^new_folder\//' map_triangle
+edited $RULES '/^FULL .*addons/d' map_no_full
+edited $RULES 's/^tests\/test_audio\.gd .*/tests\/test_audio.gd/' map_broken
+
+explain_map "$TMP/map_without" $RULES
+only_gut "map rule added" tests/test_audio.gd
+explain_map $RULES "$TMP/map_regex"
+only_gut "map regex changed" tests/test_audio.gd
+explain_map $RULES "$TMP/map_without"
+nothing "map test rule removed"
+explain_map $RULES "$TMP/map_comment"
+nothing "map comment"
+for v in map_triangle map_no_full map_broken missing; do
+	explain_map $RULES "$TMP/$v"
+	expect "new check_map.txt: $v" "$FULL"
+done
+explain_map "$TMP/missing" $RULES
+expect "old check_map.txt missing" "$FULL"
 
 if [ $FAILS -gt 0 ]; then
 	echo "$FAILS selection check(s) failed"

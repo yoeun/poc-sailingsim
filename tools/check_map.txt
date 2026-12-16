@@ -7,11 +7,12 @@
 #   a GUT test file path (tests/...): any match runs that test file
 # Besides these rules, a GUT test file also runs when it changed itself, or when it names a changed
 # script's class_name or autoload name, or a changed file's res:// path (a plain grep).
+# tools/check.sh and this file have no rule here: tools/check.sh compares them with the merge base
+# (#116). A new or changed rule for a test file selects that test; a FULL, TRIANGLE or PYTEST rule
+# that is added, removed or changed runs the full check.
 
 FULL      ^project\.godot$
 FULL      ^addons/
-FULL      ^tools/check\.sh$
-FULL      ^tools/check_map\.txt$
 FULL      ^\.gutconfig\.json$
 
 TRIANGLE  ^boat/

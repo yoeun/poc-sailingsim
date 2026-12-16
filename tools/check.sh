@@ -10,6 +10,8 @@
 #
 # Exit 0 with last line "CHECK PASSED" (or "CHECK PASSED (changed only)"), or exit 1 with last
 # line "CHECK FAILED: <job>: <reason>". Per-job logs: tests/out/check/<job>.log.
+# --changed compares this file and tools/check_map.txt with the merge base (#116): a new test name
+# in a shard list, or a new rule for a test, selects that test; any other change the full check.
 # Written for bash 3.2 (macOS /bin/bash): no associative arrays, no mapfile, no wait -n.
 set -uo pipefail
 
@@ -84,7 +86,7 @@ while [ $# -gt 0 ]; do
 			break
 			;;
 		-h | --help)
-			sed -n '2,13p' "$0"
+			sed -n '2,15p' "$0"
 			exit 0
 			;;
 		*)
@@ -180,6 +182,98 @@ refer_words() {
 	return 0
 }
 
+# The check's own two files (#116). Each function compares an old and a new version and prints one
+# line per result: "FULL <reason>", or "<test path> <reason>". No output: nothing to run.
+
+# tools/check.sh: only the test names inside the GUT_SHARD_* lists may differ.
+check_sh_change() { # old version, new version
+	gut_test_files | python3 -c '
+import os, re, sys
+
+def parse(path):
+    text = open(path, encoding="utf-8").read()
+    shards = {}
+    def blank(m):
+        names = m.group(2).split()
+        if m.group(1) in shards or not all(re.fullmatch(r"\w+", n) for n in names):
+            raise ValueError("odd shard list")
+        shards[m.group(1)] = set(names)
+        return m.group(1) + "=<names>"
+    rest = re.sub(r"^(GUT_SHARD_\w+)=\"([^\"]*)\"", blank, text, flags=re.M)
+    if not shards:
+        raise ValueError("no shard lists")
+    return rest, shards
+
+try:
+    old_rest, old = parse(sys.argv[1])
+    new_rest, new = parse(sys.argv[2])
+except (OSError, ValueError):
+    print("FULL tools/check.sh cannot be compared with its old version")
+    sys.exit()
+if old_rest != new_rest:
+    print("FULL tools/check.sh changed outside the shard lists")
+    sys.exit()
+before = set().union(*old.values())
+added = set().union(*(new[s] - old[s] for s in new))
+for path in sys.stdin.read().split():
+    name = os.path.basename(path)[:-len(".gd")]
+    if name in added:
+        print(path, "moved to another shard list" if name in before else "added to a shard list")
+' "$1" "$2" || echo "FULL tools/check.sh cannot be compared with its old version"
+}
+
+# tools/check_map.txt: only comments and the rules for single tests may differ.
+check_map_change() { # old version, new version
+	python3 -c '
+import re, sys
+
+def parse(path):
+    rules = set()
+    for line in open(path, encoding="utf-8"):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        target, regex = line.split()
+        if not re.fullmatch(r"FULL|TRIANGLE|PYTEST|tests/\S+", target):
+            raise ValueError("unknown target")
+        rules.add((target, regex))
+    if not rules:
+        raise ValueError("no rules")
+    return rules
+
+try:
+    old, new = parse(sys.argv[1]), parse(sys.argv[2])
+except (OSError, ValueError):
+    print("FULL tools/check_map.txt cannot be compared with its old version")
+    sys.exit()
+if any(not target.startswith("tests/") for target, _ in old ^ new):
+    print("FULL tools/check_map.txt changed a FULL, TRIANGLE or PYTEST rule")
+    sys.exit()
+for target in sorted({target for target, _ in new - old}):
+    print(target, "its rule in tools/check_map.txt is new or changed")
+' "$1" "$2" || echo "FULL tools/check_map.txt cannot be compared with its old version"
+}
+
+# Compares one of the two files with the merge base. CHECK_OLD_* and CHECK_NEW_* name other
+# versions to compare; only tools/tests/test_check_select.sh sets them.
+own_file_change() { # tools/check.sh or tools/check_map.txt
+	local old new
+	case "$1" in
+		tools/check.sh) old="${CHECK_OLD_SH:-}" new="${CHECK_NEW_SH:-$1}" ;;
+		*) old="${CHECK_OLD_MAP:-}" new="${CHECK_NEW_MAP:-$1}" ;;
+	esac
+	if [ -z "$old" ]; then
+		old="$SEL/old_version"
+		if [ -z "${MERGE_BASE:-}" ] || ! git show "$MERGE_BASE:$1" >"$old" 2>/dev/null; then
+			echo "FULL $1 has no old version to compare with"
+			return 0
+		fi
+	fi
+	case "$1" in
+		tools/check.sh) check_sh_change "$old" "$new" ;;
+		*) check_map_change "$old" "$new" ;;
+	esac
+}
+
 # Reads changed paths on stdin; writes the selection under directory $1 (paths, gd, tests) and
 # prints why each piece was selected. Sets SEL_FULL, SEL_TRIANGLE, SEL_PYTEST to 1 or 0.
 select_changed() {
@@ -192,7 +286,7 @@ select_changed() {
 	SEL_FULL=0
 	SEL_TRIANGLE=0
 	SEL_PYTEST=0
-	local p target re tests kind w t
+	local p target re tests kind w t why
 	while IFS= read -r p; do
 		[ -n "$p" ] || continue
 		case "$p" in poc/* | tests/out/*) continue ;; esac
@@ -204,6 +298,19 @@ select_changed() {
 		case "$p" in
 			addons/*) ;;
 			*.gd) [ -f "$p" ] && echo "$p" >>"$SEL/gd" ;;
+		esac
+		case "$p" in
+			tools/check.sh | tools/check_map.txt)
+				while read -r target why; do
+					if [ "$target" = FULL ]; then
+						[ $SEL_FULL = 0 ] && echo "  full check: $why"
+						SEL_FULL=1
+					elif [ -f "$target" ] && ! grep -qx "$target" "$SEL/tests"; then
+						echo "$target" >>"$SEL/tests"
+						echo "  GUT $target: $why"
+					fi
+				done < <(own_file_change "$p")
+				;;
 		esac
 		while read -r target re; do
 			case "$target" in
@@ -269,6 +376,7 @@ known_issue_conditions() {
 }
 
 if [ "$MODE" = explain ]; then
+	MERGE_BASE=$(git merge-base "$BASE" HEAD 2>/dev/null) || MERGE_BASE=""
 	mkdir -p "$OUT"
 	# shellcheck disable=SC2086
 	printf '%s\n' $EXPLAIN_PATHS >"$OUT/explain_paths.txt"
