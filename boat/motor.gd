@@ -49,6 +49,7 @@ func use_config(c: MotorConfig) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE and physics != null:
 		physics.rudder_inflow_extra = 0.0
+		physics.prop_engaged = 0.0
 
 
 func _ready() -> void:
@@ -60,6 +61,7 @@ func _set_physics(p: BoatPhysics) -> void:
 	if physics != null:
 		physics.external_forces.erase(_thrust)
 		physics.rudder_inflow_extra = 0.0
+		physics.prop_engaged = 0.0
 	physics = p
 	if physics != null and not physics.external_forces.has(_thrust):
 		physics.external_forces.append(_thrust)
@@ -186,6 +188,8 @@ func _thrust_force(bp: BoatPhysics, water_boat: Vector2) -> Vector4:
 	var t: float = 0.0 if prop_fouled else effective_throttle()
 	var u_w: float = bp.u - water_boat.x
 	bp.rudder_inflow_extra = prop_wash(t, u_w)
+	# #10: a running engine (the prop turning in gear, or idling) keeps the transom flow clear
+	bp.prop_engaged = 1.0 if state == State.STARTING or state == State.RUNNING else 0.0
 	if t > 0.0:
 		var f_u: float = cfg.thrust_ahead_n * t * maxf(0.0, 1.0 - u_w / cfg.free_speed_mps)
 		return Vector4(f_u, 0.0, 0.0, 0.0)

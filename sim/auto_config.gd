@@ -31,6 +31,16 @@ extends Resource
 @export var storm_jib_kn: float = 25.0
 @export var storm_jib_off_kn: float = 23.0
 @export var storm_jib_furl: float = 0.25
+## Issue #10 (boat/auto_heavy.gd): the storm beat at reef 2 (angles are TWA in degrees).
+@export var storm_beat_twa_deg: float = 58.0  # sail the beat at least this far off the wind
+@export var storm_build_twa_deg: float = 75.0  # bear away to this to build speed ...
+@export var storm_low_kn: float = 2.0  # ... when slower than this, until
+@export var storm_ok_kn: float = 3.5  # ... the boat is this fast again
+@export var storm_bear_ease_per_deg: float = 0.07  # main sheet per degree the bow is above the beat angle
+@export var storm_low_bear_deg: float = 5.0  # ... while the bow is this far above the target
+@export var storm_low_main_sheet: float = 0.75  # main sheet while slow: eased so the bow falls off
+@export var storm_tack_min_kn: float = 4.8  # a tack needs this much water speed
+@export var storm_leg_time_s: float = 240.0  # longest board before a tack when nothing forces it
 @export var irons_wait_s: float = 5.0
 @export var irons_exit_twa_deg: float = 52.0
 @export var engine_off_stw_kn: float = 2.0
@@ -56,6 +66,12 @@ extends Resource
 @export var irons_boost_throttle: float = 0.66
 @export var heel_ease_deg: float = 25.0  # main eased beyond its trim above this heel
 @export var heel_ease_per_deg: float = 0.03  # sheet per degree over heel_ease_deg
+@export var pinch_twa_deg: float = 35.0  # main eased when closer to the true wind than this
+@export var pinch_ease_per_deg: float = 0.06  # sheet per degree under pinch_twa_deg
+@export var pinch_max_tws_kn: float = 22.5  # ... but not above this 30 s mean TWS (a storm needs its power)
+@export var pinch_heel_deg: float = 18.0  # ... and only while heeled over this (a gust is on)
+@export var storm_helm_band_mps: float = 0.25  # rudder inflow band round 0: helm keeps its sense
+@export var storm_stw_tau_s: float = 3.0  # water speed smoothing for irons (storm)
 @export var bear_ease_deg: float = 10.0  # main eased when the bow is this far above target
 @export var bear_ease_per_deg: float = 0.03
 # Gust rules (#96, boat/auto_gust.gd): ease the main, reef if the gust lasts, recover.

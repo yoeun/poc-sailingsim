@@ -76,6 +76,10 @@ var visuals: bool = true
 ## Called at the start of every sub-step, before the boat's own forces.
 var external_forces: Array[Callable] = []
 var rudder_inflow_extra: float = 0.0  # m/s of prop wash over the rudder (#38)
+## #10: 1 while the engine runs (Motor sets it): a turning prop clears the flow at the transom, so the
+## bluff astern drag is for an unpowered boat (drifting back in irons, at anchor), and a boat under
+## power (backing out of a slip, coasting astern after casting off) is not held back by it.
+var prop_engaged: float = 0.0
 ## Issue #85: multiplies the rudder's lift and drag (the emergency tiller: BoatSystems sets 0.6).
 var rudder_authority: float = 1.0
 ## Issue #86: the rudder stays at rudder_jam_angle whatever rudder_target says (the helm still
@@ -459,6 +463,19 @@ func _hull(u_w: float, v_w: float) -> void:
 		* (1.0 + cfg.heel_resistance_k * sh * sh)
 	)
 	_fu -= signf(u_w) * (rf + rr) * resistance_factor
+	if u_w < 0.0:  # #10: bluff astern flow
+		var ramp: float = minf(-u_w / maxf(cfg.astern_full_mps, 1e-3), 1.0)
+		_fu += (
+			0.5
+			* rho
+			* cfg.astern_cd
+			* cfg.astern_area_m2
+			* u_w
+			* u_w
+			* ramp
+			* ramp
+			* (1.0 - prop_engaged)
+		)
 	_fw -= 0.5 * rho * cfg.crossflow_cd * cfg.crossflow_area_m2 * v_w * absf(v_w)
 	_n -= cfg.yaw_damp_lin * yaw_rate + cfg.yaw_damp_quad * yaw_rate * absf(yaw_rate)
 

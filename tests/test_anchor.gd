@@ -224,18 +224,20 @@ func test_swing_alarm() -> void:
 	assert_eq(_alarms.count(&"swing_circle"), 2, "re-armed once back inside")
 
 
+# #10: the boat's astern drag damps the rode snatches, so the pull that stops the windlass
+# needs a stronger wind (40 kn) than it did undamped (25 kn).
 func test_windlass_limit() -> void:
-	var a: Anchor = _setup(5.0, Seabed.Bottom.SAND, 25.0, 0.6, true)
+	var a: Anchor = _setup(5.0, Seabed.Bottom.SAND, 40.0, 0.6, true)
 	_set_anchor(a)
 	_run(a, 30.0)
 	a.cmd_hold()
 	_run(a, 10.0)
-	assert_true(_has_msg("MSG_MOTOR_TO_ANCHOR", &"warning"), "windlass pauses in 25 kn")
+	assert_true(_has_msg("MSG_MOTOR_TO_ANCHOR", &"warning"), "windlass pauses in 40 kn")
 	assert_eq(a.hint, "")
 	assert_eq(a.state, Anchor.State.RAISING)
 
 	_msgs.clear()
-	var b: Anchor = _setup(5.0, Seabed.Bottom.SAND, 25.0, 0.6, true)
+	var b: Anchor = _setup(5.0, Seabed.Bottom.SAND, 40.0, 0.6, true)
 	_set_anchor(b)
 	_run(b, 30.0)
 	_motor.cmd_toggle()

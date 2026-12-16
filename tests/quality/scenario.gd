@@ -15,6 +15,11 @@ extends Resource
 @export var course: StringName = &"triangle"
 @export var laps: int = 3
 @export var duration_s: float = 0.0  # 0 = until the laps are done (script: until it says done)
+## Triangle runs (#10): a lap must take under lap_time_factor x the polar lap time, and each
+## leg's mean speed through the water must be within leg_speed_tol of the polar's. A storm
+## (triangle_23) sails a reefed rig the full-sail polar does not describe, so it asks for more.
+@export var lap_time_factor: float = 1.5
+@export var leg_speed_tol: float = 0.15
 ## Each still: { name: String, t: float (sim s) or at: String (a marker the telemetry run
 ## wrote), camera: StringName (&"chase", &"chase_low", &"top_down", &"side", &"bow",
 ## &"first_person", &"first_person_telltales", &"look" (behind the boat, looking along bearing_deg

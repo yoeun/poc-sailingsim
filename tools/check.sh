@@ -31,7 +31,7 @@ TRIANGLE_CONDITIONS="06 12 18 23"
 GUT_SHARDS="autopilot physics triangle misc lessons_k lessons_c lessons_c13 cast_off cast_off_n solo"
 GUT_DEFAULT_SHARD=misc
 GUT_SHARD_autopilot="test_autopilot test_save_game test_main_menu test_settings test_save_slots
-	test_input_recording test_save_relocate"
+	test_input_recording test_save_relocate test_storm_beat"
 GUT_SHARD_physics="test_boat_physics test_waves_backends test_waves test_polars test_sail_coeffs
 	test_motor test_anchor test_grounding test_hull_state test_boat_controls test_squalls test_wake_spray
 	test_hull_mesh test_seabed test_wind test_sea_detail test_marine_life test_marine_mesh test_docking test_heave_to test_mob

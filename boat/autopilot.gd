@@ -21,7 +21,7 @@ const SAMPLE_S: float = 0.5  # averages sample period
 const PROBE_S: float = 0.5  # hazard probe period
 const WIND_TAU_S: float = 3.0  # wind direction and leeway smoothing
 const FURL_IN_TOL: float = 0.02
-const FURL_OUT_TOL: float = 0.12  # larger than one minimum hold (0.3 s x furl rate)
+const FURL_OUT_TOL: float = 0.10  # larger than one minimum hold (0.3 s x furl rate)
 const PHASE_STATUS: Dictionary = {
 	Phase.HOIST: "AUTO_HOISTING",
 	Phase.NO_WIND: "AUTO_NO_WIND",
@@ -77,6 +77,7 @@ var _since_reef: float = 1e9
 var _below_t: float = 0.0
 var _jib_storm: bool = false  # fully furled above jib_furl_kn until below jib_unfurl_kn
 var _gust: AutoGust = AutoGust.new()  # gust ease and reef (#96)
+var _heavy := AutoHeavy.new()  # #10: the storm beat
 var _clear := AutoClear.new()  # #109: motor clear of harbours before the hoisting turn
 # furl driver
 var _furl_held: bool = false
@@ -365,13 +366,13 @@ func _sail_heading(dt: float) -> float:
 	var tol: float = deg_to_rad(cfg.layline_tol_deg)
 	match mode:
 		Mode.BEAT:
-			var beat: float = deg_to_rad(polar.best_upwind_twa(tws_avg_kn()))
+			var beat: float = deg_to_rad(_heavy.beat_twa(self))
 			var lay: float = beat + lw
 			if -_side * off >= lay:
 				return course - _leeway  # laid: straight at it
 			if _turn == Turn.NONE:
 				_leg_t += dt
-				if _leg_t >= cfg.leg_time_s or _side * off >= lay - tol:
+				if _leg_t >= AutoHeavy.leg_time(self) or _side * off >= lay - tol:
 					_switch_side()
 			return wf - _side * beat
 		Mode.RUN:
@@ -413,7 +414,7 @@ func _turn_guard(target: float) -> float:
 			if tack and physics.stw < _tack_min_stw():
 				# Too slow to carry through the wind: build speed on a close reach first.
 				_target_side = s_cur
-				return _wind_from - s_cur * deg_to_rad(cfg.build_speed_twa_deg)
+				return _wind_from - s_cur * deg_to_rad(AutoHeavy.build_twa(self))
 			_turn = Turn.TACK if tack else Turn.JIBE
 	elif _turn == Turn.JIBE or absf(twa) >= deg_to_rad(cfg.tack_clear_deg):
 		_turn = Turn.NONE
@@ -432,7 +433,7 @@ func _turn_guard(target: float) -> float:
 ## Water speed needed to start a tack: a fraction of the polar speed on a close reach.
 func _tack_min_stw() -> float:
 	var v: float = polar.speed_kn(tws_avg_kn(), cfg.build_speed_twa_deg) * KN
-	return cfg.tack_min_speed_frac * v
+	return AutoHeavy.tack_min_stw(self, cfg.tack_min_speed_frac * v)  # #10
 
 
 func _update_destination() -> void:
@@ -486,7 +487,7 @@ func _steer(target: float) -> void:
 	_helm_i = clampf(_helm_i + err * _dt, -i_lim, i_lim) if near else 0.0
 	var r: float = cfg.kp * err + cfg.ki * _helm_i - cfg.kd * physics.yaw_rate
 	# Astern the rudder works backwards, unless the prop wash over it is stronger.
-	if physics.cfg.rudder_inflow_factor * physics.stw + physics.rudder_inflow_extra < 0.0:
+	if _heavy.reverse_helm(self):
 		r = -r
 	_steer_rudder(r)
 
@@ -530,9 +531,7 @@ func _trim(dt: float, main_over: float = -1.0) -> void:
 		main_t = cfg.jibe_main_sheet
 	# Ease the main in a gust that heels the boat too far, or when the helm can't bear away
 	# (weather helm), as a crew would.
-	var heel_x: float = absf(rad_to_deg(physics.heel)) - cfg.heel_ease_deg
-	var bear_x: float = rad_to_deg(_bear_away_err) - cfg.bear_ease_deg
-	main_t += maxf(heel_x, 0.0) * cfg.heel_ease_per_deg + maxf(bear_x, 0.0) * cfg.bear_ease_per_deg
+	main_t = _heavy.main_target(self, main_t, _bear_away_err)
 	_gust.tick(dt, absf(rad_to_deg(physics.heel)), cfg)
 	main_t += _gust.ease
 	main_t = clampf(main_t, 0.0, 1.0)
@@ -663,8 +662,8 @@ func _release_furl() -> void:
 
 func _check_irons(dt: float) -> void:
 	var irons: bool = (
-		absf(physics.twa) < deg_to_rad(physics.cfg.irons_twa_deg)
-		and physics.stw < physics.cfg.irons_stw_mps
+		_heavy.smooth_stw(self, dt) < physics.cfg.irons_stw_mps
+		and absf(physics.twa) < deg_to_rad(physics.cfg.irons_twa_deg)
 	)
 	_irons_t = _irons_t + dt if irons else 0.0
 	if _irons_t < cfg.irons_wait_s:
@@ -1159,11 +1158,13 @@ func to_dict() -> Dictionary:
 	d["heel_buf"] = Array(_heel_buf)
 	d["gust"] = _gust.to_dict()
 	d["clear"] = _clear.to_dict()
+	d["heavy"] = _heavy.to_dict()
 	return d
 
 
 func from_dict(d: Dictionary) -> void:
 	_release_furl()
+	_heavy.from_dict(d.get("heavy", {}))
 	for key: String in AutoNav.PILOT_SAVE_KEYS:
 		if not d.has(key):
 			continue

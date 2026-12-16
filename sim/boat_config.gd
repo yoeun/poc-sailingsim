@@ -102,6 +102,13 @@ extends Resource
 @export var heel_resistance_k: float = 0.68  # R_r x (1 + k sin^2 heel): +8% at 20 deg
 @export var crossflow_area_m2: float = 6.0
 @export var crossflow_cd: float = 1.0
+## #10: going astern the flow hits the rudder, keel tip and transom bluntly: a drag
+## 0.5 rho cd A u|u| x min(|u| / astern_full_mps, 1)^2 on top of the hull's friction and wave
+## resistance (u^4 up to astern_full_mps, so a slow backing manoeuvre feels little of it, then
+## quadratic; a boat stalled in irons in 35 kn drifts back at about 1.3 kn, not 6).
+@export var astern_area_m2: float = 9.3
+@export var astern_full_mps: float = 0.8
+@export var astern_cd: float = 1.0
 @export var yaw_damp_lin: float = 20000.0  # N m s
 @export var yaw_damp_quad: float = 59000.0  # N m s^2
 @export var orbital_factor: float = 0.5  # share of wave orbital velocity felt by hull and foils

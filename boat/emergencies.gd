@@ -199,7 +199,13 @@ func _start_drag() -> Dictionary:
 	var a: Anchor = _anchor()
 	if a == null or a.state != Anchor.State.SET:
 		return {}
-	a.holding_scale = cfg.drag_holding_factor
+	# The holding falls to drag_holding_factor, and under the load the rode carries now, so the
+	# anchor drags in a steady wind too (a boat that backs down slowly, astern drag #10, does not
+	# snatch the rode as it did before).
+	var full: float = a.holding_force() / maxf(a.holding_scale, 1e-3)
+	a.holding_scale = clampf(
+		0.5 * a.tension() / maxf(full, 1.0), cfg.drag_holding_min, cfg.drag_holding_factor
+	)
 	return {"begun": false, "raised": false}
 
 

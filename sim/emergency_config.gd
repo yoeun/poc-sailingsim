@@ -18,6 +18,7 @@ extends Resource
 @export var shroud_heel_deg: float = 15.0
 @export var shroud_back_s: float = 10.0  # broken side to windward with heel over 15° this long → dismasted
 @export var drag_holding_factor: float = 0.3
+@export var drag_holding_min: float = 0.05  # floor of the holding when the load is small (#10)
 @export var reanchor_scope: float = 7.0  # dragging anchor: re-anchored at this scope or more
 @export var rare_mean_interval_s: float = 10800.0  # Cruise "Rare": one per 3 real hours of sailing on average
 @export var min_session_s: float = 1800.0  # none in the first 30 real minutes after loading

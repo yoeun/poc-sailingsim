@@ -10,7 +10,7 @@ weather = &"stormy"
 wind_kn = 23.0
 requires_issue = 8
 issues = Array[int]([8])
-known_issue = "storm beat, as the Sloop 32 (triangle_23): in 23 kn with 30-36 kn gusts and 2.3 m seas the boat reefs to reef 2 at once and drops to 1-3 kn through the water; it loses way in every tack, falls into irons and cannot beat a nautical mile (#8: tuning the reef thresholds and heel limits did not change it; waiting on the same fix as #36/#40)"
+known_issue = "storm beat, as the Sloop 32 had it (triangle_23): in 23 kn with 30-36 kn gusts and 2.3 m seas the heavy Cruiser 40 reefs to reef 2 at once. Since #10 (auto-sail storm beat at 58 deg, bear away to build speed, tack only at speed; astern drag) it holds the beat for 16 min, then loses way in a squall and stalls in irons (irons for over 15 s at t=991 s); it needs a Cruiser-specific tuning of the storm knobs (AutoConfig storm_*) in its auto_overrides"
 squall_every_s = 360.0
 stills = Array[Dictionary]([{"name": "beat", "camera": &"chase", "at": "beat", "settle_s": 20.0}, {"name": "reach", "camera": &"side", "at": "leg2_mid", "settle_s": 20.0}, {"name": "leg3", "camera": &"top_down", "at": "leg3_mid", "settle_s": 20.0}])
 clip_at = "clip_jibe_m3"

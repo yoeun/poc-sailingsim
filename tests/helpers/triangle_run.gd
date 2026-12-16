@@ -21,8 +21,6 @@ const GUSTINESS: Dictionary = {
 }
 const SQUALL_UPWIND_M: float = 3000.0  # where a scripted squall forms (#49)
 const SQUALL_ACROSS_M: float = 500.0  # ... alternately to the left and the right of the boat
-const LAP_TIME_FACTOR: float = 1.5
-const LEG_SPEED_TOL: float = 0.15
 const IRONS_MAX_S: float = 15.0
 const HEEL_MAX_DEG: float = 35.0
 const HEEL_MAX_S: float = 3.0
@@ -192,7 +190,7 @@ func run(parent: Node) -> bool:
 	_lap_start_t = Clock.sim_time
 	_leg_start_t = Clock.sim_time
 	_prev_t = Clock.sim_time
-	var max_s: float = _polar_lap_s * LAP_TIME_FACTOR * float(laps) + 60.0
+	var max_s: float = _polar_lap_s * scenario.lap_time_factor * float(laps) + 60.0
 	if scenario.duration_s > 0.0:
 		max_s = scenario.duration_s
 	SimRunner.new(_world).run_until(_tick, max_s)
@@ -259,11 +257,15 @@ func _tick() -> bool:
 	_maybe_snapshot()
 	if _done:
 		return true
-	if t - _lap_start_t > _polar_lap_s * LAP_TIME_FACTOR:
+	if t - _lap_start_t > _polar_lap_s * scenario.lap_time_factor:
 		return _fail(
 			(
 				"lap %d not finished within %.1f x polar time (%s)"
-				% [_lap_times.size() + 1, LAP_TIME_FACTOR, _hms(_polar_lap_s * LAP_TIME_FACTOR)]
+				% [
+					_lap_times.size() + 1,
+					scenario.lap_time_factor,
+					_hms(_polar_lap_s * scenario.lap_time_factor)
+				]
 			)
 		)
 	return false
@@ -454,7 +456,7 @@ func _check_course() -> void:
 	for leg: Dictionary in _legs:
 		var v: float = float(leg["mean_stw_kn"])
 		var polar: float = float(leg["polar_kn"])
-		if absf(v - polar) > LEG_SPEED_TOL * polar:
+		if absf(v - polar) > scenario.leg_speed_tol * polar:
 			_fail(
 				(
 					"lap %d leg %d: mean speed %.2f kn vs polar %.2f kn at TWA %.0f (over %d%%)"
@@ -464,7 +466,7 @@ func _check_course() -> void:
 						v,
 						polar,
 						leg["mean_twa_deg"],
-						roundi(LEG_SPEED_TOL * 100.0)
+						roundi(scenario.leg_speed_tol * 100.0)
 					]
 				)
 			)
@@ -495,7 +497,7 @@ func _check_save_load(end_a: Vector2) -> void:
 	SimSnapshot.restore(_world, _snap)
 	_attach()
 	_arrivals = _snap_arrivals
-	var max_s: float = _polar_lap_s * LAP_TIME_FACTOR * float(laps)
+	var max_s: float = _polar_lap_s * scenario.lap_time_factor * float(laps)
 	if not SimRunner.new(_world).run_until(_tick, max_s):
 		_fail("save/load: the restored run did not finish lap %d" % laps)
 		return
