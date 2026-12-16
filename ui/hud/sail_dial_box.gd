@@ -83,7 +83,18 @@ func refresh() -> void:
 			_refresh_reef(c)
 		Kind.JIB:
 			_refresh_jib(p, c)
-	queue_redraw()
+	redraw_if_changed()
+
+
+func draw_key() -> Variant:
+	return [
+		collapsed,
+		pill if collapsed else rows,
+		angle_key(needle * 240.0),
+		angle_key(band.x * 240.0),
+		angle_key(band.y * 240.0),
+		detents
+	]
 
 
 func _refresh_main(p: BoatPhysics, c: BoatControls) -> void:

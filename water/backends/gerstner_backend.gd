@@ -122,6 +122,44 @@ func height(p: Vector2, t: float) -> float:
 	return _disp(_rest(p, t), t).y
 
 
+## Issue #117: one rest-point solve, then the height and the analytic slope of the displaced surface
+## in one loop (the tangents and the normal as gerstner_vertex in ocean.gdshader).
+func height_slope(p: Vector2, t: float) -> Vector3:
+	_ensure_cache()
+	var q: Vector2 = _rest(p, t)
+	var shelter: float = Waves.shelter_at(q)
+	var depth: float = Seabed.depth(q)
+	var h: float = 0.0
+	# tx = (1 - xx, hx, -xz) and tz = (-xz, hz, 1 - zz): the surface's tangents along x and z
+	var hx: float = 0.0
+	var hz: float = 0.0
+	var xx: float = 0.0
+	var xz: float = 0.0
+	var zz: float = 0.0
+	for i in _comps.size():
+		var wl: float = _wl[i]
+		var a: float = _amp[i] * shelter
+		if depth < wl * 0.5:
+			a *= tanh(TAU / wl * maxf(depth, 0.0))
+		if a <= 0.0:
+			continue
+		var dx: float = _dx[i]
+		var dz: float = _dy[i]
+		var k: float = _k[i]
+		var f: float = k * (dx * q.x + dz * q.y) - _omega[i] * t + Waves.phase(i)
+		var s: float = sin(f)
+		var ac: float = a * k * cos(f)
+		var hs: float = minf(_hcap[i], a) * k * s
+		h += a * s
+		hx += dx * ac
+		hz += dz * ac
+		xx += dx * dx * hs
+		xz += dx * dz * hs
+		zz += dz * dz * hs
+	var n: Vector3 = Vector3(-xz, hz, 1.0 - zz).cross(Vector3(1.0 - xx, hx, -xz))
+	return Vector3(h, -n.x / n.y, -n.z / n.y)
+
+
 func velocity(p: Vector2, t: float) -> Vector3:
 	_ensure_cache()
 	var shelter: float = Waves.shelter_at(p)

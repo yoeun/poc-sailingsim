@@ -42,7 +42,17 @@ func refresh() -> void:
 	if p == null:
 		return
 	heel_deg = rad_to_deg(p.heel)
-	queue_redraw()
+	redraw_if_changed()
+
+
+func draw_key() -> Variant:
+	var a: float = absf(heel_deg)
+	return [
+		format_heel(deg_to_rad(heel_deg)),
+		heel_color(a),
+		a < GREEN_DEG,
+		angle_key(heel_deg * DIAL_PER_DEG)
+	]
 
 
 func _draw() -> void:

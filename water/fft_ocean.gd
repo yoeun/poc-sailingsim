@@ -206,6 +206,9 @@ func _update_far() -> void:
 	_far_mat.set_shader_parameter("wave_dirs", dirs)
 	_far_mat.set_shader_parameter("wave_amp", amps)
 	_far_mat.set_shader_parameter("wave_len", lens)
+	var rates: Array[PackedFloat32Array] = GerstnerOcean.wave_rates(lens)
+	_far_mat.set_shader_parameter("wave_k", rates[0])
+	_far_mat.set_shader_parameter("wave_omega", rates[1])
 	_far_mat.set_shader_parameter("time", Waves.time)
 
 

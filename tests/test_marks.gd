@@ -3,6 +3,7 @@ extends GutTest
 ## into the region file), their meshes, and their lights (Mark, MarksLayer).
 
 const NM: float = 1852.0
+const OPEN_SEA := Vector2(6000.0, 0.0)  # off the region's maps
 const ATOLLS: Array[StringName] = [&"blue_lagoon", &"turtle_reef"]
 
 var _r: RegionData
@@ -24,6 +25,8 @@ func before_each() -> void:
 func after_each() -> void:
 	Clock.from_dict(_clock)
 	Waves.tide_m = 0.0
+	Waves.sea_scale = 1.0
+	Waves.time = 0.0
 
 
 func _marks(island: StringName, kind: MarkData.Kind) -> Array[MarkData]:
@@ -261,3 +264,131 @@ func test_buoys_bob_and_fixed_marks_stand() -> void:
 	assert_almost_eq(buoy.position.y, h, 0.6, "the buoy rides the sea (tide included)")
 	assert_gt(buoy.position.y, 0.3 - 2.0)
 	assert_almost_eq(fixed.position.y, 1.0, 1e-6, "a breakwater light does not move")
+
+
+# --- #117: buoys bob only where the sea is drawn moving ---
+
+
+## Counts the wave evaluations (_disp or its equivalent).
+class CountingBackend:
+	extends GerstnerBackend
+	var evals: int = 0
+
+	func _disp(p: Vector2, t: float) -> Vector3:
+		evals += 1
+		return super._disp(p, t)
+
+	func height_slope(p: Vector2, t: float) -> Vector3:
+		evals += 1
+		return super.height_slope(p, t)
+
+
+func _buoy_at(id: String, p: Vector2) -> MarkData:
+	var d := MarkData.new()
+	d.id = StringName(id)
+	d.kind = MarkData.Kind.RED_NUN
+	d.position = p
+	return d
+
+
+## A layer with red nuns at these points and a current camera, from OPEN_SEA.
+func _buoys(points: Array[Vector2]) -> MarksLayer:
+	var r := RegionData.new()
+	for i: int in points.size():
+		r.marks.append(_buoy_at("b%d" % i, OPEN_SEA + points[i]))
+	var vp := SubViewport.new()
+	add_child_autofree(vp)
+	var cam := Camera3D.new()
+	vp.add_child(cam)
+	cam.position = Vector3(OPEN_SEA.x, 0.0, OPEN_SEA.y)
+	cam.current = true
+	var layer := MarksLayer.new()
+	vp.add_child(layer)
+	layer.set_process(false)
+	layer.setup(r)
+	return layer
+
+
+func _open_sea(scale: float) -> void:
+	Waves.set_backend(&"gerstner")
+	Waves.shelter_fn = Callable()
+	Waves.sea_scale = scale
+	Waves.tide_m = 0.0
+	Waves.time = 0.0
+
+
+func _run_layer(layer: MarksLayer, from_s: float, secs: float) -> void:
+	for i: int in int(secs * 60.0):
+		Waves.time = from_s + i / 60.0
+		layer.update(1.0 / 60.0)
+
+
+func test_a_far_buoy_lies_at_the_tide_level() -> void:
+	_open_sea(4.0)
+	Waves.tide_m = 0.5
+	var layer: MarksLayer = _buoys([Vector2(200.0, 0.0), Vector2(500.0, 0.0), Vector2(50.0, 0.0)])
+	var lo: Array[float] = [INF, INF, INF]
+	var hi: Array[float] = [-INF, -INF, -INF]
+	for i: int in 1200:
+		Waves.time = i / 60.0
+		layer.update(1.0 / 60.0)
+		for k: int in 3:
+			lo[k] = minf(lo[k], layer.marks[k].position.y)
+			hi[k] = maxf(hi[k], layer.marks[k].position.y)
+	assert_gt(hi[0] - lo[0], 0.5, "a buoy at 200 m bobs")
+	assert_gt(hi[2] - lo[2], 0.5, "a buoy at 50 m bobs")
+	assert_almost_eq(layer.marks[1].position.y, 0.5, 0.001, "a buoy at 500 m lies at the tide")
+	assert_almost_eq(layer.marks[1].transform.basis.y.y, 1.0, 1e-5, "upright")
+	Waves.tide_m = -0.7
+	_run_layer(layer, 20.0, 2.0)
+	assert_almost_eq(layer.marks[1].position.y, -0.7, 0.001, "and follows the tide")
+	Waves.tide_m = 0.0
+
+
+func test_a_buoy_that_drops_out_of_range_settles() -> void:
+	_open_sea(7.0)
+	var layer: MarksLayer = _buoys([Vector2(200.0, 0.0)])
+	var m: Mark = layer.marks[0]
+	var t: float = 0.0
+	while absf(m.position.y) < 0.5 and t < 60.0:
+		_run_layer(layer, t, 0.1)
+		t += 0.1
+	assert_gt(absf(m.position.y), 0.5, "on a wave")
+	var cam: Camera3D = layer.get_viewport().get_camera_3d()
+	cam.position.x -= 200.0  # now 400 m off
+	layer.update(1.0 / 60.0)
+	assert_gt(absf(m.position.y), 0.2, "it eases, no jump")
+	_run_layer(layer, t, 3.0)
+	assert_almost_eq(m.position.y, 0.0, 0.001)
+	assert_almost_eq(m.transform.basis.y.y, 1.0, 1e-5)
+
+
+func test_a_buoy_updated_in_turns_moves_as_one_updated_every_frame() -> void:
+	_open_sea(2.0)
+	var layer: MarksLayer = _buoys([Vector2(200.0, 0.0)])
+	var every: Mark = Mark.new().setup(
+		_buoy_at("e", OPEN_SEA + Vector2(200.0, 0.0)), layer.cfg, 0.0
+	)
+	add_child_autofree(every)
+	var worst: float = 0.0
+	for i: int in 600:
+		Waves.time = i / 60.0
+		layer.update(1.0 / 60.0)
+		every.tick(1.0 / 60.0, 0.0, false, Vector3(INF, 0.0, INF), false)
+		if i > 60:
+			worst = maxf(worst, absf(every.position.y - layer.marks[0].position.y))
+	assert_lt(worst, 0.12, "largest difference %.3f m" % worst)
+
+
+func test_wave_evaluations_of_a_busy_harbour() -> void:
+	_open_sea(1.0)
+	var points: Array[Vector2] = []
+	for i: int in 36:
+		points.append(Vector2.from_angle(TAU * i / 36.0) * (20.0 + 2.0 * i))
+	var layer: MarksLayer = _buoys(points)
+	layer.update(1.0 / 60.0)
+	var count := CountingBackend.new()
+	Waves._backend = count
+	layer.update(1.0 / 60.0)
+	assert_between(count.evals, 36, 299, "36 buoys near the camera")
+	Waves.reset_backend()

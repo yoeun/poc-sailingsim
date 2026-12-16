@@ -174,6 +174,7 @@ func _ready() -> void:
 		InputRouter.hold_progress.connect(_on_hold_progress)
 	if Settings.has_signal(&"changed"):
 		Settings.connect(&"changed", _on_settings_changed)
+	get_viewport().size_changed.connect(_invalidate_boxes)  # text sharpness follows the window
 	apply_settings()
 	_update()
 
@@ -187,7 +188,15 @@ func _add(n: StringName, box: HudBox, parent: Control = null) -> HudBox:
 
 
 func _on_settings_changed(_section: String = "", _key: String = "", _value: Variant = null) -> void:
+	_invalidate_boxes()  # colours, key bindings
 	apply_settings()
+
+
+## Issue #117: every box is drawn anew at its next refresh (they redraw only what changed).
+func _invalidate_boxes() -> void:
+	for b: HudBox in _boxes.values():
+		b.invalidate()
+	tide_widget.invalidate()
 
 
 ## Reads the `hud` settings section (the screen is #77).

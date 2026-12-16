@@ -1,7 +1,10 @@
 class_name HudBox
 extends Control
 ## Base of every HUD box: draws itself, reports its size for the frame's layout and reads the
-## boat through the Hud on refresh().
+## boat through the Hud on refresh(). #117: a box whose draw_key() has not changed keeps the
+## picture it has; only a changed one is drawn again.
+
+const NO_ANGLE: float = 999.0  # angle_key() of NAN (NAN never equals itself)
 
 var hud: Hud
 var text_scale: float = 1.0
@@ -11,6 +14,8 @@ var max_w: float = INF
 ## Issue #112: how much the box leaves out to fit a short column (0 = nothing; see
 ## compact_levels()).
 var compact: int = 0
+
+var _drawn_key: Array = []  # what the last drawing showed; empty = draw at the next refresh
 
 
 ## How many compact levels the box has (0: it cannot shrink).
@@ -27,9 +32,44 @@ func box_size() -> Vector2:
 	return Vector2.ZERO
 
 
-## Reads the boat and redraws. Called every frame by the Hud while visible.
+## Reads the boat and redraws if what the box shows changed. Called every frame by the Hud.
 func refresh() -> void:
+	redraw_if_changed()
+
+
+## Everything the box draws, rounded to what can be seen: the text as shown, angles to
+## 0.5° (angle_key()), flags, and the value of anything that animates. The size, text
+## scale, night edge, input device and width limit are added to it. null = redraw every time.
+func draw_key() -> Variant:
+	return null
+
+
+## The end of every box's refresh().
+func redraw_if_changed() -> void:
+	var k: Variant = draw_key()
+	if k == null:
+		queue_redraw()
+		return
+	var key: Array = [k, size, text_scale, max_w, compact, HudStyle.is_night(), _device()]
+	if key == _drawn_key:
+		return
+	_drawn_key = key
 	queue_redraw()
+
+
+## Draws at the next refresh whatever the key (the settings or the language changed).
+func invalidate() -> void:
+	_drawn_key = []
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		invalidate()
+
+
+## An angle (degrees) as a draw key holds it.
+static func angle_key(deg: float, step: float = 0.5) -> float:
+	return NO_ANGLE if is_nan(deg) else snappedf(deg, step)
 
 
 ## A reference size scaled by the text scale.

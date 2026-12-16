@@ -16,7 +16,11 @@ func refresh() -> void:
 	if p == null:
 		return
 	caption = WindRose.caption_text(p.twa, hud.motoring_sails_down())
-	queue_redraw()
+	redraw_if_changed()
+
+
+func draw_key() -> Variant:
+	return [caption]
 
 
 func _draw() -> void:

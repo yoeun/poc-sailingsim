@@ -13,6 +13,15 @@ func height(_p: Vector2, _t: float) -> float:
 	return 0.0
 
 
+## (height, dh/dx, dh/dz) above world point p (central differences of height() unless a backend
+## knows better; #117).
+func height_slope(p: Vector2, t: float) -> Vector3:
+	var e: float = NORMAL_EPS
+	var hx: float = height(p + Vector2(e, 0.0), t) - height(p - Vector2(e, 0.0), t)
+	var hz: float = height(p + Vector2(0.0, e), t) - height(p - Vector2(0.0, e), t)
+	return Vector3(height(p, t), hx / (2.0 * e), hz / (2.0 * e))
+
+
 ## Orbital velocity (m/s) of the surface particle with rest point p.
 func velocity(_p: Vector2, _t: float) -> Vector3:
 	return Vector3.ZERO

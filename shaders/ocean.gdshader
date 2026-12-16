@@ -7,6 +7,8 @@ render_mode cull_disabled, diffuse_lambert, specular_schlick_ggx, depth_draw_alw
 uniform vec2 wave_dirs[4];
 uniform float wave_amp[4];
 uniform float wave_len[4];
+uniform float wave_k[4]; // TAU / wave_len and sqrt(G k), worked out once by the script (#117)
+uniform float wave_omega[4];
 uniform float wave_phase[4]; // Waves.wave_phase: continuous phases while the sea state changes
 uniform float steepness = 0.55;
 uniform float time = 0.0;
@@ -96,7 +98,6 @@ uniform float catpaw_rough = 0.25;
 uniform float catpaw_patch_m = 40.0;
 uniform float catpaw_cover = 0.55;
 
-const float G = 9.81;
 const float TWO_PI = 6.2831853;
 
 varying vec3 v_world;
@@ -136,32 +137,9 @@ float wave_amp_at(int i, float shelter, float depth) {
 	return a;
 }
 
-vec3 gerstner_disp(vec2 p) {
-	vec3 o = vec3(0.0);
-	float shelter = shelter_at(p);
-	float depth = water_depth(p);
-	for (int i = 0; i < 4; i++) {
-		float a = wave_amp_at(i, shelter, depth);
-		if (a <= 0.0) {
-			continue;
-		}
-		vec2 d = wave_dirs[i];
-		float k = TWO_PI / wave_len[i];
-		float om = sqrt(G * k);
-		float f = k * dot(d, p) - om * time + wave_phase[i];
-		float h = min(steepness / (4.0 * k), a);
-		o += vec3(d.x * h * cos(f), a * sin(f), d.y * h * cos(f));
-	}
-	return o;
-}
-
-// Analytic normal of the displaced surface at rest point p. Each wave's slope is weighted by
-// how well the pixel footprint (dpx, dpy: rest-point change per pixel) resolves it, so waves
-// shorter than a few pixels fade to flat instead of aliasing (mip-style); zero footprint = full.
-// iso (0..1) blends in the footprint's larger extent whatever the wave's direction: short crests
-// running toward the camera stayed resolved far out and crossed into a lattice toward the
-// horizon (#107).
-vec3 gerstner_normal(vec2 p, vec2 dpx, vec2 dpy, float iso) {
+// The displaced surface at rest point p for the near grid's vertices: displacement and normal.
+void gerstner_vertex(vec2 p, out vec3 disp, out vec3 normal) {
+	disp = vec3(0.0);
 	vec3 tx = vec3(1.0, 0.0, 0.0);
 	vec3 tz = vec3(0.0, 0.0, 1.0);
 	float shelter = shelter_at(p);
@@ -172,23 +150,62 @@ vec3 gerstner_normal(vec2 p, vec2 dpx, vec2 dpy, float iso) {
 			continue;
 		}
 		vec2 d = wave_dirs[i];
-		float k = TWO_PI / wave_len[i];
-		float om = sqrt(G * k);
-		float f = k * dot(d, p) - om * time + wave_phase[i];
-		float fp = k * (abs(dot(d, dpx)) + abs(dot(d, dpy)));
-		fp = mix(fp, k * max(length(dpx), length(dpy)), iso);
-		float w = 1.0 - smoothstep(aa_lo, aa_hi, fp);
-		if (w <= 0.0) {
-			continue;
-		}
-		a *= w;
+		float k = wave_k[i];
+		float f = k * dot(d, p) - wave_omega[i] * time + wave_phase[i];
 		float h = min(steepness / (4.0 * k), a);
 		float s = sin(f);
 		float c = cos(f);
+		disp += vec3(d.x * h * c, a * s, d.y * h * c);
 		tx += vec3(-d.x * d.x * h * k * s, d.x * a * k * c, -d.x * d.y * h * k * s);
 		tz += vec3(-d.x * d.y * h * k * s, d.y * a * k * c, -d.y * d.y * h * k * s);
 	}
-	return normalize(cross(tz, tx));
+	normal = normalize(cross(tz, tx));
+}
+
+// The displaced surface's analytic normal at rest point p, once as it is (full_n) and once
+// filtered (smooth_n), and the summed local wave amplitude, in one loop (#117: depth and shelter,
+// sampled once, come from the caller). Filtered: each wave's slope is weighted by how well the pixel
+// footprint (dpx, dpy: rest-point change per pixel) resolves it, so waves shorter than a few
+// pixels fade to flat instead of aliasing (mip-style).
+// normal_aa_iso (0..1) blends in the footprint's larger extent whatever the wave's direction:
+// short crests running toward the camera stayed resolved far out and crossed into a lattice toward
+// the horizon (#107).
+void gerstner_surface(
+	vec2 p, vec2 dpx, vec2 dpy, float shelter, float depth,
+	out vec3 smooth_n, out vec3 full_n, out float amp_sum
+) {
+	vec3 tx = vec3(1.0, 0.0, 0.0);
+	vec3 tz = vec3(0.0, 0.0, 1.0);
+	vec3 ftx = tx;
+	vec3 ftz = tz;
+	amp_sum = 0.0;
+	float extent = max(length(dpx), length(dpy));
+	for (int i = 0; i < 4; i++) {
+		float a = wave_amp_at(i, shelter, depth);
+		if (a <= 0.0) {
+			continue;
+		}
+		amp_sum += a;
+		vec2 d = wave_dirs[i];
+		float k = wave_k[i];
+		float f = k * dot(d, p) - wave_omega[i] * time + wave_phase[i];
+		float cap = steepness / (4.0 * k);
+		float s = sin(f);
+		float c = cos(f);
+		float h = min(cap, a) * k * s;
+		float v = a * k * c;
+		ftx += vec3(-d.x * d.x * h, d.x * v, -d.x * d.y * h);
+		ftz += vec3(-d.x * d.y * h, d.y * v, -d.y * d.y * h);
+		float fp = k * (abs(dot(d, dpx)) + abs(dot(d, dpy)));
+		fp = mix(fp, k * extent, normal_aa_iso);
+		float w = 1.0 - smoothstep(aa_lo, aa_hi, fp);
+		h = min(cap, a * w) * k * s;
+		v *= w;
+		tx += vec3(-d.x * d.x * h, d.x * v, -d.x * d.y * h);
+		tz += vec3(-d.x * d.y * h, d.y * v, -d.y * d.y * h);
+	}
+	full_n = normalize(cross(ftz, ftx));
+	smooth_n = normalize(cross(tz, tx));
 }
 
 float hash21(vec2 p) {
@@ -298,9 +315,11 @@ void vertex() {
 		v_height = 0.0;
 		v_world = wp;
 	} else {
-		vec3 disp = gerstner_disp(wp.xz);
+		vec3 disp;
+		vec3 normal;
+		gerstner_vertex(wp.xz, disp, normal);
 		VERTEX += disp;
-		NORMAL = gerstner_normal(wp.xz, vec2(0.0), vec2(0.0), 0.0);
+		NORMAL = normal;
 		v_height = disp.y;
 		v_world = wp + disp;
 	}
@@ -312,14 +331,13 @@ void fragment() {
 	vec2 dpy = dFdy(v_world.xz);
 	float shelter = shelter_at(v_world.xz);
 	float dep = water_depth(v_world.xz);
-	float local_amp = 0.0; // summed local wave amplitude
-	for (int i = 0; i < 4; i++) {
-		local_amp += max(wave_amp_at(i, shelter, dep), 0.0);
-	}
+	float local_amp; // summed local wave amplitude
+	vec3 smooth_w;
+	vec3 full_w;
+	gerstner_surface(v_world.xz, dpx, dpy, shelter, dep, smooth_w, full_w, local_amp);
 	float calm = 1.0 - smoothstep(calm_amp_lo_m, calm_amp_hi_m, local_amp);
-	vec3 smooth_w = gerstner_normal(v_world.xz, dpx, dpy, normal_aa_iso);
 	// 1 where the wave normals are fully resolved, 0 where they have all faded to flat.
-	float detail = clamp(length(smooth_w.xz) / max(length(gerstner_normal(v_world.xz, vec2(0.0), vec2(0.0), 0.0).xz), 1e-4), 0.0, 1.0);
+	float detail = clamp(length(smooth_w.xz) / max(length(full_w.xz), 1e-4), 0.0, 1.0);
 	vec3 n = normalize((VIEW_MATRIX * vec4(smooth_w, 0.0)).xyz);
 	if (!far) {
 		// Flat shading per triangle for the low-poly look, while the facets are big enough to

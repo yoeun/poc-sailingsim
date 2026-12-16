@@ -102,6 +102,12 @@ static func height(p: Vector2) -> float:
 	return backend().height(p, time) + tide_m
 
 
+## (height, dh/dx, dh/dz) of the surface above world point p: height() and its slope in one query,
+## for the price of about one height() on the Gerstner sea (#117).
+static func height_slope(p: Vector2) -> Vector3:
+	return backend().height_slope(p, time) + Vector3(tide_m, 0.0, 0.0)
+
+
 ## Orbital velocity of the surface particle with rest point p, m/s.
 static func velocity(p: Vector2) -> Vector3:
 	return backend().velocity(p, time)

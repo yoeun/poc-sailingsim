@@ -30,6 +30,12 @@ uniform float datum_m = 0.0; // LAT below MSL (Seabed.datum_m)
 uniform float land_y = -0.2; // SeabedMesh.LAND_Y
 uniform float normal_step_m = 10.0; // central difference step of the smooth normals
 
+// Issue #117: where the sea over this pixel is opaque (ocean.gdshader: 30 m deep or more), the
+// pixel is never seen and gets no bottom colours. "Over" is where the line of sight enters the
+// water, not above the floor point: a low view looks through the shallows far out under the deep.
+uniform float opaque_depth_m = 1000.0; // SeabedMesh: 30 m and a margin for the waves
+uniform float tide_m = 0.0; // above MSL; SeabedMesh keeps it up to date
+
 // Look knobs (RegionData.seabed_look overrides any of them by name).
 uniform float edge_warp_px = 0.8; // bottom edges wander this far (map pixels)
 uniform float edge_noise_px = 3.0; // size of their wiggles (map pixels)
@@ -219,75 +225,97 @@ void vertex() {
 	}
 }
 
+// The sea is opaque where the line of sight to this pixel enters it.
+bool under_opaque_water(vec3 cam) {
+	float drop = cam.y - v_world.y;
+	if (!has_map || cam.y <= tide_m || drop <= 0.0) {
+		return false;
+	}
+	vec2 entry = mix(cam.xz, v_world.xz, (cam.y - tide_m) / drop);
+	ivec2 size = textureSize(map_depth, 0);
+	ivec2 t = ivec2(floor((entry - map_origin) / map_px));
+	if (t.x < 0 || t.y < 0 || t.x >= size.x || t.y >= size.y) {
+		return false;
+	}
+	return texelFetch(map_depth, t, 0).r + datum_m + tide_m > opaque_depth_m;
+}
+
 void fragment() {
 	vec2 w = v_world.xz;
-	vec3 col = v_col;
-	if (has_map) {
-		// Always the upper side's normal (the floor is seen from above; skirts don't matter).
-		NORMAL = normalize((VIEW_MATRIX * vec4(v_nrm, 0.0)).xyz);
-		// Blend the four nearest map pixels' bottoms along warped, softened edges.
-		vec2 tw = (w - map_origin) / map_px;
-		vec2 q = tw / edge_noise_px;
-		vec2 warp = vec2(value_noise(q), value_noise(q + vec2(17.3, 5.1))) * 2.0 - 1.0;
-		warp += 0.5 * (vec2(value_noise(q * 2.7 + 3.0), value_noise(q * 2.7 + 8.0)) * 2.0 - 1.0);
-		vec2 t = tw + edge_warp_px * warp - 0.5;
-		ivec2 i = ivec2(floor(t));
-		vec2 f = smoothstep(vec2(0.5 - 0.5 * edge_soft), vec2(0.5 + 0.5 * edge_soft), fract(t));
-		vec4 wt = mix(
-			mix(code_weights(i), code_weights(i + ivec2(1, 0)), f.x),
-			mix(code_weights(i + ivec2(0, 1)), code_weights(i + ivec2(1, 1)), f.x),
-			f.y
-		);
-		float sand_w = max(1.0 - (wt.x + wt.y + wt.z + wt.w), 0.0);
-		// Fine detail fades out where a pixel covers more than a few decimetres (no shimmer).
-		float detail = 1.0 - smoothstep(0.15, 0.5, length(fwidth(w)));
-		col = vec3(0.0);
-		if (sand_w > 0.001) {
-			col += sand_w * sand_at(w, detail, v_depth);
-		}
-		if (wt.x > 0.001) {
-			col += wt.x * mud_color * (0.85 + 0.3 * mix(0.5, value_noise(w * 0.6), detail));
-		}
-		if (wt.y > 0.001) {
-			// Near a fine map's edge its coral turns into the region's heads (no seam).
-			vec2 m_size = vec2(textureSize(map_bottom, 0)) * map_px;
-			vec2 rel_pos = w - map_origin;
-			float d_edge = min(min(rel_pos.x, rel_pos.y), min(m_size.x - rel_pos.x, m_size.y - rel_pos.y));
-			float head_mix = mix(1.0, coral_head_mix, smoothstep(0.0, map_edge_blend_m, d_edge));
-			col += wt.y * coral_at(w, detail, head_mix);
-		}
-		if (wt.z > 0.001) {
-			col += wt.z * rock_at(w, detail);
-		}
-		if (wt.w > 0.001) {
-			col += wt.w * weed_at(w, detail);
-		}
-	} else {
-		vec3 n = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)));
-		if (dot(n, VIEW) < 0.0) {
-			n = -n;
-		}
-		NORMAL = n;
-	}
-	vec2 p = w / patch_m;
-	float pn = 0.6 * value_noise(p) + 0.4 * value_noise(p * 2.3 + vec2(31.7, 11.3));
-	col *= 1.0 + patch_amp * (pn * 2.0 - 1.0);
-	// Caustics: fade with depth and with the pixel footprint (no shimmer far off).
-	float fp = length(fwidth(w)) / caustic_m;
-	float c_fade = (1.0 - smoothstep(1.5, caustic_depth_m, v_depth)) * (1.0 - smoothstep(0.08, 0.3, fp));
-	if (c_fade > 0.0) {
-		// Domain-warped and patchy, two scales summed, so the lines never read as a regular net.
-		vec2 cq = w / caustic_m;
-		cq += 0.6 * vec2(value_noise(cq * 0.35 + 3.1), value_noise(cq * 0.35 + 9.7)) - 0.3;
-		float e1 = caustic_edge(cq, TIME * 0.8);
-		float e2 = caustic_edge(cq * 1.7 + vec2(5.3, 1.9), TIME * 1.1);
-		float lines = (1.0 - smoothstep(0.0, 0.07, e1)) * 0.6 + (1.0 - smoothstep(0.0, 0.06, e2)) * 0.4;
-		float patchy = smoothstep(0.25, 0.75, value_noise(w / (caustic_m * 5.0) + 21.0));
-		col *= 1.0 + caustic_strength * c_fade * lines * patchy;
-	}
-	ALBEDO = col * exp(-absorption * v_depth);
+	float footprint = length(fwidth(w)); // derivatives before any branch
+	vec3 flat_n = cross(dFdx(VERTEX), dFdy(VERTEX));
 	ROUGHNESS = 0.95;
 	SPECULAR = 0.1;
+	if (under_opaque_water(CAMERA_POSITION_WORLD)) {
+		ALBEDO = sand_color * exp(-absorption * v_depth); // plain, should a wave uncover it
+		NORMAL = normalize((VIEW_MATRIX * vec4(v_nrm, 0.0)).xyz);
+	} else {
+		vec3 col = v_col;
+		if (has_map) {
+			// Always the upper side's normal (the floor is seen from above; skirts don't matter).
+			NORMAL = normalize((VIEW_MATRIX * vec4(v_nrm, 0.0)).xyz);
+			// Blend the four nearest map pixels' bottoms along warped, softened edges.
+			vec2 tw = (w - map_origin) / map_px;
+			vec2 q = tw / edge_noise_px;
+			vec2 warp = vec2(value_noise(q), value_noise(q + vec2(17.3, 5.1))) * 2.0 - 1.0;
+			warp += 0.5 * (vec2(value_noise(q * 2.7 + 3.0), value_noise(q * 2.7 + 8.0)) * 2.0 - 1.0);
+			vec2 t = tw + edge_warp_px * warp - 0.5;
+			ivec2 i = ivec2(floor(t));
+			vec2 f = smoothstep(vec2(0.5 - 0.5 * edge_soft), vec2(0.5 + 0.5 * edge_soft), fract(t));
+			vec4 wt = mix(
+				mix(code_weights(i), code_weights(i + ivec2(1, 0)), f.x),
+				mix(code_weights(i + ivec2(0, 1)), code_weights(i + ivec2(1, 1)), f.x),
+				f.y
+			);
+			float sand_w = max(1.0 - (wt.x + wt.y + wt.z + wt.w), 0.0);
+			// Fine detail fades out where a pixel covers more than a few decimetres (no shimmer).
+			float detail = 1.0 - smoothstep(0.15, 0.5, footprint);
+			col = vec3(0.0);
+			if (sand_w > 0.001) {
+				col += sand_w * sand_at(w, detail, v_depth);
+			}
+			if (wt.x > 0.001) {
+				col += wt.x * mud_color * (0.85 + 0.3 * mix(0.5, value_noise(w * 0.6), detail));
+			}
+			if (wt.y > 0.001) {
+				// Near a fine map's edge its coral turns into the region's heads (no seam).
+				vec2 m_size = vec2(textureSize(map_bottom, 0)) * map_px;
+				vec2 rel_pos = w - map_origin;
+				float d_edge = min(min(rel_pos.x, rel_pos.y), min(m_size.x - rel_pos.x, m_size.y - rel_pos.y));
+				float head_mix = mix(1.0, coral_head_mix, smoothstep(0.0, map_edge_blend_m, d_edge));
+				col += wt.y * coral_at(w, detail, head_mix);
+			}
+			if (wt.z > 0.001) {
+				col += wt.z * rock_at(w, detail);
+			}
+			if (wt.w > 0.001) {
+				col += wt.w * weed_at(w, detail);
+			}
+		} else {
+			vec3 n = normalize(flat_n);
+			if (dot(n, VIEW) < 0.0) {
+				n = -n;
+			}
+			NORMAL = n;
+		}
+		vec2 p = w / patch_m;
+		float pn = 0.6 * value_noise(p) + 0.4 * value_noise(p * 2.3 + vec2(31.7, 11.3));
+		col *= 1.0 + patch_amp * (pn * 2.0 - 1.0);
+		// Caustics: fade with depth and with the pixel footprint (no shimmer far off).
+		float fp = footprint / caustic_m;
+		float c_fade = (1.0 - smoothstep(1.5, caustic_depth_m, v_depth)) * (1.0 - smoothstep(0.08, 0.3, fp));
+		if (c_fade > 0.0) {
+			// Domain-warped and patchy, two scales summed, so the lines never read as a regular net.
+			vec2 cq = w / caustic_m;
+			cq += 0.6 * vec2(value_noise(cq * 0.35 + 3.1), value_noise(cq * 0.35 + 9.7)) - 0.3;
+			float e1 = caustic_edge(cq, TIME * 0.8);
+			float e2 = caustic_edge(cq * 1.7 + vec2(5.3, 1.9), TIME * 1.1);
+			float lines = (1.0 - smoothstep(0.0, 0.07, e1)) * 0.6 + (1.0 - smoothstep(0.0, 0.06, e2)) * 0.4;
+			float patchy = smoothstep(0.25, 0.75, value_noise(w / (caustic_m * 5.0) + 21.0));
+			col *= 1.0 + caustic_strength * c_fade * lines * patchy;
+		}
+		ALBEDO = col * exp(-absorption * v_depth);
+	}
 }
 
 void light() {

@@ -20,6 +20,8 @@ const C_PANEL := Color(0.08, 0.12, 0.24)  # a solar panel
 const C_METAL := Color(0.24, 0.25, 0.27)
 const C_LANTERN := Color(1.0, 0.92, 0.6)
 const SIDES: int = 8
+const BOB_EVERY: int = 3  # frames between updates beyond MarksConfig.bob_full_rate_m (#117)
+const FLAT_EPS: float = 1e-4  # m and slope: the bob has died away
 ## Lamp height above the mark's origin, by kind (MarkData.Kind order).
 const LAMP_Y: Array[float] = [2.75, 2.45, 3.3, 4.05, 0.0, 14.75, 0.0, 0.0, 0.0, 4.75, 3.35, 0.0]
 const C_ORANGE := Color(0.95, 0.42, 0.1)
@@ -38,6 +40,8 @@ var light_on: bool = false  # the lamp right now (night and in an "on" part of i
 var floating: bool = false
 var lit_range_m: float = 0.0  # 0: unlit
 var phase_s: float = 0.0
+## Issue #117: the mark's place in the layer; far marks take turns by it.
+var turn: int = 0
 
 var _cfg: MarksConfig
 var _char: Dictionary = {}
@@ -48,6 +52,7 @@ var _omni: OmniLight3D
 var _heave: float = 0.0
 var _tilt := Vector2.ZERO
 var _settled: bool = false
+var _unspent: float = 0.0  # s since the last bob
 var _level: float = -1.0
 var _letter: Label3D  # #77: colour-blind marks ("R" / "G"), made when first shown
 var _seal: Node3D  # #17: a harbour seal hauled out on the weather buoy (near and far mesh)
@@ -203,9 +208,15 @@ static func phase_for(d: MarkData) -> float:
 func tick(dt: float, t: float, lit: bool, cam: Vector3, reduced_flashes: bool) -> void:
 	if floating:
 		var d: float = Vector2(cam.x - position.x, cam.z - position.z).length()
-		var near: bool = cam.x == INF or d < _cfg.bob_range_m  # no camera (headless): always
-		if near or not _settled:
-			_bob(dt)
+		_unspent += dt
+		if cam.x == INF or d < _cfg.bob_full_rate_m:  # no camera (headless): always
+			_bob(_unspent)
+		elif d >= _cfg.bob_range_m:
+			_lie_flat(_unspent)
+		else:
+			turn += 1
+			if turn % BOB_EVERY == 0 or not _settled:
+				_bob(_unspent)
 	if lit_range_m <= 0.0:
 		return
 	var level: float = 0.0
@@ -217,17 +228,28 @@ func tick(dt: float, t: float, lit: bool, cam: Vector3, reduced_flashes: bool) -
 
 
 func _bob(dt: float) -> void:
-	var p := Vector2(position.x, position.z)
-	var h: float = Waves.height(p)
-	var e: float = _cfg.tilt_sample_m
-	var gx: float = (Waves.height(p + Vector2(e, 0)) - Waves.height(p - Vector2(e, 0))) / (2.0 * e)
-	var gz: float = (Waves.height(p + Vector2(0, e)) - Waves.height(p - Vector2(0, e))) / (2.0 * e)
+	var hs: Vector3 = Waves.height_slope(Vector2(position.x, position.z))
+	_ride(dt, hs.x, Vector2(hs.y, hs.z))
+
+
+## Beyond bob_range_m: the bob dies away, then the mark follows the tide alone (no wave query).
+func _lie_flat(dt: float) -> void:
+	var tide: float = Waves.tide_m
+	if _settled and _tilt.length() < FLAT_EPS and absf(_heave - tide) < FLAT_EPS:
+		_unspent = 0.0
+		return
+	_ride(dt, tide, Vector2.ZERO)
+
+
+## Moves the heave and the tilt toward h and slope through the low-pass, dt after the last time.
+func _ride(dt: float, h: float, slope: Vector2) -> void:
+	_unspent = 0.0
 	var k: float = 1.0
 	if _settled and dt > 0.0:
 		k = 1.0 - exp(-dt * TAU / maxf(_cfg.heave_period_s, 0.01))
 	_settled = true
 	_heave = lerpf(_heave, h, k)
-	_tilt = _tilt.lerp(Vector2(gx, gz), k)
+	_tilt = _tilt.lerp(slope, k)
 	var lim: float = deg_to_rad(_cfg.max_tilt_deg)
 	var b := Basis(Vector3.BACK, clampf(atan(_tilt.x), -lim, lim))
 	b = Basis(Vector3.RIGHT, clampf(-atan(_tilt.y), -lim, lim)) * b

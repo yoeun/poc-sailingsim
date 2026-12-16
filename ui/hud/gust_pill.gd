@@ -65,7 +65,11 @@ func refresh() -> void:
 		if custom_minimum_size != s:
 			custom_minimum_size = s
 			size = s
-	queue_redraw()
+	redraw_if_changed()
+
+
+func draw_key() -> Variant:
+	return [shown, _label]
 
 
 ## The label shortened to fit max_w (#112).

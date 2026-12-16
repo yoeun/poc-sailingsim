@@ -216,6 +216,13 @@ func _graphics_spec() -> Array[Dictionary]:
 			["75%", "85%", "100%"],
 			[0.75, 0.85, 1.0]
 		),
+		_option(
+			"graphics",
+			"max_3d_pixels",
+			"SET_MAX_3D",
+			["1280 × 800", "1920 × 1200", "2560 × 1600", "SET_NATIVE"],
+			[1280 * 800, 1920 * 1200, 2560 * 1600, 0]
+		),
 		_option("graphics", "msaa", "SET_MSAA", ["SET_OFF", "2x", "4x"], [0, 2, 4]),
 		_option(
 			"graphics",

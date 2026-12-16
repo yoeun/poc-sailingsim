@@ -65,7 +65,17 @@ func refresh() -> void:
 			rot = hud.depth_chart.chart.rotation_rad
 		if c.length() > 1e-6:
 			current_dir = c.normalized().rotated(rot)
-	queue_redraw()
+	redraw_if_changed()
+
+
+func draw_key() -> Variant:
+	return [
+		tide_text,
+		rising,
+		show_current(),
+		_current_text() if show_current() else "",
+		angle_key(rad_to_deg(current_dir.angle())) if show_current() else 0.0
+	]
 
 
 func _draw() -> void:

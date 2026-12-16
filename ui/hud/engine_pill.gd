@@ -65,7 +65,13 @@ func refresh() -> void:
 	if m.state == Motor.State.STARTING:
 		throttle_text = tr("HUD_STARTING")
 	info_text = info_label(m.rpm(), m.fuel_l)
-	queue_redraw()
+	redraw_if_changed()
+
+
+func draw_key() -> Variant:
+	if not running:
+		return [false]
+	return [running, angle_key(throttle * 120.0), steps, throttle_text, info_text]
 
 
 func _draw() -> void:

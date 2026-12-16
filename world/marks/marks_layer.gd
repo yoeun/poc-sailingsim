@@ -30,6 +30,7 @@ func setup(r: RegionData, height_fn: Callable = Callable()) -> void:
 			base = maxf(float(height_fn.call(d.position)), 0.0)
 		var m: Mark = Mark.new().setup(d, cfg, base)
 		add_child(m)
+		m.turn = marks.size()
 		marks.append(m)
 		m.set_colour_blind(_colour_blind)
 	update(0.0)

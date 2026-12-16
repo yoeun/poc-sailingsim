@@ -25,7 +25,11 @@ func refresh() -> void:
 	if custom_minimum_size != s:
 		custom_minimum_size = s
 		size = s
-	queue_redraw()
+	redraw_if_changed()
+
+
+func draw_key() -> Variant:
+	return [time_text, day_text]
 
 
 func _draw() -> void:

@@ -87,7 +87,37 @@ func refresh() -> void:
 	main_up = p.main_hoist > 0.05
 	jib_out = p.jib_furl > 0.05
 	dest_bearing = hud.dest_bearing()
-	queue_redraw()
+	redraw_if_changed()
+
+
+func draw_key() -> Variant:
+	return [
+		angle_key(rad_to_deg(ref)),
+		angle_key(rad_to_deg(heading - ref)),
+		angle_key(rad_to_deg(heading + twa)),
+		angle_key(rad_to_deg(heading + awa)),
+		absf(rad_to_deg(twa)) > GYBE_TWA_DEG,
+		_tw_text(),
+		_aw_text(),
+		snappedf(_aw_len(), 0.5),
+		jib_out,
+		angle_key(rad_to_deg(jib)),
+		main_up,
+		angle_key(rad_to_deg(boom)),
+		angle_key(rad_to_deg(dest_bearing))
+	]
+
+
+func _tw_text() -> String:
+	return tr("HUD_TW") % (tws / HudStyle.KN)
+
+
+func _aw_text() -> String:
+	return tr("HUD_AW") % (aws / HudStyle.KN)
+
+
+func _aw_len() -> float:
+	return ARROW_LEN * clampf(aws / maxf(tws, 0.1), 0.35, 1.2)
 
 
 func _dir(bearing: float) -> Vector2:
@@ -116,10 +146,9 @@ func _draw() -> void:
 		_wedge(c, r_face - 2.0, heading + PI, GYBE_HALF_DEG, amber)
 	_draw_boat(c)
 	_arrow(c, r_face, tw_from, ARROW_LEN, HudStyle.TRUE_WIND_ON_FACE)
-	var aw_len: float = ARROW_LEN * clampf(aws / maxf(tws, 0.1), 0.35, 1.2)
-	_arrow(c, r_face, heading + awa, aw_len, HudStyle.APP_WIND_ON_FACE)
-	var tw_t: String = tr("HUD_TW") % (tws / HudStyle.KN)
-	var aw_t: String = tr("HUD_AW") % (aws / HudStyle.KN)
+	_arrow(c, r_face, heading + awa, _aw_len(), HudStyle.APP_WIND_ON_FACE)
+	var tw_t: String = _tw_text()
+	var aw_t: String = _aw_text()
 	var fs: float = LABEL_PX
 	text(
 		tw_t,

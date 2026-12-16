@@ -26,7 +26,6 @@ const POLE_OFFSET_M: float = 0.75  # the pole floats this far from the ring's ce
 const FLOAT_H_M: float = 0.45
 const FLOAT_R_M: float = 0.15
 const SINK_M: float = -0.02  # < 0: the ring rides this far up (a buoyant foam ring)
-const TILT_SAMPLE_M: float = 0.6
 const MAX_TILT_DEG: float = 25.0
 
 var cfg: MobConfig
@@ -102,20 +101,13 @@ func age() -> float:
 
 
 func _place() -> void:
-	var h: float = Waves.height(pos)
-	var e: float = TILT_SAMPLE_M
-	var gx: float = (
-		(Waves.height(pos + Vector2(e, 0)) - Waves.height(pos - Vector2(e, 0))) / (2 * e)
-	)
-	var gz: float = (
-		(Waves.height(pos + Vector2(0, e)) - Waves.height(pos - Vector2(0, e))) / (2 * e)
-	)
+	var hs: Vector3 = Waves.height_slope(pos)
 	var w: float = TAU * (Clock.sim_time + _phase) / maxf(cfg.bob_period_s, 0.1)
 	var lim: float = deg_to_rad(MAX_TILT_DEG)
 	var roll: float = deg_to_rad(cfg.bob_roll_deg) * sin(w * 0.7)
-	var b := Basis(Vector3.BACK, clampf(atan(gx) + roll, -lim, lim))
-	b = Basis(Vector3.RIGHT, clampf(-atan(gz), -lim, lim)) * b
-	transform = Transform3D(b, Vector3(pos.x, h + cfg.bob_amp_m * sin(w) - SINK_M, pos.y))
+	var b := Basis(Vector3.BACK, clampf(atan(hs.y) + roll, -lim, lim))
+	b = Basis(Vector3.RIGHT, clampf(-atan(hs.z), -lim, lim)) * b
+	transform = Transform3D(b, Vector3(pos.x, hs.x + cfg.bob_amp_m * sin(w) - SINK_M, pos.y))
 	if _flag_pivot != null:
 		var air: Vector2 = Wind.main.velocity_at(pos) if Wind.main != null else Vector2(1, 0)
 		if air.length_squared() > 1e-6:

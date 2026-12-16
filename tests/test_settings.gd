@@ -174,6 +174,74 @@ func test_preset_changes_the_viewport_in_the_same_frame() -> void:
 	assert_eq(String(Settings.current_preset()), "custom")
 
 
+## #117: the 3D resolution limit.
+func test_effective_scale() -> void:
+	var limit: int = 1920 * 1200
+	var f := func(w: int, h: int, m: int, r: float) -> float:
+		return GraphicsApplier.effective_scale(Vector2i(w, h), m, r)
+	assert_almost_eq(f.call(1280, 800, limit, 1.0), 1.0, 1e-6)
+	assert_almost_eq(f.call(3024, 1800, limit, 1.0), 0.651, 0.0005)
+	assert_almost_eq(f.call(3840, 2160, limit, 1.0), 0.527, 0.0005)
+	assert_almost_eq(f.call(3840, 2160, 0, 1.0), 1.0, 1e-6, "native")
+	assert_almost_eq(f.call(3024, 1800, limit, 0.85), 0.651 * 0.85, 0.0005)
+	assert_almost_eq(f.call(1280, 800, limit, 0.85), 0.85, 1e-6)
+	assert_almost_eq(f.call(7680, 4320, 1280 * 800, 0.75), 0.33, 1e-6, "never under the floor")
+	assert_almost_eq(f.call(0, 0, limit, 1.0), 1.0, 1e-6, "no window yet")
+
+
+func test_every_preset_has_the_3d_limit() -> void:
+	var want: Dictionary = {&"low": 1024000, &"medium": 2304000, &"high": 2304000, &"deck": 2304000}
+	for p: StringName in SETTINGS_SCRIPT.PRESETS:
+		assert_eq(SETTINGS_SCRIPT.PRESET_VALUES[p]["max_3d_pixels"], want[p], p)
+	assert_eq(SETTINGS_SCRIPT.DEFAULTS["graphics"]["max_3d_pixels"], 2304000)
+
+
+func test_a_file_from_before_the_3d_limit_keeps_its_preset() -> void:
+	for p: StringName in SETTINGS_SCRIPT.PRESETS:
+		var old := ConfigFile.new()
+		old.set_value("graphics", "preset", String(p))
+		for k: String in SETTINGS_SCRIPT.PRESET_VALUES[p]:
+			if k != "max_3d_pixels":
+				old.set_value("graphics", k, SETTINGS_SCRIPT.PRESET_VALUES[p][k])
+		old.save(OWN_PATH)
+		var s: Node = _own()
+		var want: int = SETTINGS_SCRIPT.PRESET_VALUES[p]["max_3d_pixels"]
+		assert_eq(s.call(&"get_or_default", "graphics", "max_3d_pixels"), want, p)
+		assert_true(s.call(&"matches_preset", p), p)
+		s.call(&"set_value", "graphics", "msaa", SETTINGS_SCRIPT.PRESET_VALUES[p]["msaa"])
+		assert_eq(s.call(&"current_preset"), p, "still the preset")
+		s.free()
+
+
+func test_the_3d_limit_follows_the_window() -> void:
+	var root: Window = get_tree().root
+	var was: Vector2i = root.size
+	var applier := GraphicsApplier.new()
+	add_child_autofree(applier)
+	Settings.apply_preset(&"high")
+	root.size = Vector2i(3024, 1800)
+	root.size_changed.emit()  # the headless window does not send it
+	assert_almost_eq(root.scaling_3d_scale, 0.651, 0.0005)
+	assert_eq(root.scaling_3d_mode, Viewport.SCALING_3D_MODE_FSR)
+	Settings.set_value("graphics", "max_3d_pixels", 0)
+	assert_almost_eq(root.scaling_3d_scale, 1.0, 1e-4, "native")
+	Settings.set_value("graphics", "max_3d_pixels", 1280 * 800)
+	assert_almost_eq(root.scaling_3d_scale, 0.4337, 0.0005)
+	root.size = Vector2i(1280, 800)
+	root.size_changed.emit()
+	assert_almost_eq(root.scaling_3d_scale, 1.0, 1e-4)
+	root.size = was
+
+
+func test_the_3d_limit_row_is_on_the_graphics_page() -> void:
+	var scr: SettingsScreen = _screen()
+	var row := scr.row(&"max_3d_pixels") as SettingsRows.Option
+	assert_not_null(row)
+	if row != null:
+		row.select_value(0)
+		assert_eq(Settings.get_or_default("graphics", "max_3d_pixels"), 0)
+
+
 func test_rain_clouds_and_ocean_follow_the_preset() -> void:
 	var rain := (load("res://world/weather/rain.tscn") as PackedScene).instantiate() as Rain
 	add_child_autofree(rain)

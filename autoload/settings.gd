@@ -9,11 +9,13 @@ signal changed(section: String, key: String, value: Variant)
 const PATH := "user://settings.cfg"
 const PRESETS: Array[StringName] = [&"low", &"medium", &"high", &"deck"]
 const CUSTOM: StringName = &"custom"
-## Graphics preset columns (spec section 20). msaa: 0 off, 2 = 2x, 4 = 4x.
+## Graphics preset columns (spec section 20). msaa: 0 off, 2 = 2x, 4 = 4x. max_3d_pixels (#117):
+## the most pixels the 3D view is drawn at (0 = the window's own); render_scale is relative to it.
 const PRESET_VALUES: Dictionary = {
 	&"low":
 	{
 		"render_scale": 0.75,
+		"max_3d_pixels": 1280 * 800,
 		"msaa": 0,
 		"shadow_size": 0,
 		"ocean_grid": 100,
@@ -24,6 +26,7 @@ const PRESET_VALUES: Dictionary = {
 	&"medium":
 	{
 		"render_scale": 0.85,
+		"max_3d_pixels": 1920 * 1200,
 		"msaa": 2,
 		"shadow_size": 512,
 		"ocean_grid": 150,
@@ -34,6 +37,7 @@ const PRESET_VALUES: Dictionary = {
 	&"high":
 	{
 		"render_scale": 1.0,
+		"max_3d_pixels": 1920 * 1200,
 		"msaa": 4,
 		"shadow_size": 2048,
 		"ocean_grid": 200,
@@ -44,6 +48,7 @@ const PRESET_VALUES: Dictionary = {
 	&"deck":
 	{
 		"render_scale": 0.85,
+		"max_3d_pixels": 1920 * 1200,
 		"msaa": 0,
 		"shadow_size": 1024,
 		"ocean_grid": 150,
@@ -57,6 +62,7 @@ const DEFAULTS: Dictionary = {
 	{
 		"preset": "high",
 		"render_scale": 1.0,
+		"max_3d_pixels": 1920 * 1200,
 		"msaa": 4,
 		"shadow_size": 2048,
 		"ocean_grid": 200,
@@ -146,10 +152,16 @@ func get_value(section: String, key: String, default: Variant) -> Variant:
 	return cfg.get_value(section, key, default)
 
 
-## The stored value, or DEFAULTS' value when the key is missing (null if it has no default).
+## The stored value, or DEFAULTS' value when the key is missing (null if it has no default). A
+## graphics key missing from a file with a stored preset (a key newer than the file, #117) reads as
+## that preset's value, so the preset does not turn Custom.
 func get_or_default(section: String, key: String) -> Variant:
 	if cfg.has_section_key(section, key):
 		return cfg.get_value(section, key)
+	if section == "graphics" and cfg.has_section_key("graphics", "preset"):
+		var vals: Dictionary = PRESET_VALUES.get(current_preset(), {})
+		if vals.has(key):
+			return vals[key]
 	return (DEFAULTS.get(section, {}) as Dictionary).get(key, null)
 
 

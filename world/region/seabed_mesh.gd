@@ -2,8 +2,10 @@ class_name SeabedMesh
 extends Node3D
 ## The visible sea floor (#79), built from Seabed's depth and bottom images at load so it
 ## matches Seabed exactly: 500 m chunks, each a grid at 10 m with LOD grids at 20 m and 40 m
-## (switched at 400 m and 1,200 m from the camera). Chunks deeper than 30 m everywhere are
-## skipped (never seen through the water). Coloured by bottom type, no shadows.
+## (switched at 400 m and 1,200 m from the camera). Chunks deeper than 30 m everywhere at
+## the lowest tide are skipped: the sea is opaque there (skip_y()). The floor of the others is
+## whole, however deep: a low view looks through the shallows far out under the deep (#117); the
+## shader gives the pixels under opaque water no colours. Coloured by bottom type, no shadows.
 ## Later diving and fishing build on this mesh and on Seabed. #73: each seabed patch is
 ## its own grid at PATCH_SPACING_M (with a skirt); the region grids leave out the cells inside it.
 ## Issue #106: the shader gets the region's (and each patch's) depth and bottom maps as textures,
@@ -16,7 +18,10 @@ const SHADER: Shader = preload("res://shaders/seabed.gdshader")
 const CHUNK_M: float = 500.0
 const SPACING_M: Array[float] = [10.0, 20.0, 40.0]
 const LOD_SWITCH_M: Array[float] = [400.0, 1200.0]
-const SKIP_DEPTH_M: float = 30.0
+const SKIP_DEPTH_M: float = 30.0  # ocean.gdshader: the sea is opaque from this depth on
+const SKIP_MARGIN_M: float = 2.0
+const OPAQUE_MARGIN_M: float = 5.0  # for waves that shift where the line of sight enters the water
+const TIDE_STEP_M: float = 0.02
 const LAND_Y: float = -0.2  # land and the shallowest water sit this far below the island mesh
 const SKIRT_M: float = 4.0
 const PATCH_SPACING_M: float = 1.0
@@ -40,6 +45,8 @@ var _maps: Array[Dictionary] = []  # [0]: the region's map, then one per patch (
 var _look: Dictionary = {}  # RegionData.seabed_look of the region built
 var _datum: float = 0.0
 var _t0: int = 0
+var _mats: Array[ShaderMaterial] = []
+var _tide_sent: float = NAN
 
 
 ## Starts the build on a worker thread; `built` fires when the meshes are in.
@@ -73,8 +80,11 @@ func _process(_delta: float) -> void:
 	if _task != -1 and WorkerThreadPool.is_task_completed(_task):
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
-		set_process(false)
 		_finish()
+	if _task == -1 and not absf(Waves.tide_m - _tide_sent) < TIDE_STEP_M:
+		_tide_sent = Waves.tide_m
+		for m: ShaderMaterial in _mats:
+			m.set_shader_parameter(&"tide_m", _tide_sent)
 
 
 func _exit_tree() -> void:
@@ -86,6 +96,12 @@ func _exit_tree() -> void:
 ## Vertex height at world point p: −(depth below MSL at tide 0), land clamped to LAND_Y.
 static func vertex_y(p: Vector2) -> float:
 	return minf(-(Seabed.depth_below_lat(p) + Seabed.datum_m()), LAND_Y)
+
+
+## A chunk wholly below this height (m, 0 = mean sea level) is not drawn: SKIP_DEPTH_M
+## under the lowest tide, plus a margin (#117).
+static func skip_y() -> float:
+	return -(SKIP_DEPTH_M + Seabed.datum_m() + SKIP_MARGIN_M)
 
 
 static func bottom_color(code: int) -> Color:
@@ -137,6 +153,7 @@ func _compute() -> void:
 	var nx: int = ceili(r.size.x / CHUNK_M)
 	var ny: int = ceili(r.size.y / CHUNK_M)
 	var n0: int = roundi(CHUNK_M / SPACING_M[0]) + 1
+	var limit: float = skip_y()
 	for cy: int in ny:
 		for cx: int in nx:
 			var o: Vector2 = r.position + Vector2(cx, cy) * CHUNK_M
@@ -147,7 +164,7 @@ func _compute() -> void:
 				for i: int in n0:
 					var y: float = vertex_y(o + Vector2(i, j) * SPACING_M[0])
 					ys[j * n0 + i] = y
-					if y > -SKIP_DEPTH_M:
+					if y >= limit:
 						shallow = true
 			if not shallow:
 				continue
@@ -190,6 +207,7 @@ static func _map_images(
 func _material(m: Dictionary, fine: bool) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER
+	_mats.append(mat)
 	for key: Variant in _look:
 		mat.set_shader_parameter(StringName(str(key)), _look[key])
 	if m.is_empty():
@@ -201,6 +219,7 @@ func _material(m: Dictionary, fine: bool) -> ShaderMaterial:
 	mat.set_shader_parameter(&"map_px", m["px"])
 	mat.set_shader_parameter(&"normal_step_m", m["normal_step"])
 	mat.set_shader_parameter(&"datum_m", _datum)
+	mat.set_shader_parameter(&"opaque_depth_m", SKIP_DEPTH_M + OPAQUE_MARGIN_M)
 	mat.set_shader_parameter(&"land_y", LAND_Y)
 	if fine:  # a dive site's map draws its coral heads itself
 		mat.set_shader_parameter(&"coral_head_mix", 0.0)
@@ -242,8 +261,8 @@ static func _cell_color(c: Vector2, rng: RandomNumberGenerator) -> Color:
 	return col
 
 
-## One LOD grid (k = 0: the 10 m grid's heights; coarser LODs take every 2nd or 4th of them:
-## their spacing divides the chunk evenly), coloured by the bottom under each cell. The
+## One LOD grid (k = 0: the 10 m grid's heights; coarser LODs take theirs from them, between points
+## where the spacing does not divide the chunk evenly), coloured by the bottom under each cell. The
 ## triangles share vertices; the shader shades them flat (face normal, provoking-vertex colour).
 func _grid_arrays(
 	o: Vector2, centre: Vector3, ys: PackedFloat32Array, n0: int, k: int, seed: int
@@ -253,13 +272,13 @@ func _grid_arrays(
 	var n: int = n0 if k == 0 else roundi(CHUNK_M / SPACING_M[k]) + 1
 	var sp: float = CHUNK_M / (n - 1)
 	var gys: PackedFloat32Array = ys
-	if k > 0:  # the coarser grid's points are points of the 10 m grid
-		var every: int = (n0 - 1) / (n - 1)
+	if k > 0:
+		var every: float = float(n0 - 1) / float(n - 1)
 		gys = PackedFloat32Array()
 		gys.resize(n * n)
 		for j: int in n:
 			for i: int in n:
-				gys[j * n + i] = ys[j * every * n0 + i * every]
+				gys[j * n + i] = _height_at(ys, n0, i * every, j * every)
 	var cols := PackedColorArray()
 	cols.resize(n * n)
 	for j: int in n:
@@ -271,6 +290,15 @@ func _grid_arrays(
 		if pr.intersects(chunk):
 			holes.append(pr)
 	return _grid_mesh_arrays(o, Vector2(sp, sp), centre, gys, cols, n, n, holes)
+
+
+## The 10 m grid's height at the fractional grid point (x, y).
+static func _height_at(ys: PackedFloat32Array, n0: int, x: float, y: float) -> float:
+	var i: int = mini(int(x), n0 - 2)
+	var j: int = mini(int(y), n0 - 2)
+	var fx: float = x - i
+	var a: int = j * n0 + i
+	return lerpf(lerpf(ys[a], ys[a + 1], fx), lerpf(ys[a + n0], ys[a + n0 + 1], fx), y - j)
 
 
 ## Mesh arrays of an nx x ny vertex grid from o at spacing sp (heights ys, colours cols, both
@@ -385,6 +413,9 @@ func _finish() -> void:
 	for c: Node in get_children():
 		remove_child(c)
 		c.queue_free()
+	_mats = []
+	_tide_sent = NAN
+	set_process(true)  # the tide
 	var mat: ShaderMaterial = _material(_maps[0] if not _maps.is_empty() else {}, false)
 	chunk_count = 0
 	patch_count = 0

@@ -37,12 +37,16 @@ func _shader_disp(p: Vector2, t: float) -> Vector3:
 	var steep: float = Waves.cfg().steepness
 	var out := Vector3.ZERO
 	var comps: Array[Vector4] = Waves.components_now()
+	var lens := PackedFloat32Array()
+	for w: Vector4 in comps:
+		lens.append(w.w)
+	var rates: Array[PackedFloat32Array] = GerstnerOcean.wave_rates(lens)
 	for i in comps.size():
 		var w: Vector4 = comps[i]
 		var d := Vector2(w.x, w.y)
 		var a: float = w.z
-		var k: float = 6.2831853 / w.w
-		var om: float = sqrt(9.81 * k)
+		var k: float = rates[0][i]
+		var om: float = rates[1][i]
 		var f: float = k * d.dot(p) - om * t + Waves.phase(i)
 		var h: float = minf(steep / (4.0 * k), a)
 		out += Vector3(d.x * h * cos(f), a * sin(f), d.y * h * cos(f))
@@ -71,6 +75,29 @@ func test_shader_parity() -> void:
 			var a: float = Waves.displacement(p).y
 			var b: float = _shader_disp(p, Waves.time).y
 			assert_almost_eq(b, a, 0.01)
+
+
+## Issue #117: height_slope() is height() and the slope of the same surface.
+func test_height_slope() -> void:
+	for scale: float in [0.15, 1.0, 7.0]:
+		Waves.sea_scale = scale
+		Waves.tide_m = 0.4
+		var worst_h: float = 0.0
+		var worst_s: float = 0.0
+		var e: float = 0.02
+		for i in 200:
+			var p := _rand_p()
+			Waves.time = _rng.randf_range(0.0, 600.0)
+			var hs: Vector3 = Waves.height_slope(p)
+			worst_h = maxf(worst_h, absf(hs.x - Waves.height(p)))
+			var ex := Vector2(e, 0.0)
+			var ez := Vector2(0.0, e)
+			var fx: float = (Waves.height(p + ex) - Waves.height(p - ex)) / (2.0 * e)
+			var fz: float = (Waves.height(p + ez) - Waves.height(p - ez)) / (2.0 * e)
+			worst_s = maxf(worst_s, maxf(absf(hs.y - fx), absf(hs.z - fz)))
+		Waves.tide_m = 0.0
+		assert_lt(worst_h, 0.001, "sea_scale %s: height off by %s m" % [scale, worst_h])
+		assert_lt(worst_s, 0.01, "sea_scale %s: slope off by %s" % [scale, worst_s])
 
 
 func test_velocity_matches_derivative() -> void:

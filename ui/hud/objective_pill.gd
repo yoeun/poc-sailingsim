@@ -78,7 +78,11 @@ func refresh() -> void:
 	if custom_minimum_size != s:
 		custom_minimum_size = s
 		size = s
-	queue_redraw()
+	redraw_if_changed()
+
+
+func draw_key() -> Variant:
+	return [title, sub]
 
 
 ## "1.8 nm", or "340 m" under 0.2 nm.

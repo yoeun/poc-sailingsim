@@ -8,6 +8,8 @@ extends Control
 ## Everything is drawn on an inner canvas (canvas()); `circular` masks it to a circle with an
 ## anti-aliased edge (this Control draws the mask and clips its children to it).
 
+signal redrawn  # #117: the chart will be drawn again this frame
+
 ## Inside a Control "Anchor" names Control.Anchor, so the boat's Anchor class goes by this.
 const BoatAnchor := preload("res://boat/anchor.gd")
 ## Label priorities (#112): a lower number is placed first and wins a collision.
@@ -34,6 +36,9 @@ var physics: BoatPhysics  # boat position and heading; null = no boat icon
 var anchor: BoatAnchor  # drop spot and swing circle while not UP; null = none
 var track: TrackRecorder  # null = no track
 var show_base: bool = true
+## Issue #117: > 0 = redraw at most this many times a second, but at once when the region or the
+## scale changes; 0 = every frame.
+var redraw_hz: float = 0.0
 
 ## Issue #112: view rects labels keep clear of (the depth chart's depth number and N badge).
 var reserved: Array[Rect2] = []
@@ -44,6 +49,8 @@ var data: ChartData
 var base: ImageTexture
 var _region: RegionData
 var _canvas: Control
+var _since_s: float = 0.0  # since the last redraw
+var _drawn_m_per_px: float = NAN
 
 
 func _init() -> void:
@@ -69,8 +76,15 @@ func canvas() -> Control:
 	return _canvas
 
 
-func _process(_delta: float) -> void:
-	refresh()
+func _process(delta: float) -> void:
+	_since_s += delta
+	if (
+		redraw_hz <= 0.0
+		or _since_s >= 1.0 / redraw_hz - 1e-4
+		or m_per_px != _drawn_m_per_px
+		or Seabed.region != _region
+	):
+		refresh()
 
 
 ## Picks up a newly loaded region (baking its base layer once) and redraws.
@@ -79,7 +93,10 @@ func refresh() -> void:
 		_region = Seabed.region
 		data = ChartData.for_region(_region) if _region != null else null
 		base = ChartBaseBaker.atlas_for(_region, self) if _region != null else null
+	_since_s = 0.0
+	_drawn_m_per_px = m_per_px
 	_canvas.queue_redraw()
+	redrawn.emit()
 
 
 func _draw() -> void:

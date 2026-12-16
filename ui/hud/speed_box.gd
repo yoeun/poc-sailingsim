@@ -38,7 +38,11 @@ func refresh() -> void:
 	else:
 		sog_text = format_kn(p.sog)
 		vmg_text = format_vmg(p.vmg_to(hud.destination()) if has_dest else 0.0, has_dest)
-	queue_redraw()
+	redraw_if_changed()
+
+
+func draw_key() -> Variant:
+	return [sog_text, vmg_text]
 
 
 func _draw() -> void:

@@ -23,13 +23,14 @@ extends Resource
 @export var lit_below_sun_deg: float = 0.0
 ## "Reduced flashes" (accessibility, #77): flashes fade in and out over this.
 @export var reduced_fade_s: float = 0.2
-## Floating marks: heave and tilt follow the waves through a low-pass of this period, with the
-## slope sampled this far either side.
+## Floating marks: heave and tilt follow the waves through a low-pass of this period.
 @export var heave_period_s: float = 0.8
-@export var tilt_sample_m: float = 0.5
 @export var max_tilt_deg: float = 20.0
-## Floating marks farther than this from the camera stop bobbing (they are too small to see).
-@export var bob_range_m: float = 1500.0
+## Floating marks farther than this from the camera lie at the tide level without bobbing: the near
+## ocean grid ends there and the sea beyond is drawn flat (#117).
+@export var bob_range_m: float = 300.0
+## ... and beyond this they bob at a third of the frame rate, in turns.
+@export var bob_full_rate_m: float = 120.0
 ## Mark meshes draw to these distances (m).
 @export var buoy_draw_m: float = 2500.0
 @export var lighthouse_draw_m: float = 9000.0

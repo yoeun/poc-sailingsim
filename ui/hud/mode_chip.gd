@@ -96,7 +96,11 @@ func refresh() -> void:
 		hud.lesson_text,
 		hud.hand_task(&"helm")
 	)
-	queue_redraw()
+	redraw_if_changed()
+
+
+func draw_key() -> Variant:
+	return parts
 
 
 func _draw() -> void:

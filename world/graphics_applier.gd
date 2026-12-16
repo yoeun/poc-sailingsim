@@ -5,10 +5,13 @@ extends Node
 ## World's Environment, the frame cap, the window mode and size. One sits in the World and one
 ## in the main menu; the Settings autoload applies the static parts once at start. The ocean
 ## grid, the clouds and the rain apply their own keys (they listen to Settings.changed).
+## #117: the 3D scale also keeps the window's 3D view within graphics/max_3d_pixels, and follows
+## the window's size.
 
 const RESOLUTIONS: Array[String] = ["1280x800", "1600x1000", "1920x1200", "2560x1600"]
 const WINDOW_MODES: Array[String] = ["windowed", "fullscreen", "borderless"]
 const FRAME_CAPS: Array[int] = [30, 40, 60, 0]
+const MIN_3D_SCALE: float = 0.33
 
 ## The World's Environment (SSAO) and sun and moon (shadows); null = Celestial.main, or skipped.
 var environment: Environment
@@ -18,12 +21,15 @@ var celestial: Celestial
 func _ready() -> void:
 	if not Settings.changed.is_connected(_on_changed):
 		Settings.changed.connect(_on_changed)
+	get_tree().root.size_changed.connect(_on_window_resized)
 	apply()
 
 
 func _exit_tree() -> void:
 	if Settings.changed.is_connected(_on_changed):
 		Settings.changed.disconnect(_on_changed)
+	if get_tree().root.size_changed.is_connected(_on_window_resized):
+		get_tree().root.size_changed.disconnect(_on_window_resized)
 
 
 func _on_changed(section: String, _key: String, _value: Variant) -> void:
@@ -31,6 +37,10 @@ func _on_changed(section: String, _key: String, _value: Variant) -> void:
 		apply()
 	elif section == "display":
 		apply_display(Settings)
+
+
+func _on_window_resized() -> void:
+	apply_scale(get_viewport(), Settings)
 
 
 ## Everything this node owns, now.
@@ -53,17 +63,37 @@ func apply() -> void:
 static func apply_viewport(vp: Viewport, s: Node) -> void:
 	if vp == null:
 		return
-	var scale: float = clampf(
-		float(s.call(&"get_or_default", "graphics", "render_scale")), 0.5, 1.0
-	)
-	vp.scaling_3d_mode = (
-		Viewport.SCALING_3D_MODE_FSR if scale < 0.999 else Viewport.SCALING_3D_MODE_BILINEAR
-	)
-	vp.scaling_3d_scale = scale
+	apply_scale(vp, s)
 	vp.msaa_3d = msaa_mode(int(s.call(&"get_or_default", "graphics", "msaa")))
 	var shadow: int = int(s.call(&"get_or_default", "graphics", "shadow_size"))
 	if shadow > 0:
 		RenderingServer.directional_shadow_atlas_set_size(shadow, true)
+
+
+## The viewport's 3D scale: render_scale, and on the window itself (the root viewport) the 3D
+## resolution limit. The HUD is drawn at the window's own size whatever this is.
+static func apply_scale(vp: Viewport, s: Node) -> void:
+	var render_scale: float = float(s.call(&"get_or_default", "graphics", "render_scale"))
+	var window := Vector2i.ZERO
+	var max_pixels: int = 0
+	if vp is Window:
+		window = (vp as Window).size
+		max_pixels = int(s.call(&"get_or_default", "graphics", "max_3d_pixels"))
+	var scale: float = effective_scale(window, max_pixels, render_scale)
+	vp.scaling_3d_mode = (
+		Viewport.SCALING_3D_MODE_FSR if scale < 0.999 else Viewport.SCALING_3D_MODE_BILINEAR
+	)
+	vp.scaling_3d_scale = scale
+
+
+## The 3D scale that keeps a window of this size (px) within max_pixels (0 = no limit), times
+## render_scale.
+static func effective_scale(window: Vector2i, max_pixels: int, render_scale: float) -> float:
+	var limit: float = 1.0
+	var pixels: float = float(window.x) * float(window.y)
+	if max_pixels > 0 and pixels > float(max_pixels):
+		limit = sqrt(float(max_pixels) / pixels)
+	return clampf(limit * render_scale, MIN_3D_SCALE, 1.0)
 
 
 static func msaa_mode(samples: int) -> Viewport.MSAA:

@@ -12,6 +12,7 @@ const BoatAnchor := preload("res://boat/anchor.gd")
 const RADIUS_M: float = 400.0
 const ANCHOR_RADIUS_M: float = 150.0
 const ZOOM_S: float = 0.5
+const REDRAW_HZ: float = 20.0  # enough for a 200 px chart that creeps (#117)
 
 var hud: Hud
 var alarm: ShallowAlarm  # depth number and alarm colours; null = depth read directly
@@ -23,6 +24,7 @@ var _from_c: Vector2 = Vector2.ZERO
 var _zoom_t: float = 1.0
 var _anchor_mode: bool = false
 var _depth: float = NAN
+var _drawn_color := Color.TRANSPARENT  # depth_color() at the last redraw
 var _course := CourseLine.new()
 
 @onready var chart: ChartView = $Chart
@@ -31,6 +33,8 @@ var _course := CourseLine.new()
 
 func _ready() -> void:
 	chart.circular = true
+	chart.redraw_hz = REDRAW_HZ
+	chart.redrawn.connect(_on_chart_redrawn)
 	chart.overlays.append(_course.draw)
 	_overlay.draw.connect(_draw_overlay)
 	update_view(0.0)
@@ -72,6 +76,13 @@ func update_view(delta: float) -> void:
 		_depth = alarm.depth_m
 	elif p != null:
 		_depth = Seabed.depth(p.pos) - p.cfg.draft_m
+	if depth_color() != _drawn_color:  # the alarm changed: at once
+		chart.refresh()
+
+
+## The overlay is drawn with the chart, so the N badge and the chart turn together.
+func _on_chart_redrawn() -> void:
+	_drawn_color = depth_color()
 	chart.reserved = overlay_rects()
 	_overlay.queue_redraw()
 

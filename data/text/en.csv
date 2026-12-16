@@ -493,6 +493,9 @@ SET_PRESET_DECK,Steam Deck
 SET_PRESET_CUSTOM,Custom
 SET_RENDER_SCALE,Render scale
 SET_RENDER_SCALE_DESC,"Below 100% the 3D view is drawn smaller and sharpened with FSR 1.0. Faster, a little softer."
+SET_MAX_3D,3D resolution limit
+SET_MAX_3D_DESC,"The most pixels the 3D view is drawn at. The HUD stays sharp. Lower is faster in a large window."
+SET_NATIVE,Native
 SET_MSAA,Anti-aliasing (MSAA)
 SET_MSAA_DESC,"Smooths jagged edges on the sea, hull and islands. 4x costs the most."
 SET_SHADOWS,Shadows
@@ -545,7 +548,7 @@ SET_HUD_GUST_DESC,The Gust in 10 s pill before a gust arrives.
 SET_HUD_TRIM,Trim bands
 SET_HUD_TRIM_DESC,The coloured trim bands on the sail dials (Cruise only).
 SET_HUD_FPS,Frame rate counter
-SET_HUD_FPS_DESC,"Frames per second, top right."
+SET_HUD_FPS_DESC,"Frames per second, top left under the mode chip."
 SET_TEXT_SIZE,Text size
 SET_TEXT_SIZE_DESC,HUD and menu text. Above 100% the Reef box joins the Main box.
 SET_COLOUR_BLIND,Colour-blind marks

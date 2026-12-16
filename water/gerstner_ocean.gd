@@ -42,6 +42,7 @@ func _ready() -> void:
 	_near.mesh = plane
 	_near.material_override = _near_mat
 	_near.extra_cull_margin = 20.0
+	_near.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_near)
 
 	_far = MeshInstance3D.new()
@@ -231,14 +232,27 @@ func _update_uniforms() -> void:
 		amps.append(0.0)
 		lens.append(1.0)
 		phases.append(0.0)
+	var rates: Array[PackedFloat32Array] = wave_rates(lens)
 	for m: ShaderMaterial in [_near_mat, _far_mat]:
 		m.set_shader_parameter("wave_dirs", dirs)
 		m.set_shader_parameter("wave_amp", amps)
 		m.set_shader_parameter("wave_len", lens)
+		m.set_shader_parameter("wave_k", rates[0])
+		m.set_shader_parameter("wave_omega", rates[1])
 		m.set_shader_parameter("wave_phase", phases)
 		m.set_shader_parameter("steepness", Waves.cfg().steepness)
 		m.set_shader_parameter("time", Clock.sim_time)
 	_update_fog()
+
+
+## The shader's wave_k (rad/m) and wave_omega (rad/s) for these wavelengths (m).
+static func wave_rates(lens: PackedFloat32Array) -> Array[PackedFloat32Array]:
+	var k := PackedFloat32Array()
+	var omega := PackedFloat32Array()
+	for wl: float in lens:
+		k.append(TAU / wl)
+		omega.append(sqrt(Waves.G * TAU / wl))
+	return [k, omega]
 
 
 ## Flat annulus in the xz plane, so the near grid shows through the hole.

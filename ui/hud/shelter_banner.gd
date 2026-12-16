@@ -52,7 +52,11 @@ func refresh() -> void:
 	if custom_minimum_size != s:
 		custom_minimum_size = s
 		size = s
-	queue_redraw()
+	redraw_if_changed()
+
+
+func draw_key() -> Variant:
+	return [label()]
 
 
 func _draw() -> void:

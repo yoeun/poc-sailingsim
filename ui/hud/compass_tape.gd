@@ -9,6 +9,7 @@ const W: float = 380.0
 const SPAN_DEG: float = 35.0
 const LABEL_PX: float = 11.0
 const FADE: float = 48.0
+const STEP_DEG: float = 0.1  # half a pixel of tape: a coarser step would be seen
 const M_PX: float = 10.0  # the magnetic "M"
 const CARDINALS: Dictionary = {
 	0: "N", 45: "NE", 90: "E", 135: "SE", 180: "S", 225: "SW", 270: "W", 315: "NW"
@@ -29,7 +30,11 @@ func refresh() -> void:
 	heading_deg = NavUtil.to_magnetic_deg(rad_to_deg(hud.heading()))
 	var b: float = hud.dest_bearing()
 	dest_deg = NavUtil.to_magnetic_deg(rad_to_deg(b)) if not is_nan(b) else NAN
-	queue_redraw()
+	redraw_if_changed()
+
+
+func draw_key() -> Variant:
+	return [angle_key(heading_deg, STEP_DEG), angle_key(dest_deg, STEP_DEG)]
 
 
 ## The label for a whole-degree mark divisible by 15: a cardinal letter or three digits.

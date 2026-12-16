@@ -189,6 +189,88 @@ func test_seabed_mesh_matches_seabed() -> void:
 	assert_gt(checked, 1000)
 
 
+## Issue #117: the floor is there wherever the sea is clear at the lowest tide, in every LOD.
+func test_the_floor_covers_all_clear_water() -> void:
+	for id: StringName in RegionIndex.main().ids():
+		var r := load(RegionIndex.path_for(id)) as RegionData
+		Seabed.load_region(r, false)
+		var mesh := SeabedMesh.new()
+		add_child_autofree(mesh)
+		mesh.build_now()
+		var limit: float = -(SeabedMesh.SKIP_DEPTH_M + Seabed.datum_m() + 2.0)
+		assert_almost_eq(SeabedMesh.skip_y(), limit, 1e-4)
+		var kept: int = 0
+		var off_floor: int = 0
+		var chunks: Dictionary = {}  # "<chunk x>/<chunk y>/<lod>" -> cell -> triangles
+		for c: Node in mesh.get_children():
+			var mi := c as MeshInstance3D
+			var lod: int = int(String(mi.name).right(1))
+			var arrays: Array = mi.mesh.surface_get_arrays(0)
+			var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+			var sp: float = _lod_spacing(lod)
+			var cells: Dictionary = {}
+			for t: int in range(0, idx.size(), 3):
+				var a: Vector3 = verts[idx[t]]
+				var b: Vector3 = verts[idx[t + 1]]
+				var d: Vector3 = verts[idx[t + 2]]
+				kept += 1
+				if lod == 2 and t % 99 == 0 and idx[t] < 14 * 14:
+					# #117: the coarsest grid's heights were taken from the wrong places
+					var at_xz := Vector2(a.x + mi.position.x, a.z + mi.position.z)
+					if absf(a.y - SeabedMesh.vertex_y(at_xz)) > 3.0:
+						off_floor += 1
+				var mid: Vector3 = (a + b + d) / 3.0 + Vector3.ONE * SeabedMesh.CHUNK_M * 0.5
+				var key := Vector2i(floori(mid.x / sp), floori(mid.z / sp))
+				if not cells.has(key):
+					cells[key] = []
+				cells[key].append([Vector2(a.x, a.z), Vector2(b.x, b.z), Vector2(d.x, d.z)])
+			var at: Vector2 = (
+				(Vector2(mi.position.x, mi.position.z) - Seabed.rect().position)
+				/ SeabedMesh.CHUNK_M
+			)
+			chunks["%d/%d/%d" % [floori(at.x), floori(at.y), lod]] = cells
+		assert_lt(off_floor, 40, "%s: the 40 m grid follows the sea floor" % id)
+		gut.p("%s: %d off, %d triangles in %.0f ms" % [id, off_floor, kept, mesh.build_ms])
+		_check_covered(chunks, id)
+
+
+## An LOD grid's real spacing: 40 m does not divide a chunk.
+static func _lod_spacing(lod: int) -> float:
+	return SeabedMesh.CHUNK_M / roundi(SeabedMesh.CHUNK_M / SeabedMesh.SPACING_M[lod])
+
+
+## Every sampled point shallower than 30 m at the lowest tide lies under a triangle of each LOD.
+func _check_covered(chunks: Dictionary, id: StringName) -> void:
+	var rr: Rect2 = Seabed.rect()
+	var bare: int = 0
+	var near_limit: int = 0
+	var n: int = 0
+	while n < 6000:
+		var p := Vector2(
+			_rng.randf_range(rr.position.x + 1.0, rr.end.x - 1.0),
+			_rng.randf_range(rr.position.y + 1.0, rr.end.y - 1.0)
+		)
+		n += 1
+		var dep: float = Seabed.depth_below_lat(p)
+		if dep >= SeabedMesh.SKIP_DEPTH_M:
+			continue
+		near_limit += int(dep > 25.0)
+		var q: Vector2 = (p - rr.position) / SeabedMesh.CHUNK_M
+		var c := Vector2i(floori(q.x), floori(q.y))
+		var local: Vector2 = p - rr.position - Vector2(c) * SeabedMesh.CHUNK_M
+		for lod: int in SeabedMesh.SPACING_M.size():
+			var cells: Dictionary = chunks.get("%d/%d/%d" % [c.x, c.y, lod], {})
+			var cell := Vector2i((local / _lod_spacing(lod)).floor())
+			var hit: bool = false
+			for t: Array in cells.get(cell, []):
+				var o: Vector2 = local - Vector2.ONE * SeabedMesh.CHUNK_M * 0.5
+				hit = hit or Geometry2D.point_is_inside_triangle(o, t[0], t[1], t[2])
+			bare += int(not hit)
+	assert_gt(near_limit, 20, "%s: points near the limit were checked" % id)
+	assert_lte(bare, 3, "%s: points without a floor (a few lie on an edge)" % id)
+
+
 ## Issue #106: the floor shader gets the region's depth and bottom maps (smooth normals, bottom
 ## blended per pixel), holding the same values Seabed reads.
 func test_seabed_mesh_hands_the_shader_the_maps() -> void:
