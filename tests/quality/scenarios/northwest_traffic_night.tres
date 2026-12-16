@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"northwest_traffic_night"
+course = &"script"
+script_path = "res://tests/quality/scripts/northwest_traffic_night.gd"
+requires_issue = 11
+issues = Array[int]([11])
+rubric = Array[String](["Boats", "Overall"])
+weather = &"sunny"
+wind_kn = 6.0
+wind_from_deg = 250.0
+time_of_day_h = 21.5
+duration_s = 200.0
+stills = Array[Dictionary]([{"name": "night_fisher", "camera": &"look", "hud": false, "back_m": -10.0, "at": "fisher_night", "settle_s": 3.0, "bearing_deg": 330.0, "fov_deg": 30.0, "checks": "light_points", "light_min": 2}, {"name": "night_trawler", "camera": &"look", "hud": false, "back_m": -10.0, "at": "trawler_night", "offset": 4.0, "settle_s": 4.0, "bearing_deg": 110.0, "fov_deg": 30.0, "checks": "light_points", "light_min": 2}])
+judge_notes = "#11, the fishing boats' lights at night (21:30, clear sky). The camera is just ahead of the player's boat, which lies still about 150 m off each fishing boat's work line; a boat at work at night is a vessel engaged in fishing (COLREGs Rule 26) making way at about 3 knots. 'night_fisher': a gillnetter (other fishing gear): two all-round lights one above the other up its mast, the upper one RED and the lower one WHITE, the red clearly above the white and the two clearly separate, plus a sidelight on the side facing the camera (red if it is the port side, green if starboard) and a faint white stern light. 'night_trawler': a trawler: the same pair of all-round lights but the upper one GREEN over WHITE, plus a sidelight (red or green by side). No white masthead steaming light is shown while fishing. Lights are small, crisp points. Score Boats on whether the fishing lights are the right colours in the right order (red over white for the gillnetter, green over white for the trawler) and clearly separated."

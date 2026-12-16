@@ -907,6 +907,8 @@ func _add_tow() -> void:
 	hull_state = HullState.new(_boat.physics)
 	boat_systems = _boat.systems
 	boat_systems.hull = hull_state
+	if region != null:  # #11: the radio check's harbour station comes from the region
+		boat_systems.station_key = region.vhf_station_key
 	var prompt := TOW_PROMPT_SCENE.instantiate() as TowPrompt
 	add_child(prompt)
 	tow = Tow.new()

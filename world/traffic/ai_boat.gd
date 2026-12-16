@@ -10,8 +10,10 @@ extends Node3D
 ## contact layer (ContactWorld.moving: pos, heading, vel, yaw_rate, outline, mass,
 ## add_contact_force) and bobs on Waves.height (visual only).
 
-enum Type { SLOOP, MOTORBOAT, FREIGHTER }
-enum State { DOCKED, LEAVING, UNDERWAY, STOPPED }
+## FERRY and FISHING (#11): the Northern Sound's car ferry and fishing boats. State FISHING: a
+## fishing boat working its ground (a vessel engaged in fishing under the rules).
+enum Type { SLOOP, MOTORBOAT, FREIGHTER, FERRY, FISHING }
+enum State { DOCKED, LEAVING, UNDERWAY, STOPPED, FISHING }
 
 const KN: float = 0.514444
 const SHIP_MAST_TOP_M: float = 15.4
@@ -24,6 +26,12 @@ const ROUTE_TAIL_M: float = 25.0  # speed ramps down over the last metres to a s
 const PROBE_EVERY_S: float = 0.5
 const TACK_COOLDOWN_S: float = 15.0
 const BEAR_AWAY_MAX_DEG: float = 165.0
+## avoid_heading ON_ROUTE: the action only slows the boat down (a harbour stop, a slow-down instead
+## of a turn); it keeps steering along its route (#11).
+const ON_ROUTE: float = -1.0
+const FISH_REACH_M: float = 15.0  # a work point counts as reached inside this radius
+const HORN_Y_M: float = 3.0
+const HORN_CUE: StringName = &"ship_horn_prolonged"
 ## Saved by name (#57 style).
 const SAVE_KEYS: Array[String] = [
 	"heading",
@@ -44,6 +52,7 @@ const SAVE_KEYS: Array[String] = [
 	"avoid_speed",
 	"avoid_rule17",
 	"trips",
+	"work_i",
 ]
 
 var data: AiBoatData
@@ -70,6 +79,10 @@ var outbound: bool = true
 var next_depart: float = 0.0  # game time of the next departure (DOCKED)
 var stop_until: float = 0.0  # game time the stop ends (STOPPED)
 var trips: int = 0
+var work_i: int = 0  # FISHING: the next point of data.work_route
+## Timetable record (#11): the game time the last trip left, and how late it was after its slot.
+var departed_at: float = -1.0
+var late_s: float = 0.0
 var hold_t: float = 0.0  # seconds left of the hold after a contact
 ## Sailing (sloops): side +1 wind from starboard; the leg timer and its length.
 var sailing: bool = false
@@ -94,6 +107,7 @@ var in_channel: bool = false
 var in_harbour: bool = false
 var contacts: int = 0  # contact episodes with this boat (tests)
 var speed_cap: float = INF  # m/s; #87: Traffic.speed_cap_mps (safe speed in fog)
+var harbour_hold: bool = false  # #11: waiting outside the harbour for a boat leaving (Traffic)
 
 var _push: Vector2 = Vector2.ZERO  # contact push velocity (decays)
 var _probe_t: float = 0.0
@@ -105,6 +119,7 @@ var _substep_h: float = 1.0 / 120.0
 var _visual: Node3D
 var _sails: MeshInstance3D
 var _lights: AiLights
+var _day_shape: MeshInstance3D
 
 
 ## Sets the boat up from its data at its home berth (no visual when headless_only).
@@ -118,7 +133,7 @@ func setup(d: AiBoatData, c: TrafficConfig, seed_value: int) -> void:
 	_rng.seed = seed_value
 	var hull: PackedVector2Array = BoatTypes.default_type().outline  # the design sloop's shape
 	outline = HullOutline.scaled(hull, d.length_m)
-	if type == Type.FREIGHTER:  # a box-like ship: widen the sloop outline to its beam
+	if type == Type.FREIGHTER or type == Type.FERRY:  # a box-like ship: widen to its beam
 		var w: PackedVector2Array = PackedVector2Array()
 		var k: float = d.beam_m / (2.0 * 1.78 * d.length_m / 9.74)
 		for p: Vector2 in outline:
@@ -140,6 +155,8 @@ func vessel() -> Dictionary:
 		kind = Colregs.Kind.SAIL
 	elif type == Type.FREIGHTER:
 		kind = Colregs.Kind.SHIP_IN_CHANNEL
+	elif state == State.FISHING:
+		kind = Colregs.Kind.FISHING
 	return {
 		"pos": pos,
 		"vel": vel,
@@ -150,13 +167,14 @@ func vessel() -> Dictionary:
 		"length": data.length_m,
 		"wind_from": wind_from,
 		"id": id,
+		"name": TranslationServer.translate(data.name_key) if data.name_key != "" else "",
 		"moving": is_moving(),
 	}
 
 
 ## Underway (not lying in its berth or at its stop).
 func is_moving() -> bool:
-	return state == State.LEAVING or state == State.UNDERWAY
+	return state == State.LEAVING or state == State.UNDERWAY or state == State.FISHING
 
 
 ## Stop and wait (#66: after any contact).
@@ -182,6 +200,7 @@ func depart(i: int) -> void:
 	route = data.routes[route_index]
 	outbound = true
 	trips += 1
+	departed_at = Clock.game_time
 	if data.reverse_out and route.size() > 1:
 		state = State.LEAVING
 		wp = 1
@@ -189,6 +208,27 @@ func depart(i: int) -> void:
 		state = State.UNDERWAY
 		wp = mini(1, route.size() - 1)
 	speed = 0.0
+
+
+## Midday start (#11): the boat is already on its ground, working until `until` (game time).
+func place_working(i: int, until: float) -> void:
+	route_index = clampi(i, 0, data.routes.size() - 1)
+	route = data.routes[route_index]
+	outbound = true
+	trips += 1
+	wp = route.size() - 1
+	pos = route[wp]
+	heading = _bearing(route[maxi(wp - 1, 0)], pos)
+	stop_until = until
+	_begin_working()
+	_update_visual()
+
+
+func _begin_working() -> void:
+	state = State.FISHING
+	work_i = 1 % data.work_route.size()
+	sailing = false
+	avoiding = false
 
 
 ## Starts the way home from the stop.
@@ -235,6 +275,8 @@ func step(dt: float, harbours: PackedVector2Array) -> void:
 			_step_leaving(dt)
 		State.UNDERWAY:
 			_step_underway(dt)
+		State.FISHING:
+			_step_fishing(dt)
 	_integrate(dt)
 	_update_visual()
 
@@ -242,6 +284,11 @@ func step(dt: float, harbours: PackedVector2Array) -> void:
 ## Rails (passage mode, spec I5): along the route at the nominal speed, no rules, no contact.
 func step_rails(dt: float) -> void:
 	if not is_moving():
+		return
+	if state == State.FISHING:  # #11: a boat working its ground keeps its place
+		speed = 0.0
+		vel = Vector2.ZERO
+		_update_visual()
 		return
 	state = State.UNDERWAY
 	var left: float = maxf(_nominal_mps(), 1.0) * dt
@@ -312,9 +359,9 @@ func _step_underway(dt: float) -> void:
 	if avoiding:
 		avoid_t += dt
 		if _shallow_ahead(dt):  # the give-way turn runs into shallows: back on the route, slow
-			avoid_heading = course
+			avoid_heading = ON_ROUTE
 			avoid_speed = minf(avoid_speed, cfg.slow_factor)
-		target_h = avoid_heading
+		target_h = course if (data.keep_route or avoid_heading < 0.0) else avoid_heading
 		v *= avoid_speed
 	elif not sailing and _shallow_ahead(dt):
 		v = minf(v, cfg.harbour_kn * KN)  # off the route over shallows: slow, back onto it
@@ -326,6 +373,32 @@ func _step_underway(dt: float) -> void:
 	if not sailing and absf(angle_difference(heading, target_h)) > deg_to_rad(cfg.big_turn_deg):
 		v = minf(v, cfg.big_turn_kn * KN)  # a big turn (leaving a stop, a sharp bend): slowly
 	if hold_t > 0.0:
+		v = 0.0
+	_turn_toward(target_h, dt)
+	speed = move_toward(speed, v, _accel() * dt)
+
+
+## FISHING (#11): along the ground's work route at work_kn, slowly turning at its ends. A boat
+## engaged in fishing stands on; it still turns for the Rule 17 last-moment action and stops for
+## shallow water or a contact.
+func _step_fishing(dt: float) -> void:
+	var pts: PackedVector2Array = data.work_route
+	var tgt: Vector2 = pts[work_i]
+	if pos.distance_to(tgt) <= FISH_REACH_M:
+		work_i = (work_i + 1) % pts.size()
+		tgt = pts[work_i]
+	var target_h: float = _bearing(pos, tgt)
+	var v: float = minf(data.work_kn * KN, speed_cap)
+	if avoiding:
+		avoid_t += dt
+		if avoid_heading >= 0.0:
+			target_h = avoid_heading
+		v *= avoid_speed
+	elif _shallow_ahead(dt):
+		v = 0.0
+	if absf(angle_difference(heading, target_h)) > deg_to_rad(cfg.big_turn_deg):
+		v = minf(v, cfg.big_turn_kn * KN)
+	if hold_t > 0.0 or harbour_hold:
 		v = 0.0
 	_turn_toward(target_h, dt)
 	speed = move_toward(speed, v, _accel() * dt)
@@ -466,12 +539,16 @@ func _passed(tgt: Vector2) -> bool:
 
 ## Compass bearing of the current leg (previous waypoint to the next).
 func leg_bearing() -> float:
-	return _bearing(route[_prev_wp()], route[wp]) if not route.is_empty() else heading
+	if state == State.FISHING or route.is_empty():
+		return heading
+	return _bearing(route[_prev_wp()], route[wp])
 
 
 ## How far the boat is off its route (the current leg's line).
 func off_route() -> float:
-	return _cross_track() if is_moving() and not route.is_empty() else 0.0
+	if state == State.FISHING or not is_moving() or route.is_empty():
+		return 0.0
+	return _cross_track()
 
 
 ## Distance of pos from the current leg's line (previous waypoint to the next).
@@ -520,14 +597,18 @@ func _reached() -> void:
 		state = State.STOPPED
 		return
 	if outbound:
-		state = State.STOPPED
-		var h: float = _rng.randf_range(data.stop_h_min, data.stop_h_max)
-		stop_until = Clock.game_time + h * 3600.0
+		stop_until = AiSchedule.stop_end(data, Clock.game_time, _rng)
+		if data.work_route.size() > 1:
+			_begin_working()
+		else:
+			state = State.STOPPED
 	else:
 		state = State.DOCKED
 		pos = data.home_pos
 		heading = deg_to_rad(data.home_heading_deg)
-		if data.round_h <= 0.0:
+		if data.daily:
+			next_depart = AiSchedule.next_departure(data, Clock.game_time, _rng)
+		elif data.round_h <= 0.0:
 			var w: float = _rng.randf_range(data.wait_h_min, data.wait_h_max)
 			next_depart = Clock.game_time + w * 3600.0
 
@@ -550,6 +631,8 @@ func _integrate(dt: float) -> void:
 		pos += _push * dt
 	else:
 		vel = fwd * speed + _push
+		if data.feels_current and is_moving() and Seabed.has_region():
+			vel += Waves.current(pos)  # #11: the tide carries the boat; steering corrects for it
 		pos += vel * dt
 	twa = angle_difference(heading, wind_from)
 
@@ -575,14 +658,20 @@ func _nominal_mps() -> float:
 
 
 func _accel() -> float:
+	if type == Type.FERRY:
+		return cfg.ferry_accel_mps2
 	return cfg.ship_accel_mps2 if type == Type.FREIGHTER else cfg.small_accel_mps2
 
 
 func _turn_deg_s() -> float:
+	if state == State.FISHING:
+		return cfg.work_turn_deg_s
 	match type:
 		Type.FREIGHTER:
 			return cfg.ship_turn_deg_s
-		Type.MOTORBOAT:
+		Type.FERRY:
+			return cfg.ferry_turn_deg_s
+		Type.MOTORBOAT, Type.FISHING:
 			return cfg.motor_turn_deg_s
 	return cfg.sloop_turn_deg_s
 
@@ -595,6 +684,8 @@ func _gliding() -> bool:
 func light_mode() -> NavLights.Mode:
 	if state == State.DOCKED or not AiLights.lights_time():
 		return NavLights.Mode.OFF
+	if state == State.FISHING:
+		return NavLights.Mode.FISHING
 	if state == State.STOPPED and data.anchor_at_stop:
 		return NavLights.Mode.ANCHORED
 	if type == Type.SLOOP and sailing:
@@ -627,6 +718,12 @@ func _build_visual() -> void:
 		Type.FREIGHTER:
 			mi.mesh = AiBoatMeshes.ship_mesh(data.hull_color)
 			k = data.length_m / SHIP_MESH_M
+		Type.FERRY:
+			mi.mesh = AiBoatMeshes.ferry_mesh(data.hull_color, data.trim_color)
+			k = data.length_m / AiBoatMeshes.FERRY_MESH_M
+		Type.FISHING:
+			mi.mesh = AiBoatMeshes.fishing_mesh(data.hull_color, data.trim_color, data.trawl)
+			k = data.length_m / AiBoatMeshes.FISH_MESH_M
 	mi.material_override = BoatMeshes.material()
 	mi.scale = Vector3.ONE * k
 	mi.visibility_range_end = Island.LOD_IMPOSTOR_M
@@ -647,10 +744,19 @@ func _build_visual() -> void:
 		mast.material_override = BoatMeshes.material()
 		mast.visibility_range_end = Island.LOD_IMPOSTOR_M
 		_visual.add_child(mast)
+	if type == Type.FISHING:
+		_day_shape = MeshInstance3D.new()
+		_day_shape.name = "DayShape"
+		_day_shape.mesh = AiBoatMeshes.fishing_day_shape()
+		_day_shape.material_override = LowPoly.material(true, 0.9)
+		_day_shape.scale = Vector3.ONE * k
+		_day_shape.visibility_range_end = Island.LOD_IMPOSTOR_M
+		_day_shape.visible = false
+		_visual.add_child(_day_shape)
 	_lights = AiLights.new()
 	_lights.name = "Lights"
 	_visual.add_child(_lights)
-	_lights.build(type, data.length_m)
+	_lights.build(type, data.length_m, data.trawl)
 
 
 func _update_visual() -> void:
@@ -669,6 +775,8 @@ func _update_visual() -> void:
 		_sails.visible = sailing
 		if sailing:
 			_sails.scale.x = absf(_sails.scale.x) * (-1.0 if twa >= 0.0 else 1.0)
+	if _day_shape != null:
+		_day_shape.visible = state == State.FISHING
 	_lights.show_mode(light_mode())
 
 

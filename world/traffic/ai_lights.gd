@@ -16,8 +16,12 @@ var _lamps: Dictionary = {}  # StringName -> NavLight
 var _ship: bool = false
 
 
-## Builds the lamps for a boat of this type and length.
-func build(type: int, length_m: float) -> void:
+## Builds the lamps for a boat of this type and length. trawl (#11): a fishing boat's top lamp
+## is green (trawling) instead of red (other fishing gear).
+func build(type: int, length_m: float, trawl: bool = false) -> void:
+	if type == AiBoat.Type.FERRY or type == AiBoat.Type.FISHING:
+		_build_work_boat(type, length_m, trawl)
+		return
 	var k: float = length_m / 10.0
 	var half: float = length_m * 0.5
 	_ship = type == AiBoat.Type.FREIGHTER
@@ -53,6 +57,47 @@ func build(type: int, length_m: float) -> void:
 	else:
 		_add(&"steaming", Vector3(0.0, 3.9 * k, 1.8 * k), white, 0.0, steam_half)
 		_add(&"anchor", Vector3(0.0, 3.9 * k, 1.8 * k), white, 0.0, 180.0)
+
+
+## The ferry (a power-driven vessel under 50 m: sidelights on the wheelhouse wings, one masthead
+## light, a stern light) and a fishing boat (the same set on a small cabin, and, fishing, the
+## all-round top lamp over a white one up the mast aft of the cabin).
+func _build_work_boat(type: int, length_m: float, trawl: bool) -> void:
+	var red := NavLights.RED
+	var green := NavLights.GREEN
+	var white := NavLights.WHITE
+	var sh: float = NavLights.SIDE_HALF_DEG
+	var steam_half: float = NavLights.STEAMING_HALF_DEG
+	if type == AiBoat.Type.FERRY:
+		var z: float = AiBoatMeshes.FERRY_BRIDGE_Z
+		_add(&"port", Vector3(-4.4, 6.5, z), red, -sh, sh)
+		_add(&"starboard", Vector3(4.4, 6.5, z), green, sh, sh)
+		_add(
+			&"stern",
+			Vector3(0.0, 3.4, length_m * 0.5 - 0.2),
+			white,
+			180.0,
+			NavLights.STERN_HALF_DEG
+		)
+		var mast := Vector3(0.0, AiBoatMeshes.FERRY_MAST_TOP_M + 0.1, -8.0)
+		_add(&"steaming", mast, white, 0.0, steam_half)
+		_add(&"anchor", mast, white, 0.0, 180.0)
+		return
+	var k: float = length_m / AiBoatMeshes.FISH_MESH_M
+	_add(&"port", Vector3(-1.45, 2.0, -1.9) * k, red, -sh, sh)
+	_add(&"starboard", Vector3(1.45, 2.0, -1.9) * k, green, sh, sh)
+	_add(&"stern", Vector3(0.0, 1.6, 5.0) * k, white, 180.0, NavLights.STERN_HALF_DEG)
+	_add(&"steaming", Vector3(0.0, 3.3, -2.4) * k, white, 0.0, steam_half)
+	_add(&"anchor", Vector3(0.0, 3.3, -2.4) * k, white, 0.0, 180.0)
+	var mz: float = AiBoatMeshes.FISH_MAST_Z * k
+	_add(
+		&"fish_top",
+		Vector3(0.0, AiBoatMeshes.FISH_TOP_LAMP_Y * k, mz),
+		green if trawl else red,
+		0.0,
+		180.0
+	)
+	_add(&"fish_white", Vector3(0.0, AiBoatMeshes.FISH_WHITE_LAMP_Y * k, mz), white, 0.0, 180.0)
 
 
 ## Lights for this NavLights.Mode now (OFF when they are off).

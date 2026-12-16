@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"northwest_traffic_day"
+course = &"script"
+script_path = "res://tests/quality/scripts/northwest_traffic_day.gd"
+requires_issue = 11
+issues = Array[int]([11])
+rubric = Array[String](["Boats", "Overall"])
+weather = &"sunny"
+wind_kn = 8.0
+wind_from_deg = 250.0
+time_of_day_h = 11.95
+duration_s = 270.0
+stills = Array[Dictionary]([{"name": "fisher_day", "camera": &"look", "hud": false, "back_m": -10.0, "at": "fish_view", "settle_s": 4.0, "bearing_deg": 330.0, "pitch_deg": 1.0, "fov_deg": 30.0}, {"name": "ferry_day", "camera": &"look", "hud": false, "back_m": -10.0, "at": "ferry_before", "settle_s": 6.0, "bearing_deg": 222.0, "pitch_deg": 1.0, "fov_deg": 40.0}])
+judge_notes = "#11, the Northern Sound's traffic by day (11:57, sunny, a light breeze; the ferry leaves Port Harlow at 12:00). The camera is just ahead of the player's boat, which lies still. 'fisher_day' (telephoto, about 130 m): a small fishing boat, a gillnetter about 10 m long (white hull with a blue stripe, a white wheelhouse forward, a mast with two trolling poles angled out and an orange net drum at the stern) working its ground at 3 knots over deep water; because it is engaged in fishing it carries two black cones, points together, up its mast. 'ferry_day' (the ferry's track about 130 m away, 40 degree lens): the Port Harlow car and passenger ferry, 28 m, a dark teal hull with a yellow stripe, a white two-deck house with a wheelhouse forward and a short funnel, an open car deck aft with parked cars and low bulwarks, leaving Port Harlow for Ice Bay at about 12 knots. Score Boats on whether each looks like its type in the low-poly style, sits in the water at a believable size and moves bow first. Never score the sky or the water."

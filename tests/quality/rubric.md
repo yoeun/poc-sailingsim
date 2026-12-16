@@ -62,7 +62,8 @@ Knobs: the boat type's helm_x (data/boats/sloop32.tres; eye offset to windward, 
 ## Boats
 - (-) The AI boats look like their types in the low-poly style (a sloop with its sails set to leeward or furled under power, a motorboat, a small cargo ship), sit in the water at a believable size and move believably (bow first, sensible speeds, turning in arcs, no sliding sideways); at night their navigation lights are correct for their type and the side they are seen from (sidelights red to port and green to starboard, a white stern light, white masthead or steaming lights on power-driven vessels, the ship's aft masthead light higher than the forward one).
 - (#17) A crossing boat passes ahead at a clear, safe distance.
-Knobs: AiLights lamp positions, AiBoatMeshes sail trim, TrafficConfig harbour_kn and turn rates. #17: EncounterConfig boat_spawn_m, boat_angle_deg, boat_miss_m.
+- (#11) The Northern Sound's ferry reads as a small car and passenger ferry (a dark hull, a white house and wheelhouse forward, an open car deck aft with parked cars) and the fishing boats as small trollers, gillnetters or a trawler (a cabin forward, a mast with trolling poles and a net drum, or a gantry aft); a boat at work by day has two black cones, points together, up its mast. At night a boat engaged in fishing shows an all-round red light over an all-round white one (green over white for a trawler), clearly separate, with sidelights and a stern light and no white masthead light.
+Knobs: AiLights lamp positions, AiBoatMeshes sail trim, TrafficConfig harbour_kn and turn rates. #11: AiBoatMeshes ferry_mesh, fishing_mesh and fishing_day_shape, FISH_TOP_LAMP_Y and FISH_WHITE_LAMP_Y, AiLights._build_work_boat. #17: EncounterConfig boat_spawn_m, boat_angle_deg, boat_miss_m.
 
 ## Chart
 - (-) Reads like a real nautical chart: clean, continuous contour lines, readable soundings, land, reefs and depth bands clearly told apart, no clutter, island names legible.

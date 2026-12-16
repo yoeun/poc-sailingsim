@@ -8,7 +8,9 @@ extends RefCounted
 ## (compass rad the true wind blows from: decides windward on the same tack; without it the
 ## windward side is the side the wind comes over).
 
-enum Kind { SAIL, POWER, SHIP_IN_CHANNEL }
+## FISHING (#11): a vessel engaged in fishing (Rule 18: power-driven and sailing vessels keep out
+## of her way; against another fishing vessel Rules 13 to 15 apply).
+enum Kind { SAIL, POWER, SHIP_IN_CHANNEL, FISHING }
 enum Role { NONE, GIVE_WAY, STAND_ON, BOTH_GIVE_WAY }
 
 const ROLE_CPA_M: float = 150.0  # roles apply only when the CPA is under this ...
@@ -63,6 +65,11 @@ static func rule_role(own: Dictionary, other: Dictionary) -> Role:
 		return Role.GIVE_WAY
 	if ko == Kind.SHIP_IN_CHANNEL and kt != Kind.SHIP_IN_CHANNEL and _len(other) < SMALL_M:
 		return Role.STAND_ON
+	# Rule 18: sail and power-driven vessels keep out of the way of a vessel engaged in fishing.
+	if ko == Kind.FISHING and kt != Kind.FISHING:
+		return Role.STAND_ON
+	if kt == Kind.FISHING and ko != Kind.FISHING:
+		return Role.GIVE_WAY
 	var po: bool = ko != Kind.SAIL
 	var pt: bool = kt != Kind.SAIL
 	# Rule 18: power keeps out of the way of sail.
@@ -127,9 +134,10 @@ static func describe(own: Dictionary, other: Dictionary, r: Role) -> String:
 	match r:
 		Role.GIVE_WAY:
 			var rel: float = rel_bearing_deg(_p(own), _h(own), _p(other))
-			return (
-				TranslationServer.translate("COLREG_GIVE_WAY") % [kind_text(other), side_text(rel)]
-			)
+			var key: String = "COLREG_GIVE_WAY"
+			if _kind(other) == Kind.FISHING and _kind(own) != Kind.FISHING:
+				key = "COLREG_GIVE_WAY_FISHING"  # #11: Rule 18 says why
+			return TranslationServer.translate(key) % [kind_text(other), side_text(rel)]
 		Role.STAND_ON:
 			return TranslationServer.translate("COLREG_STAND_ON")
 		Role.BOTH_GIVE_WAY:
@@ -137,14 +145,21 @@ static func describe(own: Dictionary, other: Dictionary, r: Role) -> String:
 	return ""
 
 
-## "sailboat", "power-driven vessel" or "ship in a channel" for a vessel dict.
+## "sailboat", "power-driven vessel", "ship in a channel" or "vessel engaged in fishing" for a
+## vessel dict; a vessel with a "name" (#11: the ferry, the fishing boats) is "Name (kind)".
 static func kind_text(v: Dictionary) -> String:
+	var text: String = TranslationServer.translate("COLREG_KIND_POWER")
 	match _kind(v):
 		Kind.SAIL:
-			return TranslationServer.translate("COLREG_KIND_SAIL")
+			text = TranslationServer.translate("COLREG_KIND_SAIL")
 		Kind.SHIP_IN_CHANNEL:
-			return TranslationServer.translate("COLREG_KIND_SHIP")
-	return TranslationServer.translate("COLREG_KIND_POWER")
+			text = TranslationServer.translate("COLREG_KIND_SHIP")
+		Kind.FISHING:
+			text = TranslationServer.translate("COLREG_KIND_FISHING")
+	var nm: String = str(v.get("name", ""))
+	if nm != "":
+		return TranslationServer.translate("COLREG_NAMED") % [nm, text]
+	return text
 
 
 ## "ahead", "starboard bow", "starboard beam", "starboard quarter", "astern" and the port

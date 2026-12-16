@@ -37,3 +37,30 @@ extends Resource
 @export var stop_h_min: float = 0.2
 @export var stop_h_max: float = 0.5
 @export var alternate: bool = false
+## Issue #11 (the Northern Sound's ferry and fishing boats). name_key: the vessel's name (a text
+## key; "" = unnamed). Timetable: at_dawn = each trip leaves first_depart_h hours after dawn
+## (not a fixed clock hour), daily = one trip a day; day_to_h > 0 closes a round_h timetable
+## for the night (the last departure of the day is at or before it); return_h (clock hours,
+## x > 0) = the stop ends in that window (a fishing boat comes home in the afternoon).
+@export var name_key: String = ""
+@export var at_dawn: bool = false
+@export var daily: bool = false
+@export var day_to_h: float = 0.0
+@export var return_h: Vector2 = Vector2.ZERO
+## A vessel engaged in fishing: at the end of its route it works the ground, running along
+## work_route (a closed loop of points, the first one the route's end) at work_kn until the stop
+## ends. trawl: it tows a trawl (Rule 26: all-round green over white), else other fishing gear
+## (red over white).
+@export var work_route: PackedVector2Array = PackedVector2Array()
+@export var work_kn: float = 3.0
+@export var trawl: bool = false
+## The boat keeps its route when it gives way or takes the stand-on boat's last-moment action: it
+## slows (TrafficConfig.keep_route_factor) instead of turning off (the ferry).
+@export var keep_route: bool = false
+## The harbour fairway is one lane for this boat (#11): it leaves its berth only when no other
+## boat is moving in the fairway, and, coming home, waits outside for a boat leaving through it.
+@export var single_lane: bool = false
+## One prolonged blast on the horn when it leaves its berth (Rule 34).
+@export var horn_on_depart: bool = false
+## The tidal current carries the boat (AiBoat adds Waves.current to its motion).
+@export var feels_current: bool = false

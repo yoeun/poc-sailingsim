@@ -78,6 +78,9 @@ extends Resource
 ## overcast greys, so a northern sky and its fog read cooler and greyer; "fog_scale" multiplies
 ## the weather's fog density (clear northern air over a wide sound); {} = #47's.
 @export var sky_palette: Dictionary = {}
+## Issue #11: the text key (data/text/en.csv) of the harbour station that answers a VHF radio
+## check here ("Port Harlow Harbour").
+@export var vhf_station_key: String = "VHF_STATION_DEFAULT"
 ## Issue #17: the route buoys MarkPlacer.route_marks() bakes on the main routes; {} = none.
 ## {"weather": 1, "trap_strings": 3, "floats_per_string": Vector2i(3, 5), "float_style": "trap" or
 ## "crab_pot", "weather_perch": "booby" / "harbor_seal" / "", "float_perch": "gull" / ""}.

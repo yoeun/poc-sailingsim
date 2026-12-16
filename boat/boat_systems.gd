@@ -49,6 +49,8 @@ var manual_pump_held: bool = false
 ## The raw-water timer: seconds the engine has run with the raw-water seacock closed.
 var overheat_s: float = 0.0
 var fuel_lines_s: float = 0.0  # seconds the engine has run with the fuel shut-off closed
+## The text key of the harbour that answers the radio check (#11: RegionData.vhf_station_key).
+var station_key: String = "VHF_STATION_DEFAULT"
 var radio_reply: String = ""  # the last radio check's reply (the overlay shows it)
 var radio_pending: bool = false
 ## Issue #86: returns true while a fire burns (it then handles extinguisher_emptied itself).
@@ -217,7 +219,7 @@ func _radio_tick(dt: float) -> void:
 	_radio_t += dt
 	if _radio_ch in cfg.answer_channels:
 		if _radio_t >= cfg.reply_s - 1e-6:
-			_radio_answer(true, tr("VHF_REPLY_OK"))
+			_radio_answer(true, tr("VHF_REPLY_OK") % tr(station_key))
 	elif _radio_t >= cfg.no_reply_s - 1e-6:
 		_radio_answer(false, tr("VHF_NO_REPLY"))
 

@@ -137,3 +137,58 @@ func test_describe() -> void:
 	assert_eq(Colregs.side_text(200.0), "port quarter")
 	assert_eq(Colregs.side_text(300.0), "port bow")
 	assert_eq(Colregs.side_text(180.0), "astern")
+
+
+# --- #11: vessels engaged in fishing (Rule 18) ---
+
+
+func test_sail_gives_way_to_a_vessel_engaged_in_fishing() -> void:
+	var fish: Dictionary = _v(Vector2(0, 500), 0.0, 8.0, Colregs.Kind.FISHING, 0, 10.0)
+	var own: Dictionary = _v(Vector2(-500, 0), 90.0, 8.0, Colregs.Kind.SAIL, 1)
+	assert_eq(Colregs.role(own, fish), Colregs.Role.GIVE_WAY, "sail keeps clear of fishing")
+	assert_eq(Colregs.role(fish, own), Colregs.Role.STAND_ON)
+	# The tack and the sides do not matter: the sailboat is on the fisher's port side here.
+	own["pos"] = Vector2(500, 0)
+	own["vel"] = Vector2(-1, 0) * 8.0 * KN
+	own["heading"] = deg_to_rad(270.0)
+	assert_eq(Colregs.role(own, fish), Colregs.Role.GIVE_WAY)
+	assert_eq(Colregs.role(fish, own), Colregs.Role.STAND_ON)
+
+
+func test_power_gives_way_to_a_vessel_engaged_in_fishing() -> void:
+	var fish: Dictionary = _v(Vector2(0, 500), 0.0, 8.0, Colregs.Kind.FISHING, 0, 10.0)
+	# Power-driven, and the fishing boat would have been the give-way one by Rule 15.
+	var own: Dictionary = _v(Vector2(500, 0), 270.0, 8.0, Colregs.Kind.POWER)
+	assert_eq(Colregs.role(own, fish), Colregs.Role.GIVE_WAY)
+	assert_eq(Colregs.role(fish, own), Colregs.Role.STAND_ON)
+
+
+func test_two_fishing_boats_follow_the_crossing_rule() -> void:
+	var a: Dictionary = _v(Vector2(0, 500), 0.0, 8.0, Colregs.Kind.FISHING)
+	var b: Dictionary = _v(Vector2(500, 0), 270.0, 8.0, Colregs.Kind.FISHING)
+	assert_eq(Colregs.role(a, b), Colregs.Role.GIVE_WAY, "the other is on a's starboard side")
+	assert_eq(Colregs.role(b, a), Colregs.Role.STAND_ON)
+
+
+func test_the_warning_names_a_vessel_engaged_in_fishing_and_the_rule() -> void:
+	var own: Dictionary = _v(Vector2(0, 500), 0.0, 6.0, Colregs.Kind.SAIL, 1)
+	var fish: Dictionary = _v(Vector2(500, 0), 270.0, 3.0, Colregs.Kind.FISHING)
+	assert_eq(Colregs.kind_text(fish), "vessel engaged in fishing")
+	assert_eq(
+		Colregs.describe(own, fish, Colregs.Role.GIVE_WAY),
+		(
+			"Give way: vessel engaged in fishing on your starboard bow. "
+			+ "Rule 18: keep clear of a vessel engaged in fishing"
+		)
+	)
+	fish["name"] = "Kittiwake"
+	assert_eq(Colregs.kind_text(fish), "Kittiwake (vessel engaged in fishing)")
+	var text: String = CollisionWarning.course_text(own, fish, 90.0)
+	assert_string_contains(text, "vessel engaged in fishing")
+	# A power-driven boat, not fishing, still reads as before.
+	fish["kind"] = Colregs.Kind.POWER
+	fish.erase("name")
+	assert_eq(
+		Colregs.describe(own, fish, Colregs.Role.GIVE_WAY),
+		"Give way: power-driven vessel on your starboard bow"
+	)

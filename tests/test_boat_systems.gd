@@ -292,8 +292,23 @@ func test_radio_check_answers_on_working_channels() -> void:
 	var t: float = _step_until(func() -> bool: return not _radio.is_empty(), 5.0)
 	assert_almost_eq(t, 3.0, 0.1, "answered after 3 s")
 	assert_eq(_radio[0], [68, true])
-	assert_eq(_sys.radio_reply, tr("VHF_REPLY_OK"))
-	assert_true(_has_msg("VHF_REPLY_OK", &"info"))
+	assert_eq(_sys.radio_reply, tr("VHF_REPLY_OK") % tr("VHF_STATION_DEFAULT"))
+	assert_true(
+		_msgs.any(func(m: Array) -> bool: return m[0] == _sys.radio_reply and m[1] == &"info")
+	)
+
+
+func test_radio_check_names_the_harbour_of_the_region() -> void:
+	# #11: the station comes from the region file, not the code.
+	var calder := load(RegionIndex.default_path()) as RegionData
+	var harlow := load("res://data/regions/northwest.tres") as RegionData
+	assert_eq(tr(calder.vhf_station_key), "Port Calder Harbour")
+	assert_eq(tr(harlow.vhf_station_key), "Port Harlow Harbour")
+	_sys.station_key = harlow.vhf_station_key
+	_sys.set_vhf_channel(68)
+	_sys.radio_check()
+	_step_until(func() -> bool: return not _radio.is_empty(), 5.0)
+	assert_eq(_sys.radio_reply, "Sloop 32, Port Harlow Harbour. Reading you loud and clear. Over.")
 
 
 func test_radio_check_on_16_is_refused() -> void:

@@ -8,9 +8,12 @@ extends Resource
 @export var sloop_turn_deg_s: float = 20.0
 @export var motor_turn_deg_s: float = 10.0
 @export var ship_turn_deg_s: float = 3.0
+@export var ferry_turn_deg_s: float = 6.0  # #11
+@export var work_turn_deg_s: float = 5.0  # #11: a boat working her gear
 ## Acceleration and braking (m/s^2).
 @export var small_accel_mps2: float = 0.6
 @export var ship_accel_mps2: float = 0.08
+@export var ferry_accel_mps2: float = 0.25  # #11
 ## Inside a marina (within harbour_m of its basin centre) every boat motors at
 ## harbour_kn at most; the final metres into a berth and the reverse out at berth_kn.
 @export var harbour_kn: float = 3.0
@@ -22,6 +25,11 @@ extends Resource
 @export var berth_kn: float = 1.5
 ## A boat stays in its berth while another boat under way is this close to it or its lane.
 @export var lane_clear_m: float = 50.0
+## A single-lane fairway (AiBoatData.single_lane, #11): a boat counts as in it within this far of
+## the lane's line (plus half of each boat's length); a boat coming home waits within
+## lane_watch_m outside the lane's zone for one leaving through the lane.
+@export var hold_lane_m: float = 45.0
+@export var lane_watch_m: float = 300.0
 ## Sloops motor at this speed (inside harbours, and when the wind is under sail_min_kn).
 @export var sloop_motor_kn: float = 5.0
 @export var sail_min_kn: float = 4.0
@@ -70,6 +78,9 @@ extends Resource
 ## In a harbour's approach (this close to its centre) a give-way boat slows instead of turning.
 @export var approach_m: float = 600.0
 @export var slow_factor: float = 0.5  # instead of a turn into shallow water
+## A boat that keeps its route (AiBoatData.keep_route) gives way by slowing to this share of its
+## speed (#11).
+@export var keep_route_factor: float = 0.3
 @export var turn_probe_m: float = 200.0
 @export var look_m: float = 1500.0  # vessels further than this are not looked at
 @export var stopped_clear_m: float = 40.0  # a boat under way keeps this clear of a stopped one

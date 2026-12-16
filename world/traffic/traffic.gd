@@ -11,6 +11,8 @@ extends Node
 ## their home slips (and the freighter at the cargo quay), so the visitor berths stay free.
 
 signal encounter_resolved(other_id: StringName, role: Colregs.Role, cpa_m: float)
+## #11: a boat left its berth (a ferry's horn, tests).
+signal departed(boat_id: StringName)
 
 const CONFIG_PATH := "res://data/traffic_config.tres"
 const KN: float = 0.514444
@@ -18,6 +20,8 @@ const PLAYER_ID: StringName = &"player"
 const HOME_MATCH_M: float = 1.0
 const STOPPED_MPS: float = 0.3
 const HARBOUR_CENTRE_AB := Vector2(95.0, 0.0)  # MarinaShape (a, b) of the slow zone's centre
+const LANE_ZONE_M: float = 100.0  # a single lane runs to this far outside the slow zone
+const TIMETABLE_PRIORITY_S: float = 900.0  # game seconds
 const ENCOUNTER_GAP_S: float = 60.0  # a pair's next encounter starts at least this long after
 ## Learn encounter kinds (#89 K5/C12).
 const KINDS: Array[StringName] = [
@@ -46,6 +50,7 @@ var last_resolved: Dictionary = {}
 var ai_contacts: int = 0  # AI boats overlapping each other (should stay 0)
 var ai_groundings: int = 0  # AI boats in water shallower than their draft (should stay 0)
 var fleet_spawned: bool = false
+var play_sounds: bool = true  # #11: the ferry's horn; tests turn the audio off
 ## Issue #87: safe speed in Learn's fog (AiFogSignals sets 5 kn; INF = no cap): every boat's
 ## speed_cap, and spawned encounters run no faster.
 var speed_cap_mps: float = INF
@@ -101,6 +106,7 @@ func spawn_fleet() -> void:
 		b.next_depart = _first_departure(d)
 		_add(b)
 		_claim_home(d)
+		_place_working(b)
 		i += 1
 
 
@@ -123,6 +129,7 @@ func tick(dt: float) -> void:
 	var rails: bool = passage != null and passage.active
 	for b: AiBoat in _boats:
 		b.speed_cap = speed_cap_mps
+		b.harbour_hold = _must_hold(b)
 		_timetable(b)
 		b.on_rails = rails and b.pos.distance_to(p_pos) > cfg.rails_m
 		if b.on_rails:
@@ -153,6 +160,8 @@ func on_skip(game_s: float) -> void:
 
 func _first_departure(d: AiBoatData) -> float:
 	var now: float = Clock.game_time
+	if AiSchedule.is_daily(d):
+		return AiSchedule.first_departure(d, now, _rng)
 	var day0: float = now - Clock.time_of_day() * 3600.0
 	var t: float = day0 + d.first_depart_h * 3600.0
 	if d.round_h > 0.0:
@@ -164,6 +173,19 @@ func _first_departure(d: AiBoatData) -> float:
 	return t
 
 
+## A fishing boat that left at dawn is already on its ground when the game starts mid-morning
+## (#11): placed working until its afternoon return, else it waits for tomorrow's dawn.
+func _place_working(b: AiBoat) -> void:
+	var d: AiBoatData = b.data
+	if not d.daily or d.work_route.size() < 2 or d.routes.is_empty():
+		return
+	var now: float = Clock.game_time
+	var slot: float = AiSchedule.dawn_slot(d, AiSchedule.day_of(now))
+	var until: float = AiSchedule.stop_end(d, slot, _rng)
+	if now >= slot and now < until - 900.0:
+		b.place_working(_rng.randi_range(0, d.routes.size() - 1), until)
+
+
 func _timetable(b: AiBoat) -> void:
 	if b.encounter:
 		return
@@ -173,14 +195,36 @@ func _timetable(b: AiBoat) -> void:
 		and now >= b.next_depart
 		and not b.data.routes.is_empty()
 		and _lane_clear(b)
+		and not _timetable_boat_due(b)
 	):
 		var n: int = b.data.routes.size()
 		var i: int = b.trips % n if b.data.alternate else _rng.randi_range(0, n - 1)
+		b.late_s = maxf(0.0, now - b.next_depart)
 		b.depart(i)
-		if b.data.round_h > 0.0:
+		if AiSchedule.is_daily(b.data):
+			b.next_depart = AiSchedule.next_departure(b.data, b.next_depart, _rng)
+		elif b.data.round_h > 0.0:
 			b.next_depart += b.data.round_h * 3600.0
-	elif b.state == AiBoat.State.STOPPED and now >= b.stop_until:
+		if b.data.horn_on_depart and play_sounds and b.is_inside_tree():
+			Cues.play(AiBoat.HORN_CUE, Vector3(b.pos.x, AiBoat.HORN_Y_M, b.pos.y))
+		departed.emit(b.id)
+	elif (
+		(b.state == AiBoat.State.STOPPED or b.state == AiBoat.State.FISHING) and now >= b.stop_until
+	):
 		b.go_home()
+
+
+## A boat on a timetable (the ferry) is due to leave within TIMETABLE_PRIORITY_S: the others in
+## the harbour wait for it (#11: the ferry keeps its slot within 15 minutes).
+func _timetable_boat_due(b: AiBoat) -> bool:
+	if AiSchedule.is_windowed(b.data):
+		return false
+	var now: float = Clock.game_time
+	for o: AiBoat in _boats:
+		if o != b and AiSchedule.is_windowed(o.data) and o.state == AiBoat.State.DOCKED:
+			if absf(o.next_depart - now) < TIMETABLE_PRIORITY_S:
+				return true
+	return false
 
 
 ## No other boat under way within lane_clear_m of this boat's berth or its first waypoint (a
@@ -188,15 +232,59 @@ func _timetable(b: AiBoat) -> void:
 func _lane_clear(b: AiBoat) -> bool:
 	var r0: PackedVector2Array = b.data.routes[0]
 	var lane: Vector2 = r0[mini(1, r0.size() - 1)]
+	var line: PackedVector2Array = _lane_line(r0) if b.data.single_lane else PackedVector2Array()
 	for o: AiBoat in _boats:
 		if o == b or not o.is_moving():
 			continue
+		if not line.is_empty() and _in_lane(o, line, b.data.length_m):
+			return false
 		if (
 			o.pos.distance_to(lane) < cfg.lane_clear_m
 			or o.pos.distance_to(b.pos) < cfg.lane_clear_m
 		):
 			return false
 	return true
+
+
+## The single-lane fairway (#11): a route's line from the berth to the first point outside the
+## harbour zone (harbour_m + LANE_ZONE_M of a basin centre).
+func _lane_line(route: PackedVector2Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for p: Vector2 in route:
+		out.append(p)
+		var inside: bool = false
+		for h: Vector2 in harbours:
+			inside = inside or p.distance_to(h) < cfg.harbour_m + LANE_ZONE_M
+		if not inside:
+			break
+	return out
+
+
+func _in_lane(o: AiBoat, line: PackedVector2Array, own_len: float) -> bool:
+	var best: float = INF
+	for i: int in line.size() - 1:
+		var q: Vector2 = Geometry2D.get_closest_point_to_segment(o.pos, line[i], line[i + 1])
+		best = minf(best, o.pos.distance_to(q))
+	return best < cfg.hold_lane_m + (own_len + o.data.length_m) * 0.5
+
+
+## A boat coming home waits outside the harbour while another leaves through its single lane.
+func _must_hold(b: AiBoat) -> bool:
+	if not b.data.single_lane or b.outbound or b.encounter or b.state != AiBoat.State.UNDERWAY:
+		return false
+	if b.route.is_empty():
+		return false
+	var d: float = INF
+	for h: Vector2 in harbours:
+		d = minf(d, b.pos.distance_to(h))
+	var edge: float = cfg.harbour_m + LANE_ZONE_M
+	if d <= edge or d > edge + cfg.lane_watch_m:
+		return false  # already in the harbour, or still far off
+	var line: PackedVector2Array = _lane_line(b.route)
+	for o: AiBoat in _boats:
+		if o != b and o.outbound and o.is_moving() and _in_lane(o, line, b.data.length_m):
+			return true
+	return false
 
 
 # --- rules of the road ---
@@ -310,17 +398,21 @@ func _start_give_way(b: AiBoat, me: Dictionary, o: Dictionary) -> void:
 	b.avoid_rule17 = false
 	b.avoid_other = StringName(str(o["id"]))
 	b.avoid_speed = 1.0
+	if b.data.keep_route and int(me["kind"]) != Colregs.Kind.SAIL:
+		b.avoid_heading = AiBoat.ON_ROUTE  # it steers on its route, only slower
+		b.avoid_speed = 0.0 if b.in_harbour else cfg.keep_route_factor
+		return
 	if int(me["kind"]) == Colregs.Kind.SAIL:
 		var rel: float = Colregs.rel_bearing_deg(b.pos, b.heading, o["pos"])
 		b.avoid_heading = AutoTraffic.sail_give_way(b.heading, b.twa, rel, cfg.bear_away_deg)
 		return
 	var h: float = wrapf(b.heading + deg_to_rad(cfg.give_way_turn_deg), 0.0, TAU)
 	if b.in_harbour:  # no room to turn between the pontoons: stop and let the other pass
-		b.avoid_heading = b.heading
+		b.avoid_heading = AiBoat.ON_ROUTE
 		b.avoid_speed = 0.0
 	elif _near_harbour(b.pos) or not _clear_water(b, h):
 		# A turn would run into the shallows or out of the harbour approach: slow down instead.
-		b.avoid_heading = b.heading
+		b.avoid_heading = AiBoat.ON_ROUTE
 		b.avoid_speed = cfg.slow_factor
 	else:
 		b.avoid_heading = h
@@ -335,9 +427,18 @@ func _start_rule17(b: AiBoat, me: Dictionary, o: Dictionary) -> void:
 	b.avoid_other = StringName(str(o["id"]))
 	b.avoid_speed = 1.0
 	var starboard: float = wrapf(b.heading + deg_to_rad(cfg.last_turn_deg), 0.0, TAU)
+	if b.data.keep_route and int(me["kind"]) != Colregs.Kind.SAIL:
+		b.avoid_heading = AiBoat.ON_ROUTE
+		b.avoid_speed = 0.0 if b.in_harbour else cfg.keep_route_factor
+		return
 	if b.in_harbour:
-		b.avoid_heading = b.heading
+		b.avoid_heading = AiBoat.ON_ROUTE
 		b.avoid_speed = 0.0
+		return
+	if int(me["kind"]) != Colregs.Kind.SAIL and not _clear_water(b, starboard):
+		# #11: a hard turn would run into shallows or a breakwater (the harbour mouth): slow down.
+		b.avoid_heading = AiBoat.ON_ROUTE
+		b.avoid_speed = cfg.slow_factor
 		return
 	b.avoid_heading = starboard
 	if int(me["kind"]) == Colregs.Kind.SAIL:
@@ -600,7 +701,7 @@ func alarm_text() -> String:
 ## about miss_m, not 0); see ClearCrossing.
 func spawn_encounter(kind: StringName, relative: Dictionary) -> AiBoat:
 	var own: Dictionary = player_vessel()
-	if own.is_empty():
+	if own.is_empty() or fleet_full():
 		return null
 	if kind == &"crossing_clear":
 		return _spawn_clear(own, relative)
@@ -681,6 +782,11 @@ func plan_clear(relative: Dictionary) -> Dictionary:
 ## Issue #17: a straight run in clear water (ClearCrossing.run_clear).
 func run_clear(start: Vector2, heading: float, length_m: float, draft_m: float) -> bool:
 	return ClearCrossing.run_clear(start, heading, length_m, draft_m)
+
+
+## The region's cap on AI boats at once (TrafficFleet.max_boats) is reached (#11).
+func fleet_full() -> bool:
+	return fleet != null and fleet.max_boats > 0 and _boats.size() >= fleet.max_boats
 
 
 func _spawn_clear(_own: Dictionary, relative: Dictionary) -> AiBoat:

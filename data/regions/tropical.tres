@@ -871,6 +871,7 @@ start_heading_deg = 340.0
 start_dock_id = &"port_calder_visitor"
 economy = SubResource("Econ_tropical")
 traffic = ExtResource("10_traffic")
+vhf_station_key = "VHF_STATION_CALDER"
 species_ids = PackedStringArray("dolphin", "sea_turtle", "manta", "reef_shark", "humpback", "fish_school", "gull", "booby")
 water_palette = {
 "deep": Color(0.043, 0.31, 0.478, 1),

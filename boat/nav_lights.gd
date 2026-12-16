@@ -11,7 +11,10 @@ extends Node3D
 ## Child of PlayerBoat (boat local: starboard +X, up +Y, forward -Z); also builds the bow and
 ## stern pulpit rails the lamps sit on.
 
-enum Mode { OFF, SAILING, MOTORING, ANCHORED }
+## FISHING (#11, Rule 26, AI boats only): a vessel engaged in fishing making way shows the
+## sidelights and stern light under two all-round lights, the top one red (fishing gear) or green
+## (trawling) over a white one.
+enum Mode { OFF, SAILING, MOTORING, ANCHORED, FISHING }
 
 const NIGHT_ELEV_DEG: float = 0.0  # sunset to sunrise
 const SIDE_HALF_DEG: float = 56.25  # 112.5 deg arcs
@@ -116,6 +119,8 @@ static func lamps_for(m: Mode) -> Array[StringName]:
 			return [&"port", &"starboard", &"stern", &"steaming"]
 		Mode.ANCHORED:
 			return [&"anchor"]
+		Mode.FISHING:
+			return [&"port", &"starboard", &"stern", &"fish_top", &"fish_white"]
 	return []
 
 

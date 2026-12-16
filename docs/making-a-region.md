@@ -24,7 +24,8 @@ default (the game, tests and bake tools use it when given no id).
 | `start_position`, `start_heading_deg` | Where a new game puts the boat. |
 | `start_dock_id` | A dock id to start at once docking exists (#55); empty = `start_position`. |
 | `economy` | The region's markets (#56): an `EconomyConfig` sub-resource of which only `markets` is read, `[{id: &"<market_id>", produces: ["fruit", ...], consumes: [...]}]`; the ids match the docks' `market_id`. Goods (`data/goods/*.tres`, listed in `data/economy.tres`) and every price and contract number are global. Contracts run between docks with the `cargo` service on different islands. |
-| `traffic` | The region's fleet (#66). |
+| `traffic` | The region's fleet (#66): `data/traffic/<id>.tres`, baked by `godot --headless --path . res://tools/bake_traffic.tscn -- --region=<id>` from the entry in `tools/traffic_fleets.gd` (`TrafficFleets`: the marina the boats live in, each boat's type, size, colours, slip, destinations or fishing ground, timetable; `max_boats` caps the AI boats in the region at once, #11). |
+| `vhf_station_key` | The text key (`data/text/en.csv`) of the harbour that answers a VHF radio check, e.g. `VHF_STATION_HARLOW` (#11). |
 | `species_ids` | Which species appear (marine life in `data/species/`, birds in `world/wildlife/species/`); empty = all. A bird kind that is not listed is replaced by gulls. |
 | `species_seasons` | Species id -> seasons here, replacing the species row's (`"dry"`, `"wet"`, `"summer"`, `"winter"`; #74: humpbacks in a northern summer). |
 | `water_palette` | Ocean colours by depth, `deep` / `mid` / `shallow` / `sand` (Color), and `visibility_m` (water clarity). A missing key keeps the shader default. |

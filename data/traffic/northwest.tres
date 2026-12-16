@@ -1,0 +1,151 @@
+[gd_resource type="Resource" script_class="TrafficFleet" format=3]
+
+[ext_resource type="Script" path="res://world/traffic/traffic_fleet.gd" id="1_fleet"]
+[ext_resource type="Script" path="res://world/traffic/ai_boat_data.gd" id="1_nhw13"]
+
+[sub_resource type="Resource" id="Resource_nhw13"]
+script = ExtResource("1_nhw13")
+id = &"harlow_ferry"
+type = 3
+length_m = 28.0
+beam_m = 8.5
+draft_m = 1.9
+mass_kg = 0.0
+speed_kn = 12.0
+hull_color = Color(0.1, 0.27, 0.32, 1)
+trim_color = Color(0.93, 0.74, 0.12, 1)
+home_island = &"harlow"
+home_pos = Vector2(212.40277, 362.23978)
+home_heading_deg = 159.99999934060688
+reverse_out = false
+routes = Array[PackedVector2Array]([PackedVector2Array(212.40277, 362.23978, 211.21779, 399.9173, 180.36198, 484.5762, 183.10503, 515.5032, 203.62624, 571.8847, 1075, 1365, 2609.4097, 2792.6719)])
+route_names = PackedStringArray("ice_bay_dock")
+first_depart_h = 7.0
+round_h = 5.0
+stop_h_min = 0.15
+stop_h_max = 0.2
+name_key = "AI_NAME_HARLOW_FERRY"
+day_to_h = 17.5
+work_route = PackedVector2Array()
+keep_route = true
+single_lane = true
+horn_on_depart = true
+feels_current = true
+
+[sub_resource type="Resource" id="Resource_hjxpk"]
+script = ExtResource("1_nhw13")
+id = &"fish_1"
+type = 4
+length_m = 10.5
+beam_m = 3.6
+draft_m = 1.3
+mass_kg = 6000.0
+speed_kn = 7.5
+trim_color = Color(0.12, 0.3, 0.5, 1)
+home_island = &"harlow"
+home_slip = 2
+home_pos = Vector2(179.76637, 371.192)
+home_heading_deg = 249.99999934060685
+routes = Array[PackedVector2Array]([PackedVector2Array(179.76637, 371.192, 191.98238, 366.74573, 200.10535, 389.06342, 187.8289, 476.53754, 183.10503, 515.5032, 203.62624, 571.8847, 763.49365, 540.02576)])
+route_names = PackedStringArray("ground")
+first_depart_h = 0.5
+stop_h_min = 5.0
+stop_h_max = 7.0
+name_key = "AI_NAME_FISH_1"
+at_dawn = true
+daily = true
+return_h = Vector2(13, 13.25)
+work_route = PackedVector2Array(763.49365, 540.02576, 1196.5063, 290.0258)
+single_lane = true
+feels_current = true
+
+[sub_resource type="Resource" id="Resource_g2jij"]
+script = ExtResource("1_nhw13")
+id = &"fish_2"
+type = 4
+length_m = 9.8
+beam_m = 3.4
+draft_m = 1.2
+mass_kg = 5500.0
+speed_kn = 7.0
+hull_color = Color(0.15, 0.32, 0.25, 1)
+trim_color = Color(0.95, 0.95, 0.93, 1)
+home_island = &"harlow"
+home_slip = 14
+home_pos = Vector2(145.94089, 395.2094)
+home_heading_deg = 249.99999934060685
+routes = Array[PackedVector2Array]([PackedVector2Array(145.94089, 395.2094, 158.15689, 390.76315, 162.51764, 402.74423, 176.5526, 480.64178, 183.10503, 515.5032, 203.62624, 571.8847, -75, 585, -895.60065, 476.09558)])
+route_names = PackedStringArray("ground")
+first_depart_h = 0.75
+stop_h_min = 5.0
+stop_h_max = 7.0
+name_key = "AI_NAME_FISH_2"
+at_dawn = true
+daily = true
+return_h = Vector2(13.5, 13.75)
+work_route = PackedVector2Array(-895.60065, 476.09558, -462.58795, 726.0956)
+work_kn = 2.5
+single_lane = true
+feels_current = true
+
+[sub_resource type="Resource" id="Resource_j6nsy"]
+script = ExtResource("1_nhw13")
+id = &"fish_3"
+type = 4
+length_m = 10.8
+beam_m = 3.7
+draft_m = 1.4
+mass_kg = 6500.0
+speed_kn = 7.5
+hull_color = Color(0.62, 0.16, 0.13, 1)
+trim_color = Color(0.95, 0.95, 0.93, 1)
+home_island = &"harlow"
+home_slip = 18
+home_pos = Vector2(104.59096, 398.5536)
+home_heading_deg = 249.99999934060685
+routes = Array[PackedVector2Array]([PackedVector2Array(104.59096, 398.5536, 116.80696, 394.10733, 124.92994, 416.42502, 165.27628, 484.74603, 183.10503, 515.5032, 203.62624, 571.8847, 385, 485, 814.495, -65.07684)])
+route_names = PackedStringArray("ground")
+first_depart_h = 1.0
+stop_h_min = 5.0
+stop_h_max = 7.0
+name_key = "AI_NAME_FISH_3"
+at_dawn = true
+daily = true
+return_h = Vector2(14, 14.25)
+work_route = PackedVector2Array(814.495, -65.07684, 985.505, -534.92316)
+work_kn = 3.5
+trawl = true
+single_lane = true
+feels_current = true
+
+[sub_resource type="Resource" id="Resource_ud34l"]
+script = ExtResource("1_nhw13")
+id = &"fish_4"
+type = 4
+length_m = 9.5
+draft_m = 1.2
+speed_kn = 7.0
+hull_color = Color(0.12, 0.18, 0.36, 1)
+trim_color = Color(0.85, 0.85, 0.8, 1)
+home_island = &"harlow"
+home_slip = 1
+home_pos = Vector2(164.78595, 370.79144)
+home_heading_deg = 69.99999934060686
+routes = Array[PackedVector2Array]([PackedVector2Array(164.78595, 370.79144, 152.56995, 375.2377, 162.57404, 402.7237, 176.5695, 480.63562, 183.10503, 515.5032, 203.62624, 571.8847, -337.23688, 1541.0425)])
+route_names = PackedStringArray("ground")
+first_depart_h = 1.25
+stop_h_min = 5.0
+stop_h_max = 7.0
+name_key = "AI_NAME_FISH_4"
+at_dawn = true
+daily = true
+return_h = Vector2(14.5, 14.75)
+work_route = PackedVector2Array(-337.23688, 1541.0425, 162.76312, 1541.0425)
+work_kn = 2.0
+single_lane = true
+feels_current = true
+
+[resource]
+script = ExtResource("1_fleet")
+boats = Array[ExtResource("1_nhw13")]([SubResource("Resource_nhw13"), SubResource("Resource_hjxpk"), SubResource("Resource_g2jij"), SubResource("Resource_j6nsy"), SubResource("Resource_ud34l")])
+max_boats = 6

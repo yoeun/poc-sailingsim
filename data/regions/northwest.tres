@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://world/region/seabed_patch.gd" id="5_81216"]
 [ext_resource type="Script" path="res://world/region/region_data.gd" id="5_reg"]
 [ext_resource type="Script" path="res://sim/economy/economy_config.gd" id="9_econ"]
+[ext_resource type="Resource" path="res://data/traffic/northwest.tres" id="10_traffic"]
 
 [sub_resource type="Resource" id="Anch_harlow_cove"]
 script = ExtResource("1_fgv0m")
@@ -473,7 +474,7 @@ perch = &"gull"
 script = ExtResource("4_2ftep")
 id = &"northwest_float_6"
 kind = 11
-position = Vector2(-839.08325, 558.21564)
+position = Vector2(-977.4562, 536.9332)
 label = "2"
 generated = true
 
@@ -481,7 +482,7 @@ generated = true
 script = ExtResource("4_2ftep")
 id = &"northwest_float_7"
 kind = 11
-position = Vector2(-853.9089, 555.93536)
+position = Vector2(-992.2818, 534.6529)
 label = "2"
 generated = true
 
@@ -489,7 +490,7 @@ generated = true
 script = ExtResource("4_2ftep")
 id = &"northwest_float_8"
 kind = 11
-position = Vector2(-868.73456, 553.6551)
+position = Vector2(-1007.1075, 532.3726)
 label = "2"
 generated = true
 
@@ -497,7 +498,7 @@ generated = true
 script = ExtResource("4_2ftep")
 id = &"northwest_float_9"
 kind = 11
-position = Vector2(-883.56024, 551.3748)
+position = Vector2(-1021.9332, 530.0923)
 label = "2"
 generated = true
 
@@ -505,7 +506,7 @@ generated = true
 script = ExtResource("4_2ftep")
 id = &"northwest_float_10"
 kind = 11
-position = Vector2(-898.38586, 549.09454)
+position = Vector2(-1036.7588, 527.8121)
 label = "2"
 generated = true
 
@@ -666,6 +667,8 @@ start_position = Vector2(150, 630)
 start_heading_deg = 160.0
 start_dock_id = &"harlow_visitor"
 economy = SubResource("Econ_northwest")
+traffic = ExtResource("10_traffic")
+vhf_station_key = "VHF_STATION_HARLOW"
 species_ids = PackedStringArray("harbor_seal", "orca", "humpback", "gull")
 species_seasons = {
 "humpback": PackedStringArray("summer")

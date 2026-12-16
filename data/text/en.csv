@@ -741,6 +741,14 @@ COLREG_HEAD_ON,Head-on: both alter course to starboard
 COLREG_KIND_SAIL,sailboat
 COLREG_KIND_POWER,power-driven vessel
 COLREG_KIND_SHIP,ship in a channel
+COLREG_KIND_FISHING,vessel engaged in fishing
+COLREG_GIVE_WAY_FISHING,Give way: %s on your %s. Rule 18: keep clear of a vessel engaged in fishing
+COLREG_NAMED,%s (%s)
+AI_NAME_HARLOW_FERRY,Harlow Islander
+AI_NAME_FISH_1,Kittiwake
+AI_NAME_FISH_2,Sea Otter
+AI_NAME_FISH_3,Pacific Dawn
+AI_NAME_FISH_4,Lucky Gull
 COLREG_SIDE_AHEAD,ahead
 COLREG_SIDE_ASTERN,astern
 COLREG_SIDE_BOW_STBD,starboard bow
@@ -995,7 +1003,10 @@ MSG_TILLER_WHEEL_BROKEN,The wheel steering is broken
 MSG_EXTINGUISHER_EMPTY,That extinguisher is empty
 MSG_EXTINGUISHER_DISCHARGED,Extinguisher discharged
 VHF_CALLING,"Radio check, channel %s, over."
-VHF_REPLY_OK,"Sloop 32, Port Calder Harbour. Reading you loud and clear. Over."
+VHF_REPLY_OK,"Sloop 32, %s. Reading you loud and clear. Over."
+VHF_STATION_DEFAULT,Harbour Control
+VHF_STATION_CALDER,Port Calder Harbour
+VHF_STATION_HARLOW,Port Harlow Harbour
 VHF_REPLY_16,Channel 16 is for calls and distress. Please use a working channel for radio checks.
 VHF_NO_REPLY,No reply
 SYS_TITLE,Systems

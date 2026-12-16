@@ -1,17 +1,17 @@
 extends Node
-## Bakes the default region's AI fleet (#66; the Calder Islands, RegionIndex.default_id()):
-##   godot --headless --path . res://tools/bake_traffic.tscn
+## Bakes a region's AI fleet (#66; the default region, or `-- --region=<id>`, #11):
+##   godot --headless --path . res://tools/bake_traffic.tscn [-- --region=northwest]
 ## Writes res://data/traffic/<region id>.tres (TrafficFleet) and points the region's `traffic` at
-## it. The fleet (types, sizes, colours, home slips, destinations, timetables) is listed in
-## FLEET below; the routes are found here: inside Port Calder's marina a fixed line (out of the
-## slip, along the fairway, across the basin, out through the gap), outside an A* path on a
+## it. The fleet (types, sizes, colours, home slips, destinations, timetables) is listed per
+## region in TrafficFleets (tools/traffic_fleets.gd); the routes are found here: inside the
+## region's marina (Port Calder, Port Harlow) a fixed line (out of the slip, along the fairway,
+## across the basin, out through the gap), outside an A* path on a
 ## DEPTH_CELL_M grid of water at least draft + 1 m (+ MARGIN_M) deep at chart datum and
 ## CLEAR_CELLS cells clear of shallower water, straightened where the straight line keeps
 ## LOS_SIDE_M clear on either side and SHAPE_CLEAR_M from every contact shape of the built
 ## islands (docks, moored boats). The game never bakes.
 
 const OUT_DIR := "res://data/traffic/"
-const MARINA: StringName = &"port_calder"
 const DEPTH_CELL_M: float = 10.0
 const MARGIN_M: float = 0.1
 const CLEAR_CELLS: int = 2
@@ -31,145 +31,18 @@ const DOCK_SIDE_M: float = 40.0
 const SHIP_DOCK_OFF_M: float = 220.0
 const ANCHOR_SPREAD_M: float = 60.0
 const STOP_CLEAR_M: float = 25.0  # a stop keeps this clear of contact shapes
-
-## type: 0 sloop, 1 motorboat, 2 freighter (AiBoat.Type). slip -1 = the cargo quay freighter.
-## to: docks (motorboats, the freighter) or anchorages (sloops).
-const FLEET: Array[Dictionary] = [
-	{
-		"id": "freighter",
-		"type": 2,
-		"len": 34.0,
-		"beam": 8.0,
-		"draft": 2.5,
-		"mass": 0.0,
-		"kn": 8.0,
-		"hull": Color(0.62, 0.16, 0.13),
-		"trim": Color(0.95, 0.95, 0.93),
-		"slip": -1,
-		"to": ["isla_verde_dock", "coral_bay_dock"],
-		"first": 8.0,
-		"round": 6.0,
-		"stop": Vector2(0.4, 0.6),
-		"alternate": true,
-	},
-	{
-		"id": "motor_1",
-		"type": 1,
-		"len": 8.0,
-		"beam": 2.9,
-		"draft": 0.9,
-		"mass": 4000.0,
-		"kn": 14.0,
-		"hull": Color(0.95, 0.95, 0.93),
-		"trim": Color(0.12, 0.18, 0.36),
-		"slip": 1,
-		"to": ["palm_cay_dock", "saltwind_dock", "isla_verde_dock", "coral_bay_dock"],
-		"first": 8.3,
-		"wait": Vector2(1.0, 3.0),
-		"stop": Vector2(0.25, 0.5),
-		"side": -1.0,
-	},
-	{
-		"id": "motor_2",
-		"type": 1,
-		"len": 9.0,
-		"beam": 3.1,
-		"draft": 1.0,
-		"mass": 4000.0,
-		"kn": 16.0,
-		"hull": Color(0.95, 0.95, 0.93),
-		"trim": Color(0.20, 0.50, 0.75),
-		"slip": 9,
-		"to": ["palm_cay_dock", "saltwind_dock", "isla_verde_dock", "coral_bay_dock"],
-		"first": 9.0,
-		"wait": Vector2(1.0, 3.0),
-		"stop": Vector2(0.25, 0.5),
-		"side": 1.0,
-	},
-	{
-		"id": "motor_3",
-		"type": 1,
-		"len": 10.0,
-		"beam": 3.4,
-		"draft": 1.0,
-		"mass": 4000.0,
-		"kn": 18.0,
-		"hull": Color(0.86, 0.88, 0.9),
-		"trim": Color(0.62, 0.16, 0.13),
-		"slip": 17,
-		"to": ["palm_cay_dock", "saltwind_dock", "isla_verde_dock", "coral_bay_dock"],
-		"first": 9.5,
-		"wait": Vector2(1.0, 3.0),
-		"stop": Vector2(0.25, 0.5),
-		"side": 2.0,
-	},
-	{
-		"id": "sloop_1",
-		"type": 0,
-		"len": 9.0,
-		"beam": 3.0,
-		"draft": 1.6,
-		"mass": 5000.0,
-		"hull": Color(0.95, 0.95, 0.93),
-		"trim": Color(0.20, 0.35, 0.55),
-		"slip": 2,
-		"to": ["calder_roads", "ashby_bay"],
-		"first": 8.6,
-		"wait": Vector2(6.0, 14.0),
-		"stop": Vector2(4.0, 10.0),
-		"spread": 0,
-	},
-	{
-		"id": "sloop_2",
-		"type": 0,
-		"len": 10.0,
-		"beam": 3.3,
-		"draft": 1.8,
-		"mass": 5000.0,
-		"hull": Color(0.12, 0.18, 0.36),
-		"trim": Color(0.85, 0.85, 0.80),
-		"slip": 6,
-		"to": ["palm_cay_lee", "saltwind_lee"],
-		"first": 9.2,
-		"wait": Vector2(6.0, 14.0),
-		"stop": Vector2(4.0, 10.0),
-		"spread": 1,
-	},
-	{
-		"id": "sloop_3",
-		"type": 0,
-		"len": 10.5,
-		"beam": 3.4,
-		"draft": 1.8,
-		"mass": 5000.0,
-		"hull": Color(0.95, 0.95, 0.93),
-		"trim": Color(0.15, 0.45, 0.30),
-		"slip": 14,
-		"to": ["coral_bay_lee", "isla_verde_lee"],
-		"first": 9.75,
-		"wait": Vector2(6.0, 14.0),
-		"stop": Vector2(4.0, 10.0),
-		"spread": 2,
-	},
-	{
-		"id": "sloop_4",
-		"type": 0,
-		"len": 11.0,
-		"beam": 3.6,
-		"draft": 1.9,
-		"mass": 5000.0,
-		"hull": Color(0.62, 0.16, 0.13),
-		"trim": Color(0.85, 0.85, 0.80),
-		"slip": 18,
-		"to": ["saltwind_lee", "calder_roads"],
-		"first": 10.2,
-		"wait": Vector2(6.0, 14.0),
-		"stop": Vector2(4.0, 10.0),
-		"spread": 3,
-	},
-]
+const SLIP_AUTO: int = -2  # a fleet entry's slip: the first suitable one of SLIP_PREFERENCE
+const SLIP_PREFERENCE: Array[int] = [2, 6, 14, 18, 1, 9, 17, 5, 10, 13, 3, 7, 11, 15, 19, 4]
+const GROUND_MIN_M: float = 12.0  # a fishing ground is at least this deep (chart datum) ...
+const GROUND_RING_M: float = 40.0  # ... found on rings this far apart around the hint ...
+const GROUND_CLEAR_M: float = 120.0  # ... with this much depth all round its ends and middle
+const GROUND_LANE_M: float = 400.0  # ... and this far from a ferry's route and other grounds
 
 var _r: RegionData
+var _marina: StringName
+var _free_slips := PackedInt32Array()
+var _used_slips: Array[int] = []
+var _lanes: Array[PackedVector2Array] = []  # routes and work lines a ground keeps clear of
 var _ms: IslandShapes.MarinaShape
 var _grids: Dictionary = {}  # need (m, rounded) -> AStarGrid2D
 
@@ -185,26 +58,34 @@ func _run() -> void:
 
 func bake() -> int:
 	var t0: int = Time.get_ticks_msec()  # bake time print only
-	var region_path: String = RegionIndex.default_path()
-	var out_path: String = OUT_DIR + String(RegionIndex.default_id()) + ".tres"
+	var region_path: String = RegionIndex.play_path()
 	_r = RegionLoader.load_region(region_path)
 	if _r == null:
 		push_error("no region at " + region_path)
 		return ERR_FILE_NOT_FOUND
+	var out_path: String = OUT_DIR + String(_r.id) + ".tres"
+	var spec: Dictionary = TrafficFleets.spec_for(_r.id)
+	if spec.is_empty():
+		push_error("no fleet listed for region %s in tools/traffic_fleets.gd" % _r.id)
+		return ERR_FILE_NOT_FOUND
+	_marina = spec["marina"]
 	var root := Node3D.new()
 	add_child(root)
 	RegionLoader.build_islands(root, _r)  # the contact shapes (ContactWorld)
-	_ms = IslandShapes.shape(_r.island(MARINA)) as IslandShapes.MarinaShape
+	_ms = IslandShapes.shape(_r.island(_marina)) as IslandShapes.MarinaShape
 	if _ms == null:
-		push_error("no marina " + MARINA)
+		push_error("no marina " + _marina)
 		return ERR_INVALID_DATA
+	_free_slips = _ms.free_slips()
 	var fleet := TrafficFleet.new()
-	for f: Dictionary in FLEET:
+	fleet.max_boats = int(spec.get("max_boats", 0))
+	for f: Dictionary in spec["boats"]:
 		var d: AiBoatData = _boat(f)
 		if d == null:
 			return ERR_INVALID_DATA
 		fleet.boats.append(d)
-	fleet.channels.append(_channel())
+	if spec.get("channel", true):
+		fleet.channels.append(_channel())
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
 	var err: int = ResourceSaver.save(fleet, out_path)
 	if err != OK:
@@ -232,8 +113,8 @@ func _boat(f: Dictionary) -> AiBoatData:
 	d.speed_kn = float(f.get("kn", 6.0))
 	d.hull_color = f["hull"]
 	d.trim_color = f["trim"]
-	d.home_island = MARINA
-	d.home_slip = int(f["slip"])
+	d.home_island = _marina
+	d.home_slip = _slip(int(f["slip"]))
 	d.first_depart_h = float(f["first"])
 	d.round_h = float(f.get("round", 0.0))
 	var w: Vector2 = f.get("wait", Vector2(1.0, 3.0))
@@ -243,9 +124,22 @@ func _boat(f: Dictionary) -> AiBoatData:
 	d.stop_h_min = s.x
 	d.stop_h_max = s.y
 	d.alternate = bool(f.get("alternate", false))
-	d.anchor_at_stop = d.type == 0
+	d.anchor_at_stop = d.type == AiBoat.Type.SLOOP
+	d.name_key = str(f.get("name", ""))
+	d.at_dawn = bool(f.get("at_dawn", false))
+	d.daily = bool(f.get("daily", false))
+	d.day_to_h = float(f.get("day_to", 0.0))
+	d.return_h = f.get("return_h", Vector2.ZERO)
+	d.work_kn = float(f.get("work_kn", 3.0))
+	d.trawl = bool(f.get("trawl", false))
+	d.horn_on_depart = bool(f.get("horn", false))
+	d.keep_route = bool(f.get("keep_route", false))
+	d.single_lane = bool(f.get("lane", false))
+	d.feels_current = bool(f.get("current", false))
 	var harbour: PackedVector2Array = _harbour_leg(d)
 	var need: float = d.draft_m + 1.0 + MARGIN_M
+	if f.has("ground"):
+		return _fishing_route(d, f, harbour, need)
 	for dest: Variant in f["to"]:
 		var stop: Vector2 = _stop_point(StringName(str(dest)), f, need)
 		var open: PackedVector2Array = _open_leg(harbour[harbour.size() - 1], stop, need)
@@ -257,7 +151,89 @@ func _boat(f: Dictionary) -> AiBoatData:
 			route.append(open[i])
 		d.routes.append(route)
 		d.route_names.append(str(dest))
+		if d.type != AiBoat.Type.FISHING:
+			_lanes.append(open)
 	return d
+
+
+## The slip index to use: a given one, or (-2) the first of SLIP_PREFERENCE that is neither a
+## visitor berth (MarinaShape.free_slips, the player's) nor taken by an earlier boat.
+func _slip(i: int) -> int:
+	if i != SLIP_AUTO:
+		return i
+	for k: int in SLIP_PREFERENCE:
+		if k not in _free_slips and k not in _used_slips:
+			_used_slips.append(k)
+			return k
+	push_error("bake_traffic: no free home slip left")
+	return 0
+
+
+## A fishing boat's one route: out to its ground (the first end of a straight work line of
+## work_len metres along work_dir, in water at least GROUND_MIN_M deep and clear of land) and the
+## work line itself, which the boat runs up and down.
+func _fishing_route(
+	d: AiBoatData, f: Dictionary, harbour: PackedVector2Array, need: float
+) -> AiBoatData:
+	var line: PackedVector2Array = _ground(f, need)
+	if line.is_empty():
+		push_error("bake_traffic: no ground near %s for %s" % [f["ground"], d.id])
+		return null
+	var open: PackedVector2Array = _open_leg(harbour[harbour.size() - 1], line[0], need)
+	if open.is_empty():
+		push_error("bake_traffic: no route for %s to its ground" % d.id)
+		return null
+	var route := PackedVector2Array(harbour)
+	for i: int in range(1, open.size()):
+		route.append(open[i])
+	d.routes.append(route)
+	d.route_names.append("ground")
+	d.work_route = line
+	_lanes.append(line)
+	return d
+
+
+## The work line [a, b] nearest f["ground"], found on rings around it.
+func _ground(f: Dictionary, need: float) -> PackedVector2Array:
+	var hint: Vector2 = f["ground"]
+	var half: float = float(f.get("work_len", 500.0)) * 0.5
+	var ang: float = deg_to_rad(float(f.get("work_dir", 0.0)))
+	var dir := Vector2(sin(ang), -cos(ang))
+	for ring: int in 60:
+		var n: int = maxi(1, ring * 6)
+		for k: int in n:
+			var t: float = TAU * float(k) / float(n)
+			var c: Vector2 = hint + Vector2(cos(t), sin(t)) * float(ring) * GROUND_RING_M
+			var a: Vector2 = c - dir * half
+			var b: Vector2 = c + dir * half
+			if _ground_ok(c, a, b, need):
+				return PackedVector2Array([a, b])
+	return PackedVector2Array()
+
+
+func _dist_to_line(p: Vector2, line: PackedVector2Array) -> float:
+	var best: float = INF
+	for i: int in line.size() - 1:
+		best = minf(
+			best, p.distance_to(Geometry2D.get_closest_point_to_segment(p, line[i], line[i + 1]))
+		)
+	return best
+
+
+func _ground_ok(c: Vector2, a: Vector2, b: Vector2, need: float) -> bool:
+	if Seabed.depth_below_lat(c) < GROUND_MIN_M or not _los(a, b, need):
+		return false
+	for lane: PackedVector2Array in _lanes:
+		for k: int in 5:
+			if _dist_to_line(a.lerp(b, float(k) / 4.0), lane) < GROUND_LANE_M:
+				return false
+	for k: int in 8:  # open water around the line's ends and middle
+		var t: float = TAU * float(k) / 8.0
+		for p: Vector2 in [a, c, b]:
+			var q: Vector2 = p + Vector2(cos(t), sin(t)) * GROUND_CLEAR_M
+			if Seabed.depth_below_lat(q) < need or _near_shape(q, SHAPE_CLEAR_M):
+				return false
+	return true
 
 
 ## Home berth to 60 m outside the marina gap (sets the home pose).
@@ -299,7 +275,9 @@ func _stop_point(dest: StringName, f: Dictionary, need: float) -> Vector2:
 			var a: float = deg_to_rad(dd.heading_deg)
 			var out := Vector2(sin(a), -cos(a))
 			var across := Vector2(-out.y, out.x)
-			if int(f["type"]) == 2:
+			if f.has("off"):
+				p = dd.position + out * float(f["off"])
+			elif int(f["type"]) == 2:
 				p = dd.position + out * SHIP_DOCK_OFF_M
 			else:
 				p = (

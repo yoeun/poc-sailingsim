@@ -966,6 +966,7 @@ METRICS = {
     "traffic_ai_groundings": _info_metric("ai_groundings"),
     "traffic_roles_wrong": _info_metric("encounters_wrong"),
     "traffic_trips": _info_metric("trips"),
+    "ferry_late_s": _info_metric("ferry_late_s"),
     "channel_marks_wrong": _info_metric("channel_wrong"),
     "enc_count": _info_metric("enc_count"),
     "enc_gap_min_s": _info_metric("enc_gap_min_s"),
