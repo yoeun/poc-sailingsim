@@ -124,7 +124,7 @@ func test_bolt_is_a_ribbon_of_6_to_9_segments_for_0_2_s() -> void:
 	var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	var segments: int = verts.size() / 2 - 1
 	assert_between(segments, 6, 9)
-	assert_almost_eq(verts[0].y - verts[0].y, 0.0, 0.001)
+	assert_almost_eq(verts[0].y - verts[1].y, 0.0, 0.001, "a ribbon: the top pair at one height")
 	assert_almost_eq(maxf(verts[0].y, verts[1].y), 700.0, 0.01, "from the cloud base 700 m")
 	assert_almost_eq(minf(verts[verts.size() - 1].y, verts[verts.size() - 2].y), 0.0, 0.01)
 	for _i in int(0.1 / DT):

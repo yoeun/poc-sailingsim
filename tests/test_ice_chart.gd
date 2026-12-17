@@ -277,6 +277,7 @@ func test_the_layer_is_drawn_under_the_boat_and_the_other_overlays() -> void:
 ## the zone contains the world point under it. An L-shaped zone (long in x, then long in z, one
 ## clump thick) so that a flipped row order or a swapped axis fails.
 func _check_drawn_where_it_is(rotation: float, m_per_px: float) -> void:
+	var at: String = "rotation %.1f" % rotation
 	var f: IceField = _field()
 	for i: int in 5:
 		_add(f, Vector2(float(i) * 150.0, 0.0))
@@ -303,11 +304,11 @@ func _check_drawn_where_it_is(rotation: float, m_per_px: float) -> void:
 			var centre: Vector2 = z.cell_origin() + (Vector2(cx, cy) + Vector2(0.5, 0.5)) * z.grid_m
 			var want: Vector2 = v.world_to_view(centre)
 			var got: Vector2 = t * (Vector2(cx, cy) + Vector2(0.5, 0.5))
-			assert_almost_eq(got.x, want.x, 1e-3, "cell %d,%d x" % [cx, cy])
-			assert_almost_eq(got.y, want.y, 1e-3, "cell %d,%d y" % [cx, cy])
-			assert_true(z.contains(centre))
+			assert_almost_eq(got.x, want.x, 1e-3, "%s: cell %d,%d x" % [at, cx, cy])
+			assert_almost_eq(got.y, want.y, 1e-3, "%s: cell %d,%d y" % [at, cx, cy])
+			assert_true(z.contains(centre), "%s: cell %d,%d in the zone" % [at, cx, cy])
 			checked += 1
-	assert_gt(checked, 100)
+	assert_gt(checked, 100, "%s: cells checked" % at)
 	# The other way round: world point -> view -> texel -> pixel, against contains(world).
 	var inv: Transform2D = t.affine_inverse()
 	var mismatches: int = 0
@@ -325,16 +326,15 @@ func _check_drawn_where_it_is(rotation: float, m_per_px: float) -> void:
 				mismatches += 1
 			if is_ice:
 				seen_ice += 1
-	assert_eq(mismatches, 0, "pixels are ice exactly where the zone contains the world point")
-	assert_gt(seen_ice, 100)
+	assert_eq(
+		mismatches, 0, "%s: pixels are ice exactly where the zone contains the world point" % at
+	)
+	assert_gt(seen_ice, 100, "%s: ice pixels seen" % at)
 	v.free()
 
 
-func test_cells_are_drawn_where_they_are_north_up() -> void:
+func test_cells_are_drawn_where_they_are_north_up_and_rotated() -> void:
 	_check_drawn_where_it_is(0.0, 3.0)
-
-
-func test_cells_are_drawn_where_they_are_rotated() -> void:
 	_check_drawn_where_it_is(0.7, 3.0)
 
 

@@ -18,17 +18,21 @@ var _messages: Array[String] = []
 var _max_jump: float = 0.0
 var _max_yaw: float = 0.0
 var _prev: Vector2
+var _fresh: Dictionary  # the World as built: each test starts from it
 
 
-func before_each() -> void:
+## One World for the file (#130); before_each restores it as built. The Learn-mode test builds its
+## own World and runs last.
+func before_all() -> void:
 	_mode = Game.mode
 	_clock = Clock.to_dict()
 	Game.mode = &"cruise"
 	InputRouter.reset()
 	_build_world()
+	_fresh = SimSnapshot.capture(_world)
 
 
-func after_each() -> void:
+func after_all() -> void:
 	if Events.message.is_connected(_on_message):
 		Events.message.disconnect(_on_message)
 	if is_instance_valid(_world):
@@ -37,6 +41,31 @@ func after_each() -> void:
 	Game.mode = _mode
 	Clock.from_dict(_clock)
 	Clock.paused = false
+
+
+func before_each() -> void:
+	Game.mode = &"cruise"
+	InputRouter.reset()
+	Clock.paused = false
+	Clock.set_start(1, 10.0)
+	SimSnapshot.restore(_world, _fresh)
+	var ts: TradeScreen = _world.get("trade_screen")
+	if ts.is_open():
+		ts.close()
+	for c: Control in ts._tab_buttons + ts._pages:  # as a fresh World names its tabs
+		c.free()
+	ts._tab_buttons.clear()
+	ts._pages.clear()
+	InputRouter.reset()
+	Wind.main.set_now(deg_to_rad(75.0), 12.0 * KN, 0.0)
+	_messages.clear()
+	_max_jump = 0.0
+	_max_yaw = 0.0
+	_prev = _p.pos
+
+
+func after_each() -> void:
+	InputRouter.reset()
 
 
 func _build_world() -> void:
@@ -294,17 +323,6 @@ func test_free_berths_keep_two_free() -> void:
 	assert_eq(_seq.free_berths(visitor).size(), visitor.berths.size())
 
 
-func test_learn_mode_has_no_dock_zones() -> void:
-	_world.free()
-	Game.mode = &"learn"
-	if Events.message.is_connected(_on_message):
-		Events.message.disconnect(_on_message)
-	_build_world()
-	assert_eq(_seq.zones.size(), 0, "no zones")
-	assert_null(_seq.pickup, "no mooring pickup")
-	assert_null(_world.find_child("DockZone_*", true, false))
-
-
 func test_trade_screen_shell() -> void:
 	_seq.dock_now(_dock, 0)
 	var ts: TradeScreen = _world.get("trade_screen")
@@ -332,3 +350,15 @@ func test_trade_screen_shell() -> void:
 	ts.stay()
 	assert_false(ts.is_open())
 	assert_eq(_seq.state, DockingSequence.State.DOCKED, "Y stays docked")
+
+
+## Last: it replaces the shared World with a Learn one.
+func test_learn_mode_has_no_dock_zones() -> void:
+	_world.free()
+	Game.mode = &"learn"
+	if Events.message.is_connected(_on_message):
+		Events.message.disconnect(_on_message)
+	_build_world()
+	assert_eq(_seq.zones.size(), 0, "no zones")
+	assert_null(_seq.pickup, "no mooring pickup")
+	assert_null(_world.find_child("DockZone_*", true, false))

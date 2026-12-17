@@ -353,30 +353,33 @@ func _turn_run(turn_deg: float, signal_kind: StringName, signal_t: float) -> Ski
 	return c
 
 
-func test_starboard_turn_with_one_short_passes() -> void:
-	_set_motor(true, HALF_AHEAD)
-	var c := _turn_run(30.0, &"short", 5.0)
-	assert_eq(c.result, SkillChecker.Result.PASSED, "short given 4 s before the turn")
-
-
-func test_starboard_turn_without_a_signal_fails() -> void:
-	_set_motor(true, HALF_AHEAD)
-	var c := _turn_run(30.0, &"short", -1.0)
-	assert_eq(c.result, SkillChecker.Result.FAILED)
-	assert_eq(c.fail_reason, "LEARN_MANOEUVRE_FAIL_SHORT")
-
-
-func test_port_turn_needs_two_short() -> void:
-	_set_motor(true, HALF_AHEAD)
-	var c := _turn_run(-30.0, &"short", 10.0)
-	assert_eq(c.result, SkillChecker.Result.FAILED, "one short for a turn to port")
-	assert_eq(c.fail_reason, "LEARN_MANOEUVRE_FAIL_TWO_SHORT")
-
-
-func test_under_sail_no_signal_needed() -> void:
-	_set_motor(false, NEUTRAL)
-	var c := _turn_run(30.0, &"short", -1.0)
-	assert_eq(c.result, SkillChecker.Result.RUNNING, "under sail: not required")
+func test_turn_signal_cases() -> void:
+	# [case, motor running, turn deg, signal time (-1: none), result, fail reason]
+	for c: Array in [
+		["starboard, one short 4 s before", true, 30.0, 5.0, SkillChecker.Result.PASSED, ""],
+		[
+			"starboard, no signal",
+			true,
+			30.0,
+			-1.0,
+			SkillChecker.Result.FAILED,
+			"LEARN_MANOEUVRE_FAIL_SHORT"
+		],
+		[
+			"port, one short",
+			true,
+			-30.0,
+			10.0,
+			SkillChecker.Result.FAILED,
+			"LEARN_MANOEUVRE_FAIL_TWO_SHORT"
+		],
+		["under sail, no signal: not required", false, 30.0, -1.0, SkillChecker.Result.RUNNING, ""],
+	]:
+		_set_motor(c[1], HALF_AHEAD if c[1] else NEUTRAL)
+		var ch := _turn_run(c[2], &"short", c[3])
+		assert_eq(ch.result, c[4], "%s: result" % c[0])
+		if c[5] != "":
+			assert_eq(ch.fail_reason, c[5], "%s: reason" % c[0])
 
 
 func test_going_astern_needs_three_short() -> void:

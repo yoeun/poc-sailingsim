@@ -1,6 +1,6 @@
 extends GutTest
 ## Issue #53: the full chart's context, snapping, destinations, land refusal and zoom limits;
-## the clock keeps running while it is open; the objective pill's text.
+## the clock keeps running while it is open (the objective pill's text: test_nav_util.gd).
 
 const W: int = 80
 const PX: float = 25.0  # a 2 x 2 km synthetic region
@@ -187,11 +187,6 @@ func test_wind_lines() -> void:
 	assert_almost_eq(len_px, 20.0, 1.5, "12.5 kn -> 20 px")
 	assert_lt(a[1].x, a[0].x, "wind from the east blows west")
 	Wind.main = saved
-
-
-func test_objective_pill_text() -> void:
-	assert_eq(ObjectivePill.distance_text(3334.0), "1.8 nm")
-	assert_eq(ObjectivePill.distance_text(300.0), "300 m")
 
 
 func test_wheel_forecast_toggles_the_forecast_board() -> void:

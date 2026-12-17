@@ -27,13 +27,10 @@ func test_defaults_from_tres() -> void:
 	assert_eq(c.warp_hidden_3d_from, 8)
 
 
-func test_seed_digits() -> void:
+func test_set_seed_digits_and_text() -> void:
 	Game.set_seed("1234")
-	assert_eq(Game.seed, 1234)
-
-
-func test_seed_text() -> void:
+	assert_eq(Game.seed, 1234, "digits: the number")
 	Game.set_seed("abc")
-	assert_eq(Game.seed, hash("abc"))
+	assert_eq(Game.seed, hash("abc"), "text: its hash")
 	Game.set_seed("trade winds")
-	assert_eq(Game.seed, hash("trade winds"))
+	assert_eq(Game.seed, hash("trade winds"), "text with a space: its hash")

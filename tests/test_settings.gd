@@ -1,11 +1,11 @@
 extends GutTest
 ## Issue #77: Settings defaults, persistence, presets, live graphics, hold to toggle and the
-## settings screen (gamepad reach, B, the main and pause menu entries).
+## settings screen (gamepad reach, B, the pause menu entry; the main menu entry is in
+## test_main_menu.gd).
 
 const SETTINGS_SCRIPT := preload("res://autoload/settings.gd")
 const SCREEN_SCENE := preload("res://ui/menus/settings_screen.tscn")
 const PAUSE_SCENE := preload("res://ui/menus/pause_menu.tscn")
-const MENU_SCENE := preload("res://ui/menus/main_menu.tscn")
 const DIR := "user://test_settings_52/"
 const OWN_PATH := DIR + "own.cfg"
 const LIVE_PATH := DIR + "live.cfg"
@@ -430,19 +430,6 @@ func test_show_hints_again() -> void:
 	scr.open_page(&"gameplay")
 	scr.row(&"hints_reset").activate()
 	assert_false(Hints.seen(Hints.IDS[0]))
-
-
-func test_main_menu_opens_settings() -> void:
-	var m := MENU_SCENE.instantiate() as MainMenu
-	m.background_enabled = false
-	add_child_autofree(m)
-	await wait_process_frames(1)
-	var b := m.list.item(&"settings") as Button
-	assert_false(b.disabled, "Settings is no longer Coming soon")
-	b.pressed.emit()
-	assert_true(m.screen is SettingsScreen)
-	(m.screen as SettingsScreen).back_requested.emit()
-	assert_null(m.screen)
 
 
 func test_pause_menu_settings_and_controls() -> void:

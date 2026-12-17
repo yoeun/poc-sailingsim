@@ -123,15 +123,6 @@ func test_every_contact_piece_is_inside_the_zone_by_the_pad_less_a_cell() -> voi
 	assert_eq(bad, 0, "points within pad - grid of a piece that are not in the zone")
 
 
-func test_two_pieces_200_m_apart_make_one_connected_zone() -> void:
-	var f: IceField = _field()
-	_add(f, Vector2(0.0, 0.0))
-	_add(f, Vector2(200.0, 0.0))
-	f.rebuild_zone()
-	assert_eq(_components(f.zone), 1)
-	assert_true(f.zone.contains(Vector2(100.0, 0.0)))
-
-
 func test_gaps_narrower_than_zone_close_are_closed_and_wider_ones_are_not() -> void:
 	# Each piece's pad reaches 150 m; the gap between the two pads is the distance less 300 m.
 	var f: IceField = _field()
@@ -139,6 +130,7 @@ func test_gaps_narrower_than_zone_close_are_closed_and_wider_ones_are_not() -> v
 	_add(f, Vector2(500.0, 0.0))  # a 200 m gap: closed
 	f.rebuild_zone()
 	assert_eq(_components(f.zone), 1, "a 200 m gap between pads is closed")
+	assert_true(f.zone.contains(Vector2(250.0, 0.0)), "the closed gap is in the zone")
 	var g: IceField = _field()
 	_add(g, Vector2(0.0, 0.0))
 	_add(g, Vector2(650.0, 0.0))  # a 350 m gap: stays open
@@ -434,13 +426,21 @@ func test_clear_empties_the_zone() -> void:
 	var f: IceField = _field(1.0)
 	f.spawn_field()
 	assert_false(f.zone.is_empty())
+	var n: int = 0
+	while not f.zone_building() and n < 1500:
+		Clock.advance(DT)
+		f.step(DT)
+		n += 1
+	assert_true(f.zone_building(), "a timed rebuild is under way")
 	var v: int = f.zone.version
 	f.clear()
 	assert_true(f.zone.is_empty())
 	assert_eq(f.zone.version, v + 1)
+	assert_false(f.zone_building(), "the clear stops the rebuild under way")
+	var chunks: int = f.zone_chunks()
 	f.clear()
 	assert_eq(f.zone.version, v + 1, "clearing a clear zone changes nothing")
-	assert_eq(f.zone_chunks(), f.zone_chunks())
+	assert_eq(f.zone_chunks(), chunks, "and runs no zone work")
 
 
 func test_the_zone_round_trips_through_a_save_exactly() -> void:
@@ -459,6 +459,7 @@ func test_the_zone_round_trips_through_a_save_exactly() -> void:
 ## through JSON text, loads a second field, adds the same new piece to both and runs both on:
 ## they must end equal, and the zone must have changed (so the loaded rebuild mattered).
 func _load_in(stage: IceZoneBuilder.Stage, done: int) -> void:
+	var at: String = "%s, %d done" % [IceZoneBuilder.Stage.keys()[stage], done]
 	var f: IceField = _field(1.0)
 	f.spawn_field()
 	f.set_focus(Vector2(100.0, 100.0))
@@ -468,16 +469,16 @@ func _load_in(stage: IceZoneBuilder.Stage, done: int) -> void:
 		f.step(DT)
 		n += 1
 		if n >= 1500:
-			fail_test("never in stage %d" % stage)
+			fail_test("%s: never in that stage" % at)
 			return
 	var d: Dictionary = JSON.parse_string(JSON.stringify(f.to_dict()))
 	var g: IceField = _field(1.0)
 	g.set_focus(Vector2(100.0, 100.0))
 	g.from_dict(d)
-	assert_true(g.zone_building(), "the loaded field is mid-rebuild")
-	assert_eq(g._zb.stage, stage)
-	assert_eq(g._zb.done, f._zb.done)
-	assert_eq(g.to_dict(), f.to_dict(), "loaded as saved")
+	assert_true(g.zone_building(), "%s: the loaded field is mid-rebuild" % at)
+	assert_eq(g._zb.stage, stage, "%s: stage" % at)
+	assert_eq(g._zb.done, f._zb.done, "%s: done" % at)
+	assert_eq(g.to_dict(), f.to_dict(), "%s: loaded as saved" % at)
 	var v: int = f.zone.version
 	# The same new piece in both, so the zone changes once the rebuild is done.
 	_add(f, Vector2(4000.0, 4000.0))
@@ -491,35 +492,24 @@ func _load_in(stage: IceZoneBuilder.Stage, done: int) -> void:
 	for i: int in 700:
 		Clock.advance(DT)
 		g.step(DT)
-	assert_eq(Clock.game_time, clock1)
-	assert_eq(g.zone.to_dict(), f.zone.to_dict(), "the same zone")
-	assert_gt(f.zone.version, v, "which has changed since the save")
-	assert_true(f.zone.contains(Vector2(4000.0, 4000.0)))
-	assert_eq(g.to_dict(), f.to_dict(), "and the same field")
+	assert_eq(Clock.game_time, clock1, "%s: clock" % at)
+	assert_eq(g.zone.to_dict(), f.zone.to_dict(), "%s: the same zone" % at)
+	assert_gt(f.zone.version, v, "%s: which has changed since the save" % at)
+	assert_true(f.zone.contains(Vector2(4000.0, 4000.0)), "%s: the new piece is in it" % at)
+	assert_eq(g.to_dict(), f.to_dict(), "%s: and the same field" % at)
 
 
-func test_a_load_in_the_snapshot_stage_continues_identically() -> void:
+## A load in each stage of the rebuild: the snapshot, the marking, while closing the grid, before
+## publishing. The closing is done in bands (IceZoneBuilder.MORPH_PARTS, the row pass then the
+## column pass): a load in the middle of either pass replays the finished bands.
+func test_a_load_in_any_stage_of_the_zone_rebuild_continues_identically() -> void:
 	_load_in(IceZoneBuilder.Stage.SNAP, 1)
-
-
-func test_a_load_in_the_marking_stage_continues_identically() -> void:
 	_load_in(IceZoneBuilder.Stage.MARK, 40)
-
-
-func test_a_load_while_closing_the_grid_continues_identically() -> void:
 	_load_in(IceZoneBuilder.Stage.DILATE, 0)
 	_load_in(IceZoneBuilder.Stage.ERODE, 0)
-
-
-## The closing is done in bands (IceZoneBuilder.MORPH_PARTS, the row pass then the column pass): a
-## load in the middle of either pass replays the finished bands.
-func test_a_load_in_the_middle_of_the_closing_passes_continues_identically() -> void:
 	for part: int in [1, 4, 5, 7]:
 		_load_in(IceZoneBuilder.Stage.DILATE, part)
 		_load_in(IceZoneBuilder.Stage.ERODE, part)
-
-
-func test_a_load_before_publishing_continues_identically() -> void:
 	_load_in(IceZoneBuilder.Stage.PUBLISH, 0)
 
 
@@ -611,13 +601,10 @@ func test_a_load_in_the_snapshot_stage_after_a_removal_continues_identically() -
 ## 10 m is the age allowance: the snapshot is up to ~3.15 s of chunks old (a rebuild is 107 chunks at
 ## 34 a second, so rebuilds follow each other) and the zone is used for up to ~3.15 s more before the
 ## next one replaces it, up to 6.3 s: 9.5 m at 1.5 m/s. The 10 m holds up to about 1.58 m/s; the
-## narrows' 2 m/s is the next test, with 13 m.
-func test_the_safety_distance_holds_for_moving_pieces_through_timed_rebuilds() -> void:
+## narrows' 2 m/s needs 13 m. The same at 2 m/s (the fastest the ice moves in the narrows): 6.3 s
+## is 12.6 m, so 13 m.
+func test_the_safety_distance_holds_for_moving_pieces_at_1_5_and_2_m_s() -> void:
 	_drift_through_rebuilds(1.5, 0.5, 10.0)
-
-
-## The same at 2 m/s (the fastest the ice moves in the narrows): 6.3 s is 12.6 m, so 13 m.
-func test_the_safety_distance_holds_at_2_m_s_with_13_m() -> void:
 	_drift_through_rebuilds(1.94, 0.5, 13.0)
 
 
@@ -657,7 +644,12 @@ func _drift_through_rebuilds(vx: float, vy: float, allowance_m: float) -> void:
 	assert_eq(
 		bad,
 		0,
-		"points within pad - grid - %.0f m of a piece that are not in the zone" % allowance_m
+		(
+			"%.2f m/s: points within pad - grid - %.0f m of a piece that are not in the zone"
+			% [vx, allowance_m]
+		)
 	)
-	assert_gt(versions, 3, "the zone was rebuilt (and changed) several times meanwhile")
-	assert_gt(f.piece_pos(f.pieces[0]).distance_to(start), 20.0, "the pieces really moved")
+	assert_gt(versions, 3, "%.2f m/s: the zone was rebuilt (and changed) several times" % vx)
+	assert_gt(
+		f.piece_pos(f.pieces[0]).distance_to(start), 20.0, "%.2f m/s: the pieces really moved" % vx
+	)

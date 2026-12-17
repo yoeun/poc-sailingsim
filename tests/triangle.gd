@@ -2,9 +2,10 @@ class_name TriangleCourse
 extends Node
 ## The triangle course (#44). With `-- --ci`: runs all four conditions headless, prints a
 ## summary line each and exits with 0 (all passed) or 1; `-- --ci --condition=NN` runs only that
-## condition (#105, one process per condition in tools/check.sh). Without: the 12 kn condition (or
-## `-- --condition=18`) at normal speed with the HUD and camera, marks drawn as yellow buoys and
-## a dotted course line; auto-sail is on, P / L3 takes the boat by hand.
+## condition (#105, one process per condition in tools/check.sh), with no save/load replay
+## (#130). Without: the 12 kn condition (or `-- --condition=18`) at normal speed with the HUD and
+## camera, marks drawn as yellow buoys and a dotted course line; auto-sail is on, P / L3 takes the
+## boat by hand.
 
 const CONDITIONS: Array[String] = ["06", "12", "18", "23"]
 const SCENARIO_PATH: String = "res://tests/quality/scenarios/triangle_%s.tres"
@@ -48,6 +49,8 @@ func _run_ci(conditions: Array[String]) -> void:
 			ok = false
 			continue
 		var run := TriangleRun.new(sc)
+		# #130: no save/load replay in the check; test_snapshot and test_save_game cover it.
+		run.save_load = false
 		var passed: bool = run.run(self)
 		print(run.summary_line())
 		for reason: String in run.failures:

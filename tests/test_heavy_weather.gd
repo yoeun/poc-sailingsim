@@ -226,11 +226,8 @@ func _squall_run(reef_at_s: float) -> bool:
 	return ticks == [SquallReefChecker.SKILL_ID]
 
 
-func test_squall_reef_before_the_front_ticks() -> void:
+func test_squall_reef_ticks_only_when_reefed_before_the_front() -> void:
 	assert_true(_squall_run(20.0), "reef 1 by hand before the front: squall_reef")
-
-
-func test_squall_reef_after_the_front_does_not() -> void:
 	assert_false(_squall_run(-1.0), "no reef: nothing")
 	assert_false(_squall_run(240.0), "reefed after the front (at 228 s): nothing")
 
@@ -382,11 +379,13 @@ func test_hurricane_anchored_free_tow_docked_stays() -> void:
 	assert_eq(towed, [[&"test_dock", true]], "anchored when it arrives: a free tow")
 	towed.clear()
 	assert_true(tow.is_docked())
+	var berth: Vector2 = boat.physics.pos
 	w.set_kind(&"sunny")
 	w.set_kind(&"hurricane")
 	tow.tick(DT)
 	Events.towed.disconnect(on_towed)
 	assert_eq(towed, [], "docked: stays docked")
+	assert_eq(boat.physics.pos, berth, "docked: the boat stays at the berth")
 	assert_true(world.call("can_skip"), "docked: skip time works")
 	assert_eq(world.call("_check_stormy"), "", "and the storm does not stop it")
 

@@ -142,6 +142,7 @@ func test_every_item_reachable_with_dpad_and_a_activates() -> void:
 	assert_true(_menu.screen is CourseScreen, "A on Learn opens the course screen")
 	_joy(JOY_BUTTON_B)
 	assert_null(_menu.screen, "B closes it")
+	assert_false(_menu_button(&"settings").disabled, "Settings is no longer Coming soon")
 	_menu.list.focus_item(&"settings")
 	_joy(JOY_BUTTON_A)
 	assert_true(_menu.screen is SettingsScreen, "A on Settings opens the settings (#77)")

@@ -461,6 +461,11 @@ func test_electrical_fire_abc_with_the_battery_off() -> void:
 func test_dragging_anchor_then_reanchored_at_7_to_1() -> void:
 	Seabed.depth_override = func(_p: Vector2) -> float: return 5.0
 	Seabed.bottom_override = func(_p: Vector2) -> Seabed.Bottom: return Seabed.Bottom.SAND
+	# Weather locked so the 20 kn holds: unlocked, the weather plan steers the wind to its own
+	# (here a few knots, set by what earlier tests left on the clock and seed), and whether the
+	# anchor drags in time depended on the test order.
+	var wx: Weather = _world.get("weather") as Weather
+	wx.locked = true
 	Wind.main = Wind.new(7, 0.0, 20.0 * KN, 0.0)
 	var c: Dictionary = _boat.controls.to_dict()
 	c["main_state"] = int(BoatControls.MainState.DOWN)
@@ -495,6 +500,7 @@ func test_dragging_anchor_then_reanchored_at_7_to_1() -> void:
 	)
 	assert_lt(t, 240.0, "re-anchored at 7:1: resolved")
 	assert_gte(a.scope(), 7.0 - 1e-3)
+	wx.locked = false
 
 
 # --- Cruise breakdowns ---

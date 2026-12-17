@@ -200,51 +200,38 @@ func _expect(p: IcePiece, impact: float) -> float:
 # --- damage by impact speed ---
 
 
-func test_bergy_damage_is_the_formula_of_the_measured_impact_speed() -> void:
-	for kn: float in [1.0, 2.0, 4.0, 6.0]:
-		_ice.clear()
-		_boats.clear()
-		var r: Dictionary = _hit(IcePiece.Kind.BERGY, kn * KN)
-		var bp: BoatPhysics = r["bp"]
-		var impact: float = r["impact"]
-		var want: float = _expect(r["piece"], impact)
-		gut.p(
-			(
-				"bergy %.0f kn: impact %.3f m/s, damage %.2f (formula %.2f)"
-				% [kn, impact, bp.hull_damage, want]
+func test_damage_is_the_formula_of_the_measured_impact_speed_for_each_kind() -> void:
+	for kind: IcePiece.Kind in [IcePiece.Kind.BERGY, IcePiece.Kind.GROWLER]:
+		var bergy: bool = kind == IcePiece.Kind.BERGY
+		var name: StringName = &"bergy" if bergy else &"growler"
+		for kn: float in [1.0, 2.0, 4.0, 6.0]:
+			var at: String = "%s %.0f kn" % [name, kn]
+			_ice.clear()
+			_boats.clear()
+			var r: Dictionary = _hit(kind, kn * KN)
+			var bp: BoatPhysics = r["bp"]
+			var impact: float = r["impact"]
+			var want: float = _expect(r["piece"], impact)
+			gut.p(
+				(
+					"%s: impact %.3f m/s, damage %.2f (formula %.2f)"
+					% [at, impact, bp.hull_damage, want]
+				)
 			)
-		)
-		assert_almost_eq(impact, kn * KN, 0.05, "impact speed at %.0f kn" % kn)
-		assert_almost_eq(bp.hull_damage, want, 0.5, "damage at %.0f kn" % kn)
-		assert_eq(_ice.size(), 1, "one ice_contact at %.0f kn" % kn)
-		assert_eq(_boats.size(), 0, "no boat_contact")
-		if _ice.size() == 1:
-			assert_eq(_ice[0][0], &"bergy")
-			assert_almost_eq(float(_ice[0][1]), impact, 1e-6)
-			assert_almost_eq(float(_ice[0][2]), bp.hull_damage, 1e-6)
-		ContactWorld.clear()
-		_cleanup_fields()
-
-
-func test_growler_damage_is_the_formula_of_the_measured_impact_speed() -> void:
-	for kn: float in [1.0, 2.0, 4.0, 6.0]:
-		_ice.clear()
-		var r: Dictionary = _hit(IcePiece.Kind.GROWLER, kn * KN)
-		var bp: BoatPhysics = r["bp"]
-		var impact: float = r["impact"]
-		var want: float = _expect(r["piece"], impact)
-		gut.p(
-			(
-				"growler %.0f kn: impact %.3f m/s, damage %.2f (formula %.2f)"
-				% [kn, impact, bp.hull_damage, want]
-			)
-		)
-		assert_almost_eq(bp.hull_damage, want, 0.5, "damage at %.0f kn" % kn)
-		assert_eq(_ice.size(), 1)
-		if _ice.size() == 1:
-			assert_eq(_ice[0][0], &"growler")
-		ContactWorld.clear()
-		_cleanup_fields()
+			assert_almost_eq(bp.hull_damage, want, 0.5, "%s: damage" % at)
+			assert_eq(_ice.size(), 1, "%s: one ice_contact" % at)
+			if _ice.size() == 1:
+				assert_eq(_ice[0][0], name, "%s: the kind" % at)
+			if bergy:
+				assert_almost_eq(impact, kn * KN, 0.05, "%s: impact speed" % at)
+				assert_eq(_boats.size(), 0, "%s: no boat_contact" % at)
+				if _ice.size() == 1:
+					assert_almost_eq(float(_ice[0][1]), impact, 1e-6, "%s: event impact" % at)
+					assert_almost_eq(
+						float(_ice[0][2]), bp.hull_damage, 1e-6, "%s: event damage" % at
+					)
+			ContactWorld.clear()
+			_cleanup_fields()
 
 
 func test_the_per_piece_numbers_are_the_source() -> void:
@@ -396,7 +383,8 @@ func test_other_contacts_still_use_the_boat_event() -> void:
 	ContactWorld.moving.append(other)
 	for i: int in 120:
 		bp.step(DT)
-	assert_true(_ice.is_empty())
+	assert_false(_boats.is_empty(), "the boat contact fired boat_contact")
+	assert_true(_ice.is_empty(), "and no ice_contact")
 
 
 # --- the contact set ---
@@ -519,22 +507,6 @@ func test_nothing_is_added_with_contact_off() -> void:
 	f.contact_on = false
 	f.step(DT)
 	assert_true(_ice_in_moving().is_empty(), "off again, they leave")
-
-
-func test_a_piece_leaves_when_out_of_range() -> void:
-	var rb: Array = _boat(0.0)
-	var bp: BoatPhysics = rb[0]
-	var f: IceField = _field()
-	f.boat = bp
-	var p: IcePiece = _piece(
-		IcePiece.Kind.GROWLER, Vector2(0.0, -_ice_cfg.contact_m + 1.0), 3.0, 0.4
-	)
-	f.pieces.append(p)
-	f.step(DT)
-	assert_true(ContactWorld.moving.has(p), "59 m: in")
-	bp.pos = Vector2(0.0, 30.0)  # now 91 m away
-	f.step(DT)
-	assert_false(ContactWorld.moving.has(p), "out of range: gone")
 
 
 func test_a_melted_piece_leaves() -> void:

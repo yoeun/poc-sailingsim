@@ -8,32 +8,49 @@ const PALM: StringName = &"palm_cay_dock"
 
 var _world: Node
 var _boat: PlayerBoat
+var _fresh: Dictionary  # the World as built: each test starts from it
 var _mode: StringName
 var _clock: Dictionary
 
 
-func before_each() -> void:
+## One World for the file (#130); before_each restores it as built.
+func before_all() -> void:
 	_mode = Game.mode
 	_clock = Clock.to_dict()
-	Game.mode = &"cruise"
-	Game.pending_load = {}
-	InputRouter.reset()
-	Clock.paused = false
-	Clock.set_start(1, 10.0)
+	_set_globals()
 	_world = (load(WORLD_SCENE) as PackedScene).instantiate()
 	_world.set("region_path", RegionIndex.default_path())
 	add_child(_world)
 	_world.set_physics_process(false)
 	_boat = _world.call("boat")
+	_fresh = SimSnapshot.capture(_world)
 
 
-func after_each() -> void:
+func after_all() -> void:
 	if is_instance_valid(_world):
 		_world.free()
 	InputRouter.reset()
 	Game.mode = _mode
 	Clock.from_dict(_clock)
 	Clock.paused = false
+
+
+func before_each() -> void:
+	_set_globals()
+	SimSnapshot.restore(_world, _fresh)
+
+
+func after_each() -> void:
+	InputRouter.reset()
+	Game.pending_load = {}
+
+
+func _set_globals() -> void:
+	Game.mode = &"cruise"
+	Game.pending_load = {}
+	InputRouter.reset()
+	Clock.paused = false
+	Clock.set_start(1, 10.0)
 
 
 func _run(s: float) -> void:
@@ -45,16 +62,30 @@ func test_sailing_allowed() -> void:
 	assert_eq(SaveRules.can_save(_world), "")
 
 
-func test_refused_in_a_lesson() -> void:
+## can_save returns the first rule that fails, so each case restores its own state; the
+## auto-anchoring case runs last.
+func test_can_save_text_for_each_state() -> void:
 	Game.mode = &"learn"
-	assert_eq(SaveRules.can_save(_world), "No saving during a lesson")
-
-
-func test_refused_during_a_passage() -> void:
+	assert_eq(SaveRules.can_save(_world), "No saving during a lesson", "in a lesson")
+	Game.mode = &"cruise"
 	var p: Passage = _world.get("passage")  # #80: the World's own Passage
 	p.active = true
-	assert_eq(SaveRules.can_save(_world), "Not during a passage")
+	assert_eq(SaveRules.can_save(_world), "Not during a passage", "during a passage")
 	p.active = false
+	_boat.anchor.state = Anchor.State.DROPPING
+	assert_eq(SaveRules.can_save(_world), "Not while anchoring", "the anchor going down")
+	_boat.anchor.state = Anchor.State.SET
+	assert_eq(SaveRules.can_save(_world), "", "anchored: allowed")
+	_boat.anchor.state = Anchor.State.UP
+	var g: Grounding = _world.get("grounding")
+	g.state = Grounding.State.GROUNDED
+	assert_eq(SaveRules.can_save(_world), "Not while aground", "aground")
+	g.state = Grounding.State.AFLOAT
+	var ap: Autopilot = _boat.autopilot
+	if not ap.enabled:
+		ap.toggle()
+	ap.phase = Autopilot.Phase.ANCHORING
+	assert_eq(SaveRules.can_save(_world), "Not while anchoring", "auto-anchoring")
 
 
 func test_refused_while_docking_allowed_docked() -> void:
@@ -80,30 +111,6 @@ func test_refused_while_furling() -> void:
 	_boat.controls.cmd_furl_all()
 	_run(0.5)
 	assert_eq(SaveRules.can_save(_world), "Not while handling sails")
-
-
-func test_refused_while_auto_anchoring() -> void:
-	var ap: Autopilot = _boat.autopilot
-	if not ap.enabled:
-		ap.toggle()
-	ap.phase = Autopilot.Phase.ANCHORING
-	assert_eq(SaveRules.can_save(_world), "Not while anchoring")
-
-
-func test_refused_while_the_anchor_goes_down() -> void:
-	_boat.anchor.state = Anchor.State.DROPPING
-	assert_eq(SaveRules.can_save(_world), "Not while anchoring")
-
-
-func test_allowed_anchored() -> void:
-	_boat.anchor.state = Anchor.State.SET
-	assert_eq(SaveRules.can_save(_world), "")
-
-
-func test_refused_aground() -> void:
-	var g: Grounding = _world.get("grounding")
-	g.state = Grounding.State.GROUNDED
-	assert_eq(SaveRules.can_save(_world), "Not while aground")
 
 
 func test_pause_menu_items() -> void:

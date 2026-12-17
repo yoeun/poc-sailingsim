@@ -32,23 +32,23 @@ func _run_seconds(seconds: int) -> void:
 		Clock.advance(STEP)
 
 
-func test_cruise_rate() -> void:
-	_run_seconds(60)
-	assert_almost_eq(Clock.sim_time, 60.0, 1e-6)
-	assert_almost_eq(Clock.game_time, 1440.0, 1e-4, "day rate 24 (#16)")
-
-
-func test_config_rate_change() -> void:
-	Clock.config.cruise_day_rate = 12.0
+func test_game_time_runs_at_the_mode_day_rate() -> void:
+	var default_rate: float = Clock.config.cruise_day_rate
+	# [case, mode, cruise day rate (0: the default), game seconds after 60 s]
+	for c: Array in [
+		["cruise, default day rate 24 (#16)", &"cruise", 0.0, 1440.0],
+		["learn", &"learn", 0.0, 60.0],
+		["config rate 12", &"cruise", 12.0, 720.0],
+	]:
+		Clock.sim_time = 0.0
+		Clock.game_time = 0.0
+		Clock.config.cruise_day_rate = c[2] if c[2] > 0.0 else default_rate
+		Clock.set_mode(c[1])
+		_run_seconds(60)
+		assert_almost_eq(Clock.sim_time, 60.0, 1e-6, "%s: sim time" % c[0])
+		assert_almost_eq(Clock.game_time, c[3], 1e-4, "%s: game time" % c[0])
+	Clock.config.cruise_day_rate = default_rate
 	Clock.set_mode(&"cruise")
-	_run_seconds(60)
-	assert_almost_eq(Clock.game_time, 720.0, 1e-4)
-
-
-func test_learn_rate() -> void:
-	Clock.set_mode(&"learn")
-	_run_seconds(60)
-	assert_almost_eq(Clock.game_time, 60.0, 1e-4)
 
 
 func test_paused_stops_both_clocks() -> void:

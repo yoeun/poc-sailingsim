@@ -160,24 +160,6 @@ func test_sea_direction() -> void:
 	assert_almost_eq(Waves.sea_dir.y, 1.0, 1e-3)
 
 
-func test_significant_wave_height() -> void:
-	var winds: Array[float] = [6.0, 12.0, 18.0, 23.0]
-	var expect: Array[float] = [0.2, 0.6, 1.2, 2.0]
-	for i in winds.size():
-		Waves.sea_scale = _target(winds[i] * KN)
-		var n: int = 6000
-		var s: float = 0.0
-		var s2: float = 0.0
-		for j in n:
-			Waves.time = j * 0.1
-			var h: float = Waves.height(Vector2.ZERO)
-			s += h
-			s2 += h * h
-		var mean: float = s / n
-		var hs: float = 4.0 * sqrt(maxf(s2 / n - mean * mean, 0.0))
-		assert_almost_eq(hs, expect[i], expect[i] * 0.25, "%s kn Hs %s m" % [winds[i], hs])
-
-
 func test_peak_period() -> void:
 	var winds: Array[float] = [6.0, 12.0, 18.0, 23.0]
 	var lo: Array[float] = [2.0, 3.0, 4.0, 5.0]

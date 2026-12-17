@@ -13,15 +13,14 @@ var _boat: PlayerBoat
 var _p: BoatPhysics
 var _gate: MarinaGate
 var _messages: Array[String] = []
+var _fresh: Dictionary  # the World as built: each test starts from it
 
 
-func before_each() -> void:
+## One World for the file (#130); before_each restores it as built.
+func before_all() -> void:
 	_mode = Game.mode
 	_clock = Clock.to_dict()
-	Game.mode = &"cruise"
-	InputRouter.reset()
-	Clock.paused = false
-	Clock.set_start(1, 10.0)
+	_set_globals()
 	_world = (load(WORLD_SCENE) as PackedScene).instantiate()
 	_world.set("region_path", RegionIndex.default_path())
 	add_child(_world)
@@ -32,6 +31,25 @@ func before_each() -> void:
 	for z: Node in _seq.zones:
 		if z is MarinaGate:
 			_gate = z
+	_fresh = SimSnapshot.capture(_world)
+
+
+func after_all() -> void:
+	if is_instance_valid(_world):
+		_world.free()
+	InputRouter.reset()
+	Game.mode = _mode
+	Clock.from_dict(_clock)
+	Clock.paused = false
+
+
+func before_each() -> void:
+	_set_globals()
+	SimSnapshot.restore(_world, _fresh)
+	var ts: TradeScreen = _world.get("trade_screen")
+	if ts.is_open():
+		ts.close()
+	InputRouter.reset()
 	Wind.main.set_now(deg_to_rad(75.0), 12.0 * KN, 0.0)
 	_messages.clear()
 	Events.message.connect(_on_message)
@@ -39,12 +57,14 @@ func before_each() -> void:
 
 func after_each() -> void:
 	Events.message.disconnect(_on_message)
-	if is_instance_valid(_world):
-		_world.free()
 	InputRouter.reset()
-	Game.mode = _mode
-	Clock.from_dict(_clock)
+
+
+func _set_globals() -> void:
+	Game.mode = &"cruise"
+	InputRouter.reset()
 	Clock.paused = false
+	Clock.set_start(1, 10.0)
 
 
 func _on_message(text: String, _kind: StringName) -> void:

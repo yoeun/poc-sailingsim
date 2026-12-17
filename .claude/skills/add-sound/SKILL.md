@@ -67,7 +67,7 @@ Check `git status`: expect the `.ogg`, its `.ogg.import`, `audio/levels.json`,
 - Add or extend a GUT test: the cue exists and plays on its event, or the player is on the right
   bus with the right stream. The existing `tests/test_audio.gd` already checks levels, credits
   and cue streams for every file.
-- `tools/check.sh --changed`, then the full `tools/check.sh` before the merge.
+- `tools/check.sh` (it runs only what the branch changed) before the merge.
 - If anything in this skill or the script turned out wrong or missing, fix it in the same branch
   and note it in the issue.
 

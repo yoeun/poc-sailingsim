@@ -161,29 +161,23 @@ func test_raise() -> void:
 	assert_false(vis.buoy_visible(), "buoy stowed")
 
 
-func test_too_fast() -> void:
-	var a: Anchor = _setup(5.0, Seabed.Bottom.SAND, 0.0)
-	a.physics.u = 1.5
-	a.physics.step(DT)
-	a.cmd_tap()
-	assert_eq(a.state, Anchor.State.UP)
-	assert_true(_has_msg("MSG_TOO_FAST_ANCHOR", &"warning"))
-	assert_true(_msgs[0][0].contains("2 kn"))
-
-
-func test_too_deep() -> void:
-	var a: Anchor = _setup(25.0, Seabed.Bottom.SAND, 0.0)
-	a.cmd_tap()
-	assert_eq(a.state, Anchor.State.UP)
-	assert_true(_has_msg("MSG_TOO_DEEP_ANCHOR", &"warning"))
-	assert_true(_msgs[0][0].contains("18 m"))
-
-
-func test_too_shallow() -> void:
-	var a: Anchor = _setup(2.0, Seabed.Bottom.SAND, 0.0)
-	a.cmd_tap()
-	assert_eq(a.state, Anchor.State.UP)
-	assert_true(_has_msg("MSG_TOO_SHALLOW_ANCHOR", &"warning"))
+func test_drop_refused_too_fast_too_deep_too_shallow() -> void:
+	# [case, depth, speed u, message key, text the message names ("" for none)]
+	for c: Array in [
+		["too fast", 5.0, 1.5, "MSG_TOO_FAST_ANCHOR", "2 kn"],
+		["too deep", 25.0, 0.0, "MSG_TOO_DEEP_ANCHOR", "18 m"],
+		["too shallow", 2.0, 0.0, "MSG_TOO_SHALLOW_ANCHOR", ""],
+	]:
+		_msgs.clear()
+		var a: Anchor = _setup(c[1], Seabed.Bottom.SAND, 0.0)
+		if c[2] > 0.0:
+			a.physics.u = c[2]
+			a.physics.step(DT)
+		a.cmd_tap()
+		assert_eq(a.state, Anchor.State.UP, "%s: stays up" % c[0])
+		assert_true(_has_msg(c[3], &"warning"), "%s: %s" % [c[0], c[3]])
+		if c[4] != "":
+			assert_true(_msgs[0][0].contains(c[4]), "%s: the message names %s" % [c[0], c[4]])
 
 
 func test_let_out() -> void:

@@ -65,12 +65,20 @@ func test_no_leak_under_20() -> void:
 	assert_eq(h.water_l, 0.0)
 
 
-func test_leak_with_electric_pump() -> void:
+func test_leak_net_rate_by_pump() -> void:
+	# Electric pump: 30 % damage leaks 5 L/s, the pump takes 2: net 3 L/s.
 	var h: HullState = _hull(30.0)
-	assert_almost_eq(h.leak_rate_lps(), 5.0, 1e-6, "30 % leaks 5 L/s")
-	assert_almost_eq(h.leak_rate_lps() - h.pump_rate_lps(), 3.0, 1e-6, "net 3 L/s")
+	assert_almost_eq(h.leak_rate_lps(), 5.0, 1e-6, "electric pump: 30 % leaks 5 L/s")
+	assert_almost_eq(h.leak_rate_lps() - h.pump_rate_lps(), 3.0, 1e-6, "electric pump: net 3 L/s")
 	_run(h, 100.0)
-	assert_almost_eq(h.water_l, 300.0, 1.0)
+	assert_almost_eq(h.water_l, 300.0, 1.0, "electric pump: 300 L after 100 s")
+	# The manual pump alone at 25 %: net 1.5 L/s.
+	var m: HullState = _hull(25.0)
+	m.electric_pump_on = false
+	m.manual_pumping = true
+	assert_almost_eq(m.leak_rate_lps() - m.pump_rate_lps(), 1.5, 1e-6, "manual pump: net 1.5 L/s")
+	_run(m, 100.0)
+	assert_almost_eq(m.water_l, 150.0, 1.0, "manual pump: 150 L after 100 s")
 
 
 func test_cap_and_bilge_full_once() -> void:
@@ -83,15 +91,6 @@ func test_cap_and_bilge_full_once() -> void:
 	assert_eq(_count("MSG_BILGE_FULL"), 1, "Bilge full once")
 	assert_eq(fulls[0], 1)
 	assert_true(h.is_full())
-
-
-func test_manual_pump_alone() -> void:
-	var h: HullState = _hull(25.0)
-	h.electric_pump_on = false
-	h.manual_pumping = true
-	assert_almost_eq(h.leak_rate_lps() - h.pump_rate_lps(), 1.5, 1e-6)
-	_run(h, 100.0)
-	assert_almost_eq(h.water_l, 150.0, 1.0)
 
 
 func test_speed_loss() -> void:

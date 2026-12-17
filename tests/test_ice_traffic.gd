@@ -268,7 +268,8 @@ func test_an_ai_boat_slows_to_the_ice_speed_in_the_zone() -> void:
 # --- the shove ---
 
 
-func test_a_piece_in_reach_is_moved_out_radially_with_half_the_sideways_speed() -> void:
+func test_a_piece_in_reach_on_either_side_is_moved_out_radially_with_half_the_sideways_speed(
+) -> void:
 	var f: IceField = _field()
 	var at := Vector2(0.0, 0.0)
 	var vel := Vector2(0.0, -3.0)  # heading north, 3 m/s
@@ -277,19 +278,21 @@ func test_a_piece_in_reach_is_moved_out_radially_with_half_the_sideways_speed() 
 	var radial: Vector2 = (p.pos - at).normalized()
 	var want: float = hull_r + p.diam_m * 0.5 + _ice_cfg.ai_shove_m
 	var n: int = f.shove_aside(at, vel, hull_r)
-	assert_eq(n, 1, "one piece moved")
-	assert_almost_eq(p.pos.distance_to(at), want, 1e-4, "out to hull + its radius + ai_shove_m")
-	assert_almost_eq((p.pos - at).normalized().dot(radial), 1.0, 1e-5, "radially")
-	assert_almost_eq(p.vel.dot(Vector2(1.0, 0.0)), 0.5 * 3.0, 1e-5, "half the boat's speed, abeam")
-	assert_gt(p.vel.x, 0.0, "to its own side")
-
-
-func test_a_piece_on_the_other_side_is_given_the_other_way() -> void:
-	var f: IceField = _field()
-	var p: IcePiece = _add_piece(f, _piece(Vector2(-6.0, -2.0), 4.0))
-	f.shove_aside(Vector2.ZERO, Vector2(0.0, -3.0), 5.0)
-	assert_lt(p.vel.x, 0.0, "to port")
-	assert_almost_eq(absf(p.vel.x), 1.5, 1e-5)
+	assert_eq(n, 1, "starboard: one piece moved")
+	assert_almost_eq(
+		p.pos.distance_to(at), want, 1e-4, "starboard: out to hull + its radius + ai_shove_m"
+	)
+	assert_almost_eq((p.pos - at).normalized().dot(radial), 1.0, 1e-5, "starboard: radially")
+	assert_almost_eq(
+		p.vel.dot(Vector2(1.0, 0.0)), 0.5 * 3.0, 1e-5, "starboard: half the boat's speed, abeam"
+	)
+	assert_gt(p.vel.x, 0.0, "starboard: to its own side")
+	# A piece on the other side is given the other way.
+	var g: IceField = _field()
+	var q: IcePiece = _add_piece(g, _piece(Vector2(-6.0, -2.0), 4.0))
+	g.shove_aside(Vector2.ZERO, Vector2(0.0, -3.0), 5.0)
+	assert_lt(q.vel.x, 0.0, "port: to port")
+	assert_almost_eq(absf(q.vel.x), 1.5, 1e-5, "port: half the boat's speed")
 
 
 func test_a_piece_out_of_reach_is_left_alone() -> void:

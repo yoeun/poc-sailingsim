@@ -1,6 +1,7 @@
 extends LessonSuite
 ## Issue #89: C13 Emergencies, its nine scenarios played by tests/lesson_bots (LessonSuite):
-## good runs, bad runs with their reasons, recordings replayed; the last child passes C13.
+## good runs, bad runs with their reasons, recordings replayed (the parent C13 passing:
+## test_lessons_coastal.gd's certificate).
 
 
 func course_id() -> StringName:
@@ -22,7 +23,3 @@ func only_ids() -> Array[StringName]:
 
 func test_lessons(id: StringName = use_parameters(mine())) -> void:
 	check_lesson(id)
-
-
-func test_zz_parent_passed() -> void:
-	assert_true(LearnProgress.is_passed(&"C13"), "C13 passes with its last child")

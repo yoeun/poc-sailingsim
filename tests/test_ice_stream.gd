@@ -399,25 +399,6 @@ func test_a_piece_round_trips_exactly_as_doubles() -> void:
 		assert_eq(q.diam_m, p.diam_m)
 
 
-func test_save_round_trips_pieces_next_calvings_and_rng() -> void:
-	var f: IceField = _stream_field()
-	_inner(f, 600)
-	assert_gt(f.pieces.size(), 5)
-	assert_gt(f.brash.size(), 5)
-	var g: IceField = _field(6.0, _cfg)
-	g.from_dict(f.to_dict().duplicate(true))
-	assert_eq(g.pieces.size(), f.pieces.size())
-	assert_eq(g.brash.size(), f.brash.size())
-	for i: int in f.pieces.size():
-		assert_eq(g.pieces[i].to_array(), f.pieces[i].to_array(), "piece %d" % i)
-	for i: int in f.brash.size():
-		assert_eq(g.brash[i].to_array(), f.brash[i].to_array(), "brash %d" % i)
-	assert_eq(g.next_calving_s(), f.next_calving_s())
-	assert_eq(g.sim_time(), f.sim_time())
-	assert_eq(g.contact_on, f.contact_on)
-	assert_eq(g.to_dict(), f.to_dict(), "the whole state, exactly")
-
-
 func test_a_field_continued_after_a_save_ends_equal_to_one_that_never_saved() -> void:
 	var a: IceField = _stream_field(8.0)
 	a.set_focus(Vector2(100.0, -500.0))
@@ -603,6 +584,7 @@ func test_the_real_save_path_through_json_text_is_exact() -> void:
 	_run_moving(b, 333, 1200)
 	assert_eq(b.to_dict(), a.to_dict(), "and they stay equal")
 	assert_gt(a.pieces.size(), 10)
+	assert_gt(a.brash.size(), 5)
 	for i: int in a.pieces.size():
 		assert_eq(b.pieces[i].to_array(), a.pieces[i].to_array(), "piece %d" % i)
 	for i: int in a.brash.size():

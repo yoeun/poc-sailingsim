@@ -1,16 +1,19 @@
 #!/usr/bin/env bash
 # Project health check (#33, #93, #105): format, lint, pytest, GUT unit tests, headless scenes.
 #
-#   tools/check.sh                  full check, pieces in parallel. The gate before every merge.
-#   tools/check.sh --changed [BASE] only what the branch's changes can affect (BASE: main).
-#                                   For work in progress; never a substitute for the full check.
+#   tools/check.sh [BASE]           only what the branch's changes can affect (BASE: main). The
+#                                   default, and the check before every merge (#130).
+#   tools/check.sh --full           everything except the lesson playthroughs. Rare: for changes
+#                                   to the check itself or a Godot or GUT upgrade.
+#   tools/check.sh --lessons        only the lesson playthroughs (with --full: everything).
 #   tools/check.sh --jobs N         at most N Godot processes at once (env CHECK_JOBS; default
-#                                   half the cores, at most 6).
-#   tools/check.sh --explain PATH.. print what --changed would select for these paths and exit.
+#                                   the performance cores, at most 8).
+#   tools/check.sh --explain PATH.. print what the default check would select for these paths.
 #
 # Exit 0 with last line "CHECK PASSED" (or "CHECK PASSED (changed only)"), or exit 1 with last
-# line "CHECK FAILED: <job>: <reason>". Per-job logs: tests/out/check/<job>.log.
-# --changed compares this file and tools/check_map.txt with the merge base (#116): a new test name
+# line "CHECK FAILED: <job>: <reason>". Per-job logs: tests/out/check/<job>.log. Jobs start
+# longest first, by the times of earlier runs in tests/out/check_times.txt.
+# The default check compares this file, tools/check_map.txt and project.godot with the merge base (#116): a new test name
 # in a shard list, or a new rule for a test, selects that test; any other change the full check.
 # Written for bash 3.2 (macOS /bin/bash): no associative arrays, no mapfile, no wait -n.
 set -uo pipefail
@@ -24,59 +27,75 @@ fi
 
 OUT=tests/out/check
 MAP=tools/check_map.txt
+TIMES=tests/out/check_times.txt
+# A class, autoload or res:// path named by more test files than this says nothing about which
+# test covers a change (#130): such hub files get explicit rules in tools/check_map.txt instead.
+HUB_MAX=8
+# The lesson shards (#89) run with --lessons, or when the LESSONS rule matches a change; each is
+# split into parts that run as separate jobs (LessonSuite.part_of).
+LESSON_SHARDS="lessons_k lessons_c lessons_c13"
+LESSON_PARTS_lessons_k=2
+LESSON_PARTS_lessons_c=4
+LESSON_PARTS_lessons_c13=1
 TRIANGLE_CONDITIONS="06 12 18 23"
 
 # GUT shards (#105). Every test file belongs in exactly one list; a file in no list runs in
 # the default shard with a warning (add it to a list). Keep the shards roughly equal in time and
 # shorter than triangle_06. Names are file names without .gd, found anywhere under tests/.
 # The solo shard holds tests that assert on wall-clock time; it runs alone after every other job.
-GUT_SHARDS="autopilot physics triangle misc lessons_k lessons_c lessons_c13 cast_off cast_off_n solo"
+GUT_SHARDS="autopilot physics triangle misc ice_ferry ice_autosail ice_world big_seas boat_types
+	lessons_k lessons_c lessons_c13 cast_off cast_off_n solo"
 GUT_DEFAULT_SHARD=misc
-GUT_SHARD_autopilot="test_autopilot test_save_game test_main_menu test_settings test_save_slots
-	test_input_recording test_save_relocate test_ice_autosail test_ice_ferry test_storm_beat"
-GUT_SHARD_physics="test_swell test_big_seas_region test_boat_physics test_waves_backends test_waves test_polars test_sail_coeffs
-	test_motor test_anchor test_grounding test_hull_state test_boat_controls test_squalls test_wake_spray
-	test_hull_mesh test_seabed test_wind test_sea_detail test_marine_life test_marine_mesh test_docking test_heave_to test_mob
-	test_boat_types test_livery test_daysailer26 test_cruiser40 test_boatyard test_ice_drift test_ice_contact"
-GUT_SHARD_triangle="test_triangle test_region test_island test_sky_controller test_sun
-	test_skip_time test_tow test_lightning test_clock test_time_config test_geo_util test_snapshot test_weather
-	test_northwest test_marks test_mark_lights test_marina test_mooring test_services test_passage test_lesson_runner
-	test_time_warp
-	test_traffic test_northern_traffic test_manual_docking test_command_wheel test_boat_systems test_emergencies
-	test_ice_world"
-GUT_SHARD_misc="test_hud_redraw test_hud_layout test_hud_overlaps test_hud_night test_event_bar test_fps_counter test_glyphs
-	test_input_router test_pause_menu test_camera_rig test_first_person test_export
-	test_resource_editor test_trimmer test_world_start test_chart_data test_shallow_alarm test_track
-	test_nav_util test_full_chart test_forecast test_audio test_nav_lights test_tide test_light_char
-	test_marina_gate test_market test_contracts test_hold test_save_rules test_hints test_remap
-	test_autosave test_robustness test_heavy_weather test_learn_progress test_skill_checker
-	test_learn_screens test_colregs test_channels test_plotting test_logbook test_fog test_quiz
-	test_quiz_banks test_lesson_spots test_scale_region test_leg_planner test_route_buoys test_big_seas_world test_ice_field test_ice_stream test_ice_births test_ice_brash_smooth
-	test_ice_zone test_ice_chart test_ice_visuals test_ice_traffic"
+GUT_SHARD_autopilot="test_autopilot test_save_game test_main_menu test_settings test_save_slots test_input_recording
+	test_save_relocate test_storm_beat"
+GUT_SHARD_physics="test_swell test_big_seas_region test_boat_physics test_waves_backends test_waves test_polars
+	test_sail_coeffs test_motor test_anchor test_grounding test_hull_state test_boat_controls
+	test_squalls test_wake_spray test_hull_mesh test_seabed test_wind test_sea_detail
+	test_marine_life test_marine_mesh test_docking test_heave_to test_mob test_livery
+	test_daysailer26 test_cruiser40 test_boatyard test_ice_drift test_ice_contact"
+GUT_SHARD_triangle="test_triangle test_region test_island test_sky_controller test_sun test_skip_time test_tow
+	test_lightning test_clock test_time_config test_geo_util test_snapshot test_weather
+	test_northwest test_marks test_mark_lights test_marina test_mooring test_services test_passage
+	test_lesson_runner test_time_warp test_traffic test_northern_traffic test_manual_docking test_command_wheel
+	test_boat_systems test_emergencies"
+GUT_SHARD_misc="test_hud_redraw test_hud_layout test_hud_overlaps test_hud_night test_event_bar
+	test_fps_counter test_glyphs test_input_router test_pause_menu test_camera_rig
+	test_first_person test_export test_resource_editor test_trimmer test_world_start
+	test_chart_data test_shallow_alarm test_track test_nav_util test_full_chart test_forecast
+	test_audio test_nav_lights test_tide test_light_char test_marina_gate test_market
+	test_contracts test_hold test_save_rules test_hints test_remap test_autosave test_robustness
+	test_heavy_weather test_learn_progress test_skill_checker test_learn_screens test_colregs
+	test_channels test_plotting test_logbook test_fog test_quiz test_quiz_banks test_lesson_spots
+	test_scale_region test_leg_planner test_route_buoys test_ice_field test_ice_stream
+	test_ice_births test_ice_zone test_ice_chart test_ice_visuals test_ice_traffic"
 # #89: the lesson courses played by their bots (long; one shard each).
 GUT_SHARD_lessons_k="test_lessons_keelboat"
 GUT_SHARD_lessons_c="test_lessons_coastal"
 GUT_SHARD_lessons_c13="test_lessons_coastal_c13"
+# #130: the slowest files run as jobs of their own (times from the JUnit reports, 2026-12-16).
+GUT_SHARD_ice_ferry="test_ice_ferry"
+GUT_SHARD_ice_autosail="test_ice_autosail"
+GUT_SHARD_ice_world="test_ice_world"
+GUT_SHARD_big_seas="test_big_seas_world"
+GUT_SHARD_boat_types="test_boat_types test_ice_brash_smooth"
 # #109: cast off from every dock and mooring under auto-sail, one region per shard (long).
 GUT_SHARD_cast_off="test_auto_clear"
 GUT_SHARD_cast_off_n="test_auto_clear_north"
 GUT_SHARD_solo="test_seabed_real test_birds test_wind_map test_region_format test_hull_contact test_ice_perf test_controls_speed"
 
 ncpu() { sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4; }
+perf_cores() { sysctl -n hw.perflevel0.physicalcpu 2>/dev/null || echo $(($(ncpu) / 2)); }
 
-MODE=full
+MODE=changed
+LESSONS=0
 BASE=main
 JOBS="${CHECK_JOBS:-}"
 EXPLAIN_PATHS=""
 while [ $# -gt 0 ]; do
 	case "$1" in
-		--changed)
-			MODE=changed
-			if [ $# -gt 1 ] && [ "${2#-}" = "$2" ]; then
-				BASE="$2"
-				shift
-			fi
-			;;
+		--changed) MODE=changed ;;
+		--full) MODE=full ;;
+		--lessons) LESSONS=1 ;;
 		--jobs)
 			JOBS="${2:-}"
 			shift
@@ -89,20 +108,21 @@ while [ $# -gt 0 ]; do
 			break
 			;;
 		-h | --help)
-			sed -n '2,15p' "$0"
+			sed -n '2,18p' "$0"
 			exit 0
 			;;
-		*)
+		-*)
 			echo "unknown argument: $1"
 			echo "CHECK FAILED: usage"
 			exit 1
 			;;
+		*) BASE="$1" ;;
 	esac
 	shift
 done
 if [ -z "$JOBS" ]; then
-	JOBS=$(($(ncpu) / 2))
-	[ "$JOBS" -gt 6 ] && JOBS=6
+	JOBS=$(perf_cores)
+	[ "$JOBS" -gt 8 ] && JOBS=8
 fi
 case "$JOBS" in '' | *[!0-9]*) JOBS=1 ;; esac
 [ "$JOBS" -lt 1 ] && JOBS=1
@@ -166,9 +186,6 @@ refer_words() {
 	local p="$1" src cls esc
 	p="${p%.uid}"
 	echo "F res://$p"
-	# Scenes and resources that use it, one level (a test loading hud.tscn covers hud.gd).
-	git ls-files --cached --others --exclude-standard '*.tscn' '*.tres' | grep -v -e '^poc/' -e '^addons/' |
-		xargs grep -lF -- "res://$p" 2>/dev/null | sed 's/^/F res:\/\//'
 	case "$p" in
 		*.gd)
 			if [ -f "$p" ]; then
@@ -236,7 +253,7 @@ def parse(path):
         if not line.strip() or line.lstrip().startswith("#"):
             continue
         target, regex = line.split()
-        if not re.fullmatch(r"FULL|TRIANGLE|PYTEST|tests/\S+", target):
+        if not re.fullmatch(r"FULL|TRIANGLE|PYTEST|LESSONS|tests/\S+", target):
             raise ValueError("unknown target")
         rules.add((target, regex))
     if not rules:
@@ -249,11 +266,51 @@ except (OSError, ValueError):
     print("FULL tools/check_map.txt cannot be compared with its old version")
     sys.exit()
 if any(not target.startswith("tests/") for target, _ in old ^ new):
-    print("FULL tools/check_map.txt changed a FULL, TRIANGLE or PYTEST rule")
+    print("FULL tools/check_map.txt changed a FULL, TRIANGLE, PYTEST or LESSONS rule")
     sys.exit()
 for target in sorted({target for target, _ in new - old}):
     print(target, "its rule in tools/check_map.txt is new or changed")
 ' "$1" "$2" || echo "FULL tools/check_map.txt cannot be compared with its old version"
+}
+
+# project.godot (#130): only [rendering], [display] or [shader_globals] changed runs the tests
+# below; any other section, or no old version to compare with, the full check.
+project_change() {
+	local old="${CHECK_OLD_PROJECT:-}" new="${CHECK_NEW_PROJECT:-project.godot}"
+	if [ -z "$old" ]; then
+		old="$SEL/old_project"
+		if [ -z "${MERGE_BASE:-}" ] || ! git show "$MERGE_BASE:project.godot" >"$old" 2>/dev/null; then
+			echo "FULL project.godot has no old version to compare with"
+			return 0
+		fi
+	fi
+	python3 - "$old" "$new" <<'PY' || echo "FULL project.godot cannot be compared with its old version"
+import re, sys
+
+def sections(path):
+    out, name = {}, ""
+    for line in open(path, encoding="utf-8"):
+        m = re.match(r"\[(\w+)\]\s*$", line)
+        if m:
+            name = m.group(1)
+            continue
+        if line.strip() and not line.startswith(";"):
+            out.setdefault(name, []).append(line.rstrip("\n"))
+    return out
+
+old, new = sections(sys.argv[1]), sections(sys.argv[2])
+changed = sorted(k for k in set(old) | set(new) if old.get(k) != new.get(k))
+if not changed:
+    sys.exit()
+if not set(changed) <= {"rendering", "display", "shader_globals"}:
+    print("FULL project.godot changed [%s]" % "], [".join(changed))
+    sys.exit()
+why = "project.godot changed [%s] only" % "], [".join(changed)
+print("tests/test_robustness.gd", why)
+if "display" in changed:
+    for t in ("test_hud_layout", "test_hud_overlaps", "test_hud_night", "test_hud_redraw"):
+        print("tests/%s.gd %s" % (t, why))
+PY
 }
 
 # Compares one of the two files with the merge base. CHECK_OLD_* and CHECK_NEW_* name other
@@ -278,7 +335,8 @@ own_file_change() { # tools/check.sh or tools/check_map.txt
 }
 
 # Reads changed paths on stdin; writes the selection under directory $1 (paths, gd, tests) and
-# prints why each piece was selected. Sets SEL_FULL, SEL_TRIANGLE, SEL_PYTEST to 1 or 0.
+# prints why each piece was selected. Sets SEL_FULL, SEL_TRIANGLE, SEL_PYTEST, SEL_LESSONS to 1 or 0.
+# The lesson playthroughs (tests/test_lessons_*) are selected only by the LESSONS rule.
 select_changed() {
 	SEL="$1"
 	rm -rf "$SEL"
@@ -289,7 +347,8 @@ select_changed() {
 	SEL_FULL=0
 	SEL_TRIANGLE=0
 	SEL_PYTEST=0
-	local p target re tests kind w t why
+	SEL_LESSONS=0
+	local p target re tests kind w t why hits n
 	while IFS= read -r p; do
 		[ -n "$p" ] || continue
 		case "$p" in poc/* | tests/out/*) continue ;; esac
@@ -303,7 +362,7 @@ select_changed() {
 			*.gd) [ -f "$p" ] && echo "$p" >>"$SEL/gd" ;;
 		esac
 		case "$p" in
-			tools/check.sh | tools/check_map.txt)
+			tools/check.sh | tools/check_map.txt | project.godot)
 				while read -r target why; do
 					if [ "$target" = FULL ]; then
 						[ $SEL_FULL = 0 ] && echo "  full check: $why"
@@ -312,7 +371,7 @@ select_changed() {
 						echo "$target" >>"$SEL/tests"
 						echo "  GUT $target: $why"
 					fi
-				done < <(own_file_change "$p")
+				done < <(if [ "$p" = project.godot ]; then project_change; else own_file_change "$p"; fi)
 				;;
 		esac
 		while read -r target re; do
@@ -329,6 +388,10 @@ select_changed() {
 					[ $SEL_PYTEST = 0 ] && echo "  pytest: $p matches $re"
 					SEL_PYTEST=1
 					;;
+				LESSONS)
+					[ $SEL_LESSONS = 0 ] && echo "  lesson playthroughs: $p matches $re"
+					SEL_LESSONS=1
+					;;
 				*)
 					if [ -f "$target" ] && ! grep -qx "$target" "$SEL/tests"; then
 						echo "$target" >>"$SEL/tests"
@@ -342,19 +405,33 @@ select_changed() {
 			echo "  GUT $p: changed"
 		fi
 		while read -r kind w; do
+			hits=""
 			for t in $tests; do
 				[ "$t" = "$p" ] && continue
-				grep -qx "$t" "$SEL/tests" && continue
 				if [ "$kind" = W ]; then
 					grep -qw -- "$w" "$t" || continue
 				else
 					grep -qF -- "$w" "$t" || continue
 				fi
+				hits="$hits $t"
+			done
+			n=$(printf '%s\n' $hits | grep -c .)
+			if [ "$n" -gt "$HUB_MAX" ]; then
+				echo "  ($n test files name $w: its rules in $MAP decide)"
+				continue
+			fi
+			for t in $hits; do
+				grep -qx "$t" "$SEL/tests" && continue
 				echo "$t" >>"$SEL/tests"
 				echo "  GUT $t: refers to $w ($p)"
 			done
 		done < <(refer_words "$p")
 	done <"$SEL/paths"
+	grep -v '^tests/test_lessons_' "$SEL/tests" >"$SEL/tests.tmp"
+	mv "$SEL/tests.tmp" "$SEL/tests"
+	if [ $SEL_LESSONS = 1 ]; then
+		gut_test_files | grep '^tests/test_lessons_' >>"$SEL/tests"
+	fi
 	if [ -s "$SEL/gd" ]; then
 		echo "  gdformat, gdlint: $(grep -c . "$SEL/gd" | tr -d ' ') changed .gd file(s)"
 	fi
@@ -384,7 +461,7 @@ if [ "$MODE" = explain ]; then
 	# shellcheck disable=SC2086
 	printf '%s\n' $EXPLAIN_PATHS >"$OUT/explain_paths.txt"
 	select_changed "$OUT/explain" <"$OUT/explain_paths.txt"
-	echo "SELECT full=$SEL_FULL triangle=$SEL_TRIANGLE pytest=$SEL_PYTEST"
+	echo "SELECT full=$SEL_FULL triangle=$SEL_TRIANGLE pytest=$SEL_PYTEST lessons=$SEL_LESSONS"
 	sort "$OUT/explain/tests" | sed 's/^/SELECT gut /'
 	sort "$OUT/explain/gd" | sed 's/^/SELECT lint /'
 	exit 0
@@ -410,7 +487,7 @@ add_triangle_job() {
 	add_job "triangle_$1" scene 1 "\"\$GODOT\" --headless --path . res://tests/triangle.tscn -- --ci --condition=$1"
 }
 
-add_gut_job() { # shard name, file with test paths
+add_gut_job() { # job name, file with test paths, [command prefix, e.g. LESSON_PART=1/2], [extra GUT args]
 	local cfg="$OUT/gut_$1.json"
 	python3 - "$2" "$cfg" <<'PY' || return 1
 import json, sys
@@ -421,25 +498,74 @@ json.dump(cfg, open(sys.argv[2], "w"))
 PY
 	local solo=0
 	[ "$1" = solo ] && solo=1
-	add_job "gut_$1" gut 1 "\"\$GODOT\" --headless --path . -s addons/gut/gut_cmdln.gd -gconfig=res://$cfg -gexit" $solo
+	add_job "gut_$1" gut 1 "${3:-}\"\$GODOT\" --headless --path . -s addons/gut/gut_cmdln.gd -gconfig=res://$cfg -gexit -gjunit_xml_file=res://$OUT/gut_$1.xml ${4:-}" $solo
 }
 
 add_gut_shards() { # file with "shard path" lines
 	local s
 	for s in $GUT_SHARDS; do
 		awk -v s="$s" '$1 == s {print $2}' "$1" >"$OUT/shard_$s.txt"
-		if [ -s "$OUT/shard_$s.txt" ]; then
-			if ! add_gut_job "$s" "$OUT/shard_$s.txt"; then
-				echo "CHECK FAILED: gut_$s: cannot write its GUT config"
-				exit 1
-			fi
-		fi
-		# Longest jobs first: triangle_06 (added before), test_autopilot, triangle_12, triangle_18.
-		if [ "$s" = autopilot ] && [ "$MODE" = full ]; then
-			add_triangle_job 12
-			add_triangle_job 18
-		fi
+		[ -s "$OUT/shard_$s.txt" ] || continue
+		case " $LESSON_SHARDS :$s" in
+			*" $s "*:*)
+				local k n
+				n=$(eval echo "\${LESSON_PARTS_$s:-1}")
+				for ((k = 1; k <= n; k++)); do
+					add_gut_job "${s}_$k" "$OUT/shard_$s.txt" "LESSON_PART=$k/$n " || gut_config_failed "$s"
+				done
+				;;
+			*:cast_off)
+				# The two halves of test_auto_clear (docks, moorings) run as two jobs.
+				add_gut_job cast_off_docks "$OUT/shard_$s.txt" "" "-gunit_test_name=every_dock" ||
+					gut_config_failed "$s"
+				add_gut_job cast_off_moorings "$OUT/shard_$s.txt" "" "-gunit_test_name=every_mooring" ||
+					gut_config_failed "$s"
+				;;
+			*) add_gut_job "$s" "$OUT/shard_$s.txt" || gut_config_failed "$s" ;;
+		esac
 	done
+}
+
+gut_config_failed() {
+	echo "CHECK FAILED: gut_$1: cannot write its GUT config"
+	exit 1
+}
+
+# Puts the job table in start order: plain jobs first, then the Godot jobs longest first by
+# their last recorded time (tests/out/check_times.txt; unknown jobs count as long, in table order).
+order_jobs() {
+	local i order idx
+	order=$(for ((i = 0; i < N; i++)); do
+		t=$(awk -v n="${J_NAME[$i]}" '$1 == n {print $2}' "$TIMES" 2>/dev/null | tail -1)
+		echo "${J_GODOT[$i]} ${t:-100000} $i"
+	done | sort -k1,1n -k2,2nr -k3,3n | awk '{print $3}')
+	local n2=() t2=() g2=() c2=() s2=()
+	for idx in $order; do
+		n2+=("${J_NAME[$idx]}")
+		t2+=("${J_TYPE[$idx]}")
+		g2+=("${J_GODOT[$idx]}")
+		c2+=("${J_CMD[$idx]}")
+		s2+=("${J_SOLO[$idx]}")
+	done
+	J_NAME=("${n2[@]}")
+	J_TYPE=("${t2[@]}")
+	J_GODOT=("${g2[@]}")
+	J_CMD=("${c2[@]}")
+	J_SOLO=("${s2[@]}")
+}
+
+# Keeps each finished job's time for the next run's order.
+save_times() {
+	local i tmp="$TIMES.tmp"
+	mkdir -p "$(dirname "$TIMES")"
+	touch "$TIMES"
+	cp "$TIMES" "$tmp"
+	for ((i = 0; i < N; i++)); do
+		[ -f "$OUT/${J_NAME[$i]}.time" ] && echo "${J_NAME[$i]} $(cat "$OUT/${J_NAME[$i]}.time")" >>"$tmp"
+	done
+	# Last line per job wins.
+	awk '{t[$1] = $2} END {for (n in t) print n, t[n]}' "$tmp" | sort >"$TIMES"
+	rm -f "$tmp"
 }
 
 add_lint_jobs() { # file with .gd paths
@@ -467,13 +593,17 @@ add_pytest_job() {
 	fi
 }
 
+T_START=$(date +%s)
 rm -rf "$OUT"
 mkdir -p "$OUT"
 touch "$OUT/.gdignore"
 
+if [ "$MODE" = changed ] && [ $LESSONS = 1 ]; then
+	MODE=lessons
+fi
 if [ "$MODE" = changed ]; then
 	if ! changed_paths >"$OUT/changed.txt"; then
-		echo "CHECK FAILED: --changed: no merge base with $BASE"
+		echo "CHECK FAILED: no merge base with $BASE"
 		exit 1
 	fi
 	echo "== changed since $(git rev-parse --short "$MERGE_BASE") ($BASE): $(grep -c . "$OUT/changed.txt" | tr -d ' ') path(s)"
@@ -490,11 +620,19 @@ if [ "$MODE" = full ]; then
 	add_pytest_job
 	add_job select_tests plain 0 "bash tools/tests/test_check_select.sh"
 	add_guard_job
-	gut_test_files | assign_shards >"$OUT/shards.txt"
-	add_triangle_job 06
+	if [ $LESSONS = 1 ]; then
+		gut_test_files | assign_shards >"$OUT/shards.txt"
+	else
+		gut_test_files | grep -v '^tests/test_lessons_' | assign_shards >"$OUT/shards.txt"
+	fi
+	for c in $TRIANGLE_CONDITIONS; do
+		add_triangle_job "$c"
+	done
 	add_gut_shards "$OUT/shards.txt"
-	add_triangle_job 23
 	[ -f tests/smoke.tscn ] && add_job smoke scene 1 "\"\$GODOT\" --headless --path . res://tests/smoke.tscn -- --ci"
+elif [ "$MODE" = lessons ]; then
+	gut_test_files | grep '^tests/test_lessons_' | assign_shards >"$OUT/shards.txt"
+	add_gut_shards "$OUT/shards.txt"
 else
 	add_lint_jobs "$OUT/sel/gd"
 	add_guard_job
@@ -503,7 +641,7 @@ else
 		skip=" $(known_issue_conditions | tr '\n' ' ')"
 		for c in $TRIANGLE_CONDITIONS; do
 			case "$skip" in
-				*" $c "*) echo "  triangle_$c skipped: known issue (the full check runs it)" ;;
+				*" $c "*) echo "  triangle_$c skipped: known issue (--full runs it)" ;;
 				*) add_triangle_job "$c" ;;
 			esac
 		done
@@ -521,6 +659,7 @@ else
 fi
 
 N=${#J_NAME[@]}
+[ "$N" -gt 0 ] && order_jobs
 if [ "$N" -eq 0 ]; then
 	echo "Nothing to run."
 	echo "CHECK PASSED (changed only)"
@@ -535,10 +674,12 @@ for ((i = 0; i < N; i++)); do
 done
 if [ $NEED_GODOT = 1 ]; then
 	echo "== godot --import"
+	t_import=$(date +%s)
 	"$GODOT" --headless --path . --import >"$OUT/import.log" 2>&1 || true
+	echo "   ($(($(date +%s) - t_import)) s)"
 fi
 
-echo "== running $N job(s), at most $JOBS Godot process(es) at once"
+echo "== running $N job(s), at most $JOBS Godot process(es) at once ($(($(date +%s) - T_START)) s of setup)"
 export GODOT
 J_PID=()
 J_STATE=() # pending, running, done
@@ -657,6 +798,7 @@ while :; do
 	sleep 1
 done
 
+save_times
 if [ -n "$FAILED" ]; then
 	kill_all
 	name="${J_NAME[$FAILED]}"
@@ -687,8 +829,8 @@ if [ -n "$gut_logs" ]; then
 	' $gut_logs
 fi
 echo "== all $N job(s) passed in $(($(date +%s) - T0)) s (logs in $OUT/)"
-if [ "$MODE" = changed ]; then
-	echo "CHECK PASSED (changed only)"
-else
-	echo "CHECK PASSED"
-fi
+case "$MODE" in
+	changed) echo "CHECK PASSED (changed only)" ;;
+	lessons) echo "CHECK PASSED (lessons only)" ;;
+	*) echo "CHECK PASSED" ;;
+esac

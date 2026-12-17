@@ -575,9 +575,8 @@ func _boat_checks_run(leave_hour: float) -> bool:
 	return ticked
 
 
-func test_logbook_boat_checks_ticks_on_a_night_departure() -> void:
+func test_logbook_boat_checks_ticks_only_on_a_night_departure() -> void:
 	assert_true(_boat_checks_run(20.0), "leaving at 20:00 ticks Boat checks")
-
-
-func test_logbook_boat_checks_not_by_day() -> void:
+	after_each()  # a fresh start for the second run
+	before_each()
 	assert_false(_boat_checks_run(12.0), "the same at noon does not")

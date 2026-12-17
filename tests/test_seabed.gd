@@ -10,10 +10,6 @@ func _slope(p: Vector2) -> float:
 	return 2.0 + p.x * 0.01
 
 
-func test_stub_depth() -> void:
-	assert_eq(Seabed.depth(Vector2(123, -456)), 50.0)
-
-
 func test_depth_override() -> void:
 	Seabed.depth_override = _slope
 	assert_almost_eq(Seabed.depth(Vector2(100, 0)), 3.0, 1e-9)

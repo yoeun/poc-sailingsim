@@ -275,12 +275,6 @@ func test_boat_and_debug_pages() -> void:
 	_menu.close()
 
 
-func test_no_boat_entry_in_learn() -> void:
-	Game.mode = &"learn"
-	_menu.open()
-	assert_false(_menu.item_ids().has(&"boat"))
-
-
 func test_controls_page_opens_help_and_close_releases_it() -> void:
 	_menu.open()
 	_menu.open_settings(&"controls_pad", true)

@@ -9,22 +9,23 @@ const TAB_SCENE := preload("res://ui/trade/boatyard_tab.tscn")
 var _mode: StringName
 var _clock: Dictionary
 var _sent: Array[Dictionary] = []
+var _world: Node
+var _fresh: Dictionary  # the shared World as built: each test starts from it
 
 
-func before_each() -> void:
+## One World docked at the visitor slips for the file (#130); _docked() restores it as built.
+## The save round trip builds its own World and runs last.
+func before_all() -> void:
 	_mode = Game.mode
 	_clock = Clock.to_dict()
-	Game.mode = &"cruise"
-	Game.pending_load = {}
-	InputRouter.reset()
-	Clock.paused = false
-	Clock.set_start(1, 10.0)
-	_sent.clear()
-	Boatyard.reload = func(d: Dictionary) -> void: _sent.append(d)
+	_set_globals()
+	_world = _make_docked("_visitor")
+	_fresh = SimSnapshot.capture(_world)
 
 
-func after_each() -> void:
-	Boatyard.reload = Callable()
+func after_all() -> void:
+	if is_instance_valid(_world):
+		_world.free()
 	Game.pending_load = {}
 	InputRouter.reset()
 	Game.mode = _mode
@@ -33,11 +34,45 @@ func after_each() -> void:
 	Wind.main = null
 
 
-## A world docked at a marina dock (name suffix), the Sloop 32.
-func _docked(suffix: String = "_visitor") -> Node:
+func before_each() -> void:
+	_set_globals()
+	_sent.clear()
+	Boatyard.reload = func(d: Dictionary) -> void: _sent.append(d)
+
+
+func after_each() -> void:
+	Boatyard.reload = Callable()
+	Game.pending_load = {}
+	InputRouter.reset()
+
+
+func _set_globals() -> void:
+	Game.mode = &"cruise"
+	Game.pending_load = {}
+	InputRouter.reset()
+	Clock.paused = false
+	Clock.set_start(1, 10.0)
+
+
+## The shared World as built: docked at a marina's visitor slips, the Sloop 32.
+func _docked() -> Node:
+	SimSnapshot.restore(_world, _fresh)
+	var ts: TradeScreen = _world.get("trade_screen")
+	if ts.is_open():
+		ts.close()
+	for c: Control in ts._tab_buttons + ts._pages:  # as a fresh World names its tabs
+		c.free()
+	ts._tab_buttons.clear()
+	ts._pages.clear()
+	InputRouter.reset()
+	return _world
+
+
+## A new world docked at a marina dock (name suffix), the Sloop 32.
+func _make_docked(suffix: String) -> Node:
 	var w: Node = (load(WORLD_SCENE) as PackedScene).instantiate()
 	w.set("region_path", RegionIndex.default_path())
-	add_child_autofree(w)
+	add_child(w)
 	w.set_physics_process(false)
 	var seq: DockingSequence = w.get("docking")
 	var d: DockData = null
@@ -118,7 +153,7 @@ func test_buy_swaps_type_keeps_livery_and_fuel() -> void:
 
 
 func test_bought_boat_is_never_put_in_a_berth_it_does_not_fit() -> void:
-	var w: Node = _docked("_visitor")
+	var w: Node = _docked()
 	var econ: Economy = w.get("economy")
 	var seq: DockingSequence = w.get("docking")
 	var c40: BoatType = BoatTypes.get_type(&"cruiser40")
@@ -139,7 +174,7 @@ func test_bought_boat_is_never_put_in_a_berth_it_does_not_fit() -> void:
 
 
 func test_no_fitting_berth_refuses() -> void:
-	var w: Node = _docked("_visitor")
+	var w: Node = _docked()
 	var econ: Economy = w.get("economy")
 	var seq: DockingSequence = w.get("docking")
 	econ.money = 1000000.0
@@ -239,35 +274,6 @@ func test_tab_buy_needs_a_second_press_and_repaint_is_live() -> void:
 	assert_true(tab.name_edit.text.ends_with("Q"))
 
 
-func test_swap_save_loads_the_new_boat() -> void:
-	var w: Node = _docked()
-	var econ: Economy = w.get("economy")
-	econ.money = 500000.0
-	var boat: PlayerBoat = w.call("boat")
-	boat.apply_livery(LiveryPalette.main().preset(2, "Marlin Bay"))
-	assert_eq(Boatyard.buy(&"cruiser40"), "")
-	var parsed: Variant = JSON.parse_string(JSON.stringify(_sent[0], "", false, true))
-	assert_true(parsed is Dictionary)
-	var money: float = econ.money
-	w.free()
-	Game.pending_load = parsed
-	var w2: Node = (load(WORLD_SCENE) as PackedScene).instantiate()
-	w2.set("region_path", SaveGame.region_path(parsed))
-	add_child_autofree(w2)
-	w2.set_physics_process(false)
-	Game.pending_load = {}
-	var b2: PlayerBoat = w2.call("boat")
-	assert_eq(b2.boat_type.id, &"cruiser40", "the owned boat survives the reload")
-	assert_eq(b2.livery.name, "Marlin Bay")
-	assert_eq(b2.physics.hull_damage, 0.0)
-	var seq2: DockingSequence = w2.get("docking")
-	assert_eq(seq2.state, DockingSequence.State.DOCKED)
-	assert_true(seq2.fits(seq2.dock, seq2.berth_index), "docked in a berth that fits")
-	assert_almost_eq((w2.get("economy") as Economy).money, money, 0.01)
-	assert_eq(Boatyard.current_type().id, &"cruiser40")
-	assert_eq(w2.get("economy").hold_capacity().x, 1500.0)
-
-
 func _key(code: Key) -> InputEventKey:
 	var e := InputEventKey.new()
 	e.keycode = code
@@ -310,3 +316,33 @@ func test_only_visitor_slips_and_the_quay_are_yards() -> void:
 			assert_false(Boatyard.is_yard(d), s)
 		elif s.ends_with("_visitor") or s.ends_with("_cargo"):
 			assert_eq(Boatyard.is_yard(d), d.entrance_point != Vector2.INF, s)
+
+
+## Last: it frees the shared World and loads the save into a new one.
+func test_swap_save_loads_the_new_boat() -> void:
+	var w: Node = _docked()  # the shared World: it is freed here, so this test runs last
+	var econ: Economy = w.get("economy")
+	econ.money = 500000.0
+	var boat: PlayerBoat = w.call("boat")
+	boat.apply_livery(LiveryPalette.main().preset(2, "Marlin Bay"))
+	assert_eq(Boatyard.buy(&"cruiser40"), "")
+	var parsed: Variant = JSON.parse_string(JSON.stringify(_sent[0], "", false, true))
+	assert_true(parsed is Dictionary)
+	var money: float = econ.money
+	w.free()
+	Game.pending_load = parsed
+	var w2: Node = (load(WORLD_SCENE) as PackedScene).instantiate()
+	w2.set("region_path", SaveGame.region_path(parsed))
+	add_child_autofree(w2)
+	w2.set_physics_process(false)
+	Game.pending_load = {}
+	var b2: PlayerBoat = w2.call("boat")
+	assert_eq(b2.boat_type.id, &"cruiser40", "the owned boat survives the reload")
+	assert_eq(b2.livery.name, "Marlin Bay")
+	assert_eq(b2.physics.hull_damage, 0.0)
+	var seq2: DockingSequence = w2.get("docking")
+	assert_eq(seq2.state, DockingSequence.State.DOCKED)
+	assert_true(seq2.fits(seq2.dock, seq2.berth_index), "docked in a berth that fits")
+	assert_almost_eq((w2.get("economy") as Economy).money, money, 0.01)
+	assert_eq(Boatyard.current_type().id, &"cruiser40")
+	assert_eq(w2.get("economy").hold_capacity().x, 1500.0)

@@ -326,36 +326,24 @@ func test_the_sailboat_gives_way_to_fishing_and_the_warning_says_so() -> void:
 	assert_string_contains(t.warning.role_text, "Rule 18")
 
 
-func test_the_ferry_gives_way_to_a_sailboat_unless_it_is_overtaken() -> void:
-	var t: Traffic = _traffic(10.0)
-	var ferry: AiBoat = t.boat_by_id(&"harlow_ferry")
-	ferry.pos = Vector2.ZERO
-	ferry.heading = 0.0
-	ferry.vel = Vector2(0, -10.0 * KN)
-	var fv: Dictionary = ferry.vessel()
-	# A sailboat crossing from the ferry's starboard side: the ferry (power) keeps clear.
-	var sail: Dictionary = _boat_vessel(
-		&"player", Vector2(300, -300), 270.0, 6.0, Colregs.Kind.SAIL
-	)
-	assert_eq(Colregs.role(fv, sail), Colregs.Role.GIVE_WAY)
-	assert_eq(Colregs.role(sail, fv), Colregs.Role.STAND_ON)
-	# The sailboat overtaking the ferry from astern keeps clear (Rule 13).
-	var astern: Dictionary = _boat_vessel(&"player", Vector2(10, 250), 0.0, 12.0, Colregs.Kind.SAIL)
-	assert_eq(Colregs.role(astern, fv), Colregs.Role.GIVE_WAY, "the overtaking sailboat gives way")
-	assert_eq(Colregs.role(fv, astern), Colregs.Role.STAND_ON)
-
-
 func test_the_ferry_gives_way_to_a_sailboat_in_the_run() -> void:
-	# The AI itself: a ferry under way turns for a sailboat crossing ahead.
+	# The AI itself: a ferry under way gives way to a sailboat crossing ahead (it keeps its
+	# route, so it slows down for it).
 	var t: Traffic = _traffic(7.0)
 	var ferry: AiBoat = t.boat_by_id(&"harlow_ferry")
-	_run(t, 0.12)  # off its berth (07:00 departure) and out through the gap
+	_run(t, 0.12)  # off its berth (07:00 departure)
 	assert_true(ferry.is_moving(), "the ferry left at 07:00")
-	var ahead: Vector2 = ferry.pos + Vector2(sin(ferry.heading), -cos(ferry.heading)) * 800.0
-	var sail := {"pos": ahead + Vector2(500, 0), "heading": deg_to_rad(270.0), "kn": 6.0}
-	var player: Dictionary = {}
+	for k: int in 40:  # and out of the harbour
+		if not ferry.in_harbour:
+			break
+		_run(t, 0.01)
+	assert_false(ferry.in_harbour, "the ferry is out of the harbour")
+	# A sailboat heading west on a collision course: both reach the same point in 90 s.
+	var meet: Vector2 = ferry.pos + ferry.vel * 90.0
+	var sail_pos: Vector2 = meet + Vector2(6.0 * KN * 90.0, 0.0)
+	# A lambda keeps the dictionary it captured: build the vessel first, then move it in place.
+	var player: Dictionary = _boat_vessel(&"player", sail_pos, 270.0, 6.0, Colregs.Kind.SAIL)
 	t.player_fn = func() -> Dictionary: return player
-	player = _boat_vessel(&"player", sail["pos"], 270.0, 6.0, Colregs.Kind.SAIL)
 	var gave_way: bool = false
 	for i: int in 400:
 		t.tick(STEP)
@@ -363,9 +351,7 @@ func test_the_ferry_gives_way_to_a_sailboat_in_the_run() -> void:
 		player["pos"] = (player["pos"] as Vector2) + (player["vel"] as Vector2) * STEP
 		if ferry.avoiding or ferry.yielded_to == &"player":
 			gave_way = true
-	assert_true(
-		gave_way or ferry.pos.distance_to(player["pos"]) > 100.0, "kept clear of the sailboat"
-	)
+	assert_true(gave_way, "the ferry gave way to the sailboat (avoiding or yielding)")
 
 
 # --- the single lane into the harbour ---

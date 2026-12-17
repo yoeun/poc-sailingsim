@@ -494,21 +494,18 @@ func _push_speed(kind: IcePiece.Kind, diam: float, free: float, speed: float, st
 	return best
 
 
-func test_a_boat_pushing_a_5_t_growler_at_half_a_metre_a_second_moves_it() -> void:
+func test_a_boat_pushes_a_5_t_growler_along_and_hardly_moves_a_500_t_bergy_bit() -> void:
 	var piece: IcePiece = _piece(IcePiece.Kind.GROWLER, Vector2.ZERO, 2.5, 0.34)
 	assert_almost_eq(piece.mass, 5000.0, 500.0, "a 5 t growler")
 	var v: float = _push_speed(IcePiece.Kind.GROWLER, 2.5, 0.34, 0.5, 300)
 	gut.p("5 t growler pushed at 0.5 m/s: it reaches %.3f m/s" % v)
 	assert_gt(v, 0.2, "the growler is pushed along")
-
-
-func test_a_500_t_bergy_bit_hardly_moves() -> void:
-	var piece: IcePiece = _piece(IcePiece.Kind.BERGY, Vector2.ZERO, 10.0, 2.1)
-	assert_almost_eq(piece.mass, 500000.0, 50000.0, "a 500 t bergy bit")
-	var v: float = _push_speed(IcePiece.Kind.BERGY, 10.0, 2.1, 0.5, 300)
-	gut.p("500 t bergy bit pushed at 0.5 m/s: it reaches %.4f m/s" % v)
-	assert_lt(v, 0.02, "under 0.02 m/s")
-	assert_gt(v, 0.0, "but it is not nothing")
+	var bergy: IcePiece = _piece(IcePiece.Kind.BERGY, Vector2.ZERO, 10.0, 2.1)
+	assert_almost_eq(bergy.mass, 500000.0, 50000.0, "a 500 t bergy bit")
+	var vb: float = _push_speed(IcePiece.Kind.BERGY, 10.0, 2.1, 0.5, 300)
+	gut.p("500 t bergy bit pushed at 0.5 m/s: it reaches %.4f m/s" % vb)
+	assert_lt(vb, 0.02, "the bergy bit: under 0.02 m/s")
+	assert_gt(vb, 0.0, "the bergy bit: but it is not nothing")
 
 
 func test_a_blow_off_the_centre_spins_the_piece_in_contact() -> void:

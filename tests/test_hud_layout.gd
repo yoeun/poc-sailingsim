@@ -104,16 +104,11 @@ func _check_layout(state: StringName, scale: float) -> void:
 			)
 
 
-func test_layout_all_states_text_100() -> void:
-	for s: StringName in STATES:
-		before_each_reset()
-		_check_layout(s, 1.0)
-
-
-func test_layout_all_states_text_150() -> void:
-	for s: StringName in STATES:
-		before_each_reset()
-		_check_layout(s, 1.5)
+func test_layout_all_states_text_100_and_150() -> void:
+	for scale: float in [1.0, 1.5]:
+		for s: StringName in STATES:
+			before_each_reset()
+			_check_layout(s, scale)
 
 
 func test_layout_text_125_merges_reef() -> void:

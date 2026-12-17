@@ -11,43 +11,62 @@ var _clock: Dictionary
 var _mode: StringName
 var _world: Node
 var _auto: Autosave
+var _fresh: Dictionary  # the World as built: each test starts from it
 
 
+## One World for the file (#130); before_each restores it as built and resets the autosave's
+## own counters (they are not saved).
 func before_all() -> void:
 	_old_dir = SaveSlots.dir
 	SaveSlots.dir = DIR
-
-
-func after_all() -> void:
-	_clear()
-	SaveSlots.dir = _old_dir
-
-
-func before_each() -> void:
-	_clear()
 	_clock = Clock.to_dict()
 	_mode = Game.mode
-	Game.mode = &"cruise"
-	Game.pending_load = {}
-	InputRouter.reset()
-	Clock.paused = false
-	Clock.set_start(1, 10.0)
+	_set_globals()
 	_world = (load(WORLD_SCENE) as PackedScene).instantiate()
 	_world.set("region_path", RegionIndex.default_path())
 	_world.set("force_game_start", true)  # the player's game: it autosaves
 	add_child(_world)
 	_world.set_physics_process(false)
 	_auto = _world.get("autosave")
+	_fresh = SimSnapshot.capture(_world)
 
 
-func after_each() -> void:
+func after_all() -> void:
 	if is_instance_valid(_world):
 		_world.free()
+	_clear()
+	SaveSlots.dir = _old_dir
 	Clock.from_dict(_clock)
 	Game.mode = _mode
 	Game.pending_load = {}
 	InputRouter.reset()
 	Clock.paused = false
+
+
+func before_each() -> void:
+	_clear()
+	_set_globals()
+	SimSnapshot.restore(_world, _fresh)
+	_auto.due = false
+	_auto.reason = &""
+	_auto.saves = 0
+	_auto.since_s = 0.0
+	_auto.writing = false
+	_auto._retry_s = 0.0
+	_auto.quit_game = Callable()
+
+
+func after_each() -> void:
+	Game.pending_load = {}
+	InputRouter.reset()
+
+
+func _set_globals() -> void:
+	Game.mode = &"cruise"
+	Game.pending_load = {}
+	InputRouter.reset()
+	Clock.paused = false
+	Clock.set_start(1, 10.0)
 
 
 func _clear() -> void:

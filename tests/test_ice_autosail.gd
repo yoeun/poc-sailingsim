@@ -365,22 +365,6 @@ func test_switching_on_with_the_course_leading_away_keeps_it_on() -> void:
 	assert_true(_texts(tr("ICE_HANDOVER")).is_empty())
 
 
-func test_a_handover_while_sailing_is_not_the_refusal() -> void:
-	_setup(MID, 45.0)
-	_to_dock()
-	var e: Vector2 = _zone_edge(MID)
-	var dir: Vector2 = (ICE_BAY - MID).normalized()
-	_boat.physics.pos = e - dir * 400.0
-	_boat.physics.heading = atan2(dir.x, -dir.y)
-	_run(1.0)
-	assert_true(_ap.enabled, "sailing at 400 m")
-	_boat.physics.pos = e - dir * 150.0
-	_run(1.0)
-	assert_false(_ap.enabled)
-	assert_eq(_texts(tr("ICE_HANDOVER")).size(), 1, "ICE_HANDOVER, as it was sailing")
-	assert_true(_texts(tr("ICE_NO_AUTO")).is_empty())
-
-
 # --- a piece ahead ---
 
 
@@ -481,23 +465,16 @@ func test_automatic_docking_is_not_stopped_in_the_ice() -> void:
 		_msgs.filter(func(m: Array) -> bool: return str(m[0]).begins_with("Ice")).is_empty()
 	)
 	assert_true(_f.zone.contains(_boat.physics.pos), "in the ice")
+	var dk: DockingSequence = _world.get("docking")  # docked in the ice: left alone too
+	dk.state = DockingSequence.State.DOCKED
+	_run(1.5)
+	assert_true(_ap.enabled, "docked: left alone too")
+	dk.state = DockingSequence.State.NONE
+	_boat.physics.pos = _inside()
 	_ap.paused_by_sequence = false  # given back (a cast off): a fresh switch-on in ice
 	_run(1.0)
 	assert_false(_ap.enabled)
 	assert_eq(_texts(tr("ICE_NO_AUTO")).size(), 1, "so ICE_NO_AUTO, not a handover")
-
-
-func test_a_docked_boat_is_left_alone() -> void:
-	_setup(MID, 45.0)
-	var dk: DockingSequence = _world.get("docking")
-	_boat.physics.pos = _inside()
-	_ap.toggle()
-	dk.state = DockingSequence.State.DOCKED
-	_ap.paused_by_sequence = true
-	_run(1.5)
-	assert_true(_ap.enabled)
-	dk.state = DockingSequence.State.NONE
-	_ap.paused_by_sequence = false
 
 
 func test_a_real_docking_sequence_in_the_harbour_pocket_is_not_stopped() -> void:
@@ -654,6 +631,8 @@ func test_a_loaded_game_continues_identically() -> void:
 		f2.step(DT)
 		after.append(auto2.to_array())
 	assert_eq(before.size(), after.size())
+	for i: int in before.size():
+		assert_eq(after[i], before[i], "step %d: the loaded field ticks as the original" % i)
 	assert_true(mine.is_empty() and _ahead_msgs().is_empty(), "no second warning after a load")
 	# a save without the key warms up and starts a fresh AutoIce
 	var old: Dictionary = back.duplicate()

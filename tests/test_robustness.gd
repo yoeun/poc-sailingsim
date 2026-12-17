@@ -1,12 +1,11 @@
 extends GutTest
 ## Issue #78 robustness (spec I25): a 2 s frame hitch advances the simulation by at most 8
 ## physics steps of at most 0.1 s; a controller disconnect pauses both clocks with the message
-## (also over the loading screen and menus), reconnect + A resumes; focus loss pauses; a corrupt
+## (also over the loading screen and menus), reconnect + A resumes (focus loss: test_pause_menu.gd); a corrupt
 ## settings.cfg gives the defaults. WorldLoader: progress in increasing order ending at 1.0, and
 ## a loaded save is applied before the first sim step.
 
 const WORLD_SCENE: String = "res://world/world.tscn"
-const PAUSE_SCENE: String = "res://ui/menus/pause_menu.tscn"
 const LOADING_SCENE: String = "res://ui/menus/loading_screen.tscn"
 const FIXTURE: String = "res://tests/fixtures/saves/v2_sailing.json"
 const PAD: int = 0
@@ -104,16 +103,6 @@ func test_controller_loss_in_the_main_menu_and_keyboard_dismisses() -> void:
 	key.pressed = true
 	_send(key)
 	assert_false(InputRouter.controller_lost_shown(), "a key dismisses it on the Mac")
-
-
-func test_focus_loss_pauses() -> void:
-	var pm := (load(PAUSE_SCENE) as PackedScene).instantiate() as PauseMenu
-	add_child_autofree(pm)
-	assert_false(Clock.paused)
-	pm.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
-	assert_true(pm.is_open(), "the pause menu opens")
-	assert_true(Clock.paused)
-	pm.close()
 
 
 func test_corrupt_settings_give_defaults() -> void:

@@ -633,7 +633,13 @@ func _reference() -> Dictionary:
 
 func _same_as_reference(id: StringName) -> void:
 	var ref: Array = _reference()[String(id)]
+	# The reference was recorded at the old cruise day rate of 12; #132 made it 24 and pinned the
+	# other ice tests to 12, so this one states the rate of its recording too.
+	var config_rate: float = Clock.config.cruise_day_rate
+	Clock.config.cruise_day_rate = 12.0
+	Clock.day_rate = 12.0
 	var got: PackedStringArray = WorldRecord.run(self, id)
+	Clock.config.cruise_day_rate = config_rate
 	assert_eq(got.size(), ref.size(), "%s: the same number of samples" % id)
 	for i: int in mini(got.size(), ref.size()):
 		assert_eq(
@@ -643,9 +649,6 @@ func _same_as_reference(id: StringName) -> void:
 		)
 
 
-func test_a_calder_world_runs_bit_identical_to_before_the_ice() -> void:
+func test_a_world_without_world_ice_runs_bit_identical_to_before_the_ice_in_both_regions() -> void:
 	_same_as_reference(_calder())
-
-
-func test_a_northern_sound_world_without_world_ice_runs_bit_identical() -> void:
 	_same_as_reference(NORTH_ID)

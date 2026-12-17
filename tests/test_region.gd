@@ -198,15 +198,20 @@ func test_sea_starts_are_clear_and_sailable() -> void:
 		var ahead := Vector2(sin(h), -cos(h))
 		var side := Vector2(-ahead.y, ahead.x)
 		var shallowest: float = INF
+		# Depth at mean sea level: Seabed.depth adds the tide at whatever time an earlier test left
+		# the clock, so the check would depend on the test order.
+		var tide: float = Seabed.tide_m()
 		for a: int in 16:
 			for rr: float in [0.0, 150.0, 300.0]:
 				shallowest = minf(
-					shallowest, Seabed.depth(p + Vector2.from_angle(a * TAU / 16.0) * rr)
+					shallowest, Seabed.depth(p + Vector2.from_angle(a * TAU / 16.0) * rr) - tide
 				)
 		for i: int in 41:
 			for w: float in [-100.0, 0.0, 100.0]:
-				shallowest = minf(shallowest, Seabed.depth(p + ahead * 25.0 * i + side * w))
-		assert_gt(shallowest, 8.0, "%s: water around the start and 1 km ahead" % id)
+				shallowest = minf(shallowest, Seabed.depth(p + ahead * 25.0 * i + side * w) - tide)
+		assert_gt(
+			shallowest, 8.0, "%s: water around the start and 1 km ahead (%.2f m)" % [id, shallowest]
+		)
 		var off: float = absf(angle_difference(h, deg_to_rad(r.prevailing_from_deg)))
 		assert_gt(rad_to_deg(off), 60.0, "%s: the start heading is not close to the wind" % id)
 	_r = RegionLoader.load_region(RegionIndex.default_path())

@@ -188,21 +188,17 @@ func test_brash_at_the_narrows_near_peak_ebb() -> void:
 	f.free()
 
 
-func test_brash_in_a_natural_field_at_the_face() -> void:
+func test_brash_at_the_face_in_a_natural_field_and_just_after_a_live_calving() -> void:
 	Clock.day_rate = 12.0
 	var f: IceField = _field(1.0)
 	f.spawn_field()
 	_check(_watch(f, f.face_point(0), [IcePiece.Kind.BRASH]), "brash at the face")
 	f.free()
-
-
-func test_brash_just_after_a_live_calving() -> void:
-	Clock.day_rate = 12.0
-	var f: IceField = _field(1.0)
-	f.spawn_field()
-	f.calve_next_step()
-	_check(_watch(f, f.face_point(0), [IcePiece.Kind.BRASH]), "brash after a calving")
-	f.free()
+	var g: IceField = _field(1.0)
+	g.spawn_field()
+	g.calve_next_step()
+	_check(_watch(g, g.face_point(0), [IcePiece.Kind.BRASH]), "brash after a calving")
+	g.free()
 
 
 ## A water point near the face with land within 40 m in some direction, and that direction (toward it).

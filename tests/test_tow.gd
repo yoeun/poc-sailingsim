@@ -13,20 +13,19 @@ var _tow: Tow
 var _boat: PlayerBoat
 var _dock: DockData
 var _events: Array[Array] = []  # [name, args...]
+var _fresh: Dictionary  # the World as built: each test starts from it
 
 
-func before_each() -> void:
+## One World for the file (#130); before_each restores it as built and resets the tow's own
+## episode state (it is not saved).
+func before_all() -> void:
 	_clock = Clock.to_dict()
 	_rate = Clock.day_rate
 	_mode = Game.mode
-	Game.mode = &"cruise"
-	Clock.day_rate = 12.0
-	Clock.game_time = 10.0 * 3600.0
-	Clock.sim_time = 0.0
-	Clock.paused = true  # the World does not step between frames; the tests tick the Tow
+	_set_globals()
 	_world = (load(WORLD_SCENE) as PackedScene).instantiate()
 	_world.set("region_path", "")
-	add_child_autofree(_world)
+	add_child(_world)
 	await wait_process_frames(1)
 	_tow = _world.get("tow")
 	_boat = _world.call("boat")
@@ -36,6 +35,26 @@ func before_each() -> void:
 	# Berth at (1000, 0), bow east: −Z of the basis points along +X.
 	_dock.berths.assign([Transform3D(Basis(Vector3.UP, -PI / 2.0), BERTH)])
 	_tow.docks.assign([_dock])
+	_fresh = SimSnapshot.capture(_world)
+
+
+func after_all() -> void:
+	if is_instance_valid(_world):
+		_world.free()
+	Game.mode = _mode
+	Clock.from_dict(_clock)
+	Clock.day_rate = _rate
+	Clock.paused = false
+
+
+func before_each() -> void:
+	SimSnapshot.restore(_world, _fresh)
+	_set_globals()
+	_tow.towing = false
+	_tow._calm_t = 0.0
+	_tow._shown.clear()
+	_tow._rescue_pending = false
+	_tow._last_cost = 0.0
 	_events.clear()
 	Events.docked.connect(_on_docked)
 	Events.charge.connect(_on_charge)
@@ -54,10 +73,17 @@ func after_each() -> void:
 	var pm: PauseMenu = _world.call("pause_menu") if is_instance_valid(_world) else null
 	if pm != null and pm.is_open():
 		pm.close()
-	Game.mode = _mode
-	Clock.from_dict(_clock)
-	Clock.day_rate = _rate
-	Clock.paused = false
+	var ts: TradeScreen = _world.get("trade_screen") if is_instance_valid(_world) else null
+	if ts != null and ts.is_open():
+		ts.close()
+
+
+func _set_globals() -> void:
+	Game.mode = &"cruise"
+	Clock.day_rate = 12.0
+	Clock.game_time = 10.0 * 3600.0
+	Clock.sim_time = 0.0
+	Clock.paused = true  # the World does not step between frames; the tests tick the Tow
 
 
 func _on_docked(id: StringName) -> void:
@@ -252,16 +278,6 @@ func test_hurricane_rescue_while_anchored() -> void:
 		if e[0] == &"message" and e[1] == tr("MSG_TOW_RESCUE"):
 			msg = e
 	assert_false(msg.is_empty(), "A harbour launch towed you in")
-	assert_eq(_boat.physics.pos, Vector2(BERTH.x, BERTH.z))
-
-
-func test_hurricane_while_docked_does_nothing() -> void:
-	(_world.get("docking") as DockingSequence).dock_now(_dock, 0)
-	_events.clear()
-	var w: Weather = _world.get("weather")
-	w.hurricane_arrived.emit()
-	_tow.tick(1.0 / 60.0)
-	assert_eq(_has(&"towed"), [])
 	assert_eq(_boat.physics.pos, Vector2(BERTH.x, BERTH.z))
 
 

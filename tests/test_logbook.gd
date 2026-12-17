@@ -192,15 +192,12 @@ func _points_run(auto: bool, hold_s: float, trim_ok_s: float) -> bool:
 	return _ticked(&"points_of_sail")
 
 
-func test_points_of_sail() -> void:
+func test_points_of_sail_ticks_only_when_met_by_hand() -> void:
 	assert_true(_points_run(false, 30.0, 30.0), "30 s each, trimmed")
 	assert_true(_msgs.has("Logbook: Points of sail ✓"), "the message")
-
-
-func test_points_of_sail_not_short_or_auto() -> void:
 	assert_false(_points_run(false, 25.0, 25.0), "25 s each")
 	assert_false(_points_run(false, 30.0, 20.0), "trim held only 2/3 of the time")
-	assert_false(_points_run(true, 30.0, 30.0))
+	assert_false(_points_run(true, 30.0, 30.0), "under auto-sail")
 
 
 # --- tacking and jibing ---
@@ -220,13 +217,10 @@ func _tack_jibe_run(auto: bool, crash_at: int) -> bool:
 	return _ticked(&"tack_jibe")
 
 
-func test_tack_jibe() -> void:
+func test_tack_jibe_ticks_only_when_met_by_hand() -> void:
 	assert_true(_tack_jibe_run(false, -1), "4 tacks, 4 jibes")
-
-
-func test_tack_jibe_not_short_or_auto() -> void:
 	assert_false(_tack_jibe_run(false, 2), "a crash jibe (sheet eased 0.9) starts again")
-	assert_false(_tack_jibe_run(true, -1))
+	assert_false(_tack_jibe_run(true, -1), "under auto-sail")
 
 
 # --- irons ---
@@ -247,14 +241,11 @@ func _irons_run(auto: bool, irons_s: float, out_after_s: float) -> bool:
 	return _ticked(&"irons")
 
 
-func test_irons() -> void:
+func test_irons_ticks_only_when_met_by_hand() -> void:
 	assert_true(_irons_run(false, 16.0, 40.0), "15 s in irons, 2 kn 40 s later")
-
-
-func test_irons_not_short_or_auto() -> void:
 	assert_false(_irons_run(false, 14.0, 10.0), "only 14 s in irons")
 	assert_false(_irons_run(false, 16.0, 65.0), "2 kn after more than 60 s")
-	assert_false(_irons_run(true, 16.0, 40.0))
+	assert_false(_irons_run(true, 16.0, 40.0), "under auto-sail")
 
 
 # --- compass course ---
@@ -272,13 +263,10 @@ func _compass_run(auto: bool, hold_s: float) -> bool:
 	return _ticked(&"compass_course")
 
 
-func test_compass_course() -> void:
+func test_compass_course_ticks_only_when_met_by_hand() -> void:
 	assert_true(_compass_run(false, 301.0), "5 min within 5 degrees")
-
-
-func test_compass_course_not_short_or_auto() -> void:
 	assert_false(_compass_run(false, 290.0), "4 min 50 s, then off course")
-	assert_false(_compass_run(true, 301.0))
+	assert_false(_compass_run(true, 301.0), "under auto-sail")
 
 
 # --- reefing ---
@@ -296,13 +284,10 @@ func _reef_run(auto: bool, shake: bool) -> bool:
 	return _ticked(&"reefing")
 
 
-func test_reefing() -> void:
+func test_reefing_ticks_only_when_met_by_hand() -> void:
 	assert_true(_reef_run(false, true), "tucked in and shaken out by hand")
-
-
-func test_reefing_not_short_or_auto() -> void:
 	assert_false(_reef_run(false, false), "tucked in only")
-	assert_false(_reef_run(true, true))
+	assert_false(_reef_run(true, true), "under auto-sail")
 
 
 func test_reefing_by_hand_task_under_auto_sail() -> void:
@@ -334,14 +319,11 @@ func _wing_run(auto: bool, hold_s: float, windward: bool) -> bool:
 	return _ticked(&"wing_on_wing")
 
 
-func test_wing_on_wing() -> void:
+func test_wing_on_wing_ticks_only_when_met_by_hand() -> void:
 	assert_true(_wing_run(false, 61.0, true), "60 s poled out to windward")
-
-
-func test_wing_on_wing_not_short_or_auto() -> void:
 	assert_false(_wing_run(false, 55.0, true), "55 s")
 	assert_false(_wing_run(false, 70.0, false), "the jib to leeward")
-	assert_false(_wing_run(true, 61.0, true))
+	assert_false(_wing_run(true, 61.0, true), "under auto-sail")
 
 
 # --- anchoring ---
@@ -364,11 +346,8 @@ func _anchor_run(auto: bool, rode_m: float, hold_s: float, drag_at: float = -1.0
 	return _ticked(&"anchoring")
 
 
-func test_anchoring() -> void:
+func test_anchoring_ticks_only_when_met_by_hand() -> void:
 	assert_true(_anchor_run(false, 22.0, 601.0), "5.5:1, 10 min")
-
-
-func test_anchoring_not_short_or_auto() -> void:
 	assert_false(_anchor_run(false, 22.0, 590.0), "9 min 50 s")
 	assert_false(_anchor_run(false, 16.0, 700.0), "4:1 scope")
 	assert_false(_anchor_run(false, 22.0, 900.0, 400.0), "dragged after 400 s")
@@ -393,13 +372,10 @@ func _hove_to_run(auto: bool, hold_s: float) -> bool:
 	return _ticked(&"heave_to")
 
 
-func test_heave_to() -> void:
+func test_heave_to_ticks_only_when_met_by_hand() -> void:
 	assert_true(_hove_to_run(false, 121.0), "hove to for 2 min")
-
-
-func test_heave_to_not_short_or_auto() -> void:
-	assert_false(_hove_to_run(false, 110.0))
-	assert_false(_hove_to_run(true, 121.0))
+	assert_false(_hove_to_run(false, 110.0), "110 s")
+	assert_false(_hove_to_run(true, 121.0), "under auto-sail")
 
 
 # --- squall reef (#71) ---
@@ -427,13 +403,10 @@ func _squall_run(auto: bool, reef_first: bool) -> bool:
 	return _ticked(&"squall_reef")
 
 
-func test_squall_reef() -> void:
+func test_squall_reef_ticks_only_when_met_by_hand() -> void:
 	assert_true(_squall_run(false, true), "reefed before the gust front")
-
-
-func test_squall_reef_not_short_or_auto() -> void:
 	assert_false(_squall_run(false, false), "reefed after it")
-	assert_false(_squall_run(true, true))
+	assert_false(_squall_run(true, true), "under auto-sail")
 
 
 # --- chart plotting (#68) ---
@@ -461,13 +434,10 @@ func _give_way_run(by_hand: bool, n: int) -> bool:
 	return _ticked(&"rules_of_road")
 
 
-func test_rules_of_road() -> void:
+func test_rules_of_road_ticks_only_when_met_by_hand() -> void:
 	assert_true(_give_way_run(true, 3), "3 give-way encounters by hand")
-
-
-func test_rules_of_road_not_short_or_auto() -> void:
 	assert_false(_give_way_run(true, 2), "2")
-	assert_false(_give_way_run(false, 3))
+	assert_false(_give_way_run(false, 3), "3, under auto-sail")
 
 
 # --- aids to navigation (#67) ---
@@ -501,13 +471,10 @@ func _channel_run(auto: bool, whole: bool) -> bool:
 	return _ticked(&"channel")
 
 
-func test_channel() -> void:
+func test_channel_ticks_only_when_met_by_hand() -> void:
 	assert_true(_channel_run(false, true), "a whole channel, every mark on its correct side")
-
-
-func test_channel_not_short_or_auto() -> void:
 	assert_false(_channel_run(false, false), "only the first pair")
-	assert_false(_channel_run(true, true))
+	assert_false(_channel_run(true, true), "under auto-sail")
 
 
 # --- crew overboard (#65: the pause menu practice's MobChecker) ---

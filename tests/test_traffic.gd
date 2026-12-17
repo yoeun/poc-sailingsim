@@ -178,7 +178,10 @@ func _check(
 	var r: Dictionary = _run(kind, angle, player_hdg, player_kn, power, acts)
 	if r.is_empty():
 		return
-	var tag: String = "%s angle %.0f" % [kind, angle]
+	var tag: String = (
+		"%s angle %.0f, player %s heading %.0f"
+		% [kind, angle, "power" if power else "sail", player_hdg]
+	)
 	assert_eq(int(r["role_ai"]), int(want), tag + ": AI role")
 	assert_true(bool(r["log"]["ok"]), tag + ": roles agree")
 	if want == Colregs.Role.STAND_ON:
@@ -191,48 +194,29 @@ func _check(
 # --- 20 scripted crossings ---
 
 
-func test_head_on_power_both_give_way() -> void:
-	for a: float in [0.0, -4.0, 4.0]:
-		_check(&"head_on_power", a, 0.0, 6.0, true, Colregs.Role.BOTH_GIVE_WAY)
-
-
-func test_crossing_from_starboard_ai_stands_on() -> void:
-	for a: float in [0.0, -20.0, 20.0]:
-		_check(&"crossing_power_starboard", a, 0.0, 6.0, true, Colregs.Role.STAND_ON)
-
-
-func test_crossing_from_port_ai_gives_way() -> void:
-	for a: float in [180.0, 160.0, 200.0]:
-		_check(&"crossing_power_starboard", a, 0.0, 6.0, true, Colregs.Role.GIVE_WAY)
-
-
-func test_power_gives_way_to_the_player_under_sail() -> void:
-	# Wind from the north, the player on a starboard-tack beam reach heading west.
-	for a: float in [0.0, 20.0]:
-		_check(&"crossing_power_starboard", a, 270.0, 5.0, false, Colregs.Role.GIVE_WAY)
-
-
-func test_overtaken_ai_stands_on() -> void:
-	for a: float in [0.0, 10.0]:
-		_check(&"overtaking", a, 0.0, 7.0, true, Colregs.Role.STAND_ON)
-
-
-func test_sail_port_tack_player_gives_way() -> void:
-	# Wind from the north; the player on port tack heading 060 (wind over the port bow).
-	for a: float in [0.0, -10.0, 10.0]:
-		_check(&"sail_port_starboard", a, 60.0, 5.0, false, Colregs.Role.STAND_ON)
-
-
-func test_sail_windward_player_gives_way() -> void:
-	# The player on starboard tack heading 290; the AI sloop converges from leeward.
-	# (A sharper convergence puts the AI on a beat; a finer one makes it the overtaker.)
-	for hdg: float in [290.0, 270.0]:
-		_check(&"sail_windward_leeward", 0.0, hdg, 5.0, false, Colregs.Role.STAND_ON)
-
-
-func test_ship_in_channel_stands_on() -> void:
-	for a: float in [0.0, 15.0]:
-		_check(&"ship_in_channel", a, 270.0, 5.0, false, Colregs.Role.STAND_ON)
+func test_the_20_scripted_crossings_give_each_ai_boat_its_role() -> void:
+	var stand: Colregs.Role = Colregs.Role.STAND_ON
+	var give: Colregs.Role = Colregs.Role.GIVE_WAY
+	# [kind, AI angles, player headings, player kn, player under power, the AI's role]. Wind from
+	# the north. Under sail: the player on a starboard-tack beam reach heading west; on port tack
+	# heading 060 (wind over the port bow); on starboard tack heading 290 or 270 with the AI sloop
+	# converging from leeward (a sharper convergence puts the AI on a beat; a finer one makes it
+	# the overtaker).
+	for g: Array in [
+		[&"head_on_power", [0.0, -4.0, 4.0], [0.0], 6.0, true, Colregs.Role.BOTH_GIVE_WAY],
+		[&"crossing_power_starboard", [0.0, -20.0, 20.0], [0.0], 6.0, true, stand],
+		[&"crossing_power_starboard", [180.0, 160.0, 200.0], [0.0], 6.0, true, give],
+		[&"crossing_power_starboard", [0.0, 20.0], [270.0], 5.0, false, give],
+		[&"overtaking", [0.0, 10.0], [0.0], 7.0, true, stand],
+		[&"sail_port_starboard", [0.0, -10.0, 10.0], [60.0], 5.0, false, stand],
+		[&"sail_windward_leeward", [0.0], [290.0, 270.0], 5.0, false, stand],
+		[&"ship_in_channel", [0.0, 15.0], [270.0], 5.0, false, stand],
+	]:
+		after_each()  # each group starts fresh, as its own test did
+		before_each()
+		for a: float in g[1]:
+			for hdg: float in g[2]:
+				_check(g[0], a, hdg, g[3], g[4], g[5])
 
 
 # --- routes ---

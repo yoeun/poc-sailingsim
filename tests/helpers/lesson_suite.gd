@@ -8,6 +8,36 @@ extends GutTest
 
 const DIR := "user://test_learn/"
 
+## Seconds each lesson took in tools/check.sh (2026-12-16, a busy Mac), for splitting a course
+## into parts of about equal time (#130). A lesson not listed counts as 30 s.
+const LESSON_COST := {
+	"C12": 346,
+	"C11": 201,
+	"K5": 195,
+	"C8": 170,
+	"K6": 131,
+	"K8": 106,
+	"K3": 63,
+	"C3": 61,
+	"C10": 60,
+	"C9": 58,
+	"K7": 53,
+	"C5": 46,
+	"C6": 44,
+	"C4": 43,
+	"K2": 40,
+	"C7": 38,
+	"C14": 28,
+	"C2": 23,
+	"K4": 20,
+	"C1": 8,
+	"K1": 1,
+	"K9": 1,
+	"C15": 1,
+}
+## The certificate check of the last part replays the other parts' recordings: its seconds.
+const CERT_COST := {&"coastal": 260, &"keelboat": 90}
+
 var _run: LessonBotRun
 var _old_path: String
 
@@ -39,6 +69,46 @@ static func lesson_ids(course: StringName) -> Array[StringName]:
 		else:
 			out.append_array(kids)
 	return out
+
+
+## LESSON_PART="k/n" (set by tools/check.sh, #130): the k-th of n parts of these ids, balanced by
+## LESSON_COST, with the last part also carrying the certificate check. No LESSON_PART: all.
+static func part_of(all: Array[StringName], course: StringName = &"") -> Array[StringName]:
+	var spec: String = OS.get_environment("LESSON_PART")
+	if not spec.contains("/"):
+		return all
+	var k: int = spec.get_slice("/", 0).to_int()
+	var n: int = maxi(1, spec.get_slice("/", 1).to_int())
+	var sized: Array = []
+	for id: StringName in all:
+		sized.append([int(LESSON_COST.get(String(id), 30)), String(id)])
+	sized.sort_custom(
+		func(a: Array, b: Array) -> bool: return a[0] > b[0] or (a[0] == b[0] and a[1] < b[1])
+	)
+	var loads: Array[int] = []
+	loads.resize(n)
+	loads.fill(0)
+	loads[n - 1] = int(CERT_COST.get(course, 0))
+	var out: Array[StringName] = []
+	for e: Array in sized:
+		var best: int = 0
+		for i in n:
+			if loads[i] < loads[best]:
+				best = i
+		loads[best] += int(e[0])
+		if best == k - 1:
+			out.append(StringName(e[1]))
+	var order: Array[StringName] = []
+	for id: StringName in all:  # back in course order
+		if out.has(id):
+			order.append(id)
+	return order
+
+
+## True without LESSON_PART, or in its last part.
+static func is_last_part() -> bool:
+	var spec: String = OS.get_environment("LESSON_PART")
+	return not spec.contains("/") or spec.get_slice("/", 0) == spec.get_slice("/", 1)
 
 
 func ids() -> Array[StringName]:
@@ -76,6 +146,7 @@ func after_each() -> void:
 
 ## One lesson: the good run, then each bad run, then the recording's replay.
 func check_lesson(id: StringName) -> void:
+	var t0: int = Time.get_ticks_msec()
 	assert_true(ResourceLoader.exists(LessonBotRun.bot_path(id)), "bot for " + id)
 	var good: Dictionary = _run.run(id)
 	_run.free_world()
@@ -97,6 +168,7 @@ func check_lesson(id: StringName) -> void:
 			var rep: Dictionary = _run.replay(id, rp)
 			_run.free_world()
 			assert_true(bool(rep.get("passed", false)), "%s replay: %s" % [id, rep])
+	gut.p("LESSON_TIME %s %.1f" % [id, (Time.get_ticks_msec() - t0) / 1000.0])
 
 
 ## After every lesson of the course passed: the certificate, and after a reload (a restart).

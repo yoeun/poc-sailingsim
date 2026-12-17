@@ -11,31 +11,23 @@ func _on_share(text: String, period: float) -> float:
 	return period * on / n
 
 
-func test_flash_red_4s() -> void:
-	for t: float in [0.0, 0.2, 0.49]:
-		assert_true(LightChar.is_on("Fl R 4s", t), "on at %.2f" % t)
-	for t: float in [0.5, 1.0, 2.0, 3.99]:
-		assert_false(LightChar.is_on("Fl R 4s", t), "off at %.2f" % t)
-	assert_true(LightChar.is_on("Fl R 4s", 4.1), "the next period flashes again")
+func test_characteristics_on_and_off_times() -> void:
+	# [characteristic, times on, times off]
+	for c: Array in [
+		["Fl R 4s", [0.0, 0.2, 0.49], [0.5, 1.0, 2.0, 3.99]],
+		["Fl(2) W 5s", [0.25, 1.75], [1.0, 3.0]],
+		["Mo(A) W 8s", [0.25, 1.5], [0.75, 4.0]],
+	]:
+		for t: float in c[1]:
+			assert_true(LightChar.is_on(c[0], t), "%s: on at %.2f" % [c[0], t])
+		for t: float in c[2]:
+			assert_false(LightChar.is_on(c[0], t), "%s: off at %.2f" % [c[0], t])
+	assert_true(LightChar.is_on("Fl R 4s", 4.1), "Fl R 4s: the next period flashes again")
 	var ch: Dictionary = LightChar.parse("Fl R 4s")
-	assert_eq(ch["color"], Color("#ff3a2a"))
-	assert_almost_eq(float(ch["period"]), 4.0, 1e-6)
-	assert_false(ch["fixed"])
-
-
-func test_group_flash_2() -> void:
-	for t: float in [0.25, 1.75]:
-		assert_true(LightChar.is_on("Fl(2) W 5s", t), "on at %.2f" % t)
-	for t: float in [1.0, 3.0]:
-		assert_false(LightChar.is_on("Fl(2) W 5s", t), "off at %.2f" % t)
-	assert_eq(LightChar.color_of("Fl(2) W 5s"), Color("#fff6d8"))
-
-
-func test_morse_a() -> void:
-	for t: float in [0.25, 1.5]:
-		assert_true(LightChar.is_on("Mo(A) W 8s", t), "on at %.2f" % t)
-	for t: float in [0.75, 4.0]:
-		assert_false(LightChar.is_on("Mo(A) W 8s", t), "off at %.2f" % t)
+	assert_eq(ch["color"], Color("#ff3a2a"), "Fl R 4s: red")
+	assert_almost_eq(float(ch["period"]), 4.0, 1e-6, "Fl R 4s: period")
+	assert_false(ch["fixed"], "Fl R 4s: not fixed")
+	assert_eq(LightChar.color_of("Fl(2) W 5s"), Color("#fff6d8"), "Fl(2) W 5s: white")
 
 
 func test_lighthouse_one_second_in_ten() -> void:

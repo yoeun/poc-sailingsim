@@ -842,31 +842,7 @@ func _add_economy() -> void:
 ## and Load (SaveItems) and the autosave.
 ## exact = true: simulation systems whose every plain variable is saved too (bit-exact load).
 func _register_saves() -> void:
-	SaveGame.clear_registry()
-	SaveGame.owner = self
-	SaveGame.register(&"clock", Clock, true)
-	SaveGame.register(&"wind", Wind.main, true)
-	SaveGame.register(&"waves", WavesState.new())
-	SaveGame.register(&"weather", weather, true)
-	SaveGame.register(&"squalls", squalls, true)
-	SaveGame.register(&"economy", economy)
-	SaveGame.register(&"physics", _boat.physics, true)
-	SaveGame.register(&"controls", _boat.controls, true)
-	SaveGame.register(&"motor", _boat.motor, true)
-	SaveGame.register(&"anchor", _boat.anchor, true)
-	SaveGame.register(&"autopilot", _boat.autopilot, true)
-	SaveGame.register(&"grounding", grounding, true)
-	SaveGame.register(&"hull", hull_state, true)
-	SaveGame.register(&"systems", boat_systems)
-	SaveGame.register(&"emergencies", emergencies)
-	SaveGame.register(&"docking", docking)
-	SaveGame.register(&"track", track)
-	SaveGame.register(&"plot", plot)
-	SaveGame.register(&"tow", tow)
-	SaveGame.register(&"contact", hull_contact, true)
-	SaveGame.register(&"ai_boats", traffic)
-	if ice_field != null:
-		SaveGame.register(&"ice", ice_field, true)
+	SaveRegistry.register_world(self, _boat)
 	if attract:
 		return  # the menu's background is never saved
 	save_items = SaveItems.new()

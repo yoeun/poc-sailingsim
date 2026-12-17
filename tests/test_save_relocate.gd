@@ -46,7 +46,8 @@ func _relocated_shown() -> bool:
 
 
 ## A World with the save loaded (its region comes from the save).
-func _world(save: Dictionary) -> Node:
+## ai_traffic: the World spawns its AI fleet (a test World is not launched as the game).
+func _world(save: Dictionary, ai_traffic: bool = false) -> Node:
 	Game.set_seed("1234")
 	Game.mode = &"cruise"
 	InputRouter.reset()
@@ -57,6 +58,7 @@ func _world(save: Dictionary) -> Node:
 	Game.pending_load = save
 	var w: Node = (load(WORLD_SCENE) as PackedScene).instantiate()
 	w.set("region_path", RegionIndex.default_path())
+	w.set("ai_traffic", ai_traffic)
 	add_child(w)
 	w.set_physics_process(false)
 	_worlds.append(w)
@@ -213,12 +215,14 @@ func test_old_ai_boats_ignored() -> void:
 	var d: Dictionary = _read("v3_old_midleg.json").duplicate(true)
 	var fake: Dictionary = {"x": 9999.0, "z": 9999.0}
 	(d["systems"]["ai_boats"] as Dictionary)["boats"] = {"freighter": fake, "motor_1": fake}
-	var w: Node = _world(d)
+	var w: Node = _world(d, true)
 	var t: Traffic = w.get("traffic") as Traffic
+	assert_gt(t.boats().size(), 0, "the fleet is there")
 	for b: AiBoat in t.boats():
 		assert_lt(b.pos.length(), 5000.0, "%s not at the saved position" % b.id)
 	SimRunner.new(w).run_for(5.0)
-	assert_true(true, "no errors")
+	assert_push_error_count(0, "no errors while it runs")
+	assert_engine_error_count(0, "no engine errors while it runs")
 
 
 static func _norm(d: Dictionary) -> String:

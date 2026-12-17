@@ -67,6 +67,12 @@ func _entrance() -> Vector2:
 	return MarinaBuilder.docks(s)[0].entrance_point
 
 
+## The spot's position; fails when the spot is not listed.
+func _pos(id: StringName) -> Vector2:
+	assert_false(LessonSpots.get_spot(id).is_empty(), "%s is listed" % id)
+	return LessonSpots.pos(id)
+
+
 static func _bearing(a: Vector2, b: Vector2) -> float:
 	return fposmod(rad_to_deg(atan2(b.x - a.x, -(b.y - a.y))), 360.0)
 
@@ -75,23 +81,8 @@ static func _hv(deg: float) -> Vector2:
 	return Vector2(sin(deg_to_rad(deg)), -cos(deg_to_rad(deg)))
 
 
-func test_every_spot_is_listed() -> void:
-	for id: String in [
-		"open_south",
-		"open_east",
-		"bl_outside_pass",
-		"pc_clear",
-		"pc_inside",
-		"palm_bay_approach",
-		"bl_moor_approach",
-		"lee_shore_start",
-		"lee_shore_line"
-	]:
-		assert_false(LessonSpots.get_spot(StringName(id)).is_empty(), id)
-
-
 func test_open_south() -> void:
-	var c: Vector2 = LessonSpots.pos(&"open_south")
+	var c: Vector2 = _pos(&"open_south")
 	var e: Vector2 = _entrance()
 	var d: float = c.distance_to(e)
 	assert_between(d, 2500.0, 3500.0, "about 3 km from the entrance")
@@ -103,7 +94,7 @@ func test_open_south() -> void:
 
 
 func test_open_east() -> void:
-	var c: Vector2 = LessonSpots.pos(&"open_east")
+	var c: Vector2 = _pos(&"open_east")
 	var gate: Vector2 = (
 		(_mark(&"blue_lagoon_red_nun_1").position + _mark(&"blue_lagoon_green_can_1").position)
 		* 0.5
@@ -118,7 +109,7 @@ func test_open_east() -> void:
 
 
 func test_bl_outside_pass() -> void:
-	var c: Vector2 = LessonSpots.pos(&"bl_outside_pass")
+	var c: Vector2 = _pos(&"bl_outside_pass")
 	var g1: Vector2 = (
 		(_mark(&"blue_lagoon_red_nun_1").position + _mark(&"blue_lagoon_green_can_1").position)
 		* 0.5
@@ -141,7 +132,7 @@ func test_bl_outside_pass() -> void:
 
 
 func test_pc_clear() -> void:
-	var c: Vector2 = LessonSpots.pos(&"pc_clear")
+	var c: Vector2 = _pos(&"pc_clear")
 	var e: Vector2 = _entrance()
 	assert_almost_eq(c.distance_to(e), 400.0, 5.0, "400 m outside the entrance point")
 	assert_almost_eq(_bearing(e, c), 250.0, 1.0, "on the entrance line")
@@ -150,7 +141,7 @@ func test_pc_clear() -> void:
 
 
 func test_pc_inside() -> void:
-	var c: Vector2 = LessonSpots.pos(&"pc_inside")
+	var c: Vector2 = _pos(&"pc_inside")
 	var s := IslandShapes.shape(_r.islands[0]) as IslandShapes.MarinaShape
 	var visitor: DockData = MarinaBuilder.docks(s)[2]
 	assert_almost_eq(c.distance_to(visitor.position), 60.0, 3.0, "60 m from the visitor slips")
@@ -165,7 +156,7 @@ func test_pc_inside() -> void:
 
 
 func test_palm_bay_approach() -> void:
-	var c: Vector2 = LessonSpots.pos(&"palm_bay_approach")
+	var c: Vector2 = _pos(&"palm_bay_approach")
 	var lee: Vector2 = _anchorage(&"palm_cay_lee").position
 	assert_almost_eq(c.distance_to(lee), 900.0, 5.0, "900 m from the anchorage")
 	assert_almost_eq(_bearing(lee, c), 255.0, 1.0, "downwind (WSW) of it")
@@ -174,7 +165,7 @@ func test_palm_bay_approach() -> void:
 
 
 func test_bl_moor_approach() -> void:
-	var c: Vector2 = LessonSpots.pos(&"bl_moor_approach")
+	var c: Vector2 = _pos(&"bl_moor_approach")
 	var nearest: MarkData = null
 	for m: MarkData in _r.marks:
 		if m.kind == MarkData.Kind.MOORING and String(m.id).begins_with("blue_lagoon"):
@@ -206,7 +197,7 @@ func test_lee_shore() -> void:
 	assert_almost_eq(a.distance_to(b), 1000.0, 10.0, "1 km apart")
 	for q: Vector2 in [a, b]:  # on the 5 m contour: 5 m here, shallower 10 m toward the island
 		assert_almost_eq(Seabed.depth_below_lat(q), 5.0, 0.6)
-	var start: Vector2 = LessonSpots.pos(&"lee_shore_start")
+	var start: Vector2 = _pos(&"lee_shore_start")
 	var seg: Vector2 = Geometry2D.get_closest_point_to_segment(start, a, b)
 	assert_between(start.distance_to(seg), 1000.0, 1300.0, "about 1 km off that coast")
 	var downwind: Vector2 = _hv(75.0 + 180.0)

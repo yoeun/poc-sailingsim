@@ -57,7 +57,7 @@ done
 # 2. The project must pass its checks.
 if [ "$SKIP_CHECKS" -eq 1 ]; then
 	echo "== checks skipped (--skip-checks): tools/check.sh was not run"
-elif ! tools/check.sh; then
+elif ! tools/check.sh --full; then
 	echo "EXPORT FAILED: tools/check.sh failed; not exporting"
 	exit 1
 fi
