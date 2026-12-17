@@ -31,6 +31,10 @@ const RIM_TINT: float = 0.6
 const DIFFUSE: BaseMaterial3D.DiffuseMode = BaseMaterial3D.DIFFUSE_BURLEY
 ## Light: a warm sun with wide soft shadows; a cool, lifted ambient.
 const SUN_TINT := Color(1.0, 0.9, 0.78)
+## The warm tint only in the high sun (degrees): the game's own sun is already golden low down,
+## and tinting it again turned the morning orange instead of a cool blue.
+const SUN_TINT_FROM_DEG: float = 20.0
+const SUN_TINT_FULL_DEG: float = 45.0
 const SUN_ENERGY: float = 1.45  # x the sun's own energy
 ## No PCSS (light_angular_distance 0): even 0.6 degrees blurred every cast shadow away.
 const SUN_ANGLE_DEG: float = 0.0
@@ -53,7 +57,7 @@ const SSIL_INTENSITY: float = 0.5
 const GLOW_INTENSITY: float = 0.35
 const GLOW_BLOOM: float = 0.06
 const GLOW_THRESHOLD: float = 1.0
-const SATURATION: float = 1.25
+const SATURATION: float = 1.12
 const CONTRAST: float = 1.08
 const BRIGHTNESS: float = 1.0
 const FOG_TINT := Color(1.0, 0.92, 0.94)  # the horizon haze leans warm pink
@@ -280,7 +284,10 @@ func _retint() -> void:
 	if sun != null:
 		if sun.light_color != _wrote_sun:
 			_base_sun = sun.light_color
-			_wrote_sun = _base_sun * SUN_TINT
+			var c: Celestial = celestial if celestial != null else Celestial.main
+			var elev: float = c.sun_elevation_deg if c != null else 90.0
+			var k: float = smoothstep(SUN_TINT_FROM_DEG, SUN_TINT_FULL_DEG, elev)
+			_wrote_sun = _base_sun * Color.WHITE.lerp(SUN_TINT, k)
 			sun.light_color = _wrote_sun
 		if not is_equal_approx(sun.light_energy, _wrote_sun_e):
 			_base_sun_e = sun.light_energy
