@@ -237,10 +237,7 @@ func test_pause_menu_items_and_quit() -> void:
 	pm.open()
 	assert_eq(
 		pm.item_ids(),
-		(
-			[&"resume", &"retry", &"brief", &"settings", &"controls", &"quit_lesson"]
-			as Array[StringName]
-		)
+		[&"resume", &"retry", &"brief", &"settings", &"quit_lesson"] as Array[StringName]
 	)
 	assert_false(bool(PauseMenu._registry[&"retry"].get("placeholder", false)), "the real Retry")
 	pm.close()

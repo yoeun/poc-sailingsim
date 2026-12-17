@@ -53,10 +53,27 @@ func _ready() -> void:
 	contact_draw.physics = boat.physics if boat != null else null
 	contact_draw.hull = world.get("hull_contact") as HullContact if world != null else null
 	add_child(contact_draw)
+	var none := Callable()
 	PauseMenu.register_item(
-		&"debug_weather", "DEBUG_WEATHER", ORDER_DEBUG_WEATHER, open_weather_page
+		&"debug_weather",
+		"DEBUG_WEATHER",
+		ORDER_DEBUG_WEATHER,
+		open_weather_page,
+		none,
+		none,
+		none,
+		PauseMenu.PAGE_DEBUG
 	)
-	PauseMenu.register_item(&"debug_time", "DEBUG_TIME", ORDER_DEBUG_TIME, open_time_page)
+	PauseMenu.register_item(
+		&"debug_time",
+		"DEBUG_TIME",
+		ORDER_DEBUG_TIME,
+		open_time_page,
+		none,
+		none,
+		none,
+		PauseMenu.PAGE_DEBUG
+	)
 
 
 func _exit_tree() -> void:

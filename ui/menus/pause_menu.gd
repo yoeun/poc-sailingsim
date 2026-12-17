@@ -4,6 +4,9 @@ extends CanvasLayer
 ## gamepad-first list over a dimmed game. Items come from a static registry, so other tickets add
 ## theirs (save, load, settings, skip time, tow, debug) without this file knowing about them.
 ## Also opens itself when the window loses focus (Deck suspend) or the controller is lost.
+## The top page stays short: boat actions live on a Boat page and debug tools on a Debug page
+## (register_item's page), each opened by one top-page entry that shows when its page has items.
+## A greyed item's reason shows on one line under the list while that item has focus.
 
 signal opened
 signal closed
@@ -11,20 +14,23 @@ signal closed
 const ORDER_RESUME: int = 10
 const ORDER_RETRY: int = 13
 const ORDER_BRIEF: int = 15
+const ORDER_BOAT: int = 38
 const ORDER_SETTINGS: int = 40  # #77
-const ORDER_AUTOSAIL: int = 60
-const ORDER_CONTROLS: int = 70
+const ORDER_AUTOSAIL: int = 60  # on the Boat page
+const ORDER_DEBUG: int = 85
 const ORDER_QUIT: int = 99
 const ORDER_QUIT_MAIN: int = 90  # #76: Quit to main menu
 ## Learn mode shows exactly these items (when registered), in order.
-const LEARN_IDS: Array[StringName] = [
-	&"resume", &"retry", &"brief", &"settings", &"controls", &"quit_lesson"
-]
+const LEARN_IDS: Array[StringName] = [&"resume", &"retry", &"brief", &"settings", &"quit_lesson"]
+## register_item pages: the top page, and the sub-pages its Boat and Debug entries open.
+const PAGE_TOP: StringName = &""
+const PAGE_BOAT: StringName = &"boat"
+const PAGE_DEBUG: StringName = &"debug"
 const MAIN_MENU_SCENE := "res://ui/menus/main_menu.tscn"  # #76
 const HINT_GLYPH_PX: int = 22
 const SETTINGS_SCENE := preload("res://ui/menus/settings_screen.tscn")  # #77
 
-## id -> { id, label_key, order, action, enabled, visible, disabled_reason }
+## id -> { id, label_key, order, action, enabled, visible, disabled_reason, page }
 static var _registry: Dictionary = {}
 
 var autopilot: Autopilot  # set by World; null hides nothing but disables the Auto-sail page
@@ -48,11 +54,14 @@ var _lost_seen: bool = false
 @onready var _title: Label = $Root/Center/Panel/Box/Title
 @onready var _page_host: VBoxContainer = $Root/Center/Panel/Box/Pages
 @onready var _hint: RichTextLabel = $Root/Center/Panel/Box/Hint
+@onready var _reason: Label = $Root/Center/Panel/Box/Reason
 @onready var _panel: PanelContainer = $Root/Center/Panel
 
 
 ## Adds or replaces a menu item. enabled, visible and disabled_reason (all -> bool / String)
-## are evaluated each time the menu opens; a disabled item shows greyed with the reason under it.
+## are evaluated each time its page opens; a disabled item shows greyed, and its reason shows
+## under the list while it has focus. page puts it on the top page (PAGE_TOP), the Boat page
+## (PAGE_BOAT) or the Debug page (PAGE_DEBUG).
 static func register_item(
 	id: StringName,
 	label_key: String,
@@ -60,7 +69,8 @@ static func register_item(
 	action: Callable,
 	enabled: Callable = Callable(),
 	visible: Callable = Callable(),
-	disabled_reason: Callable = Callable()
+	disabled_reason: Callable = Callable(),
+	page: StringName = PAGE_TOP
 ) -> void:
 	_registry[id] = {
 		"id": id,
@@ -70,6 +80,7 @@ static func register_item(
 		"enabled": enabled,
 		"visible": visible,
 		"disabled_reason": disabled_reason,
+		"page": page,
 	}
 
 
@@ -89,6 +100,7 @@ func _ready() -> void:
 		InputRouter.command.connect(_on_command)
 	if not InputRouter.device_changed.is_connected(_on_device_changed):
 		InputRouter.device_changed.connect(_on_device_changed)
+	get_viewport().gui_focus_changed.connect(_on_focus_changed)
 
 
 func _exit_tree() -> void:
@@ -113,7 +125,7 @@ func open() -> void:
 	for c: Node in _page_host.get_children():
 		_page_host.remove_child(c)
 		c.queue_free()
-	_push_page(_build_top(), "PAUSE_TITLE")
+	_push_page(_build_page(PAGE_TOP), "PAUSE_TITLE")
 	_update_hint()
 	opened.emit()
 
@@ -147,6 +159,14 @@ func item_ids() -> Array[StringName]:
 	return _pages[0].ids()
 
 
+## Visible item ids of a sub-page (PAGE_BOAT, PAGE_DEBUG), in order, as it would open now.
+func page_item_ids(page: StringName) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for it: Dictionary in _visible_items(page):
+		out.append(it["id"])
+	return out
+
+
 ## The page on top (the one shown).
 func current_page() -> MenuList:
 	return _pages.back() if not _pages.is_empty() else null
@@ -172,6 +192,20 @@ func back() -> void:
 	top.focus_item(StringName(top.get_meta(&"return_focus", &"")))
 	if top.get_viewport() != null and top.get_viewport().gui_get_focus_owner() == null:
 		top.focus_first()
+
+
+## Opens the Boat page (systems, auto-sail, skip time, tow, crew-overboard drill).
+func open_boat_page() -> void:
+	var page: MenuList = _build_page(PAGE_BOAT)
+	page.name = "Boat"
+	_push_page(page, "PAUSE_BOAT")
+
+
+## Opens the Debug page (debug builds only: its items are registered by DebugRoot).
+func open_debug_page() -> void:
+	var page: MenuList = _build_page(PAGE_DEBUG)
+	page.name = "Debug"
+	_push_page(page, "PAUSE_DEBUG")
 
 
 ## Opens the Auto-sail page (Cruise only).
@@ -206,6 +240,7 @@ func _push_page(page: MenuList, title_key: String) -> void:
 			if prev.item(id) == f:
 				prev.set_meta(&"return_focus", id)
 		prev.visible = false
+	page.inline_reasons = false
 	_pages.append(page)
 	_page_titles.append(title_key)
 	_page_host.add_child(page)
@@ -214,23 +249,44 @@ func _push_page(page: MenuList, title_key: String) -> void:
 	page.focus_first()
 
 
-func _build_top() -> MenuList:
+func _build_page(page: StringName) -> MenuList:
 	var list := MenuList.new()
 	list.name = "Top"
-	for it: Dictionary in _visible_items():
+	for it: Dictionary in _visible_items(page):
 		var enabled: bool = _call_bool(it["enabled"], true)
 		var reason: String = ""
 		if not enabled and (it["disabled_reason"] as Callable).is_valid():
 			reason = str((it["disabled_reason"] as Callable).call())
-		list.add_button(it["id"], tr(String(it["label_key"])), it["action"], enabled, reason)
+		var b: Button = list.add_button(
+			it["id"], tr(String(it["label_key"])), it["action"], enabled, reason
+		)
+		if it.get("opens_page", false):
+			_add_chevron(b)
 	return list
 
 
-## Registered items that are visible now, sorted by order (then id).
-func _visible_items() -> Array[Dictionary]:
+## The "›" at the right end of an entry that opens a page.
+static func _add_chevron(b: Button) -> void:
+	var c := Label.new()
+	c.name = "Chevron"
+	c.text = "\u203a"
+	c.theme_type_variation = &"MenuReason"
+	c.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
+	c.offset_left = -32.0
+	c.offset_right = -16.0
+	c.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	c.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(c)
+
+
+## Registered items of page that are visible now, sorted by order (then id).
+func _visible_items(page: StringName = PAGE_TOP) -> Array[Dictionary]:
 	var learn: bool = Game.mode == &"learn"
 	var out: Array[Dictionary] = []
 	for it: Dictionary in _registry.values():
+		if StringName(it.get("page", PAGE_TOP)) != page:
+			continue
 		if learn and not LEARN_IDS.has(it["id"]):
 			continue
 		if not _call_bool(it["visible"], true):
@@ -267,10 +323,13 @@ func _register_builtins() -> void:
 		ORDER_AUTOSAIL,
 		open_auto_sail,
 		func() -> bool: return autopilot != null,
-		func() -> bool: return _is_cruise() and PlayerBoat.auto_allowed()
+		func() -> bool: return _is_cruise() and PlayerBoat.auto_allowed(),
+		Callable(),
+		PAGE_BOAT
 	)
 	register_item(&"settings", "PAUSE_SETTINGS", ORDER_SETTINGS, open_settings)
-	register_item(&"controls", "PAUSE_CONTROLS", ORDER_CONTROLS, _on_controls)
+	_register_page_entry(&"boat", "PAUSE_BOAT", ORDER_BOAT, open_boat_page, PAGE_BOAT)
+	_register_page_entry(&"debug", "PAUSE_DEBUG", ORDER_DEBUG, open_debug_page, PAGE_DEBUG)
 	var to_main: bool = ResourceLoader.exists(MAIN_MENU_SCENE)
 	var quit_key: String = "PAUSE_QUIT_MAIN" if to_main else "PAUSE_QUIT_GAME"
 	var order: int = ORDER_QUIT_MAIN if to_main else ORDER_QUIT
@@ -289,11 +348,18 @@ func _register_placeholder(id: StringName, label_key: String, order: int, action
 	_registry[id]["placeholder"] = true
 
 
-## Issue #77: Controls opens Settings > Controls (the active device's list) with the Button
-## map key (X) showing the help overlay.
-func _on_controls() -> void:
-	var keys: bool = InputRouter.last_device() == Glyphs.DEVICE_KEYBOARD
-	open_settings(&"controls_keys" if keys else &"controls_pad", true)
+## A top-page entry that opens a sub-page; it shows only while that page has a visible item.
+func _register_page_entry(
+	id: StringName, label_key: String, order: int, action: Callable, page: StringName
+) -> void:
+	register_item(
+		id, label_key, order, action, Callable(), func() -> bool: return _page_has_items(page)
+	)
+	_registry[id]["opens_page"] = true
+
+
+func _page_has_items(page: StringName) -> bool:
+	return not _visible_items(page).is_empty()
 
 
 ## Opens the settings screen over the menu (#77); B on it comes back here.
@@ -388,6 +454,16 @@ func _quit_now() -> void:
 func _on_command(name: StringName) -> void:
 	if name == &"pause" and not _open and not disabled:
 		open()
+
+
+## Shows the focused item's greyed reason (if any) under the list.
+func _on_focus_changed(c: Control) -> void:
+	if _reason == null:
+		return
+	var text: String = ""
+	if c != null and is_ancestor_of(c):
+		text = str(c.get_meta(&"reason", ""))
+	_reason.text = text
 
 
 func _on_device_changed(_kind: StringName) -> void:
