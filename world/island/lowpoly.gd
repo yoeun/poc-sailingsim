@@ -43,6 +43,15 @@ const ICO_F: Array[Vector3i] = [
 	Vector3i(9, 8, 1),
 ]
 
+## Edge bevel (m) for box() and prism() caps; 0 = sharp edges (the standard look). The clay
+## look (world/clay_look.gd) sets it before the World builds, so it needs a restart to change.
+## Each bevel is at most BEVEL_MAX_SHARE of the part's smallest size, so thin planks stay thin.
+## Bevel strips take the normals of the faces they join (smooth across the strip), so every
+## edge catches a soft highlight like a rounded clay edge.
+const BEVEL_MAX_SHARE: float = 0.15
+
+static var bevel_m: float = 0.0
+
 
 static func new_st() -> SurfaceTool:
 	var st := SurfaceTool.new()
@@ -80,6 +89,26 @@ static func tri(
 		st.add_vertex(p)
 
 
+## Triangle with its own normal at each corner (bevel strips), oriented by `out` like tri().
+static func tri_n(
+	st: SurfaceTool,
+	p: PackedVector3Array,
+	n: PackedVector3Array,
+	col: Color,
+	out: Vector3,
+) -> void:
+	var g: Vector3 = (p[1] - p[0]).cross(p[2] - p[0])
+	if g.length_squared() < 1e-12:
+		return
+	var order := PackedInt32Array([0, 1, 2])
+	if g.dot(out) >= 0.0:  # Godot treats clockwise triangles as front facing
+		order = PackedInt32Array([0, 2, 1])
+	for i: int in order:
+		st.set_color(col)
+		st.set_normal(n[i])
+		st.add_vertex(p[i])
+
+
 static func quad(
 	st: SurfaceTool,
 	a: Vector3,
@@ -95,9 +124,73 @@ static func quad(
 	tri(st, a, c, d, col, out)
 
 
-## Box of `size` centred on `xf.origin`, oriented by `xf.basis`.
+## Box of `size` centred on `xf.origin`, oriented by `xf.basis` (bevelled by bevel_m).
 static func box(st: SurfaceTool, xf: Transform3D, size: Vector3, col: Color) -> void:
 	var h: Vector3 = size * 0.5
+	var bv: float = minf(bevel_m, BEVEL_MAX_SHARE * minf(size.x, minf(size.y, size.z)))
+	if bv <= 1e-4:
+		_box_sharp(st, xf, h, col)
+		return
+	var nb: Basis = xf.basis.inverse().transposed()  # normals under a scaled basis
+	# A corner of face (axis, s): on the face plane, inset by bv along the other two axes.
+	var corner := func(axis: int, s: float, sb: float, sc: float) -> Vector3:
+		var p := Vector3.ZERO
+		var b: int = (axis + 1) % 3
+		var c: int = (axis + 2) % 3
+		p[axis] = s * h[axis]
+		p[b] = sb * (h[b] - bv)
+		p[c] = sc * (h[c] - bv)
+		return xf * p
+	var fnorm := func(axis: int, s: float) -> Vector3:
+		var n := Vector3.ZERO
+		n[axis] = s
+		return (nb * n).normalized()
+	for axis: int in 3:
+		var b: int = (axis + 1) % 3
+		var c: int = (axis + 2) % 3
+		for s: float in [-1.0, 1.0]:
+			var n: Vector3 = fnorm.call(axis, s)
+			quad(
+				st,
+				corner.call(axis, s, -1.0, -1.0),
+				corner.call(axis, s, 1.0, -1.0),
+				corner.call(axis, s, 1.0, 1.0),
+				corner.call(axis, s, -1.0, 1.0),
+				col,
+				n
+			)
+			# Edge strips toward the next axis (b): each edge is drawn once, from the face of the
+			# lower axis index to the face of axis b, along axis c.
+			for t: float in [-1.0, 1.0]:
+				var nt: Vector3 = fnorm.call(b, t)
+				# corners of face (b, t) touching face (axis, s): face b's own axes are (c, axis)
+				var a0: Vector3 = corner.call(axis, s, t, -1.0)
+				var a1: Vector3 = corner.call(axis, s, t, 1.0)
+				var b0: Vector3 = corner.call(b, t, -1.0, s)
+				var b1: Vector3 = corner.call(b, t, 1.0, s)
+				var out: Vector3 = n + nt
+				tri_n(
+					st, PackedVector3Array([a0, a1, b1]), PackedVector3Array([n, n, nt]), col, out
+				)
+				tri_n(
+					st, PackedVector3Array([a0, b1, b0]), PackedVector3Array([n, nt, nt]), col, out
+				)
+	# Corner triangles: one per corner, joining the three faces' corner points.
+	for sx: float in [-1.0, 1.0]:
+		for sy: float in [-1.0, 1.0]:
+			for sz: float in [-1.0, 1.0]:
+				var sg := Vector3(sx, sy, sz)
+				var pts := PackedVector3Array()
+				var ns := PackedVector3Array()
+				for axis: int in 3:
+					var b: int = (axis + 1) % 3
+					var c: int = (axis + 2) % 3
+					pts.append(corner.call(axis, sg[axis], sg[b], sg[c]))
+					ns.append(fnorm.call(axis, sg[axis]))
+				tri_n(st, pts, ns, col, nb * sg)
+
+
+static func _box_sharp(st: SurfaceTool, xf: Transform3D, h: Vector3, col: Color) -> void:
 	for axis: int in 3:
 		var b: int = (axis + 1) % 3
 		var c: int = (axis + 2) % 3
@@ -139,21 +232,65 @@ static func prism(
 		var a: float = TAU * i / sides
 		dirs.append(bx * cos(a) + bz * sin(a))
 	var cc: Color = col if cap_col.a == 0.0 else cap_col
+	# Bevelled caps (bevel_m): the side stops bv short of a capped end, a ring strip rounds the
+	# rim over onto a cap shrunk by bv.
+	var length: float = axis.length()
+	var bv1: float = 0.0
+	var bv0: float = 0.0
+	if bevel_m > 0.0:
+		if cap_top and r1 > 0.0:
+			bv1 = minf(bevel_m, BEVEL_MAX_SHARE * minf(2.0 * r1, length))
+		if cap_bottom and r0 > 0.0:
+			bv0 = minf(bevel_m, BEVEL_MAX_SHARE * minf(2.0 * r0, length))
+	var s0: Vector3 = p0 + ax * bv0
+	var s1: Vector3 = p1 - ax * bv1
+	var sr0: float = lerpf(r0, r1, bv0 / length)
+	var sr1: float = lerpf(r1, r0, bv1 / length)
 	for i: int in sides:
 		var j: int = (i + 1) % sides
 		quad(
 			st,
-			p0 + dirs[i] * r0,
-			p0 + dirs[j] * r0,
-			p1 + dirs[j] * r1,
-			p1 + dirs[i] * r1,
+			s0 + dirs[i] * sr0,
+			s0 + dirs[j] * sr0,
+			s1 + dirs[j] * sr1,
+			s1 + dirs[i] * sr1,
 			col,
 			dirs[i] + dirs[j]
 		)
+		var fn: Vector3 = (dirs[i] + dirs[j]).normalized()
 		if cap_top and r1 > 0.0:
-			tri(st, p1, p1 + dirs[i] * r1, p1 + dirs[j] * r1, cc, ax)
+			var cr: float = r1 - bv1
+			if bv1 > 0.0:
+				_ring(st, s1, dirs[i], dirs[j], sr1, p1, cr, fn, ax, col)
+			tri(st, p1, p1 + dirs[i] * cr, p1 + dirs[j] * cr, cc, ax)
 		if cap_bottom and r0 > 0.0:
-			tri(st, p0, p0 + dirs[i] * r0, p0 + dirs[j] * r0, cc, -ax)
+			var cr0: float = r0 - bv0
+			if bv0 > 0.0:
+				_ring(st, s0, dirs[i], dirs[j], sr0, p0, cr0, fn, -ax, col)
+			tri(st, p0, p0 + dirs[i] * cr0, p0 + dirs[j] * cr0, cc, -ax)
+
+
+## One segment of a bevel ring: from the side's end (centre a, radius ra, normal fn) to the
+## cap's rim (centre b, radius rb, normal cap_n), smooth between the two normals.
+static func _ring(
+	st: SurfaceTool,
+	a: Vector3,
+	di: Vector3,
+	dj: Vector3,
+	ra: float,
+	b: Vector3,
+	rb: float,
+	fn: Vector3,
+	cap_n: Vector3,
+	col: Color
+) -> void:
+	var a0: Vector3 = a + di * ra
+	var a1: Vector3 = a + dj * ra
+	var b0: Vector3 = b + di * rb
+	var b1: Vector3 = b + dj * rb
+	var out: Vector3 = fn + cap_n
+	tri_n(st, PackedVector3Array([a0, a1, b1]), PackedVector3Array([fn, fn, cap_n]), col, out)
+	tri_n(st, PackedVector3Array([a0, b1, b0]), PackedVector3Array([fn, cap_n, cap_n]), col, out)
 
 
 ## Lumpy icosahedron: rocks, bushes, coconuts, canopies.

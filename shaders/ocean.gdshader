@@ -76,6 +76,10 @@ uniform float shadow_strength = 0.6; // share of a shadow the opaque sea shows
 uniform float sheen_strength = 0.35;
 uniform float sheen_power = 60.0;
 uniform float sheen_ripple = 0.5; // share of the ripple detail in the sheen's normal (WaterConfig)
+// Sun sparkles on single facets (the clay look, world/clay_look.gd; 0 = off): a facet whose
+// normal sits within acos(sparkle_cos) of the sun's half vector flashes as one sharp triangle.
+uniform float sparkle_strength = 0.0;
+uniform float sparkle_cos = 0.985;
 uniform bool fog_enabled = false;
 uniform float fog_density = 0.0; // Environment.fog_density (exponential)
 uniform vec3 haze_color : source_color = vec3(0.624, 0.718, 0.776);
@@ -577,4 +581,8 @@ void light() {
 	float ndh = clamp(dot(v_sheen_n, h), 0.0, 1.0);
 	float sndl = clamp(dot(v_sheen_n, LIGHT), 0.0, 1.0);
 	SPECULAR_LIGHT += LIGHT_COLOR * att * sndl * sheen_strength * pow(ndh, sheen_power) / PI;
+	if (sparkle_strength > 0.0 && LIGHT_IS_DIRECTIONAL) {
+		float fdh = dot(NORMAL, h);
+		SPECULAR_LIGHT += LIGHT_COLOR * att * ndl * sparkle_strength * smoothstep(sparkle_cos, mix(sparkle_cos, 1.0, 0.3), fdh) / PI;
+	}
 }

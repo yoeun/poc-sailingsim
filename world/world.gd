@@ -213,6 +213,7 @@ func _ready() -> void:
 		Game.set_seed(str(_new_game.get("seed_text", Game.seed_text)))
 		Game.mode = &"cruise"
 	Waves.reset_phase()
+	ClayLook.prepare_build()  # art style test: bevelled builders before the islands build
 	if staged:  # nothing but the sea floor worker runs until the last step
 		process_mode = Node.PROCESS_MODE_DISABLED
 		_pause_menu.disabled = true
@@ -399,6 +400,12 @@ func _add_weather() -> void:
 	graphics.environment = we.environment
 	graphics.celestial = celestial
 	add_child(graphics)
+	var clay := ClayLook.new()  # art style test (F10, SAILING_LOOK=clay)
+	clay.name = "ClayLook"
+	clay.environment = we.environment
+	clay.world_environment = we
+	clay.celestial = celestial
+	add_child(clay)
 	rain = preload("res://world/weather/rain.tscn").instantiate() as Rain
 	rain.boat = _boat
 	rain.physics = _boat.physics
