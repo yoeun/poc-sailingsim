@@ -186,8 +186,13 @@ static func clock_lines() -> PackedStringArray:
 	var out: PackedStringArray = PackedStringArray()
 	out.append(
 		(
-			"day %d  %s  day_rate %.1f"
-			% [Clock.day(), TimePanel.hhmm(Clock.time_of_day()), Clock.day_rate]
+			"day %d  %s  day_rate %.1f  warp ×%d"
+			% [
+				Clock.day(),
+				TimePanel.hhmm(Clock.time_of_day()),
+				Clock.day_rate,
+				Clock.steps_per_frame()
+			]
 		)
 	)
 	out.append("sim_time %.1f s  game_time %.0f s" % [Clock.sim_time, Clock.game_time])

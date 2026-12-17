@@ -12,6 +12,9 @@ extends Node
 ## ahead, rough weather, an alarm, auto-sail off. B or View (closing the chart) cancels. On stop
 ## the factor is 1 again, the 3D view and the HUD come back and a message says why.
 ## SaveRules refuses to save while `active`; AudioDirector keeps only Ambience (set_passage).
+## Issue #16: the stop rules live in StopReasons and the hidden 3D view in FastView (both shared
+## with time warp); starting a passage resets warp to ×1, and the chart's D-pad steps warp while
+## no passage runs.
 
 signal started(factor: int)
 ## &"arrived", &"shoal", &"squall", &"weather", &"alarm", &"cancel", &"autosail_off"
@@ -21,10 +24,6 @@ const NM_M: float = 1852.0
 const ARRIVE_M: float = 0.2 * NM_M  # stop (and refuse a start) this close to the destination
 const START_DEPTH_M: float = 10.0  # no start with water under this within passage_stop_shoal_m
 const START_GRID_M: float = 25.0
-const SHOAL_DEPTH_M: float = 5.0  # stop for water under this ahead (spec I5)
-const SHOAL_STEP_M: float = 25.0
-const SHOAL_HALF_W_M: float = 100.0  # the corridor is 200 m wide: centre and +-100 m lines
-const SHOAL_RECHECK_M: float = 1.0  # the corridor is sampled again once the boat moved this far
 const RECENTRE_PX: float = 120.0
 const FACTOR_TOP: float = 66.0  # the factor chip's top without an objective pill
 const FACTOR_GAP: float = 10.0  # right of the HUD's objective pill (the event bar is under it)
@@ -48,10 +47,10 @@ var hud: Hud  # the factor chip sits right of its objective pill; null in tests
 var last_message: String = ""  # the text of the last start refusal or stop (tests)
 var row_chips: PassageChips  # in the chart's chips_row
 var top_chip: PassageChips  # top centre while active
+var reasons: StopReasons  # #16: the stop rules (World sets it; made from the fields if null)
+var fast_view: FastView  # #16: the hidden 3D view (World sets it; made if null)
+var time_warp: TimeWarp  # #16: reset when a passage starts; the chart D-pad steps it otherwise
 
-var _shoal_at: Vector2 = Vector2.INF  # boat position of the last corridor sample
-var _shoal_dir: Vector2 = Vector2.ZERO
-var _shoal: bool = false
 var _frames: int = 0
 var _usec: int = 0
 
@@ -86,15 +85,23 @@ func _on_command(name: StringName) -> void:
 				start()
 		&"passage_factor_up":
 			if full_chart != null and full_chart.is_open:
-				_step_factor(1)
+				_step_or_warp(1)
 		&"passage_factor_down":
 			if full_chart != null and full_chart.is_open:
-				_step_factor(-1)
+				_step_or_warp(-1)
 
 
 func _on_chart_closed() -> void:
 	if active:
 		stop(&"cancel")
+
+
+## #16: during a passage the D-pad changes its factor; otherwise it steps time warp.
+func _step_or_warp(d: int) -> void:
+	if not active and time_warp != null and Game.mode == &"cruise":
+		time_warp.step(d)
+		return
+	_step_factor(d)
 
 
 func _step_factor(d: int) -> void:
@@ -186,19 +193,22 @@ func start() -> void:
 	if why != "":
 		_say(why, &"info")
 		return
+	if time_warp != null:
+		var lit: int = Clock.warp_factor
+		time_warp.reset()
+		if Clock.config.passage_speeds.has(lit):
+			factor = lit  # #16: X starts at the lit warp chip; from ×1 at the selected one
 	active = true
 	Clock.passage_factor = factor
-	_shoal_at = Vector2.INF
+	_reasons().reset_cache()
 	_frames = 0
 	_usec = 0
-	_set_3d(false)
+	_view().update()
 	if full_chart != null:
 		if not full_chart.is_open:
 			full_chart.open()
 		full_chart.locked = true
 		full_chart.center_on(physics.pos)
-	if audio != null:
-		audio.set_passage(true)
 	started.emit(factor)
 
 
@@ -243,20 +253,35 @@ func _stop_message(reason: StringName, text: String) -> Array:
 
 func _restore() -> void:
 	Clock.passage_factor = 1
-	_set_3d(true)
+	_view().update()
 	if full_chart != null:
 		full_chart.locked = false
-	if audio != null:
-		audio.set_passage(false)
 
 
-func _set_3d(on: bool) -> void:
-	if is_inside_tree():
-		get_viewport().disable_3d = not on
-	if physics != null:
-		physics.visuals = on
-	if birds != null:
-		birds.set_forced_hidden(not on)
+## The shared stop rules; a Passage made without a World builds its own from its fields.
+func _reasons() -> StopReasons:
+	if reasons == null:
+		reasons = StopReasons.new()
+	reasons.physics = physics
+	reasons.autopilot = autopilot
+	reasons.anchor = anchor
+	reasons.docking = docking
+	reasons.grounding = grounding
+	reasons.weather = weather
+	reasons.squalls = squalls
+	reasons.shallow_alarm = shallow_alarm
+	reasons.traffic = traffic
+	return reasons
+
+
+func _view() -> FastView:
+	if fast_view == null:
+		fast_view = FastView.new()
+		fast_view.host = self
+		fast_view.physics = physics
+		fast_view.birds = birds
+		fast_view.audio = audio
+	return fast_view
 
 
 func _say(text: String, kind: StringName) -> void:
@@ -280,66 +305,13 @@ func check_step() -> void:
 	):
 		reason = &"arrived"
 	else:
-		alarm = _alarm_text()
-		if alarm != "":
-			reason = &"alarm"
-		elif weather != null and weather.is_stormy():
-			reason = &"weather"
-		elif squalls != null and squalls.nearest_ahead(physics.pos, physics.heading) != null:
-			reason = &"squall"
-		elif _shoal_ahead():
-			reason = &"shoal"
+		var r: Dictionary = _reasons().passage_reason()
+		if not r.is_empty():
+			reason = r["reason"]
+			if reason == &"alarm":
+				alarm = r["text"]
 	if reason != &"":
 		stop(reason, alarm)
-
-
-## The text of an alarm that ends the passage, "" for none: GROUNDED, the anchor down or
-## dragging, the shallow alarms (#52), #66's collision warning.
-func _alarm_text() -> String:
-	if grounding != null and grounding.state == Grounding.State.GROUNDED:
-		return tr("PASSAGE_ALARM_AGROUND")
-	if anchor != null and anchor.dragging:
-		return tr("HUD_ANCHOR_DRAGGING")
-	if anchor != null and anchor.state != Anchor.State.UP:
-		return tr("PASSAGE_ALARM_ANCHOR")
-	var t: String = ""
-	if shallow_alarm != null and shallow_alarm.under_keel_active:
-		t = tr("SHALLOW_UNDER_KEEL") % shallow_alarm.depth_m
-	elif shallow_alarm != null and shallow_alarm.ahead_active:
-		t = tr("SHALLOW_AHEAD")
-	elif traffic != null:  # #66: a collision course with an AI boat
-		t = traffic.alarm_text()
-	return t
-
-
-## Water under SHOAL_DEPTH_M within passage_stop_shoal_m ahead along the course to the
-## destination, in a 200 m corridor (three lines, every SHOAL_STEP_M). Water inside the arrival
-## circle is not looked at: the passage ends there anyway, and every harbour is shallow.
-## Sampled again once the boat moved SHOAL_RECHECK_M or the course turned.
-func _shoal_ahead() -> bool:
-	var p: Vector2 = physics.pos
-	var to: Vector2 = autopilot.destination - p
-	var dir: Vector2 = to.normalized()
-	if p.distance_to(_shoal_at) < SHOAL_RECHECK_M and dir.dot(_shoal_dir) > 0.9999:
-		return _shoal
-	_shoal_at = p
-	_shoal_dir = dir
-	_shoal = shoal_in_corridor(
-		p, dir, minf(Clock.config.passage_stop_shoal_m, to.length() - ARRIVE_M)
-	)
-	return _shoal
-
-
-static func shoal_in_corridor(p: Vector2, dir: Vector2, length: float) -> bool:
-	var side := Vector2(-dir.y, dir.x)
-	var d: float = SHOAL_STEP_M
-	while d <= length + 1e-3:
-		var c: Vector2 = p + dir * d
-		for o: float in [0.0, -SHOAL_HALF_W_M, SHOAL_HALF_W_M]:
-			if Seabed.depth(c + side * o) < SHOAL_DEPTH_M:
-				return true
-		d += SHOAL_STEP_M
-	return false
 
 
 # --- the passage screen ---

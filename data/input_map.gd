@@ -22,6 +22,8 @@ const SHARED_OK: Array = [
 	[&"throttle_up", &"passage_factor_up"],
 	[&"throttle_down", &"passage_factor_down"],
 	[&"auto_mode", &"command_wheel"],  # #84: L3 is the command wheel in Learn only
+	[&"warp_up", &"command_12"],  # #16: Cruise warps, Learn has the wheel's keys
+	[&"warp_down", &"command_11"],
 ]
 ## Issue #84 (Learn): the direct keys for the wheel's slots 0-11 (1-9, 0, minus, equal).
 const COMMAND_KEYS: Array[Key] = [
@@ -96,6 +98,8 @@ static func rows() -> Array[Dictionary]:
 		_row(&"auto_mode", "ACT_AUTO_MODE", [btn(JOY_BUTTON_LEFT_STICK)], [key(KEY_P)]),
 		_row(&"pause", "ACT_PAUSE", [btn(JOY_BUTTON_START)], [key(KEY_ESCAPE)], 0.6),
 		_row(&"help", "ACT_HELP", [], [key(KEY_H)]),
+		_row(&"warp_up", "ACT_WARP_UP", [], [key(KEY_EQUAL)]),  # #16: the pad is full
+		_row(&"warp_down", "ACT_WARP_DOWN", [], [key(KEY_MINUS)]),
 		_row(&"chart_up", "ACT_CHART_PAN", [axis(ly, -1)], [], 0.0, STICK_DEADZONE),
 		_row(&"chart_down", "ACT_CHART_PAN", [axis(ly, 1)], [], 0.0, STICK_DEADZONE),
 		_row(&"ui_accept", "ACT_UI_ACCEPT", [btn(JOY_BUTTON_A)], [key(KEY_ENTER)]),

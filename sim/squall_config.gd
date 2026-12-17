@@ -3,8 +3,10 @@ extends Resource
 ## Squall tuning (#49). Change data/squall_config.tres, not formulas.
 
 ## Game minutes between squalls (uniform) in Rain, and in Stormy and Hurricane.
-@export var rain_interval_game_min: Vector2 = Vector2(60, 120)  # 5-10 real minutes at day rate 12
-@export var stormy_interval_game_min: Vector2 = Vector2(30, 60)  # 2.5-5 real minutes at day rate 12
+## #16: doubled for day rate 24, so squalls come as often in real time as at 12: 5-10 real
+## minutes in Rain, 2.5-5 in Stormy.
+@export var rain_interval_game_min: Vector2 = Vector2(120, 240)
+@export var stormy_interval_game_min: Vector2 = Vector2(60, 120)
 @export var diameter_m: Vector2 = Vector2(400, 1200)
 @export var speed_factor: float = 0.8  # x wind speed, moving with the wind
 @export var wind_boost: Vector2 = Vector2(0.4, 0.8)  # +40-80% inside

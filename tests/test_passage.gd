@@ -123,6 +123,7 @@ func _run_until_stop(w: Node, max_frames: int) -> bool:
 
 func test_clock_at_x16() -> void:
 	var w: Node = _world(false)
+	Clock.day_rate = 12.0  # #16: the default is 24 now; this case states its rate
 	var sim0: float = Clock.sim_time
 	var game0: float = Clock.game_time
 	Clock.passage_factor = 16

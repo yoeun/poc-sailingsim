@@ -507,7 +507,7 @@ static func real_minutes_text(t: float) -> String:
 	var left: float = t - Clock.game_time
 	if left < 0.0:
 		return TranslationServer.translate("ECON_LATE")
-	var mins: int = ceili(left / maxf(Clock.day_rate, EPS) / 60.0)
+	var mins: int = ceili(left / maxf(Clock.day_rate, EPS) / 60.0 / float(Clock.steps_per_frame()))
 	return TranslationServer.translate("OBJ_ETA_MIN") % mins
 
 
@@ -574,7 +574,9 @@ func tick() -> void:
 	while _last_day < day:
 		_last_day += 1
 		_midnight()
-	_acc_s += now - _last_t
+	# Snapped to the microsecond: float noise in game_time otherwise leaves values such as
+	# 5.2e-09 that do not survive the JSON round trip of a save bit for bit.
+	_acc_s = snappedf(_acc_s + now - _last_t, 1e-6)
 	_last_t = now
 	if _acc_s >= MINUTE_S:
 		var mins: int = int(_acc_s / MINUTE_S)
@@ -695,6 +697,26 @@ func _report_spoiled(spoiled: Dictionary) -> void:
 # --- saving (#57) ---
 
 
+## Issue #16: a save made at another day rate holds game-time windows computed at that rate;
+## k = current / saved rate stretches what is left of each (an active contract's deadline still
+## ahead, unless it is a before-dark one; each offer's allowance; each lot's freshness) so the
+## real time left stays the same.
+func rescale_windows(k: float) -> void:
+	if is_equal_approx(k, 1.0):
+		return
+	var now: float = Clock.game_time
+	for c: Contract in active:
+		if c.deadline > now and not c.before_dark:
+			c.deadline = now + (c.deadline - now) * k
+	for id: Variant in offered:
+		for c: Contract in offered[id]:
+			c.allowed_game_s *= k
+	for lot: Dictionary in cargo:
+		var fresh: float = float(lot["fresh_h_left"])
+		if fresh < INF:
+			lot["fresh_h_left"] = fresh * k
+
+
 func to_dict() -> Dictionary:
 	var lots: Array = []
 	for lot: Dictionary in cargo:
@@ -774,6 +796,7 @@ func from_dict(d: Dictionary) -> void:
 	_last_t = float(d.get("last_t", Clock.game_time))
 	_last_day = int(d.get("last_day", Clock.day()))
 	_acc_s = float(d.get("acc_s", 0.0))
+	rescale_windows(Clock.day_rate / maxf(Clock.saved_day_rate, EPS))
 	_hold_changed()
 	money_changed.emit(money)
 	contracts_changed.emit()

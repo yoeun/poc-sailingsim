@@ -33,6 +33,7 @@ func build() -> void:
 	Game.pending_load = {}
 	Clock.paused = false
 	Clock.passage_factor = 1
+	Clock.warp_factor = 1  # #16
 	Clock.set_start(1, START_H)
 	world = (load(WORLD_SCENE) as PackedScene).instantiate()
 	world.set("attract", true)

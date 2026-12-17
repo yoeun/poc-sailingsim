@@ -22,11 +22,12 @@ static var _enum_cache: Dictionary = {}  # enum class name -> {value: NAME}
 ## skip: more variable names to leave out.
 static func capture(o: Object, skip: Array[String] = []) -> Dictionary:
 	var out: Dictionary = {}
+	var own_skip: Array = _own_skip(o)
 	for p: Dictionary in o.get_property_list():
 		if not (int(p["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE):
 			continue
 		var name: String = p["name"]
-		if SKIP.has(name) or skip.has(name):
+		if SKIP.has(name) or skip.has(name) or own_skip.has(name):
 			continue
 		var value: Variant = o.get(name)
 		if value is RandomNumberGenerator:
@@ -45,8 +46,9 @@ static func apply(o: Object, d: Dictionary) -> void:
 	for p: Dictionary in o.get_property_list():
 		if int(p["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE:
 			props[p["name"]] = p
+	var own_skip: Array = _own_skip(o)
 	for name: String in d:
-		if not props.has(name) or SKIP.has(name):
+		if not props.has(name) or SKIP.has(name) or own_skip.has(name):
 			continue
 		var live: Variant = o.get(name)
 		if live is RandomNumberGenerator:
@@ -58,6 +60,15 @@ static func apply(o: Object, d: Dictionary) -> void:
 		if not _plain(live):
 			continue
 		o.set(name, decode(d[name], live, props[name]))
+
+
+## Issue #16: the names in the object's own `EXACT_SKIP` constant (session state such as
+## Clock's warp factor and day rate) are never copied or restored either.
+static func _own_skip(o: Object) -> Array:
+	var s: Script = o.get_script() as Script
+	if s == null:
+		return []
+	return s.get_script_constant_map().get("EXACT_SKIP", []) as Array
 
 
 ## The value as JSON-safe data (p: its property info, for enums).

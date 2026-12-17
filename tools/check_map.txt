@@ -76,3 +76,5 @@ tests/test_hud_redraw.gd    ^ui/(hud/|chart/chart_view\.gd$)
 tests/test_swell.gd ^(sim/swell|sim/waves\.gd$|water/|shaders/ocean\.gdshader$|data/(swell|water)_config\.tres$|data/weather/|world/weather/|tests/fixtures/waves/)
 tests/test_big_seas_region.gd ^(data/regions/|data/swell_config\.tres$|tools/bake_swell\.gd$|sim/seabed\.gd$)
 tests/test_big_seas_world.gd ^(sim/swell|data/swell_config\.tres$|world/world\.gd$|world/docking/|boat/(camera_rig|autopilot)\.gd$|world/marks/mark\.gd$|world/traffic/ai_boat\.gd$)
+# #16: time warp, its shared stop rules and the faster day.
+tests/test_time_warp.gd      ^(world/(time_warp|stop_reasons|fast_view|passage|world)\.gd$|autoload/(clock|input_router)\.gd$|sim/time_config\.gd$|data/(time_config\.tres|input_map\.gd)$|ui/hud/(warp_chip|hud)\.gd$|ui/chart/passage_chips\.gd$|sim/economy/economy\.gd$|world/save/autosave\.gd$)

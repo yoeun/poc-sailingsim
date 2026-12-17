@@ -147,7 +147,7 @@ func test_spoiled_contract_cargo_fails_it() -> void:
 	c.id = &"fishy"
 	c.allowed_game_s = 1e6
 	_econ.accept(c)
-	for i: int in 25:
+	for i: int in 49:  # #16: fish keeps 48 game hours
 		Clock.game_time += 3600.0
 		_econ.tick()
 	assert_true(_econ.active.is_empty())

@@ -95,35 +95,36 @@ func test_loaded_boat_accelerates_slower() -> void:
 	assert_lt(speeds[1], speeds[0], "heavier is slower to speed up")
 
 
-func test_fruit_spoils_at_48_h() -> void:
+## Spoil times doubled with the one-hour day (#16): the real time to spoil stays the same.
+func test_fruit_spoils_at_96_h() -> void:
 	_econ.add_lot(&"fruit", 7)
-	_hours(47.9)
+	_hours(95.9)
 	assert_eq(_econ.units_aboard(&"fruit"), 7)
 	_hours(0.2)
 	assert_eq(_econ.units_aboard(&"fruit"), 0)
 	assert_has(_messages, tr("ECON_SPOILED") % ["fruit", 7])
 
 
-func test_fish_with_two_ice_keeps_24_h() -> void:
+func test_fish_with_two_ice_keeps_48_h() -> void:
 	_econ.add_lot(&"fish", 10)
 	_econ.add_lot(&"ice", 2)
-	_hours(24.0)
+	_hours(48.0)
 	assert_eq(_econ.units_aboard(&"fish"), 10, "10 fish covered by 2 ice")
 
 
 func test_fish_with_one_ice_half_spoils() -> void:
 	_econ.add_lot(&"fish", 10)
 	_econ.add_lot(&"ice", 1)
-	_hours(23.9)
+	_hours(47.9)
 	assert_eq(_econ.units_aboard(&"fish"), 10)
 	_hours(0.1)
-	assert_eq(_econ.units_aboard(&"fish"), 5, "5 uncovered fish spoil at 24 h")
+	assert_eq(_econ.units_aboard(&"fish"), 5, "5 uncovered fish spoil at 48 h")
 	assert_has(_messages, tr("ECON_SPOILED") % ["fish", 5])
 
 
-func test_ice_melts_at_24_h() -> void:
+func test_ice_melts_at_48_h() -> void:
 	_econ.add_lot(&"ice", 3)
-	_hours(23.9)
+	_hours(47.9)
 	assert_eq(_econ.units_aboard(&"ice"), 3)
 	_hours(0.1)
 	assert_eq(_econ.units_aboard(&"ice"), 0)
@@ -133,9 +134,9 @@ func test_lots_survive_a_save() -> void:
 	_econ.add_lot(&"fish", 10)
 	_econ.add_lot(&"ice", 1)
 	_econ.add_lot(&"rum", 2)
-	_hours(10.0)
+	_hours(20.0)
 	var d: Dictionary = JSON.parse_string(JSON.stringify(_econ.to_dict()))
 	_econ.from_dict(d)
-	_hours(14.0)
+	_hours(28.0)
 	assert_eq(_econ.units_aboard(&"fish"), 5, "the timers came back")
 	assert_eq(_econ.units_aboard(&"rum"), 2, "rum never spoils")

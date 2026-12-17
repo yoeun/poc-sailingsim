@@ -24,6 +24,7 @@ static func before_build(lesson: LessonData) -> String:
 	Clock.set_mode(&"learn")
 	Clock.set_start(0, lesson.time_of_day_h)
 	Clock.passage_factor = 1
+	Clock.warp_factor = 1  # #16
 	Game.set_seed(lesson.seed)
 	Game.new_game_options = {}
 	Game.pending_load = {}

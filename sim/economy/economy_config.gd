@@ -44,7 +44,7 @@ extends Resource
 @export var fuel_debt_limit: float = -100.0
 @export var overnight_fee: float = 15.0
 @export var ice_keeps_fish: int = 5  # fish units per ice unit
-@export var ice_life_game_h: float = 24.0
+@export var ice_life_game_h: float = 48.0  # #16: was 24 at day rate 12
 @export var repeat_s: float = 0.15  # holding A or X in the market repeats
 @export var repeat_delay_s: float = 0.4
 ## Issue #9, the boatyard (Yoeun 2026-12-08): the trade-in of the current boat is this share of its

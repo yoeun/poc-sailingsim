@@ -19,6 +19,7 @@ var _islands: Array[Island] = []
 var _t: Traffic
 var _departures: Array[Dictionary] = []
 var _game_saved: float = 0.0
+var _rate_saved: float = 24.0
 var _mode_saved: StringName = &"cruise"
 
 
@@ -36,6 +37,10 @@ func before_each() -> void:
 	Game.set_seed("11")
 	ContactWorld.clear()
 	_game_saved = Clock.game_time
+	_rate_saved = Clock.day_rate
+	# The Harlow timetable was tuned for the two-hour day; #16 made the day one hour and the
+	# retune is its own ticket, so these cases state the rate they were written for.
+	Clock.day_rate = 12.0
 	_mode_saved = Game.mode
 	Game.mode = &"cruise"
 	Wind.main = Wind.new(3, 0.0, 6.0 * KN, 0.0)
@@ -49,6 +54,7 @@ func before_each() -> void:
 func after_each() -> void:
 	Game.mode = _mode_saved
 	Clock.game_time = _game_saved
+	Clock.day_rate = _rate_saved
 	ContactWorld.clear()
 	RegionLoader.clear()
 	Wind.main = null

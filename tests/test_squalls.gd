@@ -217,7 +217,9 @@ func test_random_spawns_stay_upwind_in_range() -> void:
 	assert_gt(n, 53)
 
 
-func test_spawn_intervals_over_10_game_days() -> void:
+## #16: the intervals doubled with the day rate (Rain 120-240, Stormy 60-120 game minutes), so
+## 20 game days give as many squalls as 10 did.
+func test_spawn_intervals_over_20_game_days() -> void:
 	var sq: Squalls = _make(10.0)
 	var wx: Weather = _weather(&"rain")
 	var tick_s: float = 0.5  # 6 game seconds
@@ -226,7 +228,7 @@ func test_spawn_intervals_over_10_game_days() -> void:
 	var last: float = 0.0
 	var gaps: Array[float] = []
 	var count: int = 0
-	var total: float = 10.0 * 24.0 * 60.0
+	var total: float = 20.0 * 24.0 * 60.0
 	while game_min < total:
 		sq.tick(tick_s)
 		game_min += step_min
@@ -241,16 +243,16 @@ func test_spawn_intervals_over_10_game_days() -> void:
 		lo = minf(lo, g)
 		hi = maxf(hi, g)
 	gut.p("rain: %d squalls, gaps %.1f-%.1f game min" % [gaps.size(), lo, hi])
-	assert_gte(lo, 60.0 - 1e-6, "Rain: not under 60 game minutes")
-	assert_lte(hi, 120.0 + step_min + 1e-6, "Rain: not over 120 game minutes (one tick)")
-	# Stormy: 30-60
+	assert_gte(lo, 120.0 - 1e-6, "Rain: not under 120 game minutes")
+	assert_lte(hi, 240.0 + step_min + 1e-6, "Rain: not over 240 game minutes (one tick)")
+	# Stormy: 60-120
 	wx.set_kind_now(&"stormy")
 	sq._next_in = -1.0
 	gaps.clear()
 	count = sq.spawned
 	game_min = 0.0
 	last = 0.0
-	while game_min < 5.0 * 24.0 * 60.0:
+	while game_min < 10.0 * 24.0 * 60.0:
 		sq.tick(tick_s)
 		game_min += step_min
 		if sq.spawned > count:
@@ -263,8 +265,8 @@ func test_spawn_intervals_over_10_game_days() -> void:
 		lo = minf(lo, g)
 		hi = maxf(hi, g)
 	gut.p("stormy: %d squalls, gaps %.1f-%.1f game min" % [gaps.size(), lo, hi])
-	assert_gte(lo, 30.0 - 1e-6, "Stormy: not under 30 game minutes")
-	assert_lte(hi, 60.0 + step_min + 1e-6, "Stormy: not over 60")
+	assert_gte(lo, 60.0 - 1e-6, "Stormy: not under 60 game minutes")
+	assert_lte(hi, 120.0 + step_min + 1e-6, "Stormy: not over 120")
 
 
 func test_none_in_sunny_or_when_locked() -> void:

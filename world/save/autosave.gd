@@ -2,7 +2,8 @@ class_name Autosave
 extends Node
 ## Autosave (#78, spec section 20 and I25), always to the `auto` slot, only in a Cruise
 ## game (never in Learn or the main menu's attract World). Triggers: docking (Events.docked),
-## the anchor becoming SET, every INTERVAL_S of play (sim time, pause not counted), quitting to
+## the anchor becoming SET, every INTERVAL_S of real play time (pause not counted; #16: once a
+## frame, so time warp and passage mode do not shorten it), quitting to
 ## the main menu or the desktop, and the window losing focus (Deck suspend). A trigger only marks
 ## a save as due; it is written between sim steps (poll, from _process), when SaveRules allows
 ## it, retried every RETRY_S real seconds until then (a newer trigger just keeps it due). Quitting
@@ -61,7 +62,7 @@ func _exit_tree() -> void:
 		get_tree().set_auto_accept_quit(true)
 
 
-## World.sim_step: play time toward the timed autosave (not called while paused).
+## World.sim_step, once a frame: real play time toward the timed autosave (not while paused).
 func tick(dt: float) -> void:
 	since_s += dt
 	if since_s >= INTERVAL_S:

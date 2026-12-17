@@ -53,6 +53,8 @@ const BUTTONS: Array[StringName] = [
 	&"auto_mode",
 	&"pause",
 	&"help",
+	&"warp_up",
+	&"warp_down",
 	&"command_wheel",
 	&"command_1",
 	&"command_2",
@@ -107,9 +109,11 @@ const SAILING_ROUTES: Dictionary = {
 	&"view": [&"view_cycle", &"chart_open"],
 	&"chart": [&"chart_open"],
 	&"auto_mode": [&"auto_toggle"],
-	&"cam_reset": [&"camera_reset"],
+	&"cam_reset": [&"camera_reset", &"warp_cycle"],  # #16: hold R3 / C cycles time warp
 	&"pause": [&"pause", &"systems_overlay"],
 	&"help": [&"help"],
+	&"warp_up": [&"warp_up"],
+	&"warp_down": [&"warp_down"],
 }
 ## Per-context overrides of SAILING_ROUTES; [] = ignored. Actions not listed keep their Sailing
 ## meaning, except in EXCLUSIVE contexts where they are ignored.

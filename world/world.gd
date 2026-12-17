@@ -124,6 +124,7 @@ var trade_screen: TradeScreen  # #55: opens when docked
 var economy: Economy  # #56: money, hold, markets, contracts; also Economy.main
 ## Issue #80: passage mode (SaveRules reads `active`); null in the attract scene.
 var passage: Passage = null
+var time_warp: TimeWarp = null  # #16: null in the attract scene
 var save_items: SaveItems  # #78: pause menu Save / Load (the slot screen)
 var autosave: Autosave  # #78: null in the attract scene and in Learn
 ## Issue #78: WorldLoader sets this before adding the World: _ready only reads the game to load
@@ -346,6 +347,8 @@ func _build_systems() -> void:
 	if Game.mode == &"learn" and not attract:
 		_add_fog()
 	_add_logbook()
+	if not attract:
+		time_warp = TimeWarp.attach(self)
 	if not FpsCounter.clean_render and not attract:
 		_add_fps_counter()
 	if Game.debug_build and not attract:
@@ -355,6 +358,8 @@ func _build_systems() -> void:
 
 ## The save (#57) or the new game (#76), then the hints.
 func _apply_start() -> void:
+	if time_warp != null:
+		time_warp.reset()  # #16: a load or a new game starts at ×1
 	if not _load_d.is_empty():
 		SaveGame.apply(self, _load_d)
 	if not _new_game.is_empty():
@@ -472,27 +477,35 @@ func _physics_process(delta: float) -> void:
 	physics_ticks += 1
 	if passage != null:
 		passage.frame_done(sim_step_usec)
+	if time_warp != null:
+		time_warp.frame_done(sim_step_usec)
 
 
 ## One simulation tick (1/60 s in play). The only place the simulation advances, so a headless
 ## run (tests/helpers/sim_runner.gd) is the same simulation as play. Passage mode (#80)
-## runs the inner step Clock.passage_factor times: the same simulation, more of it per frame;
+## (and time warp, #16) run the inner step Clock.steps_per_frame() times: the same simulation;
 ## its stop rules are checked after each inner step, and a stop ends the frame's loop. Ticket
 ## #17's leg planner runs once per frame after them, on the frame's real dt.
 func sim_step(dt: float) -> void:
 	_sim_steps(dt)
+	if autosave != null and not Clock.paused:
+		autosave.tick(dt)  # #16: real play time, once a frame whatever the warp
 	if leg_planner != null:
 		leg_planner.frame(dt)
 
 
 func _sim_steps(dt: float) -> void:
-	for i: int in maxi(1, Clock.passage_factor):
+	for i: int in Clock.steps_per_frame():
 		if Clock.paused:
 			return
 		_inner_step(dt)
 		if passage != null and passage.active:
 			passage.check_step()
 			if not passage.active:
+				return
+		elif time_warp != null and Clock.warp_factor > 1:
+			time_warp.check_step()
+			if Clock.warp_factor <= 1:
 				return
 
 
@@ -521,8 +534,6 @@ func _inner_step(dt: float) -> void:
 	docking.tick(dt)
 	if manual_docking != null:
 		manual_docking.tick(dt)
-	if autosave != null:
-		autosave.tick(dt)
 	if hints != null:
 		hints.tick(dt)
 	emergencies.tick(dt)

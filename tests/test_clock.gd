@@ -2,6 +2,12 @@ extends GutTest
 
 const STEP: float = 1.0 / 60.0
 
+var _rate: float = 24.0  # the loaded cruise_day_rate (#16), restored after each test
+
+
+func before_all() -> void:
+	_rate = Clock.config.cruise_day_rate
+
 
 func before_each() -> void:
 	Clock.paused = false
@@ -12,9 +18,10 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	Clock.config.cruise_day_rate = 12.0
+	Clock.config.cruise_day_rate = _rate
 	Clock.paused = false
 	Clock.passage_factor = 1
+	Clock.warp_factor = 1
 	Clock.set_mode(&"cruise")
 	Clock.sim_time = 0.0
 	Clock.game_time = 0.0
@@ -28,15 +35,14 @@ func _run_seconds(seconds: int) -> void:
 func test_cruise_rate() -> void:
 	_run_seconds(60)
 	assert_almost_eq(Clock.sim_time, 60.0, 1e-6)
-	assert_almost_eq(Clock.game_time, 720.0, 1e-4)
+	assert_almost_eq(Clock.game_time, 1440.0, 1e-4, "day rate 24 (#16)")
 
 
 func test_config_rate_change() -> void:
-	Clock.config.cruise_day_rate = 24.0
+	Clock.config.cruise_day_rate = 12.0
 	Clock.set_mode(&"cruise")
 	_run_seconds(60)
-	assert_almost_eq(Clock.game_time, 1440.0, 1e-4)
-	Clock.config.cruise_day_rate = 12.0
+	assert_almost_eq(Clock.game_time, 720.0, 1e-4)
 
 
 func test_learn_rate() -> void:
@@ -57,8 +63,7 @@ func test_paused_stops_both_clocks() -> void:
 func test_passage_factor_not_in_advance() -> void:
 	Clock.passage_factor = 16
 	_run_seconds(1)
-	assert_almost_eq(Clock.sim_time, 1.0, 1e-6)
-	assert_almost_eq(Clock.game_time, 12.0, 1e-4)
+	assert_almost_eq(Clock.game_time, 24.0, 1e-4)  # day rate 24 (#16)
 
 
 func test_day_and_time_of_day() -> void:
@@ -87,9 +92,26 @@ func test_dict_round_trip() -> void:
 
 
 func test_sunrise_to_sunrise_real_seconds() -> void:
-	assert_almost_eq(86400.0 / Clock.day_rate, 7200.0, 1e-9)
+	assert_almost_eq(86400.0 / Clock.day_rate, 3600.0, 1e-9, "a game day is 1 real hour (#16)")
 	Clock.set_start(60, 6.0)
 	var start_day: int = Clock.day()
-	Clock.advance(7200.0)
+	Clock.advance(3600.0)
 	assert_eq(Clock.day(), start_day + 1)
 	assert_almost_eq(Clock.time_of_day(), 6.0, 1e-9)
+
+
+## Issue #16: steps_per_frame is the passage factor while a passage runs, else the warp factor;
+## the day rate is saved and a save without one reads as 12.
+func test_steps_per_frame_and_saved_day_rate() -> void:
+	assert_eq(Clock.steps_per_frame(), 1)
+	Clock.warp_factor = 4
+	assert_eq(Clock.steps_per_frame(), 4)
+	Clock.passage_factor = 8
+	assert_eq(Clock.steps_per_frame(), 8, "a passage wins")
+	Clock.passage_factor = 1
+	assert_eq(Clock.to_dict()["day_rate"], 24.0)
+	assert_false(Clock.to_dict().has("warp_factor"), "warp is never saved")
+	Clock.from_dict({"sim_time": 1.0, "game_time": 2.0})
+	assert_eq(Clock.saved_day_rate, 12.0)
+	Clock.from_dict(Clock.to_dict())
+	assert_eq(Clock.saved_day_rate, 24.0)
