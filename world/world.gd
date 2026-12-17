@@ -393,6 +393,12 @@ func _add_weather() -> void:
 	graphics.environment = we.environment
 	graphics.celestial = celestial
 	add_child(graphics)
+	var clay := ClayLook.new()  # art style test (F10, SAILING_LOOK=clay)
+	clay.name = "ClayLook"
+	clay.environment = we.environment
+	clay.world_environment = we
+	clay.celestial = celestial
+	add_child(clay)
 	rain = preload("res://world/weather/rain.tscn").instantiate() as Rain
 	rain.boat = _boat
 	rain.physics = _boat.physics

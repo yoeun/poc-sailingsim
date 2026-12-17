@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"look_dock"
+course = &"script"
+script_path = "res://tests/quality/scripts/look_dock.gd"
+wind_kn = 12.0
+wind_from_deg = 75.0
+weather = &"sunny"
+time_of_day_h = 16.0
+duration_s = 2400.0
+rubric = Array[String](["Overall"])
+stills = Array[Dictionary]([{"name": "dock_village", "camera": &"look", "at": "stayed", "offset": 4.0, "settle_s": 6.0, "hud": false, "back_m": 15.0, "up_m": 4.0, "pitch_deg": -5.0}, {"name": "dock_quarter", "camera": &"look", "at": "stayed", "offset": 6.0, "settle_s": 6.0, "hud": false, "back_m": 11.0, "up_m": 3.5, "pitch_deg": -6.0}, {"name": "dock_quarter_far", "camera": &"look", "at": "stayed", "offset": 8.0, "settle_s": 6.0, "hud": false, "back_m": 13.0, "up_m": 6.0, "pitch_deg": -10.0}])
+judge_notes = "Art style test: the boat lies at Palm Cay's T-head dock with the village houses and palms behind (no HUD). Run once in the standard look and once with SAILING_LOOK=clay (world/clay_look.gd) to compare."
