@@ -47,8 +47,12 @@ Knobs: WaterConfig amp_scale (0.4-1.2), wavelength_scale (0.6-1.2), wind_exponen
 Knobs: SpeciesData.display_scale in world/wildlife/species/*.tres (BirdMesh.params scale; not the species spans). Marine life (#61): display_scale in data/species/*.tres (fish drawn 7x), BowRide BREATHE_*, WhaleCycle SURFACE_Y_M, MarineFx BLOW_* and SPLASH_*. All sea animals (#115): the models, colours and pattern textures are approved (assets/wildlife/, made in tools/wildlife/; do not redesign them), MarineMesh LOD_SWITCH_M; display_scale (seals and orcas 1.2-1.3, humpback 1.0); RockyFirBuilder SEAL_SCALE, SEAL_Y, SEAL_LIFT_M; SurfaceBreathe SEAL_PITCH, SEAL_BOB_M; WhaleCycle ARC and FLUKE_POSE; MarineFx BLOW_SHAPES, BLOW_EMISSION, BLOW_SHADE. #17: data/encounter_config.tres (rings, flock sizes and lives, bait_ball_* splash rate and counts, bait_plunge_every_s, plunge_every_s), BirdFlocks PLUNGE_* and the folded-wing shape in shaders/bird_flap.gdshader.
 
 ## First person
-- (-) The three jib states (under-trimmed, right, over-trimmed) can be told apart by the telltales alone; the cockpit and rig read clearly; the horizon tilt is comfortable.
-Knobs: the boat type's helm_x (data/boats/sloop32.tres; eye offset to windward, line of sight past the mast), FirstPersonRig.FOV, SailRig.THROUGH_CLOTH (telltales seen through the jib).
+- (-) The helm view (only the helm stills): it reads as standing at the helm of a boat, a good view to sail from. The top of the wheel (or the tiller) and the cockpit (coamings, winches, seats) show along the bottom of the frame, not cut off at the edge; the deck and coachroof show their shape and a non-skid texture in the sun, not a flat blown-out white; the bow and the jib's luff are in view past the mast, the mainsail takes no more than about a third of the frame; the horizon is in the upper half and its tilt shows the heel without being uncomfortable.
+Knobs: the boat type's helm_x and helm_eye_behind_m (data/boats/*.tres; eye offset to windward and aft of the pedestal), FirstPersonRig EYE_HEIGHT, AHEAD_PITCH, FOV; HullMesh.DECK and shaders/deck.gdshader (deck tone, non-skid); CockpitDetail and Wheel (what the cockpit shows).
+
+## Telltale view
+- (-) The telltale view (only the telltale stills): the three jib states (under-trimmed, right, over-trimmed) can be told apart by the telltales alone; the telltales read clearly against the cloth; the faded mainsail and mast do not confuse the picture.
+Knobs: the boat type's telltale_eye_out_m and telltale_eye_aft_m, FirstPersonRig TELLTALE_LOOK_UP, TELLTALE_FOV, RIG_OPACITY; SailRig.THROUGH_CLOTH, CLOSE_TELLTALE_LEN, CLOSE_TELLTALE_W and the stalled and lifted telltale poses in _jib; shaders/sail_close.gdshader cloth_tone, seam_dark, tape_dark.
 
 ## Wake and spray
 - (-) Wake length and spray visibly scale with speed and sea state; foam reads as foam in the low-poly style; no hard edges popping.

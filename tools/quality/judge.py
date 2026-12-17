@@ -111,7 +111,7 @@ def build_prompt(scenario: dict, lines: list, stills: list, clip_frames: list, p
     if scenario.get("judge_notes"):
         p += ["What the scenario does: " + scenario["judge_notes"], ""]
     p.append("Stills (the main evidence):")
-    p += [f"- {s}" for s in stills] or ["- (none)"]
+    p += [f"- {s}{_still_lines(scenario, s)}" for s in stills] or ["- (none)"]
     if clip_frames:
         p += ["", "Clip frames, in time order (about 1.25 s apart, 30 fps clip):"]
         p += [f"- {c}" for c in clip_frames]
@@ -132,7 +132,8 @@ def build_prompt(scenario: dict, lines: list, stills: list, clip_frames: list, p
     p += ["", "Score each rubric line from 1 to 5: 1 broken, 2 poor, 3 acceptable, 4 good, "
           "5 matches the reference. Judge only what the line describes and only what the images "
           "can show; if a part of a line cannot be seen in any image, do not mark it down for "
-          "that part. Rubric lines:"]
+          "that part. A still marked 'for:' counts only for the lines it names: score each "
+          "line from its own stills and ignore the others. Rubric lines:"]
     for ln in lines:
         p.append(f"- {ln['line']}: {ln['text']}")
     classify = scenario.get("classify") or {}
@@ -150,6 +151,16 @@ def build_prompt(scenario: dict, lines: list, stills: list, clip_frames: list, p
           '"frame": "<file name the score is based on>"}]'
           + (', "classify": {"<still name>": "<label>"}' if classify else "") + "}"]
     return "\n".join(p)
+
+
+def _still_lines(scenario: dict, path: str) -> str:
+    """' (for: A, B)' when the scenario's still at path names the rubric lines it counts for (#6:
+    a still's optional `lines`), else ''."""
+    name = os.path.splitext(os.path.basename(path))[0]
+    for st in scenario.get("stills") or []:
+        if isinstance(st, dict) and st.get("name") == name and st.get("lines"):
+            return " (for: " + ", ".join(str(x) for x in st["lines"]) + ")"
+    return ""
 
 
 # --- parsing ---

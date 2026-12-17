@@ -48,6 +48,7 @@ const BUTTONS: Array[StringName] = [
 	&"anchor",
 	&"helm_lock",
 	&"cam_reset",
+	&"telltale_view",
 	&"view",
 	&"chart",
 	&"auto_mode",
@@ -110,6 +111,7 @@ const SAILING_ROUTES: Dictionary = {
 	&"chart": [&"chart_open"],
 	&"auto_mode": [&"auto_toggle"],
 	&"cam_reset": [&"camera_reset", &"warp_cycle"],  # #16: hold R3 / C cycles time warp
+	&"telltale_view": [&"telltale_toggle"],  # #6: T, the jib telltale view
 	&"pause": [&"pause", &"systems_overlay"],
 	&"help": [&"help"],
 	&"warp_up": [&"warp_up"],
@@ -126,6 +128,7 @@ const CONTEXT_ROUTES: Dictionary = {
 		&"anchor": [&"prev_berth"],
 		&"helm_lock": [&"next_berth"],
 		&"cam_reset": [&"camera_reset"],
+		&"telltale_view": [&"telltale_toggle"],
 		&"view": [&"view_cycle", &"chart_open"],
 		&"chart": [&"chart_open"],
 		&"pause": [&"pause", &"systems_overlay"],
@@ -140,6 +143,7 @@ const CONTEXT_ROUTES: Dictionary = {
 		&"reef_out": [&"chart_back"],  # #68: wheel, Clear plot, tool, then the chart
 		&"view": [&"chart_close"],
 		&"chart": [&"chart_close"],
+		&"telltale_view": [],
 	},
 	Context.LEARN_ALONGSIDE: {&"engine": [&"engine_toggle", &"secure"]},
 	# #84: steering and trimming stay live; face buttons and the D-pad do nothing, but A
@@ -157,6 +161,7 @@ const CONTEXT_ROUTES: Dictionary = {
 		&"helm_lock": [],
 		&"view": [],
 		&"cam_reset": [],
+		&"telltale_view": [],
 	},
 	# #85: the Systems overlay. The D-pad moves and changes rows, A toggles (fires on press;
 	# the overlay polls the hold for the manual pump), B or Menu closes; X and Y do nothing.
@@ -175,9 +180,10 @@ const CONTEXT_ROUTES: Dictionary = {
 		&"auto_mode": [],
 		&"view": [],
 		&"chart": [],
+		&"telltale_view": [],
 	},
-	Context.FIRST_PERSON:
-	{&"cam_reset": [&"camera_reset", &"look_telltales", &"look_telltales_end"]},
+	# #6: R3 / C tap looks ahead (or leaves the telltale view), hold toggles the telltale view.
+	Context.FIRST_PERSON: {&"cam_reset": [&"camera_reset", &"telltale_toggle"]},
 	Context.MENUS: {},
 }
 const EXCLUSIVE: Array[Context] = [Context.AUTOMATED, Context.MENUS]

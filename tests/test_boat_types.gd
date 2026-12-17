@@ -41,7 +41,7 @@ const BOAT_AREAS: Array[StringName] = [
 ]
 ## Recorded on main before the move (#110); #111's sheer stripe and cove line add
 ## vertices on the same topsides (the AABB is unchanged).
-const HULL_VERTS: int = 2190
+const HULL_VERTS: int = 2562  # #6: + the cockpit well cut into the deck (outside unchanged)
 const HULL_AABB := AABB(Vector3(-1.752963, -0.6214815, -4.9), Vector3(3.505926, 1.8414814, 9.75))
 
 ## Each new type's own values for the shared tests below. motor_s and motor_kn: the full ahead

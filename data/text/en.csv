@@ -16,7 +16,8 @@ ACT_CAMERA_RESET,Reset camera
 ACT_WARP_UP,Time warp faster
 ACT_WARP_DOWN,Time warp slower
 CMD_WARP_CYCLE,Reset camera (hold: time warp)
-ACT_LOOK_AHEAD,Look ahead (hold: jib telltales)
+ACT_LOOK_AHEAD,Look ahead (hold: jib telltale view)
+ACT_TELLTALE_VIEW,Jib telltale view
 ACT_VIEW,View (hold: chart)
 ACT_CHART,Chart
 ACT_AUTO_MODE,Auto-sail

@@ -96,6 +96,13 @@ def test_prompt_lists_images_and_json_shape():
     assert "each label is used once" in p
 
 
+def test_prompt_marks_each_stills_lines():
+    sc = {"id": "s", "stills": [{"name": "helm", "lines": ["Water"]}, {"name": "wide"}]}
+    p = J.build_prompt(sc, LINES, ["/a/helm.png", "/a/wide.png"], [], [], {}, [])
+    assert "/a/helm.png (for: Water)" in p
+    assert "/a/wide.png\n" in p
+
+
 def test_prompt_offers_classify_labels():
     sc = {"id": "s", "issues": [63], "classify": {"sheet": "bowline"},
           "classify_labels": ["bowline", "sheet bend", "clove hitch"]}

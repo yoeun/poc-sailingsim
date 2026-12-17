@@ -88,7 +88,7 @@ static func parts() -> Dictionary:
 	var dy: float = t.deck_y
 	var spr: Vector3 = _spreader(t)
 	var chainplate: Vector3 = t.chainplate
-	var winch := Vector3(t.coaming_x + 0.1, CockpitDetail.coaming_top_y(t) + 0.1, -t.winch.x)
+	var winch: Vector3 = CockpitDetail.winch_base(t, 1.0, -t.winch.x) + Vector3.UP * 0.1
 	var car := Vector3(0.0, TRAVELLER_Y, TRAVELLER_Z)
 	var life_y: float = STANCHION_H
 	var side_s: Array[Vector3] = _side(1.0)

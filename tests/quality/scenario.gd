@@ -31,7 +31,8 @@ extends Resource
 ## cameras: CameraRig.zoom_scale, < 1 closer), fov_deg: float (optional, any camera: a narrower
 ## field of view, a telephoto still; #61), back_m: float (optional, look camera: metres
 ## behind the boat along the bearing, default 16; < 0 puts it ahead, the boat out of view),
-## clearance_m: float (optional, look camera: the least height above the water, default 1.5; #18) }.
+## clearance_m: float (optional, look camera: the least height above the water, default 1.5; #18),
+## lines: Array (optional, #6: the rubric lines the judge scores from this still; default all) }.
 @export var stills: Array[Dictionary] = []
 ## Non-empty: a known shortfall (#44 notes). Its failures are printed but do not fail
 ## the --ci run; clear it once the tuning makes the scenario pass.

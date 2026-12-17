@@ -2,7 +2,7 @@ class_name DebugRoot
 extends CanvasLayer
 ## Debug builds only (#92): created by world.gd when Game.debug_build is true. Holds the
 ## F3 performance overlay (PerfPanel), the F4 time editor (TimePanel), the F5 physics editor
-## (PhysicsPanel) and the F2 debug menu (DebugMenu); T jumps to the next of 06:00, 09:00,
+## (PhysicsPanel) and the F2 debug menu (DebugMenu); F6 jumps to the next of 06:00, 09:00,
 ## 12:00, 17:30, 21:00; F3 also draws the hull contact shapes and outline (#90);
 ## registers the pause menu's Debug weather (#9) and Debug time (#12)
 ## pages. While a field in here has focus the InputRouter context is MENUS (no boat input);
@@ -132,7 +132,7 @@ func open_time_page() -> void:
 	_pause_menu().push_page(page, page.title_key())
 
 
-## T: the next of TimePanel.JUMP_HOURS after the current time of day.
+## F6: the next of TimePanel.JUMP_HOURS after the current time of day.
 static func jump_next() -> void:
 	var h: float = TimePanel.next_jump_hour(Clock.time_of_day())
 	TimePanel.jump_to(h)
@@ -151,6 +151,8 @@ func _input(event: InputEvent) -> void:
 				toggle_time()
 			KEY_F5:
 				toggle_physics()
+			KEY_F6:  # #6: T is the telltale view
+				jump_next()
 			_:
 				key = null
 		if key != null:
@@ -159,13 +161,6 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel") and has_focus_inside():
 		get_viewport().gui_get_focus_owner().release_focus()
 		menu.close()
-		get_viewport().set_input_as_handled()
-
-
-func _unhandled_key_input(event: InputEvent) -> void:
-	var key := event as InputEventKey
-	if key != null and key.pressed and not key.echo and key.keycode == KEY_T:
-		jump_next()
 		get_viewport().set_input_as_handled()
 
 

@@ -149,6 +149,21 @@ func apply_livery(l: Livery) -> void:
 	_rig.cover = livery.sail_cover
 
 
+## #6: fades the mainsail, mast, boom, whisker pole, backstay and shrouds (the telltale view
+## sees the jib through them); 0 = solid. The jib, forestay and hull stay solid; shadows stay.
+func set_rig_transparency(transparency: float) -> void:
+	var parts: Array[Node] = [rig_visuals.mast, rig_visuals.rigging]
+	parts.append_array(_boom.get_children())
+	for id: StringName in [&"steaming", &"anchor"]:  # the lamps on the mast
+		var lamp: NavLight = nav_lights.lamp(id)
+		if lamp != null:
+			parts.append_array(lamp.find_children("*", "GeometryInstance3D", true, false))
+	for n: Node in parts:
+		if n is GeometryInstance3D:
+			(n as GeometryInstance3D).transparency = transparency
+	_rig.set_main_transparency(transparency)
+
+
 func _add_water_fx() -> void:
 	var wake := WakeTrail.new()
 	wake.name = "WakeTrail"

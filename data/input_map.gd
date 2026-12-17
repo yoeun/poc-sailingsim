@@ -93,6 +93,7 @@ static func rows() -> Array[Dictionary]:
 		_row(&"cam_up", "ACT_CAMERA", [axis(ry, -1)], [], 0.0, STICK_DEADZONE, [&"mouse_right"]),
 		_row(&"cam_down", "ACT_CAMERA", [axis(ry, 1)], [], 0.0, STICK_DEADZONE, [&"mouse_right"]),
 		_row(&"cam_reset", "ACT_CAMERA_RESET", [btn(JOY_BUTTON_RIGHT_STICK)], [key(KEY_C)], 0.6),
+		_row(&"telltale_view", "ACT_TELLTALE_VIEW", [], [key(KEY_T)]),  # #6: pad: hold R3
 		_row(&"view", "ACT_VIEW", [btn(JOY_BUTTON_BACK)], [key(KEY_TAB)], 0.4),
 		_row(&"chart", "ACT_CHART", [], [key(KEY_G)]),
 		_row(&"auto_mode", "ACT_AUTO_MODE", [btn(JOY_BUTTON_LEFT_STICK)], [key(KEY_P)]),

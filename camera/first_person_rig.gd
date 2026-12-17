@@ -1,14 +1,17 @@
 class_name FirstPersonRig
 extends Node3D
-## First-person helm view (#63). The eye is fixed behind the wheel, 1.65 m above the
-## cockpit sole, on the windward side; it crosses over 0.8 s after a tack or jibe (once the
-## heel has been past 5 deg on the new side for 0.8 s). The right stick (or right mouse drag)
-## turns the head only. R3 tap eases back to ahead; R3 hold looks at the jib's middle telltale
-## pair and returns to the previous look on release. The camera follows the boat's heave and
-## pitch fully and rolls with the configured share of the heel. CameraRig owns the Camera3D and
-## delegates to this node in ViewMode.FIRST_PERSON.
+## First-person helm view (#63). The eye is fixed behind the wheel, seated (#6: the boat type's
+## helm_eye_height_m above the cockpit well's sole, below the boom), on the windward side; it
+## crosses over 0.8 s after a tack or jibe (once the heel has been past 5 deg on the new side for
+## 0.8 s). The right stick (or right mouse drag) turns the head only. R3 tap eases back to ahead.
+## The telltale view (#6; toggled by T, or by an R3 / C hold, through CameraRig): the eye leaves
+## the helm for a point out to windward and aft of the jib's 25% telltale pair, looking across the
+## jib's face, the field of view narrows and CameraRig fades the mainsail, mast, boom and stays
+## (telltale_blend); leaving it eases back to the helm and the look from before. The camera
+## follows the boat's heave and pitch fully and rolls with the configured share of the heel.
+## CameraRig owns the Camera3D and delegates to this node in
+## ViewMode.FIRST_PERSON.
 
-const EYE_HEIGHT := 1.65  # above the cockpit sole
 const YAW_LIMIT := deg_to_rad(160)
 const PITCH_MIN := deg_to_rad(-45)
 const PITCH_MAX := deg_to_rad(70)
@@ -16,8 +19,12 @@ const YAW_RATE := deg_to_rad(180)  # rad/s at full deflection
 const PITCH_RATE := deg_to_rad(120)
 const EXPO := 1.6
 const DEAD_ZONE := 0.12
-const AHEAD_PITCH := deg_to_rad(6)
-const EASE_S := 0.25  # R3 tap / hold / release ease time
+const AHEAD_PITCH := deg_to_rad(-6)
+## #6: "ahead" is turned this far to the windward side (negative: to leeward). The helmsman sits
+## out to windward, so looking a little to leeward brings the bow, the jib's luff beside the mast
+## and the windward wheel toward the middle; added to the head look, it follows the eye across.
+const AHEAD_YAW := deg_to_rad(-8)
+const EASE_S := 0.25  # R3 tap ease time
 const SIDE_HEEL := deg_to_rad(5)
 const SIDE_HOLD_S := 0.8  # heel past SIDE_HEEL on the new side this long before switching
 const SIDE_MOVE_S := 0.8  # eye crossing time
@@ -33,14 +40,26 @@ const ROLL_DEFAULT := 0.5
 const LOOK_SHOW_S := 2.0  # look indicator shows this long after any look input
 const FOV := 60.0
 const NEAR := 0.05
-## Jib telltale pair aimed at by R3 hold (index into SailRig.jib_telltales: 25 / 50 / 75%).
-const TELLTALE_INDEX := 1
+## Telltale view (#6). The eye sits the boat type's telltale_eye_out_m to windward and
+## telltale_eye_aft_m aft of the jib's 25% telltale pair, at its height (boat space), and at least
+## TELLTALE_WATER_M above the water. Crossing to the other side after a tack it swings round in
+## front of the jib, TELLTALE_CROSS_FWD_M ahead of the pair half way. It looks at the luff TELLTALE_LOOK_UP of
+## the way from the 25% pair to the 50% pair, so both pairs are in frame.
+const TELLTALE_PAIR := 0
+const TELLTALE_CROSS_FWD_M := 2.0
+const TELLTALE_WATER_M := 1.0
+const TELLTALE_LOOK_UP := 0.5
+const TELLTALE_FOV := 50.0
+const TELLTALE_MOVE_S := 0.4  # eased move there and back (a cut with reduced shake)
+## Opacity of the mainsail, mast, boom, pole and stays in the full telltale view.
+const RIG_OPACITY := 0.15
 
 var boat: Node3D  # PlayerBoat (or anything with `physics` and an optional SailRig child)
 var look_yaw: float = 0.0  # relative to the bow, + to port (Godot yaw, counter-clockwise)
 var look_pitch: float = AHEAD_PITCH
 var side: int = 1  # +1 starboard helm position, -1 port
 var look_input_age: float = INF  # s since the last look input
+var ahead_yaw: float = AHEAD_YAW
 
 var _side_pos: float = 1.0  # eye lateral position in -1..1 (crosses between the sides)
 var _side_from: float = 1.0
@@ -51,8 +70,8 @@ var _nudge: float = 0.0
 var _ease_left: float = 0.0
 var _ease_from := Vector2.ZERO  # yaw, pitch
 var _ease_to := Vector2.ZERO
-var _telltales: bool = false  # R3 held
-var _saved := Vector2.ZERO  # look before R3 hold
+var _telltales: bool = false  # the telltale view is on
+var _tt: float = 0.0  # telltale view progress 0-1 (linear; telltale_blend eases it)
 
 
 ## Eye position in boat space (starboard +X, up +Y, forward -Z).
@@ -69,27 +88,32 @@ func _eye(nudge: float) -> Vector3:
 	var t: BoatType = boat_type_of()
 	return Vector3(
 		_side_pos * t.helm_x,
-		Wheel.sole_y(t) + EYE_HEIGHT - nudge,
+		Wheel.sole_y(t) + t.helm_eye_height_m - nudge,
 		t.pedestal_z + t.helm_eye_behind_m
 	)
 
 
-## R3 hold: eases to the jib's 50% telltale pair and keeps tracking it until release.
+## Shows the telltale view (eased) until release_telltales. The head look is kept.
 func look_at_telltales() -> void:
-	if not _telltales:
-		_saved = Vector2(look_yaw, look_pitch)
 	_telltales = true
-	_start_ease(telltale_aim())
-	look_input_age = 0.0
 
 
-## R3 released after a hold: eases back to the look before it.
-func release_telltales() -> void:
-	if not _telltales:
-		return
+## Leaves the telltale view: back to the helm and the look from before. at_once: no easing
+## (leaving first person).
+func release_telltales(at_once: bool = false) -> void:
 	_telltales = false
-	_start_ease(_saved)
-	look_input_age = 0.0
+	if at_once:
+		_tt = 0.0
+
+
+## Vertical field of view: FOV at the helm, TELLTALE_FOV in the telltale view.
+func fov() -> float:
+	return lerpf(FOV, TELLTALE_FOV, telltale_blend())
+
+
+## 0 = the helm view, 1 = the telltale view (eased).
+func telltale_blend() -> float:
+	return smoothstep(0.0, 1.0, _tt)
 
 
 ## R3 tap: eases back to ahead (yaw 0, pitch +6 deg).
@@ -99,7 +123,7 @@ func reset_look() -> void:
 	look_input_age = 0.0
 
 
-func is_looking_at_telltales() -> bool:
+func telltale_view_on() -> bool:
 	return _telltales
 
 
@@ -117,12 +141,14 @@ func step(delta: float, stick: Vector2) -> void:
 	look_input_age += delta
 	_step_side(delta)
 	_step_nudge(delta)
+	var want: float = 1.0 if _telltales else 0.0
+	if bool(Settings.get_value("accessibility", "reduced_shake", false)):
+		_tt = want
+	else:
+		_tt = move_toward(_tt, want, delta / TELLTALE_MOVE_S)
 	if _ease_left > 0.0:
 		_ease_left = maxf(_ease_left - delta, 0.0)
-	if _telltales:
-		_ease_to = telltale_aim()
-	var k: float = smoothstep(0.0, 1.0, 1.0 - _ease_left / EASE_S)
-	if _ease_left > 0.0 or _telltales:
+		var k: float = smoothstep(0.0, 1.0, 1.0 - _ease_left / EASE_S)
 		look_yaw = lerpf(_ease_from.x, _ease_to.x, k)
 		look_pitch = lerpf(_ease_from.y, _ease_to.y, k)
 	if not _telltales:
@@ -158,7 +184,8 @@ func base_basis() -> Basis:
 
 
 func head_basis() -> Basis:
-	return Basis(Vector3.UP, look_yaw) * Basis(Vector3.RIGHT, look_pitch)
+	var yaw: float = look_yaw - _side_pos * ahead_yaw  # starboard (side +1) is - yaw
+	return Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, look_pitch)
 
 
 func eye_global() -> Vector3:
@@ -167,19 +194,49 @@ func eye_global() -> Vector3:
 	return boat.global_transform * eye_local()
 
 
+## The camera: the helm view, blended into the telltale view while it is on.
 func camera_transform() -> Transform3D:
-	return Transform3D(base_basis() * head_basis(), eye_global())
+	var helm := Transform3D(base_basis() * head_basis(), eye_global())
+	var b: float = telltale_blend()
+	if b <= 0.0:
+		return helm
+	var tv: Transform3D = telltale_transform()
+	if b >= 1.0:
+		return tv
+	return Transform3D(helm.basis.slerp(tv.basis, b), helm.origin.lerp(tv.origin, b))
 
 
-## (yaw, pitch) that centres the jib's middle telltale pair, clamped to the head limits.
-func telltale_aim() -> Vector2:
-	var target: Vector3 = telltale_global(TELLTALE_INDEX)
-	var d: Vector3 = base_basis().inverse() * (target - eye_global())
-	if d.length_squared() < 1e-8:
-		return Vector2(0.0, AHEAD_PITCH)
-	var yaw: float = atan2(-d.x, -d.z)
-	var pitch: float = atan2(d.y, Vector2(d.x, d.z).length())
-	return Vector2(clampf(yaw, -YAW_LIMIT, YAW_LIMIT), clampf(pitch, PITCH_MIN, PITCH_MAX))
+## Telltale view eye in boat space: out to windward and aft of the 25% pair (on the jib sheeted
+## to the centreline), swinging round in front of the jib while it crosses after a tack.
+func telltale_eye_local() -> Vector3:
+	var t: BoatType = boat_type_of()
+	var pair: Vector3 = SailRig.jib_telltale_default(TELLTALE_PAIR, t)
+	var s: float = _side_pos
+	var aft: float = (
+		t.telltale_eye_aft_m - (1.0 - s * s) * (t.telltale_eye_aft_m + TELLTALE_CROSS_FWD_M)
+	)
+	return pair + Vector3(s * t.telltale_eye_out_m, 0.0, aft)
+
+
+## Telltale view eye in world space, kept TELLTALE_WATER_M above the water.
+func telltale_eye_global() -> Vector3:
+	if boat == null:
+		return telltale_eye_local()
+	var e: Vector3 = boat.global_transform * telltale_eye_local()
+	e.y = maxf(e.y, Waves.height(Vector2(e.x, e.z)) + TELLTALE_WATER_M)
+	return e
+
+
+## The telltale view: from telltale_eye_global at the luff between the 25% and 50% pairs,
+## rolled with the same share of the heel as the helm view.
+func telltale_transform() -> Transform3D:
+	var eye: Vector3 = telltale_eye_global()
+	var a: Vector3 = SailRig.jib_telltale_default(0, boat_type_of())
+	var b: Vector3 = SailRig.jib_telltale_default(1, boat_type_of())
+	var target: Vector3 = a.lerp(b, TELLTALE_LOOK_UP)
+	if boat != null:
+		target = boat.global_transform * target
+	return Transform3D(Basis.looking_at(target - eye, base_basis().y), eye)
 
 
 ## World position of a jib telltale pair (0 = 25%, 1 = 50%, 2 = 75% up the luff), from the

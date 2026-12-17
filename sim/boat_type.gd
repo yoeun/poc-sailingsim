@@ -80,15 +80,25 @@ extends Resource
 
 @export_group("Fittings")
 @export var cockpit_z := Vector2.ZERO  # fore and aft ends of the cockpit
-@export var seat_x: float = 0.0
-@export var coaming_x: float = 0.0
+## #6: the cockpit well (cockpit_size / cockpit_pos footprint): its teak sole this far below deck_y.
+@export var cockpit_depth_m: float = 0.45
 ## How the boat is steered (issue #7): &"wheel" on a pedestal, or &"tiller" on the rudder head.
 @export var steering: StringName = &"wheel"
 @export var tiller_length_m: float = 0.0  # tiller: from the rudder head (pedestal_z) forward
 @export var pedestal_z: float = 0.0  # steering pedestal (wheel just aft) or the rudder head
+## #6: twin wheels this far either side of the centreline (0 = one wheel on the centreline), so the
+## seated helmsman on the windward bench has a wheel in front of him; and the wheel's rim radius.
+@export var wheel_x: float = 0.0
+@export var wheel_r_m: float = 0.42
 ## First person eye, aft of pedestal_z (negative: forward of it, beside a tiller).
 @export var helm_eye_behind_m: float = 0.5
 @export var helm_x: float = 0.0  # helmsman's seat off the centreline (first person)
+## #6: the seated helmsman's eye above the cockpit sole (below the boom, as on a real boat).
+@export var helm_eye_height_m: float = 1.2
+## First person telltale view (#6, R3 hold): the eye this far out to windward and aft of the
+## jib's 25% telltale pair; a taller rig needs it further out to fit the 50% pair in frame.
+@export var telltale_eye_out_m: float = 4.0
+@export var telltale_eye_aft_m: float = 1.5
 @export var flag_hoist_y: float = 0.0  # top of the ensign's hoist on the backstay
 @export var pulpit_z: float = 0.0  # bow pulpit: the sidelights
 @export var pulpit_deck_y: float = 0.0

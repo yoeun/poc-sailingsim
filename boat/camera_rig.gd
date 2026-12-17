@@ -8,7 +8,10 @@ extends Node3D
 ## camera rises over a crest that stands between it and the boat.
 ## It never dips below the water and shakes briefly on Events.camera_shake.
 ## FIRST_PERSON (#63) hands the camera to a FirstPersonRig child: the helm view, with the
-## right stick turning the head, R3 tap / hold for ahead / the jib telltales.
+## right stick turning the head, R3 / C tap to look ahead. The telltale view (#6) is toggled by
+## T (any view: from a chase view it goes to first person and back) or an R3 / C hold in first
+## person; an R3 / C tap, Tab, the chart, a menu or the command wheel leave it. It fades the
+## target's mainsail, mast, boom and stays (set_rig_transparency).
 
 signal view_mode_changed(mode: ViewMode)
 
@@ -67,6 +70,9 @@ var _shake_dir: Vector3 = Vector3.ZERO
 var _shake_offset: Vector3 = Vector3.ZERO
 var _rng := RandomNumberGenerator.new()
 var _lift: float = 0.0  # #118: m the camera stands higher to see over the crests
+var _rig_fade: float = 0.0  # transparency last handed to the target's rig (#6)
+var _rig_fade_target: Node3D
+var _telltale_from: ViewMode = ViewMode.FIRST_PERSON  # the view the telltale view came from (#6)
 
 
 func _ready() -> void:
@@ -94,20 +100,60 @@ func _ready() -> void:
 		Events.camera_shake.connect(shake)
 	if not InputRouter.command.is_connected(_on_command):
 		InputRouter.command.connect(_on_command)
+	if not InputRouter.context_changed.is_connected(_on_context_changed):
+		InputRouter.context_changed.connect(_on_context_changed)
 
 
-## Routed commands from InputRouter: View tap, R3 / C tap and (first person) R3 hold.
+## Routed commands from InputRouter: View tap, R3 / C tap, and T or (first person) R3 / C hold.
 func _on_command(name: StringName) -> void:
 	match name:
 		&"view_cycle":
 			cycle_view()
 		&"camera_reset":
-			reset_view()
-		&"look_telltales":
-			if view_mode == ViewMode.FIRST_PERSON:
-				first_person.look_at_telltales()
-		&"look_telltales_end":
-			first_person.release_telltales()
+			if telltale_view_on():
+				leave_telltale_view()
+			else:
+				reset_view()
+		&"telltale_toggle":
+			toggle_telltale_view()
+
+
+## #6: the chart, a menu, the Systems overlay or the command wheel leave the telltale view.
+func _on_context_changed(ctx: InputRouter.Context) -> void:
+	if (
+		ctx
+		in [
+			InputRouter.Context.CHART,
+			InputRouter.Context.MENUS,
+			InputRouter.Context.SYSTEMS,
+			InputRouter.Context.COMMAND_WHEEL,
+		]
+	):
+		leave_telltale_view()
+
+
+func telltale_view_on() -> bool:
+	return view_mode == ViewMode.FIRST_PERSON and first_person.telltale_view_on()
+
+
+## #6 (T, or an R3 / C hold in first person): shows the telltale view, from a chase view by way of
+## first person, or leaves it.
+func toggle_telltale_view() -> void:
+	if telltale_view_on():
+		leave_telltale_view()
+		return
+	_telltale_from = view_mode
+	set_view_mode(ViewMode.FIRST_PERSON)
+	first_person.look_at_telltales()
+
+
+## Leaves the telltale view for the view it was shown from (eased back to the helm, or a cut to
+## the chase view).
+func leave_telltale_view() -> void:
+	if not telltale_view_on():
+		return
+	first_person.release_telltales()
+	set_view_mode(_telltale_from)
 
 
 ## Eases yaw_offset, pitch and zoom back to the defaults over 0.4 s (first person: the head
@@ -120,21 +166,23 @@ func reset_view() -> void:
 	_reset_left = RESET_TIME
 
 
-## Tap View / Tab: BOAT_UP -> NORTH_UP -> FIRST_PERSON -> BOAT_UP.
+## Tap View / Tab: BOAT_UP -> NORTH_UP -> FIRST_PERSON -> BOAT_UP. From the telltale view (#6):
+## the view after the one it was shown from.
 func cycle_view() -> void:
-	set_view_mode(CYCLE[(CYCLE.find(view_mode) + 1) % CYCLE.size()])
+	var from: ViewMode = _telltale_from if telltale_view_on() else view_mode
+	set_view_mode(CYCLE[(CYCLE.find(from) + 1) % CYCLE.size()])
 
 
-## Switches the view (Learn lessons start in FIRST_PERSON, #82). First person turns on
-## InputRouter's FIRST_PERSON context (right stick look, R3 tap / hold).
+## Switches the view (Learn lessons start in FIRST_PERSON, #82); this also ends the telltale view
+## (#6). First person turns on InputRouter's FIRST_PERSON context (right stick look, R3 tap / hold).
 func set_view_mode(mode: ViewMode) -> void:
+	if first_person != null:
+		first_person.release_telltales(mode != ViewMode.FIRST_PERSON)
 	if mode == view_mode:
 		return
 	view_mode = mode
 	var fp: bool = mode == ViewMode.FIRST_PERSON
 	InputRouter.request_context(InputRouter.Context.FIRST_PERSON, fp)
-	if not fp:
-		first_person.release_telltales()
 	view_mode_changed.emit(view_mode)
 
 
@@ -213,16 +261,28 @@ func _process(delta: float) -> void:
 	else:
 		camera.fov = chase_fov
 		camera.near = CHASE_NEAR
+		_fade_rig(0.0)
 
 
 func _place_first_person(delta: float) -> void:
 	first_person.boat = target
 	first_person.step(delta, InputRouter.look_stick_raw())
-	camera.fov = FirstPersonRig.FOV
+	_fade_rig(first_person.telltale_blend() * (1.0 - FirstPersonRig.RIG_OPACITY))
+	camera.fov = first_person.fov()
 	camera.near = FirstPersonRig.NEAR
 	var t: Transform3D = first_person.camera_transform()
 	t.origin += _shake_offset
 	camera.global_transform = t
+
+
+## #6: the telltale view fades the target's mainsail, mast, boom and stays (0 = solid).
+func _fade_rig(transparency: float) -> void:
+	if target == null or (transparency == _rig_fade and target == _rig_fade_target):
+		return
+	_rig_fade = transparency
+	_rig_fade_target = target
+	if target.has_method(&"set_rig_transparency"):
+		target.call(&"set_rig_transparency", transparency)
 
 
 func _read_stick(delta: float) -> void:
