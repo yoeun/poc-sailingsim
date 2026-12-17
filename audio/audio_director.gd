@@ -50,6 +50,7 @@ const GULL_CHECK_S: float = 0.5
 const THUNDER_REF_M: float = 500.0  # thunder at full level within this distance
 const THUNDER_NEAR_M: float = 1500.0  # nearer than this: the cracking variant
 const THUNDER_MIN_DB: float = -30.0
+const CALVING_RUMBLE_DB: float = -12.0  # a calving is a low rumble, not a storm
 ## Music: tense layer crossfades in 8 s, a track change (and the start) fades over 20 s.
 const MUSIC_TENSE_FADE_S: float = 8.0
 const MUSIC_TRACK_FADE_S: float = 20.0
@@ -99,6 +100,8 @@ var pause_menu: PauseMenu
 ## (boat pos Vector2) -> Vector3: the nearest point of any reef surf band, Vector3.INF = none.
 ## Issue #91 provides the surf bands; until then there is no surf.
 var surf_source: Callable = Callable()
+## Issue #18: the ice field, for the calving rumble (set_ice_field).
+var ice_field: IceField
 var passage: bool = false  # passage mode (#80 calls set_passage on started / stopped)
 var ambience_only: bool = false  # #76: the main menu's background plays only Ambience
 
@@ -141,6 +144,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	_disconnect()
+	set_ice_field(null)
 	for bus: StringName in MIX_BUSES:
 		_apply_offset(bus, 0.0)
 
@@ -375,6 +379,7 @@ func _connect() -> void:
 	Events.thunder.connect(_on_thunder)
 	Events.grounded.connect(_on_grounded)
 	Events.hull_contact.connect(_on_hull_contact)
+	Events.ice_contact.connect(_on_ice_contact)
 	Events.payment.connect(_on_payment)
 	if motor != null:
 		motor.state_changed.connect(_on_motor_state)
@@ -393,6 +398,7 @@ func _disconnect() -> void:
 		[Events.thunder, _on_thunder],
 		[Events.grounded, _on_grounded],
 		[Events.hull_contact, _on_hull_contact],
+		[Events.ice_contact, _on_ice_contact],
 		[Events.payment, _on_payment],
 	]:
 		var sig: Signal = pair[0]
@@ -499,6 +505,34 @@ func _boat_point(local: Vector3) -> Vector3:
 	if boat == null or not boat.is_inside_tree():
 		return Vector3.INF
 	return boat.to_global(local)
+
+
+## Issue #18: the field whose live calvings rumble (thunder, low). World hands it over; null
+## lets go. Cues.play has no pitch argument, so the rumble is the cue as the table has it.
+func set_ice_field(f: IceField) -> void:
+	if is_instance_valid(ice_field) and ice_field.calving_seen.is_connected(_on_calving_seen):
+		ice_field.calving_seen.disconnect(_on_calving_seen)
+	ice_field = f
+	if f != null:
+		f.calving_seen.connect(_on_calving_seen)
+
+
+## A hard touch with ice: the crunch, not the hull bump (HullContact sends no hard hull_contact
+## for ice). Louder with speed, as the bump is.
+func _on_ice_contact(_kind: StringName, speed_mps: float, _damage_pct: float) -> void:
+	var db: float = linear_to_db(clampf(0.4 + speed_mps, 0.4, 1.0))
+	Cues.play(&"ground_crunch", _boat_point(_points()[&"bow"]), db)
+
+
+## A calving at the glacier face, dist_m away: a low rumble, quieter with distance as thunder is.
+func _on_calving_seen(_at: Vector2, dist_m: float) -> void:
+	var db: float = -20.0 * log(maxf(dist_m, THUNDER_REF_M) / THUNDER_REF_M) / log(10.0)
+	Cues.play(
+		&"thunder",
+		Vector3.INF,
+		maxf(db, THUNDER_MIN_DB) + CALVING_RUMBLE_DB,
+		0 if dist_m < THUNDER_NEAR_M else 1
+	)
 
 
 func _on_crash_jibe() -> void:

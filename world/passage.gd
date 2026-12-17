@@ -8,13 +8,13 @@ extends Node
 ## its track, the course and wind lines, the factor chip top centre (right of the objective
 ## pill, clear of the event bar under it) and the HUD's clock and
 ## objective pills. check_step() runs after every inner step and stops the passage at the exact
-## sim moment something needs the skipper: arrival within 0.2 nm, shoal water ahead, a squall
-## ahead, rough weather, an alarm, auto-sail off. B or View (closing the chart) cancels. On stop
-## the factor is 1 again, the 3D view and the HUD come back and a message says why.
+## sim moment something needs the skipper: arrival within 0.2 nm, shoal water ahead, ice ahead
+## (#18), a squall ahead, rough weather, an alarm, auto-sail off. B or View (closing the chart)
+## cancels. On stop the factor is 1 again, the 3D view and the HUD come back and a message says why.
 ## SaveRules refuses to save while `active`; AudioDirector keeps only Ambience (set_passage).
 
 signal started(factor: int)
-## &"arrived", &"shoal", &"squall", &"weather", &"alarm", &"cancel", &"autosail_off"
+## &"arrived", &"shoal", &"ice", &"squall", &"weather", &"alarm", &"cancel", &"autosail_off"
 signal stopped(reason: StringName)
 
 const NM_M: float = 1852.0
@@ -29,6 +29,13 @@ const RECENTRE_PX: float = 120.0
 const FACTOR_TOP: float = 66.0  # the factor chip's top without an objective pill
 const FACTOR_GAP: float = 10.0  # right of the HUD's objective pill (the event bar is under it)
 const DEFAULT_FACTOR: int = 8
+## The text keys of the stops that only warn (the reason -> the key).
+const WARNING_TEXT: Dictionary = {
+	&"shoal": "PASSAGE_SHOAL",
+	&"ice": "PASSAGE_ICE",
+	&"squall": "PASSAGE_SQUALL",
+	&"weather": "PASSAGE_WEATHER",
+}
 
 var active: bool = false
 var factor: int = DEFAULT_FACTOR  # the selected chip; persists between passages in the session
@@ -41,6 +48,7 @@ var weather: Weather
 var squalls: Squalls
 var shallow_alarm: ShallowAlarm
 var traffic: Traffic  # #66: its collision warning stops a passage
+var ice: IceField  # #18: the ice field (World sets it; null = no ice, nothing is checked)
 var full_chart: FullChart
 var audio: AudioDirector
 var birds: Birds
@@ -52,6 +60,10 @@ var top_chip: PassageChips  # top centre while active
 var _shoal_at: Vector2 = Vector2.INF  # boat position of the last corridor sample
 var _shoal_dir: Vector2 = Vector2.ZERO
 var _shoal: bool = false
+var _ice_at: Vector2 = Vector2.INF  # the same for the ice zone (#18)
+var _ice_dir: Vector2 = Vector2.ZERO
+var _ice_version: int = -1
+var _ice: bool = false
 var _frames: int = 0
 var _usec: int = 0
 
@@ -147,6 +159,7 @@ func _start_rules() -> Array:
 		],
 		[func() -> bool: return grounding != null and grounding.is_grounded(), "PASSAGE_AGROUND"],
 		[func() -> bool: return weather != null and weather.is_stormy(), "PASSAGE_TOO_ROUGH"],
+		[func() -> bool: return ice != null and ice.zone.contains(p.pos), "PASSAGE_ICE_START"],  # #18
 		[
 			func() -> bool: return shallow_near(p.pos, Clock.config.passage_stop_shoal_m),
 			"PASSAGE_SHALLOW_NEAR"
@@ -189,6 +202,7 @@ func start() -> void:
 	active = true
 	Clock.passage_factor = factor
 	_shoal_at = Vector2.INF
+	_ice_at = Vector2.INF
 	_frames = 0
 	_usec = 0
 	_set_3d(false)
@@ -230,12 +244,8 @@ func _stop_message(reason: StringName, text: String) -> Array:
 				autopilot.destination_kind, autopilot.destination_id
 			)
 			return [tr("PASSAGE_ARRIVED") % name, &"info"]
-		&"shoal":
-			return [tr("PASSAGE_SHOAL"), &"warning"]
-		&"squall":
-			return [tr("PASSAGE_SQUALL"), &"warning"]
-		&"weather":
-			return [tr("PASSAGE_WEATHER"), &"warning"]
+		&"shoal", &"ice", &"squall", &"weather":
+			return [tr(WARNING_TEXT[reason]), &"warning"]
 		&"alarm":
 			return [tr("PASSAGE_ALARM") % text, &"alarm"]
 	return [tr("PASSAGE_STOPPED"), &"info"]
@@ -289,6 +299,8 @@ func check_step() -> void:
 			reason = &"squall"
 		elif _shoal_ahead():
 			reason = &"shoal"
+		elif _ice_ahead():
+			reason = &"ice"
 	if reason != &"":
 		stop(reason, alarm)
 
@@ -328,6 +340,32 @@ func _shoal_ahead() -> bool:
 		p, dir, minf(Clock.config.passage_stop_shoal_m, to.length() - ARRIVE_M)
 	)
 	return _shoal
+
+
+## #18: the ice zone within the ice field's warn_m ahead along the course to the destination (the
+## corridor of _shoal_ahead, with AutoIce's 100 m wide line), or the boat inside the zone. Sampled
+## again once the boat moved SHOAL_RECHECK_M, the course turned or the zone was rebuilt. Without an
+## ice field (World sets none in the tropics, in Learn or without World.ice) it is never true.
+func _ice_ahead() -> bool:
+	if ice == null:
+		return false
+	var p: Vector2 = physics.pos
+	if ice.zone.contains(p):
+		return true
+	var to: Vector2 = autopilot.destination - p
+	var dir: Vector2 = to.normalized()
+	if (
+		p.distance_to(_ice_at) < SHOAL_RECHECK_M
+		and dir.dot(_ice_dir) > 0.9999
+		and ice.zone.version == _ice_version
+	):
+		return _ice
+	_ice_at = p
+	_ice_dir = dir
+	_ice_version = ice.zone.version
+	var length: float = minf(ice.config.warn_m, to.length() - ARRIVE_M)
+	_ice = length > 0.0 and is_finite(ice.zone.first_on_line(p, dir, length, AutoIce.HALF_W_M))
+	return _ice
 
 
 static func shoal_in_corridor(p: Vector2, dir: Vector2, length: float) -> bool:

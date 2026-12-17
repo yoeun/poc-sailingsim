@@ -90,7 +90,11 @@ Knobs: BoatProps FENDER_X, FENDER_Y, HULL_SIDE_M, LINE_W; ManualDocking FENDER_G
 ## Islands
 - (-) A tropical atoll reads as an atoll: a ring of reef with white surf on its ocean side, a calm clear lagoon with coral showing through, sandy motus with palms and a deep pass; the marina town is busy and town-like (breakwater, pontoons full of boats, a freighter at the quay, colourful townhouses climbing from the waterfront, a church tower), in the approved PoC low-poly style.
 - (-) Cold-water islands read as a rocky, fir-covered archipelago in the low-poly style (granite shores, pebble beaches, dark firs, golden meadows); the fjord reads as steep forested walls under snowy ridges with a glacier tongue ending in a blue-white ice cliff at the water, small ice floating off it.
-Knobs: RockyFirBuilder colours and FIR_* numbers, RockyFirShape ELONGATION and noise amplitudes, FjordShape ICE_CLIFF_M, SNOWLINE_M, TREELINE_M, FjordBuilder ICE_CHUNKS. #91: AtollBuilder PALMS_PER_KM, CORALS_PER_KM, SURF_W, SURF_LIVE, surf_band.gdshader pulse_amp; MarinaBuilder colours, ROWS, MAX_HOUSES.
+Knobs: RockyFirBuilder colours and FIR_* numbers, RockyFirShape ELONGATION and noise amplitudes, FjordShape ICE_CLIFF_M, SNOWLINE_M, TREELINE_M, IceConfig (the brash near the face: max_brash, brash_diam_m, face_spawn_m). #91: AtollBuilder PALMS_PER_KM, CORALS_PER_KM, SURF_W, SURF_LIVE, surf_band.gdshader pulse_amp; MarinaBuilder colours, ROWS, MAX_HOUSES.
+
+## Ice (#18)
+- (#18) Glacier ice reads as ice: bergy bits as white-and-blue blocky chunks from car to house size, standing clear of the water and easy to see by day; growlers as small, low white lumps nearly awash, washed over by the waves and hard to pick out in chop, at night or in fog; brash ice in the water near the glacier face. The ice bobs and leans with the waves and never floats above or sinks through the water. On the chart the ice field is a pale shaded zone with a clear edge line, denser near the glacier.
+Knobs: `IceConfig` sizes, freeboards and `cull_m`; the `IceMeshes` colours and variants; the `ChartStyle` ice colours.
 
 ## Marks
 - (-) Navigation marks are the right shapes and colours (red cone-topped nuns, green flat-topped cans, red-and-white safe-water pillar with a red ball, a white lighthouse with a red band and lantern, white mooring balls, yellow practice marks); red right returning is visible (entering a pass or harbour from sea the red marks are on the right); at night the lights flash as small, crisp, readable points at distance, without blooming into blobs.

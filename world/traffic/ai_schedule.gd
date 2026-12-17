@@ -37,6 +37,13 @@ static func next_departure(d: AiBoatData, now: float, rng: RandomNumberGenerator
 	return window_slot(d, now + 1.0)
 
 
+## Whether a departure that was due at `slot` is past the last departure hour (day_to_h) of the
+## day it was due on: a ferry held up by ice does not sail then, it waits for the next slot.
+static func past_last_slot(d: AiBoatData, slot: float, now: float) -> bool:
+	var day0: float = floorf(slot / DAY_S) * DAY_S
+	return is_windowed(d) and now > day0 + d.day_to_h * HOUR_S
+
+
 ## The first slot of a round_h timetable at or after `now`: first_depart_h, then every round_h
 ## up to day_to_h, each day.
 static func window_slot(d: AiBoatData, now: float) -> float:

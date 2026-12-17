@@ -29,6 +29,7 @@ const SMALL_PX: int = 13
 const TITLE_H: float = 26.0
 const ALERT_PX: int = 15
 const ALERT_PAD: float = 6.0
+const ICE_BOX := Color("#2a6a94")  # #18: the ice line's box (the hurricane line's is red)
 const GAP: float = 8.0
 const CARD_H: float = 106.0
 const CARD_SEA_H: float = 112.0  # with the sea line (#118)
@@ -49,6 +50,7 @@ var panel: bool = false  # draw its own background panel (the chart); the trade 
 var issued_at: float = 0.0  # game time of the first block's start
 var data: Array[Dictionary] = []
 var alert: String = ""  # the red hurricane line, "" = none
+var ice: String = ""  # #18: the ice line under it ("" = none: no ice, or brash only)
 
 
 func _init() -> void:
@@ -62,6 +64,7 @@ func show_from(game_time: float) -> void:
 	data = blocks(w, game_time)
 	issued_at = block_start(game_time)
 	alert = hurricane_line(w, data)
+	ice = ice_line(IceField.main)
 	var seas: String = high_seas_line(data, game_time)
 	if seas != "":
 		alert += ("\n" if alert != "" else "") + seas
@@ -97,11 +100,16 @@ static func card_height() -> float:
 
 
 func alert_height() -> float:
-	if alert == "":
+	return _line_height(alert) + _line_height(ice)
+
+
+## A red line's box (text, padding and the gap under it); 0 for no text.
+func _line_height(text: String) -> float:
+	if text == "":
 		return 0.0
 	var w: float = _inner_w() - ALERT_PAD * 4.0
 	var f: Font = HudStyle.font(&"bold")
-	var th: float = f.get_multiline_string_size(alert, HORIZONTAL_ALIGNMENT_LEFT, w, ALERT_PX).y
+	var th: float = f.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, w, ALERT_PX).y
 	return th + ALERT_PAD * 2.0 + GAP
 
 
@@ -211,6 +219,16 @@ static func hurricane_line(w: Weather, bl: Array[Dictionary]) -> String:
 	return tr_s("FORECAST_HURRICANE") % [WeatherPlan.day_of(at), clock_hhmm(at)]
 
 
+## #18: the ice line, for a field with contact ice: "thick near the glacier", or, once the zone
+## reaches past the inlet's mouth, "drifting out". It reads the field as it is now and never
+## looks ahead (the board never peeks). "" for no field or brash only.
+static func ice_line(f: IceField) -> String:
+	if f == null or not f.contact_on:
+		return ""
+	var key: String = "FORECAST_ICE_OUT" if f.zone.beyond(0.0) else "FORECAST_ICE"
+	return tr_s(key) % f.source_name()
+
+
 ## Issue #118: the first very high sea on the board and when it starts to build; "" when none.
 static func high_seas_line(bl: Array[Dictionary], now: float) -> String:
 	for i: int in bl.size():
@@ -286,21 +304,8 @@ func _draw() -> void:
 	var bold: Font = HudStyle.font(&"bold")
 	draw_string(bold, o + Vector2(0.0, TITLE_PX), title(), L, iw, TITLE_PX, HudStyle.TEXT)
 	var y: float = o.y + TITLE_H
-	if alert != "":
-		var ah: float = alert_height() - GAP
-		draw_style_box(HudStyle.panel(HudStyle.RED, 8), Rect2(o.x, y, iw, ah))
-		var asc: float = bold.get_ascent(ALERT_PX)
-		draw_multiline_string(
-			bold,
-			Vector2(o.x + ALERT_PAD * 2.0, y + ALERT_PAD + asc),
-			alert,
-			HORIZONTAL_ALIGNMENT_LEFT,
-			iw - ALERT_PAD * 4.0,
-			ALERT_PX,
-			-1,
-			HudStyle.TEXT
-		)
-		y += ah + GAP
+	y = _draw_alert(alert, HudStyle.RED, o.x, y, iw, bold)
+	y = _draw_alert(ice, ICE_BOX, o.x, y, iw, bold)
 	if layout == Layout.GRID:
 		var cw: float = floorf((iw - GAP * 3.0) / 4.0)
 		for i in data.size():
@@ -311,6 +316,25 @@ func _draw() -> void:
 	else:
 		for i in data.size():
 			_draw_row(w, data[i], Rect2(o.x, y + float(i) * ROW_H, iw, ROW_H), i % 2 == 0)
+
+
+## One alert line in its box at (x, y); returns the y under it. Nothing is drawn for no text.
+func _draw_alert(text: String, box: Color, x: float, y: float, iw: float, bold: Font) -> float:
+	if text == "":
+		return y
+	var ah: float = _line_height(text) - GAP
+	draw_style_box(HudStyle.panel(box, 8), Rect2(x, y, iw, ah))
+	draw_multiline_string(
+		bold,
+		Vector2(x + ALERT_PAD * 2.0, y + ALERT_PAD + bold.get_ascent(ALERT_PX)),
+		text,
+		HORIZONTAL_ALIGNMENT_LEFT,
+		iw - ALERT_PAD * 4.0,
+		ALERT_PX,
+		-1,
+		HudStyle.TEXT
+	)
+	return y + ah + GAP
 
 
 func _draw_card(w: Weather, b: Dictionary, r: Rect2) -> void:

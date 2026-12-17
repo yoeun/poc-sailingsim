@@ -2,15 +2,15 @@ class_name EncounterKinds
 extends RefCounted
 ## Issue #17: what each encounter kind needs (allowed) and how it is placed and started (start)
 ## for the LegPlanner. Every point is in water, inside the region, clear of the quiet zones
-## (LegPlanner.clear_of_quiet). The planner adds no simulation: these ask MarineLife, Birds and
-## Traffic to show something.
+## (LegPlanner.clear_of_quiet, which also keeps zone_pad_m off the ice zone, #18). The planner
+## adds no simulation: these ask MarineLife, Birds and Traffic to show something.
 ## - dolphins: a pod 150-300 m abeam where dolphins live (at least 3 kn for a bow wave).
 ## - whale: a humpback or an orca 350-700 m off within 100 deg of the heading, in its depth, at
 ##   least min(its land distance, whale_land_m) from land, preferably near the leg's line ahead.
 ## - birds: a flock of boobies (gulls where there are none) 120-250 m off the bow, feeding or
 ##   passing.
 ## - boat: an AI boat crossing ahead at a clear distance (Traffic crossing_clear), its whole run
-##   in clear water (run_clear), either side.
+##   in clear water (run_clear, and zone_pad_m outside the ice zone), either side.
 ## - bait_ball: a BaitBall 200-350 m off the bow in 15-60 m of water, 300 m from land.
 
 const TRIES: int = 32
@@ -201,7 +201,7 @@ func _boat() -> Dictionary:
 			if not planner.clear_of_quiet(start):
 				continue
 			var h: float = float(plan["heading"])
-			if not traffic.run_clear(start, h, float(plan["length_m"]), AI_DRAFT_M):
+			if not traffic.run_clear(start, h, float(plan["length_m"]), AI_DRAFT_M, planner.ice):
 				continue
 			var b: AiBoat = traffic.spawn_encounter(&"crossing_clear", r)
 			if b == null:

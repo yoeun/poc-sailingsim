@@ -388,11 +388,6 @@ func adopt(n: Node, node_name: String, lod_begin: float = 0.0, lod_end: float = 
 	_adopt(n, node_name, lod_begin, lod_end)
 
 
-## n floats: its y follows the wave height every frame (moored boats, floating ice).
-func add_floating(n: Node3D) -> void:
-	_moored.append(n)
-
-
 func _adopt(n: Node, node_name: String, lod_begin: float = 0.0, lod_end: float = 0.0) -> void:
 	n.name = node_name
 	n.set_meta(&"generated", true)

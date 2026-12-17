@@ -3,9 +3,9 @@ extends RefCounted
 ## Builds a FJORD's meshes (#74; the look of the PoC's INSIDE_PASSAGE style,
 ## poc/scripts/island/northwest.gd): forested walls with rock where steep, snow above the
 ## snowline, the glacier tongue at the head (white and blue ice, an ice cliff at the water),
-## small floating ice within ICE_FIELD_M of the face (bobbing on the waves, no contact) and the
-## Ice Bay village of cedar cabins by its dock. The shape is IslandShapes.FjordShape; the grid
-## terrain, firs and cabins are RockyFirBuilder's.
+## and the Ice Bay village of cedar cabins by its dock (the floating ice is IceField's, drawn by
+## IceVisuals). The shape is IslandShapes.FjordShape; the grid terrain, firs and cabins are
+## RockyFirBuilder's.
 
 const C_SNOW := Color(0.94, 0.95, 0.97)
 const C_ICE := Color(0.82, 0.91, 0.97)
@@ -15,10 +15,6 @@ const MARGIN_M: float = 350.0  # terrain past the block's edges (it ends under w
 const UP_VALLEY_M: float = 700.0  # terrain past the inlet's head
 const SNOW_NOISE_M: float = 60.0
 const ROCK_ABOVE_M: float = 330.0
-const ICE_CHUNKS: int = 70
-const ICE_SIZE := Vector2(0.8, 5.0)
-const ICE_MIN_DEPTH_M: float = 4.0
-const ICE_FAR_M: float = 2500.0
 const CABINS: int = 4
 const FIR_SPACING_M: float = 9.0
 
@@ -51,12 +47,40 @@ static func build(isl: Island, s: IslandShapes.FjordShape, rng: RandomNumberGene
 		rng, rect, s.data.palm_count, fir_ok, s.height_local, FIR_SPACING_M
 	)
 	RockyFirBuilder.add_firs(isl, firs, IslandShapes.seed_for(s.data))
-	_add_ice(isl, s, rng)
 	if s.dock != null:
 		_add_village(isl, s, rng)
 
 
+## The colour of one terrain triangle. The ice cliff's steep wall straddles the glacier's edge, so
+## a triangle whose highest corner is on the glacier and out of the water is ice even when its
+## centre is just in front of it (colours only). The ice colour comes from the triangle's own
+## generator, so the terrain's draws after it are the same as ever.
 static func ground_color(
+	s: IslandShapes.FjordShape, a: Vector3, b: Vector3, c: Vector3, rng: RandomNumberGenerator
+) -> Color:
+	var col: Color = _terrain_color(s, a, b, c, rng)
+	var top: Vector3 = a
+	for v: Vector3 in [b, c]:
+		if v.y > top.y:
+			top = v
+	if top.y > 0.5 and s.on_glacier(Vector2(top.x, top.z)):
+		var own := RandomNumberGenerator.new()
+		own.seed = hash(Vector3i((a + b + c) * 8.0))
+		var steep: bool = absf((b - a).cross(c - a).normalized().y) < 0.62
+		var white: float = 0.58 if steep else 0.75
+		var base: Color = C_ICE
+		if not steep:  # the glacier's back: snowy lumps and blue crevasse lines, not one slab
+			var m: Vector3 = (a + b + c) / 3.0
+			var crack: float = absf(s.noise_detail.get_noise_2d(m.x * 1.6, m.z * 1.6))
+			var lump: float = s.noise_ridge.get_noise_2d(m.x * 0.7, m.z * 0.7) * 0.5 + 0.5
+			white = 0.15 if crack < 0.1 else 0.8
+			if lump > 0.58 and crack >= 0.1:
+				base = C_SNOW
+		return LowPoly.vary(base if own.randf() < white else C_ICE_BLUE, own, 0.03)
+	return col
+
+
+static func _terrain_color(
 	s: IslandShapes.FjordShape, a: Vector3, b: Vector3, c: Vector3, rng: RandomNumberGenerator
 ) -> Color:
 	var m: Vector3 = (a + b + c) / 3.0
@@ -80,40 +104,6 @@ static func ground_color(
 	if ny < 0.62 or m.y > ROCK_ABOVE_M:
 		return LowPoly.vary(RockyFirBuilder.C_ROCK, rng, 0.05)
 	return LowPoly.vary(RockyFirBuilder.C_FOREST_FLOOR, rng, 0.04)
-
-
-## Brash ice and small bergs in the water off the glacier face; each bobs on the waves.
-static func _add_ice(isl: Island, s: IslandShapes.FjordShape, rng: RandomNumberGenerator) -> void:
-	var mat: StandardMaterial3D = LowPoly.material(false, 0.35)
-	var meshes: Array[ArrayMesh] = []
-	for v: int in 4:
-		var st: SurfaceTool = LowPoly.new_st()
-		var col: Color = C_ICE.lerp(C_ICE_BLUE, rng.randf() * 0.5)
-		LowPoly.blob(st, Vector3.ZERO, Vector3(1.0, 0.5, 0.8), col, rng, 0.3, 0.03)
-		meshes.append(st.commit())
-	var face: float = s.face_t()
-	var placed: int = 0
-	for i: int in ICE_CHUNKS * 10:
-		if placed >= ICE_CHUNKS:
-			break
-		var t: float = face - 10.0 - IslandShapes.FjordShape.ICE_FIELD_M * pow(rng.randf(), 1.5)
-		var w: float = s.half_width(t) * 0.85
-		var x: float = s.centre_x(t) + rng.randf_range(-w, w)
-		var p := Vector2(x, -(t - s.half_len))
-		if s.height_local(p) > -ICE_MIN_DEPTH_M:
-			continue
-		var size: float = (
-			rng.randf_range(ICE_SIZE.x, ICE_SIZE.y) * (2.0 if rng.randf() > 0.85 else 1.0)
-		)
-		var mi := MeshInstance3D.new()
-		mi.mesh = meshes[rng.randi() % meshes.size()]
-		mi.material_override = mat
-		mi.transform = Transform3D(
-			Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * size), Vector3(p.x, 0.0, p.y)
-		)
-		isl.adopt(mi, "Ice%d" % placed, 0.0, ICE_FAR_M)
-		isl.add_floating(mi)
-		placed += 1
 
 
 ## Ice Bay: cedar cabins on the level ground round the dock, facing the water.

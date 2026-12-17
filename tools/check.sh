@@ -33,15 +33,16 @@ TRIANGLE_CONDITIONS="06 12 18 23"
 GUT_SHARDS="autopilot physics triangle misc lessons_k lessons_c lessons_c13 cast_off cast_off_n solo"
 GUT_DEFAULT_SHARD=misc
 GUT_SHARD_autopilot="test_autopilot test_save_game test_main_menu test_settings test_save_slots
-	test_input_recording test_save_relocate test_storm_beat"
+	test_input_recording test_save_relocate test_ice_autosail test_ice_ferry test_storm_beat"
 GUT_SHARD_physics="test_swell test_big_seas_region test_boat_physics test_waves_backends test_waves test_polars test_sail_coeffs
 	test_motor test_anchor test_grounding test_hull_state test_boat_controls test_squalls test_wake_spray
 	test_hull_mesh test_seabed test_wind test_sea_detail test_marine_life test_marine_mesh test_docking test_heave_to test_mob
-	test_boat_types test_livery test_daysailer26 test_cruiser40 test_boatyard"
+	test_boat_types test_livery test_daysailer26 test_cruiser40 test_boatyard test_ice_drift test_ice_contact"
 GUT_SHARD_triangle="test_triangle test_region test_island test_sky_controller test_sun
 	test_skip_time test_tow test_lightning test_clock test_time_config test_geo_util test_snapshot test_weather
 	test_northwest test_marks test_mark_lights test_marina test_mooring test_services test_passage test_lesson_runner
-	test_traffic test_northern_traffic test_manual_docking test_command_wheel test_boat_systems test_emergencies"
+	test_traffic test_northern_traffic test_manual_docking test_command_wheel test_boat_systems test_emergencies
+	test_ice_world"
 GUT_SHARD_misc="test_hud_redraw test_hud_layout test_hud_overlaps test_hud_night test_event_bar test_fps_counter test_glyphs
 	test_input_router test_pause_menu test_camera_rig test_first_person test_export
 	test_resource_editor test_trimmer test_world_start test_chart_data test_shallow_alarm test_track
@@ -49,7 +50,8 @@ GUT_SHARD_misc="test_hud_redraw test_hud_layout test_hud_overlaps test_hud_night
 	test_marina_gate test_market test_contracts test_hold test_save_rules test_hints test_remap
 	test_autosave test_robustness test_heavy_weather test_learn_progress test_skill_checker
 	test_learn_screens test_colregs test_channels test_plotting test_logbook test_fog test_quiz
-	test_quiz_banks test_lesson_spots test_scale_region test_leg_planner test_route_buoys test_big_seas_world"
+	test_quiz_banks test_lesson_spots test_scale_region test_leg_planner test_route_buoys test_big_seas_world test_ice_field test_ice_stream test_ice_births test_ice_brash_smooth
+	test_ice_zone test_ice_chart test_ice_visuals test_ice_traffic"
 # #89: the lesson courses played by their bots (long; one shard each).
 GUT_SHARD_lessons_k="test_lessons_keelboat"
 GUT_SHARD_lessons_c="test_lessons_coastal"
@@ -57,7 +59,7 @@ GUT_SHARD_lessons_c13="test_lessons_coastal_c13"
 # #109: cast off from every dock and mooring under auto-sail, one region per shard (long).
 GUT_SHARD_cast_off="test_auto_clear"
 GUT_SHARD_cast_off_n="test_auto_clear_north"
-GUT_SHARD_solo="test_seabed_real test_birds test_wind_map test_region_format test_hull_contact test_controls_speed"
+GUT_SHARD_solo="test_seabed_real test_birds test_wind_map test_region_format test_hull_contact test_ice_perf test_controls_speed"
 
 ncpu() { sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4; }
 

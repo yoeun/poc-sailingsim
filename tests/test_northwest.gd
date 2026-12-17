@@ -191,13 +191,8 @@ func test_island_builders() -> void:
 	var head: Vector2 = Vector2(s.centre_x(s.face_t() + 80.0), -(s.face_t() + 80.0 - s.half_len))
 	assert_true(s.on_glacier(head))
 	assert_gt(s.height_local(head), 20.0, "the glacier tongue stands above the water")
-	var ice: int = 0
-	for c: Node in fjord.get_children():
-		if c.name.begins_with("Ice"):
-			ice += 1
-			var l: Vector2 = Vector2((c as Node3D).position.x, (c as Node3D).position.z)
-			assert_lt(s.face_t() - s.along(l), 610.0, "ice within 600 m of the face")
-	assert_gt(ice, 40, "floating ice")
+	for c: Node in fjord.get_children():  # #18: the floating ice is IceField's, not the island's
+		assert_false(c.name.begins_with("Ice"), "no decorative ice built into the fjord")
 	assert_eq(fjord.docks().size(), 1, "the Ice Bay dock")
 	var ridge: float = 0.0
 	for k: int in 40:
@@ -272,6 +267,73 @@ func test_a_snapshot_loads_back_into_the_region() -> void:
 	var b2: PlayerBoat = w2.call("boat")
 	assert_almost_eq(b2.physics.pos.x, 1000.0, 0.01)
 	assert_eq(w2.get("islands").size(), _r.islands.size())
+
+
+func test_brash_is_drawn_at_the_glacier() -> void:
+	# #18: the decorative ice is gone from the island; the field's brash (a plain World shows it,
+	# with no contact ice) is what the glacier shows now.
+	var w: Node = (load(WORLD_SCENE) as PackedScene).instantiate()
+	w.set("region_path", RegionIndex.path_for(ID))
+	add_child_autofree(w)
+	w.set_physics_process(false)
+	var f := w.get("ice_field") as IceField
+	assert_not_null(f, "the glacier calves, so the World has a field")
+	assert_false(f.contact_on, "a plain World: brash only")
+	assert_gt(f.brash.size(), 20, "brash fills the water near the face")
+	var v := w.find_child("IceVisuals", true, false) as IceVisuals
+	assert_not_null(v)
+	var face: Vector2 = f.face_point(0)
+	v.set_process(false)
+	v.set_camera_position(Vector3(face.x, 15.0, face.y))
+	v.update(Vector3(face.x, 15.0, face.y), 1.0 / 60.0)
+	assert_gt(v.drawn(IceVisuals.Slot.BRASH), 0, "brash is drawn from a camera at the face")
+	assert_eq(v.drawn(IceVisuals.Slot.BERGY_NEAR) + v.drawn(IceVisuals.Slot.BERGY_FAR), 0)
+
+
+func test_the_glacier_front_is_ice_and_the_side_walls_are_rock() -> void:
+	# #18: the steep triangles of the ice cliff straddle the glacier's edge; each is ice when its
+	# top is on the glacier. Real rock on the inlet's side walls stays rock.
+	var s := IslandShapes.shape(_r.island(&"glacier")) as IslandShapes.FjordShape
+	var tris: Array[Array] = []
+	var color_fn: Callable = func(
+		a: Vector3, b: Vector3, c: Vector3, r: RandomNumberGenerator
+	) -> Color:
+		var col: Color = FjordBuilder.ground_color(s, a, b, c, r)
+		tris.append([a, b, c, col])
+		return col
+	var hw: float = IslandShapes.FjordShape.LAND_HALF_W + FjordBuilder.MARGIN_M
+	var z0: float = s.half_len - (s.length() + FjordBuilder.UP_VALLEY_M)
+	var z1: float = s.half_len + IslandShapes.FjordShape.LAND_BEHIND_M + FjordBuilder.MARGIN_M
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	RockyFirBuilder.grid_mesh(
+		s.height_local, Rect2(-hw, z0, hw * 2.0, z1 - z0), FjordBuilder.CELL_M, color_fn, rng, -80.0
+	)
+	var wall: int = 0
+	var wall_rock: int = 0
+	var blue: int = 0
+	var side_rock: int = 0
+	for t: Array in tris:
+		var pts: Array[Vector3] = [t[0], t[1], t[2]]
+		pts.sort_custom(func(u: Vector3, v: Vector3) -> bool: return u.y > v.y)
+		var col: Color = t[3]
+		var top := Vector2(pts[0].x, pts[0].z)
+		var along: float = s.along(top)
+		var front_band: bool = along > s.face_t() and along < s.face_t() + 60.0
+		if front_band and s.on_glacier(top) and pts[0].y > 2.0 and pts[2].y < pts[0].y - 6.0:
+			wall += 1
+			if col.b - col.r < 0.1 and col.r < 0.8:  # rock is dark grey; snow-white is ice too
+				wall_rock += 1
+			elif col.b - col.r > 0.25:
+				blue += 1
+		elif along < s.face_t() - 60.0 and pts[0].y > 4.0 and s.inlet_edge(top) < 60.0:
+			if col.b <= col.r:
+				side_rock += 1
+	assert_gt(wall, 20, "the front wall has steep triangles above the water")
+	assert_eq(wall_rock, 0, "no triangle of the front wall above the water is rock")
+	assert_gt(blue, wall / 10, "blue facets among the white ones")
+	assert_lt(blue, wall * 6 / 10, "mostly white, not a regular pattern of blue")
+	assert_gt(side_rock, 20, "the inlet's side walls are still rock")
 
 
 func _dock(id: StringName) -> DockData:

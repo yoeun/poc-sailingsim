@@ -22,6 +22,10 @@ func before_each() -> void:
 	_seed = Game.seed_text
 	_clock = Clock.to_dict()
 	Game.pending_load = {}
+	# Statics other tests leave behind (test_marine_life sets them) are saved too, and a pow()-made
+	# double comes back one ulp off from a JSON file: start from the exact defaults.
+	Waves.sea_scale = 1.0
+	Waves.sea_dir = Vector2(0, 1)
 
 
 func after_each() -> void:

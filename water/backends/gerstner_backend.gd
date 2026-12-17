@@ -26,6 +26,8 @@ var _wl: PackedFloat64Array = PackedFloat64Array()
 var _k: PackedFloat64Array = PackedFloat64Array()
 var _omega: PackedFloat64Array = PackedFloat64Array()
 var _hcap: PackedFloat64Array = PackedFloat64Array()
+var _sp_f0: PackedFloat64Array = PackedFloat64Array()  # surface_prepare: phase at t, mod TAU
+var _sp_t: float = NAN  # the wave clock of the last surface_prepare
 var _n_wind: int = 0  # components before the long waves
 var _ck_swell: Swell
 var _ck_version: int = -1
@@ -142,6 +144,11 @@ func local_amps(p: Vector2) -> PackedFloat64Array:
 ## The displaced surface at rest point q with every wave: _ox.._zz (as height_slope()).
 func _sum(q: Vector2, t: float) -> void:
 	_local(q)
+	_accumulate(q, t)
+
+
+## _sum() with the amplitudes in _la as they are (_local or surface_at_in set them).
+func _accumulate(q: Vector2, t: float) -> void:
 	_ox = 0.0
 	_oy = 0.0
 	_oz = 0.0
@@ -173,10 +180,14 @@ func _sum(q: Vector2, t: float) -> void:
 		_zz += dz * dz * hs
 
 
-## _rest() with long waves; leaves the surface there in _ox.._zz.
-func _solve(p: Vector2, t: float) -> Vector2:
+## _rest() with long waves; leaves the surface there in _ox.._zz. `again` is false for a caller that
+## has set _la itself and holds it over the steps (surface_at_in).
+func _solve(p: Vector2, t: float, again: bool = true) -> Vector2:
 	var q: Vector2 = p
-	_sum(q, t)
+	if again:
+		_sum(q, t)
+	else:
+		_accumulate(q, t)
 	for i: int in NEWTON_STEPS:
 		var rx: float = q.x + _ox - p.x
 		var rz: float = q.y + _oz - p.y
@@ -184,7 +195,10 @@ func _solve(p: Vector2, t: float) -> Vector2:
 		var jd: float = 1.0 - _zz
 		var det: float = maxf(ja * jd - _xz * _xz, 0.05)
 		q -= Vector2(jd * rx + _xz * rz, _xz * rx + ja * rz) / det
-		_sum(q, t)
+		if again:
+			_sum(q, t)
+		else:
+			_accumulate(q, t)
 	return q
 
 
@@ -247,6 +261,96 @@ func _disp(p: Vector2, t: float) -> Vector3:
 	return Vector3(ox, oy, oz)
 
 
+func surface_prepare(t: float) -> void:
+	_ensure_cache()
+	_sp_t = t
+	var n: int = _comps.size()
+	if _sp_f0.size() != n:
+		_sp_f0.resize(n)
+	for i in n:
+		_sp_f0[i] = fposmod(-_omega[i] * t + Waves.phase(i), TAU)
+
+
+func surface_omegas() -> PackedFloat64Array:
+	_ensure_cache()
+	return _omega
+
+
+## The waves summed at p taken as the rest point (the horizontal orbit, at most a wave's own
+## amplitude times its slope, is left out: Waves.height inverts it in five steps, 5 x _disp, and
+## Waves.normal is four of those). Shelter and the shallow-water factor of each wave are the
+## ones _disp applies, from one Seabed.depth lookup. Needs surface_prepare(t) this frame.
+func surface_at(p: Vector2, response: PackedFloat64Array = PackedFloat64Array()) -> Vector4:
+	return surface_at_in(p, Waves.shelter_at(p), Seabed.depth(p), response)
+
+
+## surface_at with the shelter and the depth at p given (a caller that re-reads them seldom).
+func surface_at_in(
+	p: Vector2, shelter: float, depth: float, response: PackedFloat64Array = PackedFloat64Array()
+) -> Vector4:
+	if _sp_f0.size() != _comps.size() or _sp_t != Waves.time:
+		surface_prepare(Waves.time)  # none yet, or the wave clock has moved since
+	if _swell != null:
+		return _surface_long(p, shelter, depth, response)
+	var n: int = _comps.size()
+	var scaled: bool = response.size() == 2 * n
+	var y: float = 0.0
+	var yf: float = 0.0
+	var gx: float = 0.0
+	var gz: float = 0.0
+	for i in _comps.size():
+		var wl: float = _wl[i]
+		var a: float = _amp[i] * shelter
+		if depth < wl * 0.5:
+			a *= tanh(TAU / wl * maxf(depth, 0.0))
+		if a <= 0.0:
+			continue
+		var dx: float = _dx[i]
+		var dy: float = _dy[i]
+		var k: float = _k[i]
+		var f: float = k * (dx * p.x + dy * p.y) + _sp_f0[i]
+		var s: float = a * sin(f)
+		yf += s
+		var co: float = cos(f)
+		y += s * response[i] + a * co * response[n + i] if scaled else s
+		var c: float = a * k * co
+		gx += c * dx
+		gz += c * dy
+	return Vector4(y, gx, gz, yf)
+
+
+## surface_at_in with the long waves (#118): their own shelter, depth limit and metres of sideways
+## orbit, as height() has them. The amplitudes are those at p, held over the rest-point steps.
+func _surface_long(
+	p: Vector2, shelter: float, depth: float, response: PackedFloat64Array
+) -> Vector4:
+	var n: int = _comps.size()
+	if _la.size() != n:
+		_la.resize(n)
+	for i: int in _n_wind:
+		_la[i] = maxf(_amp[i] * shelter * Waves.shallow_factor(depth, _wl[i]), 0.0)
+	_local_long(p, depth)
+	var q: Vector2 = _solve(p, Waves.time, false)
+	var y: float = _oy
+	if response.size() == 2 * n:
+		y = 0.0
+		for i: int in n:
+			var a: float = _la[i]
+			if a <= 0.0:
+				continue
+			var f: float = _k[i] * (_dx[i] * q.x + _dy[i] * q.y) + _sp_f0[i]
+			y += a * (sin(f) * response[i] + cos(f) * response[n + i])
+	var g: Vector2 = _slope()
+	return Vector4(y, g.x, g.y, _oy)
+
+
+## The slope (dh/dx, dh/dz) of the displaced surface after _sum(): its normal from the two tangents,
+## as gerstner_vertex in ocean.gdshader.
+func _slope() -> Vector2:
+	var m: Vector3 = Vector3(-_xz, _hz, 1.0 - _zz).cross(Vector3(1.0 - _xx, _hx, -_xz))
+	return Vector2(-m.x / m.y, -m.z / m.y)
+
+
 func rest_point(p: Vector2, t: float) -> Vector2:
 	_ensure_cache()
 	if _swell != null:
@@ -277,8 +381,8 @@ func height_slope(p: Vector2, t: float) -> Vector3:
 	_ensure_cache()
 	if _swell != null:
 		_solve(p, t)
-		var m: Vector3 = Vector3(-_xz, _hz, 1.0 - _zz).cross(Vector3(1.0 - _xx, _hx, -_xz))
-		return Vector3(_oy, -m.x / m.y, -m.z / m.y)
+		var g: Vector2 = _slope()
+		return Vector3(_oy, g.x, g.y)
 	var q: Vector2 = _rest(p, t)
 	var shelter: float = Waves.shelter_at(q)
 	var depth: float = Seabed.depth(q)

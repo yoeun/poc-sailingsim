@@ -912,7 +912,6 @@ class FjordShape:
 	const BAY_SLOPE: float = 0.12  # the bay's floor, m down per m out from the beach
 	const ROCK_BAND_M: float = 4.0  # rock bottom along the walls, then kelp to KELP_BAND_M
 	const KELP_BAND_M: float = 14.0
-	const ICE_FIELD_M: float = 600.0  # floating ice within this of the face
 	const MOUTH_CHANNEL_M: float = 400.0  # the mouth's channel runs this far out to sea
 
 	var half_len: float = 1500.0

@@ -22,6 +22,7 @@ const STOPPED_MPS: float = 0.3
 const HARBOUR_CENTRE_AB := Vector2(95.0, 0.0)  # MarinaShape (a, b) of the slow zone's centre
 const LANE_ZONE_M: float = 100.0  # a single lane runs to this far outside the slow zone
 const TIMETABLE_PRIORITY_S: float = 900.0  # game seconds
+const ICE_LOOK_S: float = 0.06  # #18: an AI boat looks at the ice every 4th step of 1/60 s
 const ENCOUNTER_GAP_S: float = 60.0  # a pair's next encounter starts at least this long after
 ## Learn encounter kinds (#89 K5/C12).
 const KINDS: Array[StringName] = [
@@ -54,6 +55,10 @@ var play_sounds: bool = true  # #11: the ferry's horn; tests turn the audio off
 ## Issue #87: safe speed in Learn's fog (AiFogSignals sets 5 kn; INF = no cap): every boat's
 ## speed_cap, and spawned encounters run no faster.
 var speed_cap_mps: float = INF
+## Issue #18: the world's ice field (null: none). With contact ice, an AI boat in or just ahead
+## of the zone is capped at ai_ice_kn (under fog's cap when that is lower) and pushes the
+## contact pieces round its hull aside (IceAi). Traffic ticks before the ice step.
+var ice: IceField = null
 
 var _boats: Array[AiBoat] = []
 var _encounters: Dictionary = {}  # "a|b" -> { a, b, role_a, role_b, min_m, by_hand, t }
@@ -127,8 +132,21 @@ func tick(dt: float) -> void:
 		return
 	var p_pos: Vector2 = _player_pos()
 	var rails: bool = passage != null and passage.active
+	var in_ice: bool = ice != null and ice.contact_on
 	for b: AiBoat in _boats:
 		b.speed_cap = speed_cap_mps
+		var look: bool = false
+		if in_ice:
+			# Issue #18: the ice cap and the shove are looked at every ICE_LOOK_S, not every step (the
+			# ice step's budget); a boat moves 0.4 m in that time and the shove keeps 4 m clear.
+			b.ice_t += dt
+			look = b.ice_t >= ICE_LOOK_S
+			if look:
+				b.ice_slow = is_finite(ice.ai_cap_mps(b.pos, b.heading))
+			if b.ice_slow:
+				b.speed_cap = minf(speed_cap_mps, ice.config.ai_ice_kn * AiBoat.KN)
+		elif b.ice_slow:
+			b.ice_slow = false
 		b.harbour_hold = _must_hold(b)
 		_timetable(b)
 		b.on_rails = rails and b.pos.distance_to(p_pos) > cfg.rails_m
@@ -136,6 +154,10 @@ func tick(dt: float) -> void:
 			b.step_rails(dt)
 		else:
 			b.step(dt, harbours)
+			if look:
+				ice.shove_aside(b.pos, b.vel, b.hull_radius())
+		if look:
+			b.ice_t = 0.0
 	_rules_t += dt
 	if _rules_t >= cfg.rules_every_s:
 		var h: float = _rules_t
@@ -190,6 +212,17 @@ func _timetable(b: AiBoat) -> void:
 	if b.encounter:
 		return
 	var now: float = Clock.game_time
+	# Issue #18: a ferry held up by the ice sails late, but not past the day's last departure
+	# hour: it keeps to the next slot (never a night crossing). Only with contact ice.
+	if (
+		ice != null
+		and ice.contact_on
+		and b.state == AiBoat.State.DOCKED
+		and now >= b.next_depart
+		and AiSchedule.past_last_slot(b.data, b.next_depart, now)
+	):
+		b.next_depart = AiSchedule.next_departure(b.data, now, _rng)
+		return
 	if (
 		b.state == AiBoat.State.DOCKED
 		and now >= b.next_depart
@@ -779,9 +812,14 @@ func plan_clear(relative: Dictionary) -> Dictionary:
 	return ClearCrossing.plan(own, relative, wind)
 
 
-## Issue #17: a straight run in clear water (ClearCrossing.run_clear).
-func run_clear(start: Vector2, heading: float, length_m: float, draft_m: float) -> bool:
-	return ClearCrossing.run_clear(start, heading, length_m, draft_m)
+## Issue #17: a straight run in clear water (ClearCrossing.run_clear). Issue #18: and outside the
+## ice zone by zone_pad_m, by `field` (the leg planner's) or else this world's own.
+func run_clear(
+	start: Vector2, heading: float, length_m: float, draft_m: float, field: IceField = null
+) -> bool:
+	return ClearCrossing.run_clear(
+		start, heading, length_m, draft_m, field if field != null else ice
+	)
 
 
 ## The region's cap on AI boats at once (TrafficFleet.max_boats) is reached (#11).

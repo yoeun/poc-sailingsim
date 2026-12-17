@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"icebergs"
+course = &"script"
+script_path = "res://tests/quality/scripts/icebergs.gd"
+requires_issue = 18
+issues = Array[int]([18])
+weather = &"sunny"
+wind_kn = 12.0
+wind_from_deg = 315.0
+time_of_day_h = 10.0
+rubric = Array[String](["Ice", "Water", "Chart", "Overall"])
+stills = Array[Dictionary]([{"name": "ice_bergy_day", "camera": &"chase", "at": "bergy_day", "settle_s": 6.0}, {"name": "ice_hud", "camera": &"chase", "at": "ice_ahead", "offset": 1.5, "settle_s": 2.0}, {"name": "ice_chart", "camera": &"chart", "at": "chart", "settle_s": 1.0}, {"name": "ice_growlers_chop", "camera": &"look", "at": "crest", "settle_s": 2.0, "up_m": 0.6, "clearance_m": 0.45, "pitch_deg": -2.0, "fov_deg": 45.0, "hud": false}, {"name": "ice_fog", "camera": &"chase", "at": "fog", "settle_s": 2.0, "hud": false}, {"name": "ice_night", "camera": &"chase", "at": "night", "settle_s": 6.0, "game_time_h": 23.0}])
+clip_at = "calve"
+clip_s = 10.0
+clip_camera = &"look"
+clip_shot = {"settle_s": 0.5, "fov_deg": 62.0, "up_m": 14.0, "back_m": 40.0, "pitch_deg": -9.0}
+judge_notes = "#18, Glacier Inlet's ice in the Northern Sound (cold water, clarity about 6 m, a greyer northern sky), summer, Sunny, 12 kn from 315 degrees, the player's Cruise game rules. The ice is real contact ice: bergy bits (white blocky chunks with blue seams and a melt notch at the waterline, car to house size, 5 to 15 m across, standing 1 to 5 m clear of the water), growlers (small, low white lumps like the bergy bits but 1.5 to 5 m across, smaller as they melt, nearly awash, only 0.1 to 0.8 m out of the water, washed over by waves) and brash (flat chunks, 0.6 to 2.2 m, many of them). 'ice_bergy_day': the boat lies still about 300 m off the glacier face, chase camera, bergy bits 30 to 150 m away and brash in the water. The clip (10 s, 'clip' frames): a forced calving at the face seen from about 190 m off it and 14 m up, the boat in the middle distance: a small splash at the face and the thunder caption, then new pieces (about three big bergy bits 10 to 14 m across 60 to 110 m off the face, growlers, and dozens of small brash chunks) born one after another and bobbing on the sea. 'ice_hud': chase view with the HUD right after auto-sail is switched on toward Ice Bay with the field about 250 m ahead: the event bar has the warning 'Ice ahead in 250 m. Slow down and take the helm' and the round depth chart at the bottom of the left column (400 m radius) shows the ice zone edge. 'ice_chart': the full chart at 3.5 m per pixel over the inlet, north up: the ice field as a pale shaded zone, denser where thick, with a red toothed edge line (the teeth point into the ice), the word 'Ice' at the thickest part, the purple course line from the boat in the inlet (on the line from Port Harlow) to the Ice Bay dock running into its edge, the cursor on a scattered part ('Ice: scattered' in the info panel). Single pieces are never drawn on the chart. 'ice_growlers_chop': 18 kn from the head of the inlet, no HUD, at the inlet's mouth in the open Sound where the sea is higher than in the inlet (about 1.2 times, still moderate in this sheltered archipelago), after the ice has drifted out for a couple of hours: a camera 0.45 m above the water about 4 m short of a growler (a low one, 0.2 to 0.45 m of freeboard, 1 to 2 m across at the mouth, being melted) just as a crest runs up to its top: a lumpy, rounded white dome nearly awash with an irregular waterline, hard to pick out. 'ice_fog': (no HUD) the FogOverlay forced on (quality only; Cruise has no fog yet), bergy bits coming out of the fog about 150 m ahead. 'ice_night': 23:00 with the moon up, the bergy bits faint pale shapes in the moonlight and boat's lights, growlers almost lost. Judge the ice and the water round it; Chart is scored on 'ice_chart'."

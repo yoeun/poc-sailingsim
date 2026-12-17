@@ -78,7 +78,7 @@ default (the game, tests and bake tools use it when given no id).
 - `FJORD`: a block of mountains (`peak_height_m` 300-800) cut by an inlet: `position` is the
   block's centre, `rotation_deg` the inlet's heading from its mouth to its head, `radius_m` half
   its length. A 500 m narrows at the mouth (list a `current_passes` jet there), a glacier at the
-  head with floating ice, and a village dock on the wall `dock_angle_deg` names (90 right, 270 left).
+  head with floating ice (`calving` above 0 makes the island an ice source; 1.0 is IceConfig's base rate), and a village dock on the wall `dock_angle_deg` names (90 right, 270 left).
 - `dredge_m` (any island): extra depth at the T-head and the marina basin for a big tide.
 - Both are built from a grid terrain (RockyFirBuilder, FjordBuilder) and have no impostor.
 

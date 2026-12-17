@@ -561,7 +561,8 @@ func _place_camera() -> void:
 			pos = look + (side * cos(SIDE_PITCH) + Vector3.UP * sin(SIDE_PITCH)) * SIDE_DIST_M
 		_:  # bow: ahead, looking aft
 			pos = look + (fwd * cos(BOW_PITCH) + Vector3.UP * sin(BOW_PITCH)) * BOW_DIST_M
-	pos.y = maxf(pos.y, Waves.height(Vector2(pos.x, pos.z)) + CAM_CLEARANCE_M)
+	var clearance: float = float(_shot.get("clearance_m", CAM_CLEARANCE_M))  # #18: a low camera
+	pos.y = maxf(pos.y, Waves.height(Vector2(pos.x, pos.z)) + clearance)
 	_cam.global_position = pos
 	_cam.look_at(look, Vector3.UP)
 

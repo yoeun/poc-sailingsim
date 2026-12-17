@@ -103,6 +103,7 @@ var tow: Tow  # #81: tow offers, the tow, the hurricane rescue
 var heavy_weather: HeavyWeather  # #71: heel warnings, squall reef, shelter run
 var mob: MobPractice  # #65: pause menu > Boat > Man overboard drill
 var traffic: Traffic  # #66: AI boats, the rules of the road, the collision warning
+var ice_field: IceField  # #18: null when the region has no calving glacier
 var fog: FogOverlay  # #87: Learn only (off until the lesson or a checker turns it on)
 ## Issue #72: the Cruise skills logbook and its checkers (#67's channels, #68's fixes and
 ## the other rules); null in Learn, the attract scene and other modes.
@@ -110,6 +111,10 @@ var logbook: Logbook
 ## Issue #66: put the region's fleet on the water even when this is not the player's game
 ## (tests, quality scenarios); set before the World enters the tree.
 var ai_traffic: bool = false
+## Issue #18: contact ice (bergy bits and growlers that can hole the boat, the chart zone, the
+## stops) even when this is not the player's Cruise game (tests, quality scenarios); set before
+## the World enters the tree. Without it the field shows brash only.
+var ice: bool = false
 ## Issue #17: run the leg planner (encounters on harbour legs) even when this is not the player's
 ## Cruise game (quality scenarios); set before the World enters the tree.
 var leg_encounters: bool = false
@@ -341,6 +346,7 @@ func _build_systems() -> void:
 	_add_emergencies()
 	_add_mob()
 	_add_traffic()
+	_add_ice_field()
 	_add_leg_planner()
 	_add_big_seas()
 	if Game.mode == &"learn" and not attract:
@@ -361,6 +367,8 @@ func _apply_start() -> void:
 		_start_new_game(_new_game)
 	if not attract and Game.mode == &"cruise" and _launched_as_game():
 		_add_hints()
+	if ice_field != null:
+		ice_field.start()  # a new game, or a save with no ice: the warm start, behind the screen
 	_load_d = {}
 	if lesson != null:
 		lesson_runner = LearnSetup.apply(self, lesson, lesson_ui)
@@ -517,6 +525,8 @@ func _inner_step(dt: float) -> void:
 	Waves.update_sea_state(dt, sf.x, sf.y)
 	Waves.update_swell(dt * Clock.day_rate, weather)  # #118: its changes run on game time
 	traffic.tick(dt)
+	if ice_field != null:
+		ice_field.step(dt)  # #18
 	_boat.sim_step(dt)
 	docking.tick(dt)
 	if manual_docking != null:
@@ -844,6 +854,8 @@ func _register_saves() -> void:
 	SaveGame.register(&"tow", tow)
 	SaveGame.register(&"contact", hull_contact, true)
 	SaveGame.register(&"ai_boats", traffic)
+	if ice_field != null:
+		SaveGame.register(&"ice", ice_field, true)
 	if attract:
 		return  # the menu's background is never saved
 	save_items = SaveItems.new()
@@ -1002,6 +1014,37 @@ func _add_traffic() -> void:
 		traffic.spawn_fleet()
 
 
+## Issue #18: the ice field of a region with a calving glacier (none otherwise). Contact ice in
+## the player's Cruise game, with World.ice, or in a lesson with LessonData.ice; else brash only.
+## The warm start runs in _apply_start (a loaded save brings its own field).
+func _add_ice_field() -> void:
+	if IceField.sources(region).is_empty():
+		return
+	ice = ice or (lesson == null and Game.mode == &"cruise" and is_game_world() and not attract)
+	ice_field = IceField.new()
+	ice_field.name = "IceField"
+	add_child(ice_field)
+	ice_field.setup(region)
+	ice_field.contact_on = ice or (lesson != null and lesson.ice)
+	ice_field.boat = _boat.physics
+	ice_field.autopilot = _boat.autopilot
+	ice_field.splash_fx = marine_life.fx
+	audio.set_ice_field(ice_field)
+	full_chart.set_ice_field(ice_field)
+	if _hud.depth_chart != null:
+		_hud.depth_chart.set_ice_field(ice_field)
+	if passage != null:
+		passage.ice = ice_field
+	traffic.ice = ice_field  # #18: AI boats slow in the zone and push pieces aside
+	var visuals := IceVisuals.new()
+	visuals.name = "IceVisuals"
+	add_child(visuals)
+	visuals.setup(ice_field)
+	IceField.main = ice_field
+	if Game.debug_build:
+		ice_field.register_debug()
+
+
 ## Issue #17: the leg planner (always made; it runs in the Cruise game, with leg_encounters or
 ## in a lesson that asks for it) and the route buoys' perched birds and seal.
 func _add_leg_planner() -> void:
@@ -1013,6 +1056,7 @@ func _add_leg_planner() -> void:
 	leg_planner.marine = marine_life
 	leg_planner.birds = _birds
 	leg_planner.traffic = traffic
+	leg_planner.ice = ice_field  # #18: null without a calving glacier
 	leg_planner.passage = passage
 	leg_planner.lesson = lesson
 	leg_planner.marks_layer = marks_layer

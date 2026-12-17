@@ -203,6 +203,11 @@ MSG_GROUND_SOFT,Touched bottom (%s)
 MSG_GROUND_HARD,Hard aground on %s! Hull damage %d%%
 MSG_BUMP,Bump!
 MSG_BUMP_HARD,Hard bump! Hull damage %d%%
+MSG_ICE_BUMP,Ice!
+MSG_ICE_DAMAGE,Struck ice! Hull damage %d%%
+ICE_AHEAD,Ice ahead in %d m. Slow down and take the helm
+ICE_HANDOVER,Ice: auto-sail off. You have the helm
+ICE_NO_AUTO,In ice: steer by hand
 BOTTOM_SAND,sand
 BOTTOM_MUD,mud
 BOTTOM_CORAL,coral
@@ -235,6 +240,8 @@ MSG_AUTO_SHELTER,Auto-sail: heading for shelter at %s
 FORECAST_TITLE,Forecast · issued %s
 FORECAST_HURRICANE,Hurricane warning: arrives Day %d about %s. Seek shelter in a harbour.
 FORECAST_HURRICANE_NOW,Hurricane now. Stay in a harbour until it has passed.
+FORECAST_ICE,Ice in %s: thick near the glacier.
+FORECAST_ICE_OUT,Ice in %s: drifting out past the mouth on the ebb. Keep a lookout.
 FORECAST_HURRICANE_SEA,"Hurricane warning: arrives Day %d about %s, seas to %d m. Seek shelter in a harbour."
 FORECAST_HURRICANE_NOW_SEA,"Hurricane now, seas to %d m. Stay in a harbour until it has passed."
 FORECAST_HIGH_SEAS,"Very high seas: %d m, building from %s"
@@ -265,6 +272,9 @@ SHALLOW_UNDER_KEEL,Shallow! %.1f m under the keel
 SHALLOW_AHEAD,Shallow water ahead
 CHART_NORTH,N
 CHART_DEPTH_M,%s m
+CHART_ICE,Ice
+CHART_ICE_THICK,Ice: thick
+CHART_ICE_SCATTERED,Ice: scattered
 NAV_DEG_M,%s°M
 NAV_DAY_TIME,"Day %d, %s"
 NAV_M,%d m
@@ -660,6 +670,8 @@ PASSAGE_CLOSE_DEST,Already close to the destination
 PASSAGE_BUSY,Wait for the crew to finish
 PASSAGE_ARRIVED,Arrived near %s
 PASSAGE_SHOAL,Shallow water ahead
+PASSAGE_ICE,Ice ahead
+PASSAGE_ICE_START,Can't start a passage in ice
 PASSAGE_SQUALL,Squall ahead
 PASSAGE_WEATHER,Weather turning rough
 PASSAGE_ALARM,Passage stopped: %s

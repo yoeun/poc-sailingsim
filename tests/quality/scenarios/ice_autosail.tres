@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"ice_autosail"
+course = &"script"
+script_path = "res://tests/quality/scripts/ice_autosail.gd"
+requires_issue = 18
+issues = Array[int]([18])
+weather = &"sunny"
+wind_kn = 12.0
+wind_from_deg = 315.0
+time_of_day_h = 10.0
+duration_s = 3000.0
+rubric = Array[String](["Overall"])
+judge_notes = "Behaviour only: #18's auto-sail and passage mode in Glacier Inlet's ice (the Northern Sound, contact ice on, 12 kn from 315 degrees). A x16 passage from open water at (700, 700) toward Ice Bay stops for ice 500 m before the field; then auto-sail from Port Harlow's entrance toward Ice Bay warns once and hands the helm over 200 m before it. A passage straight from the entrance stops for the shoal after 65 to 145 m, so the passage part starts off the inlet's mouth."

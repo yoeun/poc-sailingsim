@@ -32,6 +32,9 @@ var show_wind_lines: bool = false  # #53 draws them
 ## func(view: ChartView) -> void, called in the draw after the built-in live layers; draw on
 ## view.canvas() (the inner canvas item that is drawing).
 var overlays: Array[Callable] = []
+## Same signature, called right after the base layer, under the symbols, labels, track, boat and
+## `overlays` (#18: the ice zone, so it never tints the boat or the course line).
+var underlays: Array[Callable] = []
 var physics: BoatPhysics  # boat position and heading; null = no boat icon
 var anchor: BoatAnchor  # drop spot and swing circle while not UP; null = none
 var track: TrackRecorder  # null = no track
@@ -138,6 +141,9 @@ func _draw_chart() -> void:
 		ci.draw_rect(Rect2(Vector2.ZERO, size), ChartStyle.BANDS[-1])
 	if show_base and base != null:
 		_draw_base(ci)
+	for u: Callable in underlays:
+		if u.is_valid():
+			u.call(self)
 	placed_labels = []
 	if data != null:
 		# Text and symbols never overlap (#112): the boat, the symbols and `reserved` take
