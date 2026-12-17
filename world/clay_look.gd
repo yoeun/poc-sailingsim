@@ -5,10 +5,11 @@ extends Node
 ## F10 toggles it live. It changes only how things are drawn, never the simulation:
 ## - every StandardMaterial3D turns matte (full roughness, a faint broad sheen, Burley diffuse)
 ##   with a soft rim, so faces read as painted clay;
-## - the sun turns warm with crisp cast shadows (no PCSS), the ambient
-##   light turns cool lilac and brighter, so shadows are coloured and lifted, never grey;
-## - strong SSAO plus SSIL (contact shading and light bounced between surfaces), AgX
-##   tonemapping, a soft bloom, a gentle desaturation, pastel sky-tinted fog;
+## - a grade that follows the clock (GRADE: cool morning, neutral midday, warm afternoon,
+##   lilac dusk) tints the sun, shade and haze, so shadows are coloured, never grey; crisp cast
+##   shadows (no PCSS); part of the ambient comes from the sky for a top-to-side gradient;
+## - strong SSAO plus light SSIL (contact shading and bounced light), AgX tonemapping, a soft
+##   bloom, the grade's saturation, sky-tinted fog;
 ## - depth of field near and far (a mild tilt-shift, the world reads as a miniature);
 ## - the sea gets a pastel palette and sharp sun sparkles on single facets.
 ## - (restart only) the shared low-poly builders bevel their edges (LowPoly.bevel_m = BEVEL_M):
@@ -30,16 +31,23 @@ const RIM_TINT: float = 0.6
 ## Plain Lambert: wrap lighting looked softer but washed the shade out of every form.
 const DIFFUSE: BaseMaterial3D.DiffuseMode = BaseMaterial3D.DIFFUSE_BURLEY
 ## Light: a warm sun with wide soft shadows; a cool, lifted ambient.
-const SUN_TINT := Color(1.0, 0.9, 0.78)
-## The warm tint only in the high sun (degrees): the game's own sun is already golden low down,
-## and tinting it again turned the morning orange instead of a cool blue.
-const SUN_TINT_FROM_DEG: float = 20.0
-const SUN_TINT_FULL_DEG: float = 45.0
+## Grading by the time of day (game hour): cool blue mornings, neutral midday, warm late
+## afternoons, lilac dusk. Each key: hour, sun tint, ambient (shade) tint, fog tint, saturation.
+## The tints multiply what Celestial and Weather set (their low sun is already golden, so the
+## morning key cools it). Between keys the values blend linearly, wrapping round midnight.
+const GRADE: Array[Array] = [
+	[5.5, Color(0.86, 0.86, 1.04), Color(0.66, 0.74, 1.1), Color(0.78, 0.86, 1.1), 0.92],
+	[8.0, Color(0.86, 0.94, 1.12), Color(0.70, 0.82, 1.08), Color(0.86, 0.94, 1.06), 0.98],
+	[10.5, Color(0.95, 0.98, 1.04), Color(0.76, 0.82, 1.04), Color(0.95, 0.98, 1.03), 1.05],
+	[13.0, Color(1.0, 0.98, 0.95), Color(0.80, 0.80, 1.0), Color(1.0, 1.0, 1.0), 1.08],
+	[15.5, Color(1.0, 0.92, 0.82), Color(0.78, 0.74, 1.0), Color(1.0, 0.95, 0.94), 1.12],
+	[18.0, Color(1.0, 0.94, 0.88), Color(0.80, 0.70, 0.96), Color(1.0, 0.90, 0.93), 1.12],
+	[20.0, Color(1.0, 1.0, 1.0), Color(0.74, 0.76, 1.0), Color(0.90, 0.92, 1.0), 1.0],
+]
 const SUN_ENERGY: float = 1.45  # x the sun's own energy
 ## No PCSS (light_angular_distance 0): even 0.6 degrees blurred every cast shadow away.
 const SUN_ANGLE_DEG: float = 0.0
 const SHADOW_BLUR: float = 1.5
-const AMBIENT_TINT := Color(0.74, 0.72, 1.0)  # lilac-blue shadows
 const AMBIENT_BOOST: float = 0.6
 ## Share of the ambient light taken from the sky (blue from above, warm horizon from the sides):
 ## the forms get a soft top-to-side gradient, as under a Blender world light. The sky's
@@ -57,11 +65,9 @@ const SSIL_INTENSITY: float = 0.5
 const GLOW_INTENSITY: float = 0.35
 const GLOW_BLOOM: float = 0.06
 const GLOW_THRESHOLD: float = 1.0
-const SATURATION: float = 1.12
 const CONTRAST: float = 1.08
 const BRIGHTNESS: float = 1.0
-const FOG_TINT := Color(1.0, 0.92, 0.94)  # the horizon haze leans warm pink
-const FOG_TINT_SHARE: float = 0.25
+const FOG_TINT_SHARE: float = 0.35
 const FOG_SCALE: float = 1.0
 ## Depth of field (m): sharp from NEAR to FAR, softening beyond.
 const DOF_NEAR_M: float = 4.0
@@ -215,7 +221,7 @@ func _apply_environment() -> void:
 	e.glow_hdr_threshold = GLOW_THRESHOLD
 	e.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
 	e.adjustment_enabled = true
-	e.adjustment_saturation = SATURATION
+	e.adjustment_saturation = float(grade_at(Clock.time_of_day())[3])
 	e.adjustment_contrast = CONTRAST
 	e.adjustment_brightness = BRIGHTNESS
 	if world_environment != null:
@@ -256,8 +262,32 @@ func _restore_environment() -> void:
 		world_environment.camera_attributes = _attrs_orig
 
 
-## Re-tints the light Weather and Celestial set (only when they changed it since last time).
+## The grade at game hour h: [sun tint, ambient tint, fog tint, saturation].
+static func grade_at(h: float) -> Array:
+	var n: int = GRADE.size()
+	var i: int = n - 1
+	for k: int in n:
+		if float(GRADE[k][0]) <= h:
+			i = k
+	var a: Array = GRADE[i]
+	var b: Array = GRADE[(i + 1) % n]
+	var ha: float = float(a[0])
+	var hb: float = float(b[0])
+	var span: float = fposmod(hb - ha, 24.0)
+	var t: float = clampf(fposmod(h - ha, 24.0) / maxf(span, 1e-3), 0.0, 1.0)
+	return [
+		(a[1] as Color).lerp(b[1] as Color, t),
+		(a[2] as Color).lerp(b[2] as Color, t),
+		(a[3] as Color).lerp(b[3] as Color, t),
+		lerpf(float(a[4]), float(b[4]), t),
+	]
+
+
+## Re-tints the light Weather and Celestial set, by the time of day's grade. A value that differs
+## from what this node last wrote is someone else's new base; the tint is applied to the base
+## every frame, so the grade follows the clock.
 func _retint() -> void:
+	var g: Array = grade_at(Clock.time_of_day())
 	var e: Environment = environment
 	if e != null:
 		# Weather sets a flat colour ambient on every update; the sky share goes back on each frame.
@@ -266,29 +296,27 @@ func _retint() -> void:
 			e.ambient_light_sky_contribution = AMBIENT_SKY_SHARE
 		if e.ambient_light_color != _wrote_ambient:
 			_base_ambient = e.ambient_light_color
-			_wrote_ambient = _base_ambient * AMBIENT_TINT
-			e.ambient_light_color = _wrote_ambient
+		_wrote_ambient = _base_ambient * (g[1] as Color)
+		e.ambient_light_color = _wrote_ambient
 		if not is_equal_approx(e.ambient_light_energy, _wrote_ambient_e):
 			_base_ambient_e = e.ambient_light_energy
 			_wrote_ambient_e = _base_ambient_e * AMBIENT_BOOST
 			e.ambient_light_energy = _wrote_ambient_e
 		if e.fog_light_color != _wrote_fog:
 			_base_fog = e.fog_light_color
-			_wrote_fog = _base_fog.lerp(_base_fog * FOG_TINT, FOG_TINT_SHARE)
-			e.fog_light_color = _wrote_fog
+		_wrote_fog = _base_fog.lerp(_base_fog * (g[2] as Color), FOG_TINT_SHARE)
+		e.fog_light_color = _wrote_fog
 		if not is_equal_approx(e.fog_density, _wrote_fog_d):
 			_base_fog_d = e.fog_density
 			_wrote_fog_d = _base_fog_d * FOG_SCALE
 			e.fog_density = _wrote_fog_d
+		e.adjustment_saturation = float(g[3])
 	var sun: DirectionalLight3D = _sun()
 	if sun != null:
 		if sun.light_color != _wrote_sun:
 			_base_sun = sun.light_color
-			var c: Celestial = celestial if celestial != null else Celestial.main
-			var elev: float = c.sun_elevation_deg if c != null else 90.0
-			var k: float = smoothstep(SUN_TINT_FROM_DEG, SUN_TINT_FULL_DEG, elev)
-			_wrote_sun = _base_sun * Color.WHITE.lerp(SUN_TINT, k)
-			sun.light_color = _wrote_sun
+		_wrote_sun = _base_sun * (g[0] as Color)
+		sun.light_color = _wrote_sun
 		if not is_equal_approx(sun.light_energy, _wrote_sun_e):
 			_base_sun_e = sun.light_energy
 			_wrote_sun_e = _base_sun_e * SUN_ENERGY
