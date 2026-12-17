@@ -3,7 +3,8 @@ extends Control
 ## The New game screen (#76, Cruise): region (#73's picker, left / right), start time
 ## (Morning 08:00, Afternoon 15:00, Sunset at the region's computed sunset on day 1, Night 21:00),
 ## seed (Random = the current Unix time as text, or Type a seed: any text, digits are a number,
-## other text hashed; the Deck opens its on-screen keyboard) and Start. B goes back.
+## other text hashed; the Deck opens its on-screen keyboard), where to start (#126: Under sail
+## outside the harbour, or At the dock; the pick is remembered) and Start. B goes back.
 
 signal back_requested
 signal start_requested(options: Dictionary)
@@ -15,9 +16,12 @@ const TIME_KEYS: Array[String] = [
 const SUNSET_INDEX: int = 2
 const SEED_RANDOM: int = 0
 const SEED_TYPED: int = 1
+const START_AT: Array[StringName] = [&"sea", &"dock"]  # #126, the Start row's order
+const START_AT_KEYS: Array[String] = ["NEWGAME_START_AT_SEA", "NEWGAME_START_AT_DOCK"]
 
 var region_picker: RegionPicker
 var time_row: OptionRow
+var start_at_row: OptionRow
 var seed_row: OptionRow
 var seed_edit: LineEdit
 var start_button: Button
@@ -46,6 +50,17 @@ func _ready() -> void:
 	time_row.name = "TimeRow"
 	_rows.add_child(time_row)
 	time_row.setup(tr("NEWGAME_TIME"), _time_texts(), 0)
+	start_at_row = OptionRow.new()
+	start_at_row.name = "StartAtRow"
+	_rows.add_child(start_at_row)
+	var places: Array[String] = []
+	for k: String in START_AT_KEYS:
+		places.append(tr(k))
+	start_at_row.setup(tr("NEWGAME_START_AT"), places, START_AT.find(saved_start_at()))
+	start_at_row.changed.connect(
+		func(i: int) -> void:
+			Settings.set_value("progress", "new_game_start_at", String(START_AT[i]))
+	)
 	seed_row = OptionRow.new()
 	seed_row.name = "SeedRow"
 	_rows.add_child(seed_row)
@@ -126,6 +141,12 @@ func _refresh_times() -> void:
 	time_row.set_options(_time_texts())
 
 
+## The remembered Start row pick (#126): &"sea" (the default) or &"dock".
+static func saved_start_at() -> StringName:
+	var v := StringName(str(Settings.get_value("progress", "new_game_start_at", "sea")))
+	return v if START_AT.has(v) else &"sea"
+
+
 ## The seed text Start uses: the typed text, or the current Unix time for Random (or an empty
 ## typed seed).
 func seed_text() -> String:
@@ -141,6 +162,7 @@ func options() -> Dictionary:
 		"start_hour": start_hour(time_row.index, region),
 		"seed_text": seed_text(),
 		"region": region,
+		"start_at": START_AT[clampi(start_at_row.index, 0, START_AT.size() - 1)],
 	}
 
 
@@ -185,7 +207,7 @@ func _style_picker(row: PanelContainer) -> void:
 ## Up / down wrap through the visible rows; left / right stay on the row (the rows use them).
 func _wire() -> void:
 	_items.clear()
-	for c: Control in [region_picker, time_row, seed_row, seed_edit, start_button]:
+	for c: Control in [region_picker, time_row, start_at_row, seed_row, seed_edit, start_button]:
 		if c.visible:
 			_items.append(c)
 	var n: int = _items.size()
