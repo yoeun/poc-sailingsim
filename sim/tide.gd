@@ -15,10 +15,13 @@ static var _omega := PackedFloat64Array()  # rad per game hour
 static var _phase := PackedFloat64Array()  # rad
 static var _max_rate: float = 0.0  # m per game hour, Σ amp × ω
 static var _datum: float = 0.0
+## Counts every change of the harmonics, so a cache of norm_rate knows when it is stale.
+static var revision: int = 0
 
 
 ## Installs a region's harmonics: [{ "name", "period_h", "amp_m", "phase_deg" }]. Empty = no tide.
 static func set_harmonics(harmonics: Array[Dictionary]) -> void:
+	revision += 1
 	_amp = PackedFloat64Array()
 	_omega = PackedFloat64Array()
 	_phase = PackedFloat64Array()

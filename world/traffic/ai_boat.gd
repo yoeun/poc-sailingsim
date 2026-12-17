@@ -53,6 +53,8 @@ const SAVE_KEYS: Array[String] = [
 	"avoid_rule17",
 	"trips",
 	"work_i",
+	"ice_t",
+	"ice_slow",
 ]
 
 var data: AiBoatData
@@ -107,8 +109,11 @@ var in_channel: bool = false
 var in_harbour: bool = false
 var contacts: int = 0  # contact episodes with this boat (tests)
 var speed_cap: float = INF  # m/s; #87: Traffic.speed_cap_mps (safe speed in fog)
+var ice_t: float = 1.0  # #18: s since it looked at the ice (starts due: its first step looks)
+var ice_slow: bool = false  # #18: it was in or just before the zone when it last looked
 var harbour_hold: bool = false  # #11: waiting outside the harbour for a boat leaving (Traffic)
 
+var _hull_r: float = -1.0  # hull_radius(), made on first use
 var _far_y: float = NAN  # #118: the long waves' height under a far boat
 var _ride_turn: int = randi() % 3
 var _push: Vector2 = Vector2.ZERO  # contact push velocity (decays)
@@ -172,6 +177,13 @@ func vessel() -> Dictionary:
 		"name": TranslationServer.translate(data.name_key) if data.name_key != "" else "",
 		"moving": is_moving(),
 	}
+
+
+## The radius of a circle round the hull (its outline's farthest point), metres.
+func hull_radius() -> float:
+	if _hull_r < 0.0:
+		_hull_r = HullOutline.radius(outline)
+	return _hull_r
 
 
 ## Underway (not lying in its berth or at its stop).

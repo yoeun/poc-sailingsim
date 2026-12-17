@@ -194,6 +194,7 @@ dock_angle_deg = 90.0
 peak_height_m = 600.0
 palm_count = 7000
 dredge_m = 2.2
+calving = 1.0
 dock_ids = Array[StringName]([&"ice_bay_dock"])
 anchorage_ids = Array[StringName]([&"ice_bay"])
 

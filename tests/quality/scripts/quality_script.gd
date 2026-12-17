@@ -47,7 +47,11 @@ func result() -> Dictionary:
 	return {}
 
 
-func open_water(parent: Node, heading_deg: float, region: bool = false) -> void:
+## contact_ice (#18): the World's contact ice on, as in the player's Cruise game (set before it
+## enters the tree, where it makes its IceField).
+func open_water(
+	parent: Node, heading_deg: float, region: bool = false, contact_ice: bool = false
+) -> void:
 	Game.set_seed(sc.seed)
 	Game.mode = &"cruise"
 	InputRouter.reset()
@@ -62,6 +66,8 @@ func open_water(parent: Node, heading_deg: float, region: bool = false) -> void:
 	if not region:
 		world.set("region_path", "")
 	TriangleRun.apply_boat_type(world, sc.boat_type)  # issue #7
+	if contact_ice:
+		world.set("ice", true)
 	parent.add_child(world)
 	TriangleRun.lock_weather(world, sc.weather)
 	set_wind(sc.wind_kn, sc.wind_from_deg, TriangleRun.gustiness_for(sc.weather))

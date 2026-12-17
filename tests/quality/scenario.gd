@@ -30,7 +30,8 @@ extends Resource
 ## bool (optional, chase cameras: the rig in north-up view), zoom: float (optional, chase
 ## cameras: CameraRig.zoom_scale, < 1 closer), fov_deg: float (optional, any camera: a narrower
 ## field of view, a telephoto still; #61), back_m: float (optional, look camera: metres
-## behind the boat along the bearing, default 16; < 0 puts it ahead, the boat out of view) }.
+## behind the boat along the bearing, default 16; < 0 puts it ahead, the boat out of view),
+## clearance_m: float (optional, look camera: the least height above the water, default 1.5; #18) }.
 @export var stills: Array[Dictionary] = []
 ## Non-empty: a known shortfall (#44 notes). Its failures are printed but do not fail
 ## the --ci run; clear it once the tuning makes the scenario pass.

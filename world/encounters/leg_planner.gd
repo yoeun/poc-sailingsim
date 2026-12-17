@@ -40,6 +40,7 @@ var anchor: Anchor
 var marine: MarineLife
 var birds: Birds
 var traffic: Traffic
+var ice: IceField  # #18: its zone is a quiet zone and no place for anything (null: none)
 var passage: Passage
 var lesson: LessonData
 var marks_layer: MarksLayer  # the route buoys' perches (null: none)
@@ -166,7 +167,8 @@ func on_leg() -> bool:
 
 
 ## &"" when an encounter may start now; else why not: &"off", &"learn", &"passage", &"harbour",
-## &"slow", &"weather", &"channel", &"eta" or &"busy".
+## &"slow", &"weather", &"channel", &"ice" (within warn_m of the ice zone, any direction),
+## &"eta" or &"busy".
 func quiet_reason() -> StringName:
 	if _in_frame and _quiet_cache != &"?":
 		return _quiet_cache
@@ -186,6 +188,8 @@ func _quiet_now() -> StringName:
 		why = &"harbour"
 	elif _near(_lateral, p, config.quiet_channel_m):
 		why = &"channel"
+	elif _ice_near(p, true):
+		why = &"ice"
 	elif eta_s() < config.quiet_eta_s:
 		why = &"eta"
 	elif not current.is_empty():
@@ -281,8 +285,16 @@ func eta_s() -> float:
 	return boat_pos().distance_to(e) / maxf(boat.world_velocity().length(), 0.1)
 
 
+## Issue #18: the contact ice's zone has a cell within warn_m of p (`warn`: the quiet reason) or
+## zone_pad_m (placement), in any direction.
+func _ice_near(p: Vector2, warn: bool) -> bool:
+	if ice == null or not ice.contact_on:
+		return false
+	return ice.zone.within(p, ice.config.warn_m if warn else ice.config.zone_pad_m)
+
+
 ## p is in the region, in water, clear of docks, anchorages, entrances, moorings (quiet_m) and
-## lateral marks (quiet_channel_m).
+## lateral marks (quiet_channel_m), and at least zone_pad_m outside the ice zone (#18).
 func clear_of_quiet(p: Vector2) -> bool:
 	var r: RegionData = Seabed.region
 	if r != null and not r.rect().has_point(p):
@@ -292,6 +304,7 @@ func clear_of_quiet(p: Vector2) -> bool:
 	return (
 		not _near(_quiet_points, p, config.quiet_m)
 		and not _near(_lateral, p, config.quiet_channel_m)
+		and not _ice_near(p, false)
 	)
 
 

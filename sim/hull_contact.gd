@@ -349,6 +349,9 @@ func _episode(h: float) -> void:
 func _report(speed: float) -> void:
 	last_impact_mps = speed
 	var boat: Object = _episode_boat if is_instance_valid(_episode_boat) else null
+	if boat != null and boat.get("ice_kind") != null:  # #18: ice, not a boat
+		_report_ice(speed, boat)
+		return
 	if boat != null:  # #66: Learn fails any contact with an AI boat
 		Events.boat_contact.emit(StringName(str(boat.get("id"))), speed)
 	if speed <= HARD_MPS:
@@ -373,3 +376,28 @@ func _report(speed: float) -> void:
 		Events.message.emit(tr("MSG_BUMP_HARD") % roundi(_physics.hull_damage), &"alarm")
 	else:
 		Events.message.emit(tr("MSG_BUMP"), &"warning")
+
+
+## Issue #18: an episode with a piece of ice. Under HARD_MPS a soft touch, as ever. Above it the
+## piece's own numbers give the damage, (speed − damage_from_mps) × damage_pct_per_mps, and
+## Events.ice_contact (never boat_contact, never a hard hull_contact: the director plays
+## ground_crunch for it, not the bump).
+func _report_ice(speed: float, ice: Object) -> void:
+	if speed <= HARD_MPS:
+		Events.hull_contact.emit(speed, false, 0.0)
+		return
+	var dmg: float = 0.0
+	if damage_enabled:
+		var over: float = maxf(speed - float(ice.get("damage_from_mps")), 0.0)
+		var before: float = _physics.hull_damage
+		_physics.hull_damage = clampf(
+			before + over * float(ice.get("damage_pct_per_mps")), 0.0, 100.0
+		)
+		dmg = _physics.hull_damage - before
+	Events.ice_contact.emit(StringName(ice.get("ice_kind")), speed, dmg)
+	if Game.mode == &"learn":
+		return
+	if dmg > 0.0:
+		Events.message.emit(tr("MSG_ICE_DAMAGE") % roundi(_physics.hull_damage), &"alarm")
+	else:
+		Events.message.emit(tr("MSG_ICE_BUMP"), &"warning")

@@ -103,9 +103,15 @@ static func _closing(vp: Vector2, u: Vector2, s: float) -> float:
 
 ## A straight run from `start` along compass heading `heading` (rad) for length_m is clear:
 ## depth at least draft_m + 1 m at chart datum, LAND_CLEAR_M clear of land and of contact shapes
-## (docks, pilings), sampled every SAMPLE_M.
-static func run_clear(start: Vector2, heading: float, length_m: float, draft_m: float) -> bool:
+## (docks, pilings), sampled every SAMPLE_M. Issue #18: and, with contact ice in `ice`, at least
+## zone_pad_m outside the charted ice zone along the whole run.
+static func run_clear(
+	start: Vector2, heading: float, length_m: float, draft_m: float, ice: IceField = null
+) -> bool:
 	var dir := Vector2(sin(heading), -cos(heading))
+	if ice != null and ice.contact_on:
+		if ice.zone.line_within(start, dir, length_m, ice.config.zone_pad_m):
+			return false
 	var side := Vector2(-dir.y, dir.x)
 	var n: int = maxi(1, ceili(length_m / SAMPLE_M))
 	for k: int in n + 1:

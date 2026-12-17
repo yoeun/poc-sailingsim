@@ -17,6 +17,8 @@ const REDRAW_HZ: float = 20.0  # enough for a 200 px chart that creeps (#117)
 var hud: Hud
 var alarm: ShallowAlarm  # depth number and alarm colours; null = depth read directly
 var track: TrackRecorder
+## #18: the ice layer, present only while the world has an IceField (set_ice_field).
+var ice_layer: IceLayer
 
 var _from_m: float = RADIUS_M
 var _to_m: float = RADIUS_M
@@ -26,6 +28,7 @@ var _anchor_mode: bool = false
 var _depth: float = NAN
 var _drawn_color := Color.TRANSPARENT  # depth_color() at the last redraw
 var _course := CourseLine.new()
+var _ice_field: IceField
 
 @onready var chart: ChartView = $Chart
 @onready var _overlay: Control = $Overlay
@@ -36,12 +39,20 @@ func _ready() -> void:
 	chart.redraw_hz = REDRAW_HZ
 	chart.redrawn.connect(_on_chart_redrawn)
 	chart.overlays.append(_course.draw)
+	ice_layer = IceLayer.attach(chart, ice_layer, _ice_field, false)
 	_overlay.draw.connect(_draw_overlay)
 	update_view(0.0)
 
 
 func _process(delta: float) -> void:
 	update_view(delta)
+
+
+## #18: shows the ice zone of f on the chart; null (no field in this world) takes the layer off.
+func set_ice_field(f: IceField) -> void:
+	_ice_field = f
+	if chart != null:
+		ice_layer = IceLayer.attach(chart, ice_layer, f, false)
 
 
 ## Radius in metres the chart shows now (eases between 400 and 150 m over ZOOM_S).

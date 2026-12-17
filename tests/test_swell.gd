@@ -491,3 +491,48 @@ func test_long_waves_reach_as_far_as_the_cells_allow() -> void:
 	_force(&"sunny")
 	r = GerstnerOcean.wave_reach(300.0, 3.0)
 	assert_between(r[4 + 2 * Waves.swell.active].y, 1100.0, 1200.0, "100 m waves: under 34 m")
+
+
+## Issue #18: the ice's surface_at is height() and the slope of the same sea, long waves included,
+## at every sea state up to the biggest (the hurricane's 100 ft), shelter and depth limit as given.
+func test_surface_at_is_height_and_slope_in_every_sea() -> void:
+	Waves.shelter_fn = func(_p: Vector2) -> float: return 0.8
+	Waves.swell_shelter_fn = func(p: Vector2, _dir: int) -> float: return 0.6 + 0.0004 * p.x
+	for id: StringName in KINDS:
+		_force(id)
+		for depth: float in [9.0, OPEN_M]:
+			Seabed.depth_override = func(_p: Vector2) -> float: return depth
+			var worst_h: float = 0.0
+			var worst_s: float = 0.0
+			var worst_y: float = 0.0
+			for i: int in 40:
+				var p: Vector2 = _rand_p()
+				Waves.time = _rng.randf_range(0.0, 900.0)
+				Waves.surface_prepare()
+				var s: Vector4 = Waves.surface_at(p)
+				var hs: Vector3 = Waves.height_slope(p)
+				worst_h = maxf(worst_h, absf(s.w - Waves.height(p)))
+				worst_y = maxf(worst_y, absf(s.x - s.w))
+				worst_s = maxf(worst_s, maxf(absf(s.y - hs.y), absf(s.z - hs.z)))
+				assert_eq(Waves.surface_at_in(p, 0.8, depth), s, "the lookups given are the same")
+			var what: String = "%s depth %.0f" % [id, depth]
+			assert_lt(worst_h, 0.05, "height: " + what)
+			assert_lt(worst_y, 1e-9, "no response: " + what)
+			assert_lt(worst_s, 0.01, "slope: " + what)
+
+
+func test_surface_at_response_works_with_the_long_waves() -> void:
+	_force(&"hurricane")
+	Waves.time = 100.0
+	Waves.surface_prepare()
+	var n: int = Waves.surface_omegas().size()
+	assert_eq(n, Waves.components_now().size())
+	var none := PackedFloat64Array()
+	none.resize(2 * n)
+	var one := PackedFloat64Array()
+	one.resize(2 * n)
+	for i: int in n:
+		one[i] = 1.0
+	var p: Vector2 = _rand_p()
+	assert_almost_eq(Waves.surface_at(p, none).x, 0.0, 1e-9)
+	assert_almost_eq(Waves.surface_at(p, one).x, Waves.surface_at(p).x, 1e-9)

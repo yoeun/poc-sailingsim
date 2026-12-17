@@ -44,6 +44,7 @@ const INFO_PAD: float = 14.0
 const INFO_LINE: float = 21.0
 const INFO_MARK_GAP: float = 6.0  # #67: before the mark's light and meaning
 const INFO_MARK := Color("#9fd8ff")
+const INFO_ICE := Color("#d6f0ff")  # #18: "Ice: thick" under the cursor
 const MARGIN: float = 24.0
 const LABEL_PX: int = 14
 const WHEEL_SCENE := preload("res://ui/chart/tool_wheel.tscn")
@@ -72,6 +73,7 @@ var current_arrows := CurrentArrows.new()  # #69: shown with the wind lines
 var tide_table: TideTable  # #69: bottom right
 var forecast: ForecastBoard  # #70: right side, under the top strip
 var course_line := CourseLine.new()
+var ice_layer: IceLayer  # #18: present only while the world has an IceField
 var plot := PlotLayer.new()  # #68: World sets its own (saved)
 var tool: PlotTool  # the active plotting tool; null = none (A sets destinations)
 var wheel: ToolWheel
@@ -79,6 +81,7 @@ var tide_shown: bool = true  # the tide table's wheel toggle (shown only with a 
 var confirm_clear: bool = false  # "Clear plot" waits for A (B keeps the plot)
 
 var _cursor_px: Vector2 = Vector2.ZERO
+var _ice_field: IceField
 var _snap_off: Vector2 = Vector2.ZERO  # stick / mouse offset from the snapped symbol
 var _shake_t: float = 0.0
 var _bumpers: int = 0  # last frame's bumper state (InputRouter.chart_bumpers), for edges
@@ -99,6 +102,7 @@ func _ready() -> void:
 	root.gui_input.connect(_on_gui_input)
 	chart.overlays.append(wind_lines.draw)
 	chart.overlays.append(current_arrows.draw)
+	ice_layer = IceLayer.attach(chart, ice_layer, _ice_field, true)
 	tide_table = TideTable.new()
 	tide_table.name = "TideTable"
 	root.add_child(tide_table)
@@ -587,11 +591,28 @@ func hovered_mark() -> MarkData:
 	return MarkInfo.find(StringName(hovered.get("id", &"")))
 
 
+## #18: shows the ice zone of f (with the "Ice" label); null takes the layer off.
+func set_ice_field(f: IceField) -> void:
+	_ice_field = f
+	if chart != null:
+		ice_layer = IceLayer.attach(chart, ice_layer, f, true)
+
+
+## #18: "Ice: thick" or "Ice: scattered" when the cursor is over the zone, else "".
+func ice_line() -> String:
+	return ice_layer.text_at(cursor_world) if ice_layer != null else ""
+
+
+func info_height() -> float:
+	return _info_h()
+
+
 func _info_h() -> float:
 	var extra: float = 0.0
 	var n: int = mark_lines().size()
-	if n > 0:
-		extra = INFO_MARK_GAP + INFO_LINE * n
+	var ice: int = 1 if ice_line() != "" else 0
+	if n + ice > 0:
+		extra = INFO_MARK_GAP + INFO_LINE * (n + ice)
 	return INFO_PAD * 2.0 + INFO_TITLE_PX + 6.0 + INFO_LINE * 4.0 + extra
 
 
@@ -611,11 +632,14 @@ func _draw_info() -> void:
 		ci.draw_string(f, Vector2(x, y), lines[i], HORIZONTAL_ALIGNMENT_LEFT, w, px, col)
 		y += (INFO_TITLE_PX + 6.0) if i == 0 else INFO_LINE
 	var ml: Array[String] = mark_lines()
-	if not ml.is_empty():
+	var ice: String = ice_line()
+	if not ml.is_empty() or ice != "":
 		y = INFO_PAD + INFO_TITLE_PX * 0.85 + INFO_TITLE_PX + 6.0 + INFO_LINE * 4.0 + INFO_MARK_GAP
 		for s: String in ml:
 			ci.draw_string(reg, Vector2(x, y), s, HORIZONTAL_ALIGNMENT_LEFT, w, INFO_PX, INFO_MARK)
 			y += INFO_LINE
+		if ice != "":
+			ci.draw_string(reg, Vector2(x, y), ice, HORIZONTAL_ALIGNMENT_LEFT, w, INFO_PX, INFO_ICE)
 
 
 # --- #68: tool wheel, tools, plot ---

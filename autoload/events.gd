@@ -16,6 +16,9 @@ signal lightning(distance_m: float)  # a flash (#48); sounds and captions: #58, 
 signal thunder(distance_m: float)  # its thunder, distance / 343 s later (real seconds)
 ## A hull touch (#90 emits it; added early by #58, whose bump sounds listen to it).
 signal hull_contact(speed_mps: float, hard: bool, damage_pct: float)
+## Issue #18: a hard touch with ice (HullContact's ice path: the impact speed and the damage this
+## hit added, in percent). Soft touches stay hull_contact; ice never emits boat_contact.
+signal ice_contact(kind: StringName, speed_mps: float, damage_pct: float)
 signal payment(amount: float)  # money received (#56 emits it); the coin sound (#58)
 ## Money taken (#81: tows); the economy (#56) takes it and handles debt.
 signal charge(amount: float, reason: StringName)

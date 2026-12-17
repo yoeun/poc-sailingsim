@@ -25,6 +25,9 @@ enum Type { HARBOR, CAY, HIGH, ATOLL, MARINA, ROCKY_FIR, FJORD }  # ATOLL, MARIN
 ## marks in the lagoon (Learn lessons).
 @export var lighthouse: bool = false
 @export var practice_marks: bool = false
+## Issue #18 (FJORD): how much the glacier calves floating ice (0 = none; 1.0 = IceConfig's base
+## rate, 2.0 = twice as often). Ignored, with a warning, on any other island type.
+@export var calving: float = 0.0
 @export var dock_ids: Array[StringName] = []
 @export var anchorage_ids: Array[StringName] = []
 @export var mark_ids: Array[StringName] = []

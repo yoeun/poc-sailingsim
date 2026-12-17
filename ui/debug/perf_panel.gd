@@ -91,6 +91,9 @@ func text() -> String:
 	var lp: LegPlanner = world.get("leg_planner") as LegPlanner if world != null else null
 	if lp != null:
 		lines.append(lp.status_line())  # #17
+	var ice: IceField = world.get("ice_field") as IceField if world != null else null
+	if ice != null:
+		lines.append(IceDebug.status_line(ice))  # #18
 	var boat: PlayerBoat = world.call("boat") as PlayerBoat if world != null else null
 	if boat != null:
 		lines.append("")

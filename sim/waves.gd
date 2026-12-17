@@ -122,6 +122,38 @@ static func height(p: Vector2) -> float:
 	return backend().height(p, time) + tide_m
 
 
+## Once a frame, before a batch of surface_at queries (the wave clock now).
+static func surface_prepare() -> void:
+	backend().surface_prepare(time)
+
+
+## Each wave's angular frequency, for a `response` of surface_at (empty: no per-wave waves).
+static func surface_omegas() -> PackedFloat64Array:
+	return backend().surface_omegas()
+
+
+## A cheap approximate surface query for many objects a frame (needs surface_prepare()):
+## Vector4(height, slope x, slope z, the water's height), heights above the tide included. It is
+## Waves.height and Waves.normal with the horizontal orbit left out; for `response` see
+## WaveBackend.surface_at.
+static func surface_at(p: Vector2, response: PackedFloat64Array = PackedFloat64Array()) -> Vector4:
+	var s: Vector4 = backend().surface_at(p, response)
+	s.x += tide_m
+	s.w += tide_m
+	return s
+
+
+## surface_at with `shelter` (shelter_at p) and `depth` (Seabed.depth p) given: for a caller that
+## keeps them for a while, since they cost more than the waves themselves.
+static func surface_at_in(
+	p: Vector2, shelter: float, depth: float, response: PackedFloat64Array = PackedFloat64Array()
+) -> Vector4:
+	var s: Vector4 = backend().surface_at_in(p, shelter, depth, response)
+	s.x += tide_m
+	s.w += tide_m
+	return s
+
+
 ## Issue #118: the tide and the long waves alone above p, cheaply (one fixed-point step): for things
 ## far from the camera, where the drawn sea has no wind waves.
 static func swell_height(p: Vector2) -> float:

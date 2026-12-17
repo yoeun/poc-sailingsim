@@ -67,6 +67,12 @@ const WIND_MAX_PX: float = 30.0
 const WIND_MAX_KN: float = 25.0
 const WIND_HEAD_PX: float = 5.0
 const CURRENT_LINE := Color(0x12 / 255.0, 0x8a / 255.0, 0x8c / 255.0, 0.5)  # tidal current (#69)
+## Ice (#18): the zone's scattered cells (pale ice blue, alpha 0.35), thick cells (denser, 0.6),
+## its edge line and the "Ice" label. The chart has one look, day and night, so no night variant.
+const ICE_FILL := Color(0.78, 0.91, 1.0, 0.35)
+const ICE_THICK := Color(0.62, 0.82, 0.97, 0.6)
+const ICE_EDGE := Color(0.80, 0.22, 0.20, 0.95)  # a toothed red limit, unlike the blue contours
+const ICE_LABEL := Color("#2d5a78")
 ## Full chart cursor (#53).
 const CURSOR := Color("#1f2d3d")
 const CURSOR_PX: float = 28.0

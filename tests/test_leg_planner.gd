@@ -643,3 +643,203 @@ func test_status_line() -> void:
 	assert_string_starts_with(lp.status_line(), "legs on · next ")
 	_place(Vector2.ZERO, 0.0, 1.0)
 	assert_eq(lp.status_line(), "legs quiet: slow")
+
+
+# ---------------------------------------------------------------- ice (#18)
+
+
+func _ice_field(rect: Rect2, contact: bool = true) -> IceField:
+	var f := IceField.new()
+	f.setup(RegionData.new(), load("res://data/ice_config.tres") as IceConfig)
+	f.contact_on = contact
+	add_child_autofree(f)
+	_ice_zone(f, rect)
+	return f
+
+
+## The zone as the cells of `rect` (metres), every cell in it.
+func _ice_zone(f: IceField, rect: Rect2) -> void:
+	var g: float = f.zone.grid_m
+	var cx0: int = floori(rect.position.x / g)
+	var cx1: int = ceili(rect.end.x / g) - 1
+	var cy0: int = floori(rect.position.y / g)
+	var cy1: int = ceili(rect.end.y / g) - 1
+	var ix0: int = floori(float(cx0) / 64.0) * 64
+	var words: int = (cx1 - ix0) / 64 + 1
+	var rows: int = cy1 - cy0 + 1
+	var bits := PackedInt64Array()
+	bits.resize(words * rows)
+	for y: int in rows:
+		for x: int in range(cx0, cx1 + 1):
+			bits[y * words + ((x - ix0) >> 6)] |= 1 << ((x - ix0) & 63)
+	var thick := PackedInt64Array()
+	thick.resize(words * rows)
+	f.zone.set_grid(ix0, cy0, words, rows, bits, thick)
+
+
+func test_ice_is_a_quiet_reason_within_warn_m_in_any_direction() -> void:
+	var f: IceField = _ice_field(Rect2(1000.0, -500.0, 600.0, 1000.0))  # x 1000..1600, y -500..500
+	var warn: float = f.config.warn_m
+	_go_to(Vector2(-60000.0, 0.0))
+	var lp: LegPlanner = _planner()
+	lp.ice = f
+	# Heading away from the zone, 450 m west of its edge: within warn_m, whatever the course.
+	_place(Vector2(1000.0 - 450.0, 0.0), -PI * 0.5, 6.0)
+	assert_eq(lp.quiet_reason(), &"ice", "450 m west, heading away")
+	_place(Vector2(1000.0 - warn - 50.0, 0.0), -PI * 0.5, 6.0)
+	assert_eq(lp.quiet_reason(), &"", "550 m west: clear")
+	# Abeam of it: 450 m north of its north edge, heading along it.
+	_place(Vector2(1300.0, -500.0 - 450.0), PI * 0.5, 6.0)
+	assert_eq(lp.quiet_reason(), &"ice", "450 m north, running along it")
+	_place(Vector2(1300.0, -500.0 - warn - 50.0), PI * 0.5, 6.0)
+	assert_eq(lp.quiet_reason(), &"", "550 m north")
+	# A diagonal: the distance is to the nearest cell corner, not along an axis.
+	_place(Vector2(1000.0 - 330.0, -500.0 - 330.0), 0.0, 6.0)  # 467 m from the corner
+	assert_eq(lp.quiet_reason(), &"ice", "467 m from the corner")
+	_place(Vector2(1000.0 - 360.0, -500.0 - 360.0), 0.0, 6.0)  # 509 m
+	assert_eq(lp.quiet_reason(), &"", "509 m from the corner")
+	# Inside the zone.
+	_place(Vector2(1300.0, 0.0), 0.0, 6.0)
+	assert_eq(lp.quiet_reason(), &"ice", "inside")
+
+
+func test_ice_is_not_a_reason_without_a_field_or_with_contact_off() -> void:
+	_go_to(Vector2(-60000.0, 0.0))
+	var lp: LegPlanner = _planner()
+	_place(Vector2(1300.0, 0.0), -PI * 0.5, 6.0)
+	assert_eq(lp.quiet_reason(), &"", "no field")
+	lp.ice = _ice_field(Rect2(1000.0, -500.0, 600.0, 1000.0), false)
+	assert_eq(lp.quiet_reason(), &"", "contact off")
+	assert_true(lp.clear_of_quiet(Vector2(1300.0, 0.0)), "and placement is as before")
+	_frames(lp, lp.config.first_s.y + 1.0)
+	assert_eq(lp.history.size(), 1, "an encounter starts as before")
+
+
+func test_an_encounter_waits_while_the_boat_is_near_the_ice() -> void:
+	var f: IceField = _ice_field(Rect2(1000.0, -500.0, 600.0, 1000.0))
+	_go_to(Vector2(-60000.0, 0.0))
+	var lp: LegPlanner = _planner()
+	lp.ice = f
+	_place(Vector2(1000.0 - 450.0, 0.0), -PI * 0.5, 6.0)
+	_frames(lp, lp.config.first_s.y + 60.0)
+	assert_true(lp.history.is_empty(), "nothing starts within warn_m of the zone")
+	assert_eq(lp.status_line(), "legs quiet: ice")
+
+
+func test_nothing_is_placed_within_zone_pad_m_of_the_zone() -> void:
+	var f: IceField = _ice_field(Rect2(1000.0, -500.0, 600.0, 1000.0))
+	var pad: float = f.config.zone_pad_m
+	var lp: LegPlanner = _planner()
+	lp.ice = f
+	assert_false(lp.clear_of_quiet(Vector2(1300.0, 0.0)), "inside")
+	assert_false(lp.clear_of_quiet(Vector2(1000.0 - pad + 5.0, 0.0)), "5 m inside the pad")
+	assert_true(lp.clear_of_quiet(Vector2(1000.0 - pad - 5.0, 0.0)), "5 m outside it")
+	assert_false(
+		lp.clear_of_quiet(Vector2(1300.0, -500.0 - pad + 5.0)), "north side, inside the pad"
+	)
+	assert_true(lp.clear_of_quiet(Vector2(1300.0, -500.0 - pad - 5.0)), "north side, outside it")
+	# Every point the ring kinds (dolphins, birds, bait ball) pick keeps the pad. Boat at the
+	# origin heading north; the zone's west half covers the cone ahead.
+	_place(Vector2(0.0, 0.0), 0.0, 6.0)
+	_ice_zone(f, Rect2(-2000.0, -2000.0, 2000.0, 2000.0))  # x < 0, north of the boat
+	var found: int = 0
+	for k: int in 40:
+		lp.kinds.rng.seed = 100 + k
+		var p: Vector2 = lp.kinds._ring_point(Vector2(150.0, 300.0), -90.0, 90.0, Callable(), false)
+		if p.is_finite():
+			found += 1
+			assert_false(f.zone.within(p, pad - 1.0), "a ring point keeps the pad (%s)" % p)
+			assert_gt(p.x, 0.0, "so it lies on the clear (east) side")
+	gut.p("ring points found with the zone on the west: %d of 40" % found)
+	assert_gt(found, 10, "the checks above really ran")
+	_ice_zone(f, Rect2(-2000.0, -2000.0, 4000.0, 2000.0))  # all of the cone
+	assert_false(
+		lp.kinds._ring_point(Vector2(150.0, 300.0), -60.0, 60.0, Callable(), false).is_finite(),
+		"all ice: none"
+	)
+
+
+func test_a_boat_encounter_keeps_its_whole_run_outside_the_zone_by_the_pad() -> void:
+	_place(Vector2.ZERO, 0.0, 6.0)
+	_go_to(Vector2(0.0, -60000.0))
+	var f: IceField = _ice_field(Rect2(800.0, -6000.0, 3000.0, 12000.0))  # a wall to the east
+	var pad: float = f.config.zone_pad_m
+	var lp: LegPlanner = _planner(false)
+	var t: Traffic = _traffic()  # no ice of its own: only the planner's field counts
+	lp.traffic = t
+	lp.ice = f
+	var started: int = 0
+	for k: int in 12:
+		lp.kinds.rng.seed = 300 + k
+		lp.current = {}
+		lp.last_kind = &""
+		if lp.force(&"boat"):
+			started += 1
+			var b: AiBoat = lp.current["boat"]
+			var dir := Vector2(sin(b.heading), -cos(b.heading))
+			var len_m: float = b.route[0].distance_to(b.route[b.route.size() - 1])
+			assert_false(
+				f.zone.line_within(b.route[0], dir, len_m, pad - 1.0), "the whole run clear of ice"
+			)
+			assert_false(f.zone.within(b.route[0], pad - 1.0), "and the start")
+			t.remove_boat(b)
+	gut.p("boat encounters started with a wall of ice to the east: %d of 12" % started)
+	assert_gt(started, 0, "some start, so the checks above ran")
+	# Control: with no ice every seed starts, so the wall is what refused the others.
+	f.contact_on = false
+	var free: int = 0
+	for k: int in 12:
+		lp.kinds.rng.seed = 300 + k
+		lp.current = {}
+		lp.last_kind = &""
+		if lp.force(&"boat"):
+			free += 1
+			t.remove_boat(lp.current["boat"])
+	gut.p("the same seeds with contact ice off: %d of 12" % free)
+	assert_gt(free, started, "the wall refused some runs")
+	f.contact_on = true
+	# Ice both sides: every run reaches one of the walls.
+	_ice_zone_both(f)
+	for k: int in 6:
+		lp.kinds.rng.seed = 400 + k
+		lp.current = {}
+		lp.last_kind = &""
+		assert_false(lp.force(&"boat"), "no run is clear")
+
+
+func _ice_zone_both(f: IceField) -> void:
+	# two walls: x -3500..-500 and 500..3500 (the grid takes one rectangle: fill the rows)
+	var g: float = f.zone.grid_m
+	var cx0: int = floori(-3500.0 / g)
+	var cx1: int = ceili(3500.0 / g) - 1
+	var cy0: int = floori(-6000.0 / g)
+	var cy1: int = ceili(6000.0 / g) - 1
+	var ix0: int = floori(float(cx0) / 64.0) * 64
+	var words: int = (cx1 - ix0) / 64 + 1
+	var rows: int = cy1 - cy0 + 1
+	var bits := PackedInt64Array()
+	bits.resize(words * rows)
+	for y: int in rows:
+		for x: int in range(cx0, cx1 + 1):
+			if absf((x + 0.5) * g) >= 500.0:
+				bits[y * words + ((x - ix0) >> 6)] |= 1 << ((x - ix0) & 63)
+	var thick := PackedInt64Array()
+	thick.resize(words * rows)
+	f.zone.set_grid(ix0, cy0, words, rows, bits, thick)
+
+
+func test_run_clear_checks_the_zone_with_the_pad() -> void:
+	var f: IceField = _ice_field(Rect2(1000.0, -500.0, 600.0, 1000.0))
+	var pad: float = f.config.zone_pad_m
+	var east: float = PI * 0.5
+	assert_true(ClearCrossing.run_clear(Vector2(0.0, 0.0), east, 800.0, 1.8, f), "ends 200 m short")
+	assert_false(ClearCrossing.run_clear(Vector2(0.0, 0.0), east, 900.0, 1.8, f), "ends in the pad")
+	assert_false(ClearCrossing.run_clear(Vector2(0.0, 0.0), east, 3000.0, 1.8, f), "through it")
+	# Alongside: a run due north 100 m west of the zone is in the pad; 160 m west is not.
+	assert_false(ClearCrossing.run_clear(Vector2(1000.0 - 100.0, 800.0), 0.0, 2000.0, 1.8, f))
+	assert_true(ClearCrossing.run_clear(Vector2(1000.0 - pad - 10.0, 800.0), 0.0, 2000.0, 1.8, f))
+	assert_true(
+		ClearCrossing.run_clear(Vector2(0.0, 0.0), east, 3000.0, 1.8), "no field: as before"
+	)
+	f.contact_on = false
+	assert_true(ClearCrossing.run_clear(Vector2(0.0, 0.0), east, 3000.0, 1.8, f), "contact off")

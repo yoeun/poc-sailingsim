@@ -35,6 +35,37 @@ func normal(p: Vector2, t: float) -> Vector3:
 	return Vector3(-hx, 2.0 * e, -hz).normalized()
 
 
+## Prepares surface_at for the wave clock t: once a frame, before a batch of queries.
+func surface_prepare(_t: float) -> void:
+	pass
+
+
+## Each wave's angular frequency (rad/s), in the order of components(); empty when the backend
+## has no such waves (surface_at's `response` is then ignored).
+func surface_omegas() -> PackedFloat64Array:
+	return PackedFloat64Array()
+
+
+## A cheap batch query of the surface at p (waves only, no tide): Vector4(height, slope x,
+## slope z, the full height). The slope is d height / d x and d z. With `response` (2n numbers
+## for n waves: the real parts, then the imaginary parts of each wave's complex response) the
+## first height is the sum of a x (re sin + im cos) over the waves, a piece's heave; the full
+## height is the water's. The default asks height() and normal().
+func surface_at(p: Vector2, _response: PackedFloat64Array = PackedFloat64Array()) -> Vector4:
+	var h: float = height(p, Waves.time)
+	var n: Vector3 = normal(p, Waves.time)
+	var ny: float = maxf(n.y, 1e-3)
+	return Vector4(h, -n.x / ny, -n.z / ny, h)
+
+
+## surface_at for a caller that keeps shelter and depth for a while (Waves.shelter_at p and
+## Seabed.depth p, read when it likes): the same answer, without the two lookups.
+func surface_at_in(
+	p: Vector2, _shelter: float, _depth: float, response: PackedFloat64Array = PackedFloat64Array()
+) -> Vector4:
+	return surface_at(p, response)
+
+
 ## Moves Waves.sea_scale and Waves.sea_dir toward the state the wind asks for (shared by all
 ## backends); a backend overrides this to also follow the sea state, and calls super().
 func update_sea_state(dt: float, wind_mps: float, wind_from: float) -> void:

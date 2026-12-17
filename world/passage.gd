@@ -8,16 +8,16 @@ extends Node
 ## its track, the course and wind lines, the factor chip top centre (right of the objective
 ## pill, clear of the event bar under it) and the HUD's clock and
 ## objective pills. check_step() runs after every inner step and stops the passage at the exact
-## sim moment something needs the skipper: arrival within 0.2 nm, shoal water ahead, a squall
-## ahead, rough weather, an alarm, auto-sail off. B or View (closing the chart) cancels. On stop
-## the factor is 1 again, the 3D view and the HUD come back and a message says why.
+## sim moment something needs the skipper: arrival within 0.2 nm, shoal water ahead, ice ahead
+## (#18), a squall ahead, rough weather, an alarm, auto-sail off. B or View (closing the chart)
+## cancels. On stop the factor is 1 again, the 3D view and the HUD come back and a message says why.
 ## SaveRules refuses to save while `active`; AudioDirector keeps only Ambience (set_passage).
 ## Issue #16: the stop rules live in StopReasons and the hidden 3D view in FastView (both shared
 ## with time warp); starting a passage resets warp to ×1, and the chart's D-pad steps warp while
 ## no passage runs.
 
 signal started(factor: int)
-## &"arrived", &"shoal", &"squall", &"weather", &"alarm", &"cancel", &"autosail_off"
+## &"arrived", &"shoal", &"ice", &"squall", &"weather", &"alarm", &"cancel", &"autosail_off"
 signal stopped(reason: StringName)
 
 const NM_M: float = 1852.0
@@ -28,6 +28,13 @@ const RECENTRE_PX: float = 120.0
 const FACTOR_TOP: float = 66.0  # the factor chip's top without an objective pill
 const FACTOR_GAP: float = 10.0  # right of the HUD's objective pill (the event bar is under it)
 const DEFAULT_FACTOR: int = 8
+## The text keys of the stops that only warn (the reason -> the key).
+const WARNING_TEXT: Dictionary = {
+	&"shoal": "PASSAGE_SHOAL",
+	&"ice": "PASSAGE_ICE",
+	&"squall": "PASSAGE_SQUALL",
+	&"weather": "PASSAGE_WEATHER",
+}
 
 var active: bool = false
 var factor: int = DEFAULT_FACTOR  # the selected chip; persists between passages in the session
@@ -40,6 +47,7 @@ var weather: Weather
 var squalls: Squalls
 var shallow_alarm: ShallowAlarm
 var traffic: Traffic  # #66: its collision warning stops a passage
+var ice: IceField  # #18: the ice field (World sets it; null = no ice, nothing is checked)
 var full_chart: FullChart
 var audio: AudioDirector
 var birds: Birds
@@ -154,6 +162,7 @@ func _start_rules() -> Array:
 		],
 		[func() -> bool: return grounding != null and grounding.is_grounded(), "PASSAGE_AGROUND"],
 		[func() -> bool: return weather != null and weather.is_stormy(), "PASSAGE_TOO_ROUGH"],
+		[func() -> bool: return ice != null and ice.zone.contains(p.pos), "PASSAGE_ICE_START"],  # #18
 		[
 			func() -> bool: return shallow_near(p.pos, Clock.config.passage_stop_shoal_m),
 			"PASSAGE_SHALLOW_NEAR"
@@ -240,12 +249,8 @@ func _stop_message(reason: StringName, text: String) -> Array:
 				autopilot.destination_kind, autopilot.destination_id
 			)
 			return [tr("PASSAGE_ARRIVED") % name, &"info"]
-		&"shoal":
-			return [tr("PASSAGE_SHOAL"), &"warning"]
-		&"squall":
-			return [tr("PASSAGE_SQUALL"), &"warning"]
-		&"weather":
-			return [tr("PASSAGE_WEATHER"), &"warning"]
+		&"shoal", &"ice", &"squall", &"weather":
+			return [tr(WARNING_TEXT[reason]), &"warning"]
 		&"alarm":
 			return [tr("PASSAGE_ALARM") % text, &"alarm"]
 	return [tr("PASSAGE_STOPPED"), &"info"]
@@ -271,6 +276,7 @@ func _reasons() -> StopReasons:
 	reasons.squalls = squalls
 	reasons.shallow_alarm = shallow_alarm
 	reasons.traffic = traffic
+	reasons.ice = ice
 	return reasons
 
 

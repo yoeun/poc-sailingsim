@@ -318,6 +318,7 @@ static func attach(world: Node) -> TimeWarp:
 		"mob"
 	]:
 		r.set(k, world.get(k))
+	r.ice = world.get(&"ice_field") as IceField  # #18: null without a calving glacier
 	var fv := FastView.new()
 	fv.host = world
 	fv.physics = boat.physics

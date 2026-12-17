@@ -16,6 +16,9 @@ var cells_x: int = 0
 var cells_y: int = 0
 var _origin := Vector2.ZERO  # north-west corner of cell (0, 0)
 var _data := PackedFloat32Array()  # (y × cells_x + x) × 2: x, z
+var _rate_t: float = NAN  # the last time current() asked for, and its tide factor
+var _rate: float = 0.0
+var _rate_rev: int = -1
 
 
 ## Reads the baked map at path for region. False (and an empty map) when it is missing.
@@ -74,7 +77,11 @@ func field(p: Vector2) -> Vector2:
 
 ## The current at p at game time t: field(p) × Tide.norm_rate(t).
 func current(p: Vector2, t: float) -> Vector2:
-	return field(p) * Tide.norm_rate(t)
+	if t != _rate_t or Tide.revision != _rate_rev:
+		_rate_t = t
+		_rate_rev = Tide.revision
+		_rate = Tide.norm_rate(t)
+	return field(p) * _rate
 
 
 func _cell(x: int, y: int) -> Vector2:

@@ -19,6 +19,7 @@ var weather: Weather
 var squalls: Squalls
 var shallow_alarm: ShallowAlarm
 var traffic: Traffic
+var ice: IceField  # #18: null = no ice field, nothing is checked
 var fog: FogOverlay
 var emergencies: Emergencies
 var hull_state: HullState
@@ -29,11 +30,16 @@ var _shoal_at: Vector2 = Vector2.INF  # boat position of the last corridor sampl
 var _shoal_dir: Vector2 = Vector2.ZERO
 var _shoal: bool = false
 var _shoal_depth: float = SHOAL_DEPTH_M
+var _ice_at: Vector2 = Vector2.INF  # the same for the ice zone (#18)
+var _ice_dir: Vector2 = Vector2.ZERO
+var _ice_version: int = -1
+var _ice: bool = false
 
 
 ## Forget the cached corridor (a passage or warp starts).
 func reset_cache() -> void:
 	_shoal_at = Vector2.INF
+	_ice_at = Vector2.INF
 
 
 ## The text of an alarm that ends a passage, "" for none: GROUNDED, the anchor down or
@@ -75,14 +81,9 @@ func shoal_ahead(depth_m: float = SHOAL_DEPTH_M) -> bool:
 	if physics == null:
 		return false
 	var p: Vector2 = physics.pos
-	var dir: Vector2
-	var length: float = Clock.config.passage_stop_shoal_m
-	if autopilot != null and autopilot.enabled and autopilot.destination_kind != &"":
-		var to: Vector2 = autopilot.destination - p
-		dir = to.normalized()
-		length = minf(length, to.length() - ARRIVE_M)
-	else:
-		dir = Vector2(sin(physics.heading), -cos(physics.heading))
+	var c: Array = _corridor(Clock.config.passage_stop_shoal_m)
+	var dir: Vector2 = c[0]
+	var length: float = c[1]
 	if (
 		p.distance_to(_shoal_at) < SHOAL_RECHECK_M
 		and dir.dot(_shoal_dir) > 0.9999
@@ -94,6 +95,41 @@ func shoal_ahead(depth_m: float = SHOAL_DEPTH_M) -> bool:
 	_shoal_depth = depth_m
 	_shoal = shoal_in_corridor(p, dir, length, depth_m)
 	return _shoal
+
+
+## The corridor ahead: [direction, length]. Toward the destination (stopping short of the
+## arrival circle) when auto-sail has one, else along the heading for `max_m`.
+func _corridor(max_m: float) -> Array:
+	var p: Vector2 = physics.pos
+	if autopilot != null and autopilot.enabled and autopilot.destination_kind != &"":
+		var to: Vector2 = autopilot.destination - p
+		return [to.normalized(), minf(max_m, to.length() - ARRIVE_M)]
+	return [Vector2(sin(physics.heading), -cos(physics.heading)), max_m]
+
+
+## #18: the ice zone within the ice field's warn_m ahead along the corridor (AutoIce's 100 m wide
+## line), or the boat inside the zone. Sampled again once the boat moved SHOAL_RECHECK_M, the
+## course turned or the zone was rebuilt. Never true without an ice field.
+func ice_ahead() -> bool:
+	if ice == null or physics == null:
+		return false
+	var p: Vector2 = physics.pos
+	if ice.zone.contains(p):
+		return true
+	var c: Array = _corridor(ice.config.warn_m)
+	var dir: Vector2 = c[0]
+	if (
+		p.distance_to(_ice_at) < SHOAL_RECHECK_M
+		and dir.dot(_ice_dir) > 0.9999
+		and ice.zone.version == _ice_version
+	):
+		return _ice
+	_ice_at = p
+	_ice_dir = dir
+	_ice_version = ice.zone.version
+	var length: float = c[1]
+	_ice = length > 0.0 and is_finite(ice.zone.first_on_line(p, dir, length, AutoIce.HALF_W_M))
+	return _ice
 
 
 static func shoal_in_corridor(
@@ -122,6 +158,8 @@ func passage_reason(shoal_depth_m: float = SHOAL_DEPTH_M) -> Dictionary:
 		return _r(&"squall", "PASSAGE_SQUALL")
 	if shoal_ahead(shoal_depth_m):
 		return _r(&"shoal", "PASSAGE_SHOAL")
+	if ice_ahead():
+		return _r(&"ice", "PASSAGE_ICE")
 	return {}
 
 
