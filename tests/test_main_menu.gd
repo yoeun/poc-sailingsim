@@ -162,7 +162,7 @@ func test_b_on_new_game_returns_to_the_menu() -> void:
 	for i: int in ng.items().size():
 		seen.append(_focus())
 		_joy(JOY_BUTTON_DPAD_DOWN)
-	assert_eq(seen.size(), 4, "region, start time, seed, Start")
+	assert_eq(seen.size(), 5, "region, start time, start from, seed, Start")
 	assert_true(seen.has(ng.start_button))
 	assert_false((_menu.get_node("Items") as Control).visible, "the item column hides")
 	_joy(JOY_BUTTON_B)
@@ -334,8 +334,10 @@ func test_start_gives_a_docked_world_at_the_chosen_hour() -> void:
 	_menu.open_new_game()
 	var ng := _menu.screen as NewGameScreen
 	ng.time_row.select(1)  # Afternoon 15:00
+	ng.start_at_row.select(NewGameScreen.START_AT.find(&"dock"))  # #126
 	var opts: Dictionary = ng.options()
 	assert_eq(opts["start_hour"], 15.0)
+	assert_eq(opts["start_at"], &"dock")
 	assert_eq(opts["region"], RegionIndex.default_id())
 	_menu.start_game(opts)
 	_menu.free()
@@ -357,6 +359,56 @@ func test_start_gives_a_docked_world_at_the_chosen_hour() -> void:
 	assert_true(Game.new_game_options.is_empty(), "the options are used once")
 	assert_not_null(w.get("hints"), "a Cruise game start has hints")
 	assert_false(Game.first_cruise)
+
+
+## Issue #126: the Start from row defaults to Under sail and remembers the pick.
+func test_start_from_row_defaults_to_sea_and_is_remembered() -> void:
+	if Settings.cfg.has_section_key("progress", "new_game_start_at"):
+		Settings.cfg.erase_section_key("progress", "new_game_start_at")
+	_make_menu()
+	_menu.open_new_game()
+	var ng := _menu.screen as NewGameScreen
+	assert_true(ng.items().has(ng.start_at_row), "the row is reachable")
+	assert_eq(ng.options()["start_at"], &"sea")
+	ng.start_at_row.select(NewGameScreen.START_AT.find(&"dock"))
+	assert_eq(NewGameScreen.saved_start_at(), &"dock")
+	_menu.free()
+	_make_menu()
+	_menu.open_new_game()
+	assert_eq((_menu.screen as NewGameScreen).options()["start_at"], &"dock", "remembered")
+
+
+## Issue #126: Under sail starts outside the harbour, moving, sails up, auto-sail on its heading.
+func test_start_under_sail_gives_a_sailing_world() -> void:
+	_make_menu()
+	_menu.open_new_game()
+	var ng := _menu.screen as NewGameScreen
+	ng.start_at_row.select(NewGameScreen.START_AT.find(&"sea"))
+	_menu.start_game(ng.options())
+	_menu.free()
+	Clock.start_set = false
+	var w: Node = WORLD_SCENE.instantiate()
+	w.set("force_game_start", true)
+	add_child_autofree(w)
+	var r: RegionData = w.get("region")
+	var docking: DockingSequence = w.get("docking")
+	assert_false(docking.is_docked(), "not docked")
+	var boat: PlayerBoat = w.call("boat")
+	var p: BoatPhysics = boat.physics
+	assert_eq(p.pos, r.sea_start_position)
+	assert_almost_eq(rad_to_deg(p.heading), r.sea_start_heading_deg, 1e-3)
+	assert_almost_eq(p.u, SeaStart.START_KN * SeaStart.KN, 1e-6, "already moving")
+	assert_eq(boat.controls.main_state, BoatControls.MainState.UP, "main up")
+	assert_eq(boat.controls.main_hoist, 1.0)
+	assert_eq(p.jib_furl, 1.0, "jib out")
+	assert_eq(boat.motor.state, Motor.State.OFF)
+	var ap: Autopilot = boat.autopilot
+	assert_true(ap.enabled, "auto-sail on")
+	assert_eq(ap.destination_kind, &"", "no destination")
+	assert_almost_eq(ap.course, p.heading, 1e-3, "auto-sail holds the start heading")
+	for i: int in 300:  # 5 s
+		w.call("sim_step", 1.0 / 60.0)
+	assert_gt(p.u, 2.0 * SeaStart.KN, "still sailing after 5 s")
 
 
 func test_first_launch_appears_once() -> void:

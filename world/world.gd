@@ -870,9 +870,13 @@ func after_load() -> void:
 
 ## Issue #76: a new Cruise game lies docked at the region's start dock (Port Calder's visitor
 ## berth) with auto-sail and auto-anchor on; the money comes from the economy (data/economy.tres).
+## Issue #126: "start_at" &"sea" starts under sail outside the harbour instead (SeaStart).
 func _start_new_game(opts: Dictionary) -> void:
+	var at_sea: bool = StringName(str(opts.get("start_at", "dock"))) == &"sea"  # #126
 	var d: DockData = null
-	if region != null and region.start_dock_id != &"":
+	if at_sea:
+		SeaStart.apply(_boat, region)
+	elif region != null and region.start_dock_id != &"":
 		d = docking.dock_by_id(region.start_dock_id)
 	if d != null:
 		d = docking.dock_with_room(d, d.position)  # #8: a big boat starts where it fits
@@ -883,6 +887,8 @@ func _start_new_game(opts: Dictionary) -> void:
 	ap.auto_anchor = true
 	if not ap.enabled and PlayerBoat.auto_allowed():
 		ap.toggle()
+	if at_sea:
+		ap.clear_destination()  # hold the start heading
 	Game.first_cruise = false
 	var msg: String = str(opts.get("message", ""))
 	if msg != "":

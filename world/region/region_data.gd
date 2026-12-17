@@ -63,6 +63,11 @@ extends Resource
 @export var start_heading_deg: float = 0.0
 ## Issue #73. Where a new game starts once docking exists (#55); empty = start_position.
 @export var start_dock_id: StringName = &""
+## Where a new game "Under sail" starts (#126): open water just outside the start harbour, the
+## boat moving with sails up on this heading (compass degrees; chosen across the prevailing
+## wind). Vector2.ZERO = no sea start: start_position and start_heading_deg are used.
+@export var sea_start_position: Vector2 = Vector2.ZERO
+@export var sea_start_heading_deg: float = 0.0
 ## The region's markets (#56's EconomyConfig, moved out of the global economy file); null
 ## until #56.
 @export var economy: Resource
