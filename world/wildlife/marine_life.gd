@@ -47,6 +47,9 @@ const SPAWN_TRIES: int = 24
 const GROUP_SPREAD_M: float = 4.0  # animals start this far apart (x length)
 const GAME_MINUTE_S: float = 60.0
 const NIGHT_ELEVATION_DEG: float = -4.0  # "day" above this sun elevation
+## #115: animals show through the distance haze better than the sea does: this share of the
+## weather's fog (all of it in Learn's thick fog, FogOverlay).
+const HAZE_SHARE: float = 0.25
 const DRY_SEASON: Array[Vector2i] = [Vector2i(1, 150), Vector2i(320, 365)]  # days of the year
 const NORTH_SUMMER := Vector2i(121, 273)  # "summer" north of the equator (May to September)
 const HULL_HALF_M: float = 4.9  # the hull as a segment, stem to stern, for clearances
@@ -83,6 +86,7 @@ var whale_warnings: int = 0
 var _species: Dictionary = {}  # StringName -> SpeciesData
 var _max_weather: Dictionary = {}  # StringName -> int (kind index)
 var _meshes: Dictionary = {}  # StringName -> ArrayMesh
+var _mats: Array[ShaderMaterial] = []  # every mobile species' swim material (the haze)
 var _groups: Array[MarineGroup] = []
 var _minute_acc: float = 0.0
 var _camera_override: Variant = null
@@ -110,6 +114,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_update_haze()
 	if Clock.paused:
 		return
 	fish.update(delta, _camera_pos(), self)
@@ -537,29 +542,49 @@ func _build_meshes() -> void:
 			continue
 		var sp: SpeciesData = _species[id]
 		var kind: MarineMesh.Kind = KINDS[id]
-		var mat := ShaderMaterial.new()
-		mat.shader = load(SHADER_PATH) as Shader
-		var u: Dictionary = MarineMesh.swim_uniforms(kind, sp.display_scale)
-		for k: String in u:
-			mat.set_shader_parameter(k, u[k])
 		# #27: the far LOD as metadata on the near mesh (meta "far", "lod_m"), the orca's
 		# female variant as meta "variants" (Animal.setup reads both).
-		var variants: Array[int] = [MarineMesh.VARIANT_MALE]
-		if kind == MarineMesh.Kind.ORCA:
-			variants.append(MarineMesh.VARIANT_FEMALE)
 		var built: Array[ArrayMesh] = []
-		for v: int in variants:
+		for v: int in (MarineMesh.FILES[kind] as Array).size():
+			var mat: ShaderMaterial = _swim_material(kind, sp.display_scale, v)
+			_mats.append(mat)
 			var mesh: ArrayMesh = MarineMesh.build(kind, sp.display_scale, v)
 			mesh.surface_set_material(0, mat)
-			if MarineMesh.LOD_SWITCH_M.has(kind):
-				var far: ArrayMesh = MarineMesh.build_far(kind, sp.display_scale, v)
-				far.surface_set_material(0, mat)
-				mesh.set_meta(&"far", far)
-				mesh.set_meta(&"lod_m", MarineMesh.LOD_SWITCH_M[kind])
+			var far: ArrayMesh = MarineMesh.build_far(kind, sp.display_scale, v)
+			far.surface_set_material(0, mat)
+			mesh.set_meta(&"far", far)
+			mesh.set_meta(&"lod_m", MarineMesh.LOD_SWITCH_M[kind])
 			built.append(mesh)
 		if built.size() > 1:
 			built[0].set_meta(&"variants", built.slice(1))
 		_meshes[id] = built[0]
+
+
+## The fog the animals are drawn in (HAZE_SHARE of the weather's; the fish under water all of it).
+func _update_haze() -> void:
+	var w: Weather = Weather.main
+	if w == null or w.environment == null or not w.environment.fog_enabled:
+		return
+	var env: Environment = w.environment
+	var c: Color = env.fog_light_color.srgb_to_linear() * env.fog_light_energy
+	var density: float = env.fog_density * lerpf(HAZE_SHARE, 1.0, w.fog_overlay)
+	for m: ShaderMaterial in _mats:
+		m.set_shader_parameter(&"haze_color", Vector3(c.r, c.g, c.b))
+		m.set_shader_parameter(&"haze_density", density)
+	fish.set_haze(Vector3(c.r, c.g, c.b), env.fog_density)
+
+
+## The swim material of one animal (#115: with its variant's pattern), shared by near and far.
+static func _swim_material(kind: MarineMesh.Kind, scale: float, variant: int) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = load(SHADER_PATH) as Shader
+	var u: Dictionary = MarineMesh.swim_uniforms(kind, scale)
+	for k: String in u:
+		mat.set_shader_parameter(k, u[k])
+	var tex: Texture2D = MarineMesh.pattern(kind, variant)
+	if tex != null:
+		mat.set_shader_parameter(&"pattern", tex)
+	return mat
 
 
 func _camera_pos() -> Vector3:

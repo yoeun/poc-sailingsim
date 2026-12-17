@@ -7,7 +7,7 @@ extends QualityScript
 ## the gate numbers: enc_count, enc_gap_min_s and enc_repeats (the planner's own starts, planned
 ## and route buoys; natural spawns are listed but never chosen, so they are left out),
 ## enc_in_quiet, enc_boat_cpa_min_m, enc_contacts (player and AI), ai_groundings and
-## wildlife_ms_max (MarineLife's step + fish + the bait balls' step, wall clock, headless; as 29;
+## wildlife_ms_p999 and _max (MarineLife's step + fish + the bait balls' step, wall clock, headless;
 ## wildlife_parts_ms lists the largest of each and of the planner's whole frame).
 
 const LEGS: Array[StringName] = [
@@ -32,7 +32,7 @@ var _list: Array = []
 var _in_quiet: int = 0
 var _boats: Dictionary = {}  # AiBoat -> min distance
 var _contacts: int = 0
-var _wildlife_max_usec: int = 0
+var _wildlife_usec := PackedInt32Array()  # one sample per frame
 var _parts_max: Array[int] = [0, 0, 0, 0]  # marine step, fish, bait balls, planner frame
 
 
@@ -61,7 +61,7 @@ func tick(_t: float) -> void:
 		var cam: Vector3 = Vector3(boat.physics.pos.x, 10.0, boat.physics.pos.y)
 		_ml.fish.update(DT, cam, _ml)
 		var us: int = _ml.step_usec + _ml.fish.update_usec + lp.balls_usec
-		_wildlife_max_usec = maxi(_wildlife_max_usec, us)
+		_wildlife_usec.append(us)
 		_parts_max[0] = maxi(_parts_max[0], _ml.step_usec)
 		_parts_max[1] = maxi(_parts_max[1], _ml.fish.update_usec)
 		_parts_max[2] = maxi(_parts_max[2], lp.balls_usec)
@@ -94,7 +94,8 @@ func result() -> Dictionary:
 		"enc_boats": _boats.size(),
 		"enc_contacts": _contacts + _traffic.ai_contacts,
 		"ai_groundings": _traffic.ai_groundings,
-		"wildlife_ms_max": snappedf(float(_wildlife_max_usec) / 1000.0, 0.001),
+		"wildlife_ms_p999": percentile_ms(_wildlife_usec, 0.999),
+		"wildlife_ms_max": percentile_ms(_wildlife_usec, 1.0),
 		"legs_done": _leg - 1,
 		"wildlife_parts_ms": _parts_max.map(func(u: int) -> float: return u / 1000.0),
 	}

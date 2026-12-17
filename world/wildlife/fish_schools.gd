@@ -1,18 +1,21 @@
 class_name FishSchools
 extends Node3D
 ## Static reef fish schools (#61): placed at region load along the coral reef edges
-## (Habitat.fish_school_sites), 20–40 small fish each, silver-blue or yellow. The fish mill in a
-## 6–12 m ball over the reef entirely in shaders/swim.gdshader (each instance orbits the school
+## (Habitat.fish_school_sites), 20–40 small fish each, blue and gold
+## fusiliers or yellow tangs (#115). The fish mill in a
+## 4–8 m ball over the reef entirely in shaders/swim.gdshader (each instance orbits the school
 ## centre on its own tilted circle), so the CPU only rewrites a school when it scatters: a boat
 ## within 10 m of its fish spreads the ball out and pushes it away, and it gathers again after.
-## Only schools within 400 m of the camera are drawn. One MultiMesh per colour variant. Visual
+## Only schools within 400 m of the camera are drawn. Two MultiMeshes per species, near and far
+## (#115: a school beyond FAR_M of the camera is drawn with the far mesh). Visual
 ## only: not saved, rebuilt after a load.
 ## Issue #17: one temporary ball at a time can be added (add_ball: the bait ball's fish), moved
 ## (move_ball, it drifts and sinks away at the end) and removed; it never scatters.
 
 const DRAW_M: float = 400.0
+const FAR_M: float = 40.0  # beyond this a school is drawn with the far mesh
 const CULL_EVERY_S: float = 0.5
-const BALL_RADIUS_M := Vector2(3.0, 6.0)
+const BALL_RADIUS_M := Vector2(2.0, 4.0)  # #115: tighter, so a school reads as one
 const FISH_SPEED_MPS := Vector2(0.4, 0.9)
 const BEAT_HZ := Vector2(5.0, 8.0)
 const TILT: float = 0.35  # rad, max tilt of a fish's orbit plane
@@ -24,8 +27,10 @@ const SCATTER_SHIFT_M: float = 8.0
 const SCATTER_IN_S: float = 0.6
 const SCATTER_OUT_S: float = 6.0
 const FLOATS: int = 16  # MultiMesh buffer: 3x4 transform + custom data
-const VARIANTS: int = 2
-const SILVER_SHARE: float = 0.35  # the rest are yellow (they show best over the reef)
+const KINDS: Array[MarineMesh.Kind] = [MarineMesh.Kind.FUSILIER, MarineMesh.Kind.YELLOW_TANG]
+const NODE_NAMES: Array[String] = ["FishFusilier", "FishTang"]
+const LODS: int = 2  # near, far
+const FUSILIER_SHARE: float = 0.35  # the rest are yellow (they show best over the reef)
 const SEED_OFFSET: int = 2900
 ## Fish per school by graphics preset: the low end of SpeciesData.group_size on the Deck and low.
 const LOW_PRESETS: Array[StringName] = [&"low", &"deck"]
@@ -42,6 +47,7 @@ class School:
 	var scatter: float = 0.0
 	var away := Vector2.RIGHT
 	var drawn: bool = false
+	var far: bool = false
 	var temporary: bool = false
 
 
@@ -50,7 +56,7 @@ var anim_time: float = 0.0
 var update_usec: int = 0  # wall-clock time of the last update (F3 overlay, quality timing)
 
 var _schools: Array[School] = []
-var _mmi: Array[MultiMeshInstance3D] = []
+var _mmi: Array[MultiMeshInstance3D] = []  # [variant * LODS + (1 if far)]
 var _mats: Array[ShaderMaterial] = []
 var _cull_t: float = 0.0
 var _dirty: bool = true
@@ -68,7 +74,7 @@ func setup(sp: SpeciesData, sites: PackedVector2Array) -> void:
 		hi = (sp.group_size.x + sp.group_size.y) / 2
 	for site: Vector2 in sites:
 		var s := School.new()
-		s.variant = 0 if rng.randf() < SILVER_SHARE else 1
+		s.variant = 0 if rng.randf() < FUSILIER_SHARE else 1
 		s.count = rng.randi_range(sp.group_size.x, hi)
 		s.radius = rng.randf_range(BALL_RADIUS_M.x, BALL_RADIUS_M.y)
 		var depth: float = Seabed.depth(site) - Seabed.tide_m()  # at mean sea level (#69)
@@ -85,10 +91,8 @@ func setup(sp: SpeciesData, sites: PackedVector2Array) -> void:
 
 func _ready() -> void:
 	var shader := load(MarineLife.SHADER_PATH) as Shader
-	for v: int in VARIANTS:
-		var kind: MarineMesh.Kind = (
-			MarineMesh.Kind.FISH_SILVER if v == 0 else MarineMesh.Kind.FISH_YELLOW
-		)
+	for v: int in KINDS.size():
+		var kind: MarineMesh.Kind = KINDS[v]
 		var scale: float = species.display_scale if species != null else 1.0
 		var mat := ShaderMaterial.new()
 		mat.shader = shader
@@ -96,21 +100,25 @@ func _ready() -> void:
 		for k: String in u:
 			mat.set_shader_parameter(k, u[k])
 		mat.set_shader_parameter(&"multimesh", true)
-		var mesh: ArrayMesh = MarineMesh.build(kind, scale)
-		mesh.surface_set_material(0, mat)
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_custom_data = true
-		mm.mesh = mesh
-		mm.custom_aabb = AABB(Vector3(-1e5, -50.0, -1e5), Vector3(2e5, 100.0, 2e5))
-		var mmi := MultiMeshInstance3D.new()
-		mmi.name = "FishSilver" if v == 0 else "FishYellow"
-		mmi.multimesh = mm
-		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(mmi)
-		_mmi.append(mmi)
 		_mats.append(mat)
+		_add_multimesh(MarineMesh.build(kind, scale), mat, NODE_NAMES[v])
+		_add_multimesh(MarineMesh.build_far(kind, scale), mat, NODE_NAMES[v] + "Far")
 	_alloc()
+
+
+func _add_multimesh(mesh: ArrayMesh, mat: ShaderMaterial, node_name: String) -> void:
+	mesh.surface_set_material(0, mat)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = mesh
+	mm.custom_aabb = AABB(Vector3(-1e5, -50.0, -1e5), Vector3(2e5, 100.0, 2e5))
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = node_name
+	mmi.multimesh = mm
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mmi)
+	_mmi.append(mmi)
 
 
 ## Advances the fish (dt real seconds), scatters schools near the boat (ml: the hull distance and
@@ -134,7 +142,14 @@ func update(dt: float, cam: Vector3, ml: MarineLife) -> void:
 	update_usec = Time.get_ticks_usec() - t0
 
 
-## Issue #17: a temporary ball of `n` silver fish milling round `centre` (world; y relative to
+## The distance haze the fish are drawn in (linear colour, density in 1/m), from MarineLife.
+func set_haze(color: Vector3, density: float) -> void:
+	for m: ShaderMaterial in _mats:
+		m.set_shader_parameter(&"haze_color", color)
+		m.set_shader_parameter(&"haze_density", density)
+
+
+## Issue #17: a temporary ball of `n` fusiliers milling round `centre` (world; y relative to
 ## the tide) on `radius` m. Returns it for move_ball and remove_ball.
 func add_ball(centre: Vector3, n: int, radius: float, seed_value: int) -> School:
 	var rng := RandomNumberGenerator.new()
@@ -186,6 +201,14 @@ func drawn_count() -> int:
 	return n
 
 
+## Fish drawn now with the near meshes (x) and the far ones (y) (tests).
+func drawn_fish() -> Vector2i:
+	var out := Vector2i.ZERO
+	for m: int in _mmi.size():
+		out[m % LODS] += _mmi[m].multimesh.visible_instance_count
+	return out
+
+
 ## School centres (tests).
 func centres() -> PackedVector3Array:
 	var out := PackedVector3Array()
@@ -194,7 +217,7 @@ func centres() -> PackedVector3Array:
 	return out
 
 
-## Colour variant per school: 0 silver-blue, 1 yellow (tests, scenarios).
+## Species per school (index in KINDS): 0 fusilier, 1 yellow tang (tests, scenarios).
 func variants() -> PackedInt32Array:
 	var out := PackedInt32Array()
 	for s: School in _schools:
@@ -221,7 +244,7 @@ func _school_data(s: School, layer: float, rng: RandomNumberGenerator) -> Packed
 	var buf := PackedFloat32Array()
 	buf.resize(s.count * FLOATS)
 	for i: int in s.count:
-		var r: float = s.radius * sqrt(rng.randf_range(0.08, 1.0))
+		var r: float = s.radius * lerpf(0.15, 1.0, rng.randf())  # #115: filled, not a ring
 		# Orbits tilt and stack only as far as the water above the reef allows.
 		var dy: float = rng.randf_range(-layer, layer)
 		var tilt: float = minf(TILT, asin(clampf((layer - absf(dy)) / r, 0.0, 1.0)))
@@ -254,9 +277,12 @@ func _school_data(s: School, layer: float, rng: RandomNumberGenerator) -> Packed
 
 func _cull(cam: Vector3) -> void:
 	for s: School in _schools:
-		var d: bool = cam.distance_squared_to(s.centre) <= DRAW_M * DRAW_M
-		if d != s.drawn:
+		var d2: float = cam.distance_squared_to(s.centre)
+		var d: bool = d2 <= DRAW_M * DRAW_M
+		var f: bool = d2 > FAR_M * FAR_M
+		if d != s.drawn or f != s.far:
 			s.drawn = d
+			s.far = f
 			_dirty = true
 
 
@@ -292,9 +318,9 @@ func _alloc() -> void:
 	var counts: Array[int] = [0, 0]
 	for s: School in _schools:
 		counts[s.variant] += s.count
-	for v: int in VARIANTS:
-		_mmi[v].multimesh.instance_count = counts[v]
-		_mmi[v].multimesh.visible_instance_count = 0
+	for m: int in _mmi.size():
+		_mmi[m].multimesh.instance_count = counts[m / LODS]
+		_mmi[m].multimesh.visible_instance_count = 0
 	_dirty = true
 
 
@@ -302,16 +328,16 @@ func _draw() -> void:
 	_dirty = false
 	if _mmi.is_empty():
 		return
-	for v: int in VARIANTS:
-		var mm: MultiMesh = _mmi[v].multimesh
+	for m: int in _mmi.size():
+		var mm: MultiMesh = _mmi[m].multimesh
 		var buf := PackedFloat32Array()
 		var n: int = 0
 		for s: School in _schools:
-			if s.variant == v and s.drawn:
+			if s.variant * LODS + int(s.far) == m and s.drawn:
 				buf.append_array(s.block)
 				n += s.count
 		if n > 0:
 			buf.resize(mm.instance_count * FLOATS)
 			mm.buffer = buf
 		mm.visible_instance_count = n
-		_mmi[v].visible = n > 0
+		_mmi[m].visible = n > 0

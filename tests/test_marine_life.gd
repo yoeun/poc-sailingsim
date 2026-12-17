@@ -365,28 +365,30 @@ func test_fish_scatter_near_the_boat_and_draw_within_400_m() -> void:
 
 
 func test_meshes_are_low_poly() -> void:
-	var targets: Dictionary = {
-		MarineMesh.Kind.FISH_SILVER: 20,
-		MarineMesh.Kind.FISH_YELLOW: 20,
-		MarineMesh.Kind.DOLPHIN: 200,
-		MarineMesh.Kind.TURTLE: 150,
-		MarineMesh.Kind.MANTA: 120,
-		MarineMesh.Kind.SHARK: 150,
-	}
-	# #27: the marine mammals' targets are MarineMesh.TRIANGLES (near: 60% to 100%).
 	for kind: int in MarineMesh.TRIANGLES:
-		targets[kind] = MarineMesh.TRIANGLES[kind][0]
-	for kind: int in targets:
 		var mesh: ArrayMesh = MarineMesh.build(kind)
 		var n: int = MarineMesh.triangle_count(mesh)
-		var want: int = targets[kind]
-		var lo: int = roundi(want * (0.6 if MarineMesh.TRIANGLES.has(kind) else 0.75))
-		var hi: int = want if MarineMesh.TRIANGLES.has(kind) else roundi(want * 1.2)
-		assert_between(n, lo, hi, "kind %d: %d triangles" % [kind, n])
+		var want: int = MarineMesh.TRIANGLES[kind][0]
+		assert_between(n, roundi(want * 0.6), want, "kind %d: %d triangles" % [kind, n])
 		var aabb: AABB = mesh.get_aabb()
-		var length: float = float(MarineMesh.params(kind)["length"])
-		var size: float = maxf(aabb.size.z, aabb.size.x)
+		var length: float = float(MarineMesh.LENGTH_M[kind])
+		# The manta's length is its wingspan.
+		var size: float = aabb.size.x if kind == MarineMesh.Kind.MANTA else aabb.size.z
 		assert_between(size, length * 0.85, length * 1.25, "kind %d is %.2f m" % [kind, size])
+
+
+## #115: a school beyond FAR_M of the camera is drawn with the far meshes, a nearer one with the
+## near ones; every drawn fish is in exactly one of them.
+func test_fish_schools_near_and_far_meshes() -> void:
+	var ml: MarineLife = _ml(true)
+	_place(Vector2(1e5, 1e5), 0.0, 0.0)
+	var c: Vector3 = ml.fish.centres()[0]
+	var n: int = ml.fish.fish_counts()[0]
+	ml.fish.update(1.0, c + Vector3(0.0, 5.0, 0.0), ml)
+	assert_gte(ml.fish.drawn_fish().x, n, "the school under the camera is near")
+	ml.fish.update(1.0, c + Vector3(0.0, FishSchools.FAR_M + 200.0, 0.0), ml)
+	assert_eq(ml.fish.drawn_fish().x, 0, "none near from high above")
+	assert_gte(ml.fish.drawn_fish().y, n, "drawn far instead")
 
 
 func test_force_spawn_every_species() -> void:

@@ -33,7 +33,7 @@ const FULL_AHEAD: int = 5
 const DT: float = 1.0 / 60.0
 
 var _ml: MarineLife
-var _wildlife_max_usec: int = 0
+var _wildlife_usec := PackedInt32Array()  # one sample per frame
 var _blows: int = 0
 var _manta: Animal
 
@@ -96,7 +96,8 @@ func tick(t: float) -> void:
 
 func result() -> Dictionary:
 	return {
-		"wildlife_ms_max": snappedf(float(_wildlife_max_usec) / 1000.0, 0.001),
+		"wildlife_ms_p999": percentile_ms(_wildlife_usec, 0.999),
+		"wildlife_ms_max": percentile_ms(_wildlife_usec, 1.0),
 		"fish_schools": _ml.fish.count() if _ml != null else 0,
 	}
 
@@ -106,7 +107,7 @@ func result() -> Dictionary:
 func _time_wildlife() -> void:
 	var cam: Vector3 = Vector3(boat.physics.pos.x, 10.0, boat.physics.pos.y)
 	_ml.fish.update(DT, cam, _ml)
-	_wildlife_max_usec = maxi(_wildlife_max_usec, _ml.step_usec + _ml.fish.update_usec)
+	_wildlife_usec.append(_ml.step_usec + _ml.fish.update_usec)
 
 
 ## Marks "riding" when two dolphins are at the bow, then "dolphins_up" at the first leap ahead
