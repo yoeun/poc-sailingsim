@@ -11,7 +11,8 @@ extends Resource
 @export var warp_allowed: bool = true
 @export var warp_speeds: Array[int] = [1, 2, 4]  # the 3D view
 @export var warp_chart_speeds: Array[int] = [8, 16]  # only while the full chart is open
-@export var warp_traffic_m: float = 926.0  # an AI boat this close drops warp (0.5 nm)
+@export var warp_traffic_m: float = 926.0  # an AI boat this close drops warp (0.5 nm) ...
+@export var warp_traffic_cpa_m: float = 300.0  # ... if under this, or its CPA is (no parallel boats)
 @export var warp_shoal_depth_m: float = 5.0  # the corridor ahead (passage's SHOAL_DEPTH_M)
 @export var warp_drop_flash_s: float = 1.0  # the chip shows amber "×1" this long after a drop
 @export var warp_hidden_3d_from: int = 8  # at this factor and above the 3D view is off

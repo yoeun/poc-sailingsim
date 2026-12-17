@@ -13,6 +13,7 @@ warp_allowed = true
 warp_speeds = Array[int]([1, 2, 4])
 warp_chart_speeds = Array[int]([8, 16])
 warp_traffic_m = 926.0
+warp_traffic_cpa_m = 300.0
 warp_shoal_depth_m = 5.0
 warp_drop_flash_s = 1.0
 warp_hidden_3d_from = 8

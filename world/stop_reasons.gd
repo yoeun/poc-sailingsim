@@ -199,13 +199,26 @@ func _warp_rules() -> Array:
 	]
 
 
-## An AI boat (not lying at its dock) within TimeConfig.warp_traffic_m.
+## An AI boat (not lying at its dock) within TimeConfig.warp_traffic_m that is within
+## warp_traffic_cpa_m now or will pass that close; one sailing alongside or opening is not.
 func traffic_near() -> bool:
 	if traffic == null or physics == null:
 		return false
 	var lim: float = Clock.config.warp_traffic_m
+	var close: float = Clock.config.warp_traffic_cpa_m
+	var p: Vector2 = physics.pos
+	var v: Vector2 = physics.world_velocity()
 	for b: AiBoat in traffic.boats():
-		if b.state != AiBoat.State.DOCKED and b.pos.distance_to(physics.pos) < lim:
+		if b.state == AiBoat.State.DOCKED:
+			continue
+		var d: float = b.pos.distance_to(p)
+		if d >= lim:
+			continue
+		if d < close:
+			return true
+		# A boat sailing alongside or opening is no reason to stop: only one closing to `close`.
+		var c: Vector2 = Colregs.cpa(p, v, b.pos, b.vel)
+		if c.y >= 0.0 and c.x < close:
 			return true
 	return false
 
