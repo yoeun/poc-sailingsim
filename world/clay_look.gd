@@ -3,14 +3,16 @@ extends Node
 ## Art style test: the "clay diorama" look (soft clay models, pastel Blender renders, Tunic).
 ## Off by default. On with the SAILING_LOOK=clay environment variable or `-- --look=clay`;
 ## F10 toggles it live. It changes only how things are drawn, never the simulation:
-## - every StandardMaterial3D turns matte (full roughness, a faint broad sheen), with wrap
-##   lighting (light curls round the forms) and a soft rim, so faces read as painted clay;
+## - every StandardMaterial3D turns matte (full roughness, a faint broad sheen, Burley diffuse)
+##   with a soft rim, so faces read as painted clay;
 ## - the sun turns warm with wide soft shadows (PCSS: light_angular_distance), the ambient
 ##   light turns cool lilac and brighter, so shadows are coloured and lifted, never grey;
 ## - strong SSAO plus SSIL (contact shading and light bounced between surfaces), AgX
 ##   tonemapping, a soft bloom, a gentle desaturation, pastel sky-tinted fog;
 ## - depth of field near and far (a mild tilt-shift, the world reads as a miniature);
 ## - the sea gets a pastel palette and sharp sun sparkles on single facets.
+## - (restart only) the shared low-poly builders bevel their edges (LowPoly.bevel_m = BEVEL_M):
+##   houses, docks, marina, marks and AI boats get rounded edges that catch the light.
 ## Weather, Celestial and SkyController keep driving the light; this node runs after them each
 ## frame and re-tints what they set (it remembers what it wrote, so nothing compounds).
 ## Created by world.gd next to the GraphicsApplier.
@@ -25,26 +27,28 @@ const ROUGHNESS: float = 1.0
 const SPECULAR: float = 0.2
 const RIM: float = 0.18
 const RIM_TINT: float = 0.6
+## Plain Lambert: wrap lighting looked softer but washed the shade out of every form.
+const DIFFUSE: BaseMaterial3D.DiffuseMode = BaseMaterial3D.DIFFUSE_BURLEY
 ## Light: a warm sun with wide soft shadows; a cool, lifted ambient.
 const SUN_TINT := Color(1.0, 0.9, 0.78)
-const SUN_ENERGY: float = 1.3  # x the sun's own energy
-const SUN_ANGLE_DEG: float = 2.0  # apparent size: wider = softer shadow edges (PCSS)
-const SHADOW_BLUR: float = 2.0
+const SUN_ENERGY: float = 1.45  # x the sun's own energy
+const SUN_ANGLE_DEG: float = 0.6  # apparent size: wider = softer shadow edges (PCSS)
+const SHADOW_BLUR: float = 1.5
 const AMBIENT_TINT := Color(0.74, 0.72, 1.0)  # lilac-blue shadows
-const AMBIENT_BOOST: float = 1.1
+const AMBIENT_BOOST: float = 0.7
 ## Share of the ambient light taken from the sky (blue from above, warm horizon from the sides):
 ## the forms get a soft top-to-side gradient, as under a Blender world light. The sky's
 ## radiance map is already drawn (64 px), so this costs next to nothing.
-const AMBIENT_SKY_SHARE: float = 0.6
+const AMBIENT_SKY_SHARE: float = 0.3
 ## Post: AgX, AO, bounce light, bloom, grading.
-const EXPOSURE: float = 1.3
+const EXPOSURE: float = 1.15
 const SSAO_RADIUS: float = 2.5
 const SSAO_INTENSITY: float = 4.0
 const SSAO_POWER: float = 1.8
 const SSAO_DETAIL: float = 0.8
 const SSAO_LIGHT_AFFECT: float = 0.35  # AO darkens direct light too: pressed-together contacts
 const SSIL_RADIUS: float = 6.0
-const SSIL_INTENSITY: float = 1.2
+const SSIL_INTENSITY: float = 0.5
 const GLOW_INTENSITY: float = 0.35
 const GLOW_BLOOM: float = 0.06
 const GLOW_THRESHOLD: float = 1.0
@@ -66,6 +70,10 @@ const SEA_LIFT := Color(0.90, 0.94, 0.98)
 const SEA_LIFT_SHARE: float = 0.08
 const SEA_SATURATION: float = 1.1
 const SPARKLE: float = 6.0
+## The sea takes more of the sun's shadow than in the standard look (WaterConfig 0.6).
+const SEA_SHADOW: float = 0.9
+## Edge bevel for the shared low-poly builders (LowPoly.bevel_m), set before the World builds.
+const BEVEL_M: float = 0.06
 const SPARKLE_COS: float = 0.985
 
 static var main: ClayLook
@@ -100,6 +108,11 @@ static func wanted() -> bool:
 	if OS.get_environment(ENV_VAR).strip_edges().to_lower() == "clay":
 		return true
 	return OS.get_cmdline_user_args().has("--look=clay")
+
+
+## Sets the mesh-side parts (bevels) for a World about to build; F10 cannot change them.
+static func prepare_build() -> void:
+	LowPoly.bevel_m = BEVEL_M if wanted() else 0.0
 
 
 func _enter_tree() -> void:
@@ -371,7 +384,7 @@ func _convert_material(m: Material) -> void:
 	bm.roughness = ROUGHNESS
 	bm.metallic = 0.0
 	bm.metallic_specular = SPECULAR
-	bm.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
+	bm.diffuse_mode = DIFFUSE
 	if bm.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED:
 		bm.rim_enabled = true
 		bm.rim = RIM
@@ -388,6 +401,7 @@ func _convert_sea(sm: ShaderMaterial) -> void:
 		"sky_color",
 		"sparkle_strength",
 		"sparkle_cos",
+		"shadow_strength",
 	]
 	var orig: Dictionary = {}
 	for k: String in keys:
@@ -404,6 +418,7 @@ func _convert_sea(sm: ShaderMaterial) -> void:
 			sm.set_shader_parameter(k, pastel(v as Color))
 	sm.set_shader_parameter("sparkle_strength", SPARKLE)
 	sm.set_shader_parameter("sparkle_cos", SPARKLE_COS)
+	sm.set_shader_parameter("shadow_strength", SEA_SHADOW)
 	_materials.append(sm)
 
 

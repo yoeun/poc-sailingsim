@@ -210,6 +210,7 @@ func _ready() -> void:
 		Game.set_seed(str(_new_game.get("seed_text", Game.seed_text)))
 		Game.mode = &"cruise"
 	Waves.reset_phase()
+	ClayLook.prepare_build()  # art style test: bevelled builders before the islands build
 	if staged:  # nothing but the sea floor worker runs until the last step
 		process_mode = Node.PROCESS_MODE_DISABLED
 		_pause_menu.disabled = true
