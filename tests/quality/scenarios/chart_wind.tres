@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"chart_wind"
+course = &"script"
+script_path = "res://tests/quality/scripts/chart_wind.gd"
+varied_wind = true
+wind_kn = 11.0
+wind_from_deg = 75.0
+weather = &"sunny"
+time_of_day_h = 10.0
+duration_s = 70.0
+issues = Array[int]([120])
+rubric = Array[String](["Chart"])
+stills = Array[Dictionary]([{"name": "chart_wind_sunny", "camera": &"chart", "at": "sunny", "offset": 5.5, "settle_s": 5.0}, {"name": "chart_wind_ashby", "camera": &"chart", "at": "ashby", "offset": 5.5, "settle_s": 5.0}, {"name": "chart_wind_partly_cloudy", "camera": &"chart", "at": "partly_cloudy", "offset": 5.5, "settle_s": 5.0}, {"name": "chart_wind_stormy", "camera": &"chart", "at": "stormy", "offset": 5.5, "settle_s": 5.0}])
+judge_notes = "#120: wind that varies across the map, drawn on the full-screen chart as flowing streaks (short dark slate-blue wedges, broad and opaque at the head and thinning to a clear tail, each moving downwind and fading in and out, like a weather map's wind animation), so a player can see where the wind bends and where it is stronger and pick a faster route. The Calder Islands region (tropical), the main wind from 075 deg (east-north-east), so the streaks run mostly toward the west-south-west. 'chart_wind_sunny', 'chart_wind_partly_cloudy' and 'chart_wind_stormy' show the whole region in Sunny (11 kn), Partly cloudy (13 kn) and Stormy (32 kn): the streaks should show broad, gentle bends in direction (a few tens of degrees over a few kilometres) and areas where they are longer and bolder (stronger wind) or shorter and fainter (lighter wind); Stormy has longer streaks overall and smaller, less pronounced bends. 'chart_wind_ashby' is 3 m per pixel over Mount Ashby, the 110 m volcanic island (its name and summit on the chart): upwind (east) of it the streaks are long and parallel, they bend around its north and south flanks, and in its lee (west, left of the island) they are shorter and fainter and turn in swirls. In every still the streaks lie under the chart's soundings, labels and symbols: depth figures, island names, the boat icon and any course line must stay readable on top of them, and the streaks must not hide the land, reefs or depth bands."

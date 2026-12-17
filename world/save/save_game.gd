@@ -22,9 +22,11 @@ extends RefCounted
 ## and the boat's name; a file without it keeps the type's default livery).
 ## Version 4 (#114): "layout", the region's layout_version when saved (a file without it was
 ## made in layout 1); apply() moves an older layout's boat into the current one (SaveRelocate).
+## Version 5 (#120): the wind's "pattern" (the varied wind of Cruise); a file without it gets a
+## pattern drawn for its weather's kind on load.
 ## Upgraders exist from #110/#111 on because Yoeun wants to keep his saves: never drop one.
 
-const SAVE_VERSION := 4
+const SAVE_VERSION := 5
 ## The oldest save_version read() upgrades (older files are refused as "older").
 const MIN_READ_VERSION := 2
 
@@ -217,6 +219,8 @@ static func migrate(d: Dictionary) -> Dictionary:
 		d = migrate_2_to_3(d)
 	if int(d.get("save_version", 0)) == 3:
 		d = migrate_3_to_4(d)
+	if int(d.get("save_version", 0)) == 4:
+		d = migrate_4_to_5(d)
 	return d
 
 
@@ -234,6 +238,13 @@ static func migrate_3_to_4(d: Dictionary) -> Dictionary:
 	if not out.has("layout"):
 		out["layout"] = 1
 	out["save_version"] = 4
+	return out
+
+
+## Version 4 -> 5 (#120): only the version changes; a missing wind pattern is drawn on load.
+static func migrate_4_to_5(d: Dictionary) -> Dictionary:
+	var out: Dictionary = d.duplicate(true)
+	out["save_version"] = 5
 	return out
 
 

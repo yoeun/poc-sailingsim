@@ -136,6 +136,7 @@ func setup(seed_value: int, region: RegionData = null) -> void:
 	var s: float = step_s()
 	plan.fill(target.id, (floorf(Clock.game_time / s) + 1.0) * s, s)
 	warning_at = -1.0
+	_pattern_follow(target)  # #120: the pattern starts with the weather's kind
 	for st: Dictionary in plan.steps:  # #70: a planned hurricane always has its warning
 		if st["kind"] == HURRICANE:
 			_announce(float(st["at_game_time"]))
@@ -192,6 +193,7 @@ func set_kind_now(id: StringName, wind_from_deg: float = NAN) -> void:
 			deg_to_rad(wind_from_deg) if is_finite(wind_from_deg) else Wind.main.base_from
 		)
 		Wind.main.set_now(from, k.wind_kn * KN, k.gustiness)
+	_pattern_to(k, true)
 	_update_outputs()
 	_apply_environment()
 	kind_forced.emit()
@@ -283,11 +285,25 @@ func from_dict(d: Dictionary) -> void:
 		if plan == null:
 			plan = WeatherPlan.new(int(str(p.get("seed", 0))))
 		plan.from_dict(p)
+	_pattern_follow(target)  # an old save has no pattern: its weather's kind decides
 	_update_outputs()
 	_apply_environment()
 
 
 # --- internals ---
+
+
+## #120: the pattern takes the kind at once when it does not have it (setup; a load of an old or
+## damaged save). One that has it, mid-fade too, is left alone: a loaded game keeps what it saved.
+func _pattern_follow(k: WeatherKind) -> void:
+	if Wind.main != null and Wind.main.pattern != null and Wind.main.pattern.kind() != k.id:
+		_pattern_to(k, true)
+
+
+## #120: the wind pattern follows the weather kind (WeatherKind's limits).
+func _pattern_to(k: WeatherKind, at_once: bool) -> void:
+	if Wind.main != null and Wind.main.pattern != null:
+		Wind.main.pattern.change_kind(k.id, k.pattern_ranges(), at_once)
 
 
 func _advance_plan() -> void:
@@ -322,6 +338,7 @@ func _change_to(id: StringName, wind_from_deg: float, since: float = NAN) -> voi
 			deg_to_rad(wind_from_deg) if is_finite(wind_from_deg) else Wind.main.base_from
 		)
 		Wind.main.set_target(from, k.wind_kn * KN, k.gustiness)
+	_pattern_to(k, false)
 	if k == target:
 		return
 	_from = _values_now()

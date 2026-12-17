@@ -63,6 +63,7 @@ func open_water(
 	Waves.time = 0.0
 	world = (load(WORLD_SCENE) as PackedScene).instantiate()
 	world.set("big_seas", big_seas)
+	world.set("varied_wind", sc.varied_wind)  # #120
 	if not region:
 		world.set("region_path", "")
 	TriangleRun.apply_boat_type(world, sc.boat_type)  # issue #7
@@ -86,6 +87,9 @@ func set_wind(kn: float, from_deg: float, gustiness: float) -> void:
 	var from: float = deg_to_rad(from_deg)
 	var tws: float = kn * KN
 	Wind.main.set_now(from, tws, gustiness)
+	var flow: IslandFlow = world.get("island_flow") if world != null else null
+	if flow != null:
+		flow.skip_ahead()  # #120: the islands' swirls lie in the new wind at once
 	var wc: WaterConfig = Waves.cfg()
 	Waves.sea_scale = clampf(
 		pow(tws / wc.ref_wind_mps, wc.wind_exponent), wc.sea_scale_min, wc.sea_scale_max

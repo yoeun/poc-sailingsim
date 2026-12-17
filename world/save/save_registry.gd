@@ -28,5 +28,7 @@ static func register_world(w: Node, boat: PlayerBoat) -> void:
 	SaveGame.register(&"tow", w.get("tow"))
 	SaveGame.register(&"contact", w.get("hull_contact"), true)
 	SaveGame.register(&"ai_boats", w.get("traffic"))
+	if w.get("island_flow") != null:
+		SaveGame.register(&"island_flow", w.get("island_flow"))
 	if w.get("ice_field") != null:
 		SaveGame.register(&"ice", w.get("ice_field"), true)

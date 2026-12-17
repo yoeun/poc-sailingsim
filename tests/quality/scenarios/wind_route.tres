@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"wind_route"
+course = &"script"
+script_path = "res://tests/quality/scripts/wind_route.gd"
+varied_wind = true
+weather = &"partly_cloudy"
+wind_kn = 13.0
+wind_from_deg = 75.0
+time_of_day_h = 10.0
+duration_s = 1800.0
+issues = Array[int]([120])
+rubric = Array[String](["Overall"])

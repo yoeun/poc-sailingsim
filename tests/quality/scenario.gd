@@ -67,3 +67,6 @@ extends Resource
 ## audio_start_s of sim time, and measures loudness and true peak (tools/quality/audio_check.py).
 @export var audio_s: float = 0.0
 @export var audio_start_s: float = 240.0
+## Issue #120: the wind varies across the map (World.varied_wind), as in the player's Cruise game.
+## QualityScript.open_water copies it to the World before it enters the tree.
+@export var varied_wind: bool = false

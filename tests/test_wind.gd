@@ -1,6 +1,32 @@
 extends GutTest
 
 const KN: float = 0.514444
+
+## Values recorded by running sim/wind.gd of commit 548aa93 (before #120's task 3) in a scratch
+## script: Wind.new(42, 75 deg, 11 kn, 0.6), 20 steps of 37 s (set_target to 120 deg, 16 kn, 0.8
+## before step 5), velocity_at the point (137 i - 1000, -211 i + 900) after step i.
+const TODAYS_WIND: Array[Vector2] = [
+	Vector2(-5.2605243, 1.6375910),
+	Vector2(-6.0558925, 1.5392500),
+	Vector2(-6.2873378, 1.8119019),
+	Vector2(-5.2882748, 1.4429989),
+	Vector2(-5.2668514, 1.8395699),
+	Vector2(-7.0148935, -0.0035101),
+	Vector2(-7.4228067, -3.1299000),
+	Vector2(-6.9909291, -4.2893052),
+	Vector2(-9.1624155, -4.9265103),
+	Vector2(-7.8048201, -4.3457727),
+	Vector2(-7.9052739, -3.6250536),
+	Vector2(-7.0765738, -4.0853338),
+	Vector2(-7.4515953, -3.7809477),
+	Vector2(-9.3417425, -3.7449956),
+	Vector2(-7.7017641, -3.4581265),
+	Vector2(-7.0429697, -3.8762128),
+	Vector2(-7.4681048, -3.3289771),
+	Vector2(-6.9743648, -4.4100900),
+	Vector2(-7.9108043, -3.8200586),
+	Vector2(-7.7533369, -5.0003276),
+]
 const DT: float = 1.0 / 60.0
 
 
@@ -227,3 +253,15 @@ func test_behaviour_targets_partly_cloudy() -> void:
 	var swing: float = swings / float(count)
 	gut.p("mean direction swing per 3 min %.1f deg" % swing)
 	assert_between(swing, 5.0, 15.0, "direction swing")
+
+
+func test_no_pattern_is_todays_wind() -> void:
+	var w := Wind.new(42, deg_to_rad(75.0), 11.0 * KN, 0.6)
+	assert_null(w.pattern, "no pattern unless one is attached")
+	for i in 20:
+		if i == 5:
+			w.set_target(deg_to_rad(120.0), 16.0 * KN, 0.8)
+		w.step(37.0)
+		var v: Vector2 = w.velocity_at(Vector2(137.0 * i - 1000.0, -211.0 * i + 900.0))
+		assert_almost_eq(v.x, TODAYS_WIND[i].x, 2e-6, "x at step %d" % i)
+		assert_almost_eq(v.y, TODAYS_WIND[i].y, 2e-6, "y at step %d" % i)

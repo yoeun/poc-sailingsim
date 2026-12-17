@@ -1,9 +1,9 @@
 class_name ChartView
 extends Control
 ## Draws the nautical chart of the loaded region (#52) for a centre, scale and rotation:
-## the baked base layer (ChartBaseBaker), soundings, symbols and island names (ChartData), then
-## the live layers: track, anchor and swing circle, the boat, then `overlays`. Text and symbols
-## stay upright whatever the rotation. Used by the round depth chart, the full chart (#53)
+## the baked base layer (ChartBaseBaker), `underlays`, soundings, symbols and island names
+## (ChartData), then the live layers: track, anchor and swing circle, the boat, then `overlays`.
+## Text and symbols stay upright whatever the rotation. Used by the round depth chart, the full chart (#53)
 ## and the anchoring zoom, so a shoal is in the same place in all of them.
 ## Everything is drawn on an inner canvas (canvas()); `circular` masks it to a circle with an
 ## anti-aliased edge (this Control draws the mask and clips its children to it).
@@ -32,8 +32,9 @@ var show_wind_lines: bool = false  # #53 draws them
 ## func(view: ChartView) -> void, called in the draw after the built-in live layers; draw on
 ## view.canvas() (the inner canvas item that is drawing).
 var overlays: Array[Callable] = []
-## Same signature, called right after the base layer, under the symbols, labels, track, boat and
-## `overlays` (#18: the ice zone, so it never tints the boat or the course line).
+## Same signature, called right after the base layer, under every sounding, symbol, label, the
+## track, boat and `overlays` (#18: the ice zone, so it never tints the boat or the course line;
+## #120: the wind streaks).
 var underlays: Array[Callable] = []
 var physics: BoatPhysics  # boat position and heading; null = no boat icon
 var anchor: BoatAnchor  # drop spot and swing circle while not UP; null = none
@@ -141,9 +142,7 @@ func _draw_chart() -> void:
 		ci.draw_rect(Rect2(Vector2.ZERO, size), ChartStyle.BANDS[-1])
 	if show_base and base != null:
 		_draw_base(ci)
-	for u: Callable in underlays:
-		if u.is_valid():
-			u.call(self)
+	_call_layers(underlays)
 	placed_labels = []
 	if data != null:
 		# Text and symbols never overlap (#112): the boat, the symbols and `reserved` take
@@ -160,7 +159,11 @@ func _draw_chart() -> void:
 	_draw_anchor(ci)
 	if physics != null:
 		ChartSymbols.boat(ci, world_to_view(physics.pos), physics.heading + rotation_rad)
-	for o: Callable in overlays:
+	_call_layers(overlays)
+
+
+func _call_layers(layers: Array[Callable]) -> void:
+	for o: Callable in layers:
 		if o.is_valid():
 			o.call(self)
 

@@ -212,7 +212,7 @@ func _beating_to_upwind_destination() -> bool:
 	if d.length() < 1.0:
 		return false
 	var bearing: float = atan2(d.x, -d.y)
-	var off: float = absf(angle_difference(bearing, Wind.main.base_from))
+	var off: float = absf(angle_difference(bearing, Wind.main.speed_from_at(physics.pos).y))
 	return off < deg_to_rad(UPWIND_DEG)
 
 

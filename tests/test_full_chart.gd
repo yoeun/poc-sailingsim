@@ -6,14 +6,18 @@ const W: int = 80
 const PX: float = 25.0  # a 2 x 2 km synthetic region
 const LAND := Rect2i(30, 30, 10, 10)  # land pixels: world (-250..0, -250..0)
 const FULL_CHART := preload("res://ui/chart/full_chart.tscn")
+const KN: float = 0.514444
+const DT: float = 1.0 / 60.0
 
 var _r: RegionData
 var _chart: FullChart
 var _ap: Autopilot
 var _p: BoatPhysics
+var _wind: Wind
 
 
 func before_each() -> void:
+	_wind = Wind.main
 	ChartData.clear_cache()
 	InputRouter.reset()
 	_r = RegionData.new()
@@ -61,6 +65,7 @@ func before_each() -> void:
 func after_each() -> void:
 	if is_instance_valid(_chart):
 		_chart.close()
+	Wind.main = _wind
 	InputRouter.reset()
 
 
@@ -178,15 +183,50 @@ func test_clock_runs_while_open() -> void:
 	assert_true(_chart.is_open)
 
 
+# --- #120: wind streaks. Streaks are lines from tail to head, in view pixels. ---
+
+
+## A steady wind from from_deg at kn, with no layers and no gusts, as Wind.main.
+func _set_wind(from_deg: float, kn: float) -> void:
+	Wind.main = Wind.new(1, deg_to_rad(from_deg), kn * KN, 0.0)
+
+
+## Runs the wind lines for seconds of frames; the streaks after it.
+func _run_streaks(seconds: float) -> Array[PackedVector2Array]:
+	_chart.wind_lines.streaks(_chart.chart)
+	for i: int in roundi(seconds / DT):
+		_chart.wind_lines.tick(DT)
+	return _chart.wind_lines.streaks(_chart.chart)
+
+
+func _length(s: PackedVector2Array) -> float:
+	var out: float = 0.0
+	for i: int in range(1, s.size()):
+		out += s[i].distance_to(s[i - 1])
+	return out
+
+
+## #120: the streaks run with the wind, also on a turned view.
 func test_wind_lines() -> void:
-	var saved: Wind = Wind.main
-	Wind.main = Wind.new(1, deg_to_rad(90.0), 12.5 * 0.514444, 0.0)
-	var a: PackedVector2Array = _chart.wind_lines.arrows(_chart.chart)
-	assert_gt(a.size(), 0)
-	var len_px: float = a[0].distance_to(a[1])
-	assert_almost_eq(len_px, 20.0, 1.5, "12.5 kn -> 20 px")
-	assert_lt(a[1].x, a[0].x, "wind from the east blows west")
-	Wind.main = saved
+	_set_wind(90.0, 12.5)
+	for rot: float in [0.0, 0.7]:
+		_chart.chart.rotation_rad = rot
+		var list: Array[PackedVector2Array] = _run_streaks(2.0)
+		assert_gt(list.size(), 500)
+		var checked: int = 0
+		var worst: float = 0.0
+		for s: PackedVector2Array in list:
+			if _length(s) < 5.0:
+				continue  # just born
+			checked += 1
+			var head: Vector2 = _chart.chart.view_to_world(s[-1])
+			var along: Vector2 = head - _chart.chart.view_to_world(s[0])
+			if along.x >= 0.0:
+				fail_test("wind from the east must blow a streak west: %s" % along)
+				return
+			worst = maxf(worst, absf(along.angle_to(Wind.main.velocity_at(head))))
+		assert_gt(checked, 400)
+		assert_lt(rad_to_deg(worst), 10.0, "degrees off the wind, view turned by %.1f" % rot)
 
 
 func test_wheel_forecast_toggles_the_forecast_board() -> void:

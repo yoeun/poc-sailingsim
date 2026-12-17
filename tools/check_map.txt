@@ -51,6 +51,9 @@ tests/test_audio.gd          ^(audio/|tools/audio/)
 tests/test_region_format.gd  ^(data/regions/|data/text/en\.csv$|world/wildlife/species/)
 tests/test_region.gd         ^data/regions/
 tests/test_seabed_real.gd    ^data/regions/
+tests/test_island_flow.gd    ^(data/(regions|weather)/|data/wind_config\.tres$|world/island/|world/world\.gd$)
+tests/test_varied_wind_world.gd  ^(data/(regions|weather)/|data/wind_config\.tres$|world/world\.gd$|world/save/save_registry\.gd$|world/weather/varied_wind\.gd$|world/island/|world/docking/|sim/(wind|waves|island_flow)[a-z_]*\.gd$|boat/anchor\.gd$)
+tests/test_full_chart.gd     ^ui/chart/
 tests/test_marks.gd          ^(world/marks/|data/marks_config\.tres$)
 tests/test_mark_lights.gd    ^(world/marks/|data/marks_config\.tres$|data/regions/|data/weather/|world/weather/weather\.gd$)
 tests/test_docking.gd        ^(world/docking/|ui/trade/|ui/hud/docking_banner|boat/boat_props\.gd$|shaders/dock_ring|data/docking_config\.tres$)

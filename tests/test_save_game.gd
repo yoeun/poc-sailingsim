@@ -42,7 +42,7 @@ func after_each() -> void:
 
 
 ## A World in the default region; with a save, the save is loaded into it (Game.pending_load).
-func _world(save: Dictionary = {}) -> Node:
+func _world(save: Dictionary = {}, varied: bool = false) -> Node:
 	Game.set_seed("1234")
 	Game.mode = &"cruise"
 	InputRouter.reset()
@@ -53,6 +53,7 @@ func _world(save: Dictionary = {}) -> Node:
 	Game.pending_load = save
 	var w: Node = (load(WORLD_SCENE) as PackedScene).instantiate()
 	w.set("region_path", RegionIndex.default_path())
+	w.set("varied_wind", varied)
 	add_child(w)
 	w.set_physics_process(false)
 	_worlds.append(w)
@@ -396,3 +397,46 @@ func test_moored_loads_moored() -> void:
 	assert_true(_boat(w2).nav_lights.moored, "anchor light")
 	var b: Array[String] = _record(w2, 30.0)
 	assert_eq(b, a, "lies to the pendant exactly as before")
+
+
+func _step_wind(seconds: float) -> void:
+	for i in roundi(seconds * 60.0):
+		Wind.main.step(1.0 / 60.0)
+
+
+func _wind_samples() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for i in 5:
+		out.append(Wind.main.velocity_at(Vector2(700.0 * i - 1400.0, 450.0 - 300.0 * i)))
+	return out
+
+
+## #120: a save from before the varied wind (v4) gets a pattern of the weather's kind and swirls
+## in the saved wind. Saved again mid-fade (Rain to Cloudy, 2 minutes in) and loaded, the wind
+## then blows the same at five points 10 minutes on. The World runs about a second; the wind alone
+## is stepped after that (the same wind, a fraction of the cost).
+func test_varied_wind_loads_the_same() -> void:
+	var old: Dictionary = SaveGame.read(FIXTURES + "v4_sailing.json")
+	assert_eq(int(old["save_version"]), SaveGame.SAVE_VERSION, "v4 reads through the migrations")
+	assert_false((old["systems"]["wind"] as Dictionary).has("pattern"), "an old save")
+	var w1: Node = _world(old, true)
+	var wx: Weather = w1.get("weather")
+	assert_not_null(Wind.main.pattern)
+	assert_eq(Wind.main.pattern.kind(), wx.target.id, "the weather's kind decides")
+	var flow: IslandFlow = w1.get("island_flow")
+	assert_eq(flow.swirl_from(), Wind.main.base_from, "the swirls start in the saved wind")
+	wx.locked = true
+	wx.set_kind_now(&"rain")
+	SimRunner.new(w1).run_for(1.0)
+	_step_wind(30.0)
+	wx.set_kind(&"cloudy")
+	_step_wind(120.0)
+	assert_true(Wind.main.pattern.fading(), "saved mid-fade")
+	var save: Dictionary = SaveGame.capture(w1)
+	save = JSON.parse_string(JSON.stringify(save, "", false, true))  # through a file's text
+	_step_wind(600.0)
+	var a: Array[Vector2] = _wind_samples()
+	_drop(w1)
+	_world(save, true)
+	_step_wind(600.0)
+	assert_eq(_wind_samples(), a, "the wind at five points is the same after 10 more minutes")

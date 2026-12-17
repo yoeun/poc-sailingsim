@@ -36,8 +36,6 @@ const KN: float = 0.514444
 const START_WIND_FROM_DEG: float = 75.0  # open water (no region): trade wind from 075°
 const START_WIND_KN: float = 11.0
 const START_GUSTINESS: float = 0.6  # sunny
-const DEBUG_SPEED_STEP_MPS: float = 1.0
-const DEBUG_DIR_STEP_DEG: float = 10.0
 const DEBUG_SEABED_DEPTH_M: float = 6.0  # F9: test anchorage, 6 m of sand everywhere
 const MAX_DELTA: float = 0.1  # a long frame never advances the simulation more than this
 ## Debug panels (#92), loaded by path so release builds can leave ui/debug/ out.
@@ -118,6 +116,10 @@ var ice: bool = false
 ## Issue #17: run the leg planner (encounters on harbour legs) even when this is not the player's
 ## Cruise game (quality scenarios); set before the World enters the tree.
 var leg_encounters: bool = false
+## Issue #120: vary the wind across the map even when this is not the player's Cruise game
+## (quality scenarios, tests); set before the World enters the tree.
+var varied_wind: bool = false
+var island_flow: IslandFlow  # #120: the islands' bends and swirls; null unless wind_varies()
 ## Issue #118: big seas (the weather sets the wave height) even when this is not the player's Cruise
 ## game (quality scenarios, the frame-time probe); set before the World enters the tree.
 var big_seas: bool = false
@@ -193,6 +195,14 @@ func is_new_game() -> bool:
 ## test, tool or quality World: only this one autosaves.
 func is_game_world() -> bool:
 	return not attract and _launched_as_game()
+
+
+## Issue #120: the wind varies across the map in the player's Cruise game inside a region (or
+## where varied_wind asks for it), never in Learn, the menu's background sail or open water.
+func wind_varies() -> bool:
+	if region == null or attract:
+		return false
+	return varied_wind or (lesson == null and Game.mode == &"cruise" and is_game_world())
 
 
 func _launched_as_game() -> bool:
@@ -301,6 +311,8 @@ func _build_systems() -> void:
 	)
 	if region != null:
 		RegionLoader.attach_wind(Wind.main)  # #54: island shadows, before squalls
+	if wind_varies():  # #120: the pattern comes first, before the weather gives it its kind
+		island_flow = VariedWind.attach(Wind.main, islands)
 	_add_weather()
 	_rig.target = _boat
 	_ocean.set("follow_target", _rig.look_target)
@@ -368,6 +380,7 @@ func _apply_start() -> void:
 		time_warp.reset()  # #16: a load or a new game starts at ×1
 	if not _load_d.is_empty():
 		SaveGame.apply(self, _load_d)
+		VariedWind.after_load(island_flow, _load_d)  # #120
 	if not _new_game.is_empty():
 		_start_new_game(_new_game)
 	if not attract and Game.mode == &"cruise" and _launched_as_game():
@@ -533,9 +546,12 @@ func _inner_step(dt: float) -> void:
 	Waves.time = Clock.sim_time
 	Waves.tide_m = Seabed.tide_m()  # #69: 0 in open water
 	Wind.main.step(dt)
+	if island_flow != null:
+		island_flow.step(dt)
 	var sf: Vector2 = Wind.main.speed_from_at(_boat.physics.pos)
 	Waves.phase_anchor = _boat.physics.pos
-	Waves.update_sea_state(dt, sf.x, sf.y)
+	# #120: local speed sets the wave height; where the wind varies the main wind turns the sea
+	Waves.update_sea_state(dt, sf.x, Wind.main.main_from() if wind_varies() else sf.y)
 	Waves.update_swell(dt * Clock.day_rate, weather)  # #118: its changes run on game time
 	traffic.tick(dt)
 	if ice_field != null:
@@ -644,6 +660,7 @@ func swap_boat(save: Dictionary) -> void:
 ## fires in; returns that message ("" when it landed on target).
 func skip_to(target: float) -> String:
 	_skip_start_kind = weather.target
+	var started: float = Clock.game_time
 	var stop: String = ""
 	while Clock.game_time < target - 1e-6 and stop == "":
 		var step: float = minf(SKIP_STEP_S, target - Clock.game_time)
@@ -660,6 +677,8 @@ func skip_to(target: float) -> String:
 			if msg != "":
 				stop = msg
 				break
+	if Clock.game_time > started:
+		VariedWind.after_skip(Wind.main, island_flow)  # #120
 	celestial.update(Clock.game_time)
 	weather.tick(0.0)
 	sky.update_now()
@@ -1148,35 +1167,8 @@ func _add_debug_root() -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not Game.debug_build:
-		return
-	var key := event as InputEventKey
-	if key == null or not key.pressed or key.echo:
-		return
-	var w: Wind = Wind.main
-	var speed: float = w.base_speed
-	var from: float = w.base_from
-	match key.keycode:
-		KEY_BRACKETLEFT:
-			speed = maxf(0.0, speed - DEBUG_SPEED_STEP_MPS)
-		KEY_BRACKETRIGHT:
-			speed += DEBUG_SPEED_STEP_MPS
-		KEY_COMMA:
-			from -= deg_to_rad(DEBUG_DIR_STEP_DEG)
-		KEY_PERIOD:
-			from += deg_to_rad(DEBUG_DIR_STEP_DEG)
-		KEY_F9:
-			set_test_seabed(not Seabed.depth_override.is_valid())
-			get_viewport().set_input_as_handled()
-			return
-		KEY_K:
-			weather.cycle_kind()
-			get_viewport().set_input_as_handled()
-			return
-		_:
-			return
-	w.set_now(from, speed, w.gustiness)
-	get_viewport().set_input_as_handled()
+	if Game.debug_build and WorldDebugKeys.handle(self, event):
+		get_viewport().set_input_as_handled()
 
 
 ## Debug (F9, F2 menu): a flat 6 m sand bottom everywhere when on (try the anchor anywhere);

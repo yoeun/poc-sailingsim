@@ -100,7 +100,7 @@ func _ready() -> void:
 	root.visible = false
 	root.mouse_filter = Control.MOUSE_FILTER_STOP
 	root.gui_input.connect(_on_gui_input)
-	chart.overlays.append(wind_lines.draw)
+	chart.underlays.append(wind_lines.draw)
 	chart.overlays.append(current_arrows.draw)
 	ice_layer = IceLayer.attach(chart, ice_layer, _ice_field, true)
 	tide_table = TideTable.new()
@@ -162,6 +162,7 @@ func open() -> void:
 	hovered = {}
 	_cursor_px = chart.world_to_view(chart.center)
 	cursor_world = chart.view_to_world(_cursor_px)
+	wind_lines.restart()
 	if hud != null:
 		hud.chart_open = true
 	_refresh(0.0)

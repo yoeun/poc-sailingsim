@@ -12,8 +12,12 @@ var t: float = 0.0  # model time, real seconds (advanced by step)
 var base_from: float  # radians, compass, where the wind blows FROM
 var base_speed: float  # m/s at 10 m
 var gustiness: float = 0.6
+## Speed (m/s) before any layer, from the velocity_at() call in progress: a layer may compare with it.
+var main_speed: float = 0.0
 ## Later layers: func(p: Vector2, t: float, v: Vector2) -> Vector2, applied in order.
 var extra_fields: Array[Callable] = []
+## Wind varying across the map (#120), or null for today's wind. Attached by attach_pattern().
+var pattern: WindPattern = null
 
 var _noise: Array[FastNoiseLite] = []
 var _start_from: float = 0.0
@@ -61,11 +65,21 @@ func set_now(from_rad: float, speed_mps: float, new_gustiness: float) -> void:
 	_target_speed = base_speed
 	_target_gust = gustiness
 	_ramp = 1.0
+	_sync_pattern()
 
 
-## Skip time (#46): the ramp in progress ends at its target at once.
+## Skip time (#46): the ramp in progress ends at its target at once, and so does a pattern fade.
 func finish_ramp() -> void:
 	set_now(_target_from, _target_speed, _target_gust)
+	if pattern != null:
+		pattern.finish_fade()
+
+
+## Puts p first among the layers (#120): the main wind, the pattern, then the layers added later.
+func attach_pattern(p: WindPattern) -> void:
+	pattern = p
+	extra_fields.insert(0, p.field)
+	_sync_pattern()
 
 
 func step(dt: float) -> void:
@@ -73,24 +87,33 @@ func step(dt: float) -> void:
 	if _ramp < 1.0:
 		_ramp = minf(1.0, _ramp + dt / maxf(config.ramp_time_s, 0.001))
 		_apply_ramp()
+	if pattern != null:
+		pattern.step(dt, base_from, base_speed)
 
 
 ## Air velocity at 10 m at point p (x, z), the direction the air GOES, m/s.
 func velocity_at(p: Vector2) -> Vector2:
-	var g: float = gustiness
-	var from: float = (
-		base_from
-		+ deg_to_rad(config.shift_amp_deg) * g * _noise[0].get_noise_1d(t * config.shift_freq_hz)
-		+ deg_to_rad(config.osc_amp_deg) * g * _noise[1].get_noise_1d(t * config.osc_freq_hz)
-	)
+	var from: float = _wobbled_from()
 	var tl: float = t - _travel_time(p)
-	var s1: float = config.swell_amp * g * _noise[2].get_noise_1d(tl * config.swell_freq_hz)
+	var s1: float = config.swell_amp * gustiness * _noise[2].get_noise_1d(tl * config.swell_freq_hz)
 	var speed: float = base_speed * (1.0 + s1 + gust_at(p))
+	main_speed = speed
 	var a: float = from + PI
 	var v: Vector2 = speed * Vector2(sin(a), -cos(a))
 	for f in extra_fields:
 		v = f.call(p, t, v)
 	return v
+
+
+## The direction the main wind blows from now, radians 0..TAU: base_from and the time wobble, no
+## layer (#120).
+func main_from() -> float:
+	return wrapf(_wobbled_from(), 0.0, TAU)
+
+
+## The seed this wind was made with.
+func seed_value() -> int:
+	return _noise[0].seed
 
 
 ## (speed m/s, from radians 0..TAU) at 10 m.
@@ -111,7 +134,7 @@ static func at_height(v10: Vector2, h: float) -> Vector2:
 
 
 func to_dict() -> Dictionary:
-	return {
+	var d := {
 		"t": t,
 		"base_from": base_from,
 		"base_speed": base_speed,
@@ -124,6 +147,9 @@ func to_dict() -> Dictionary:
 		"target_gust": _target_gust,
 		"ramp": _ramp,
 	}
+	if pattern != null:
+		d["pattern"] = pattern.to_dict()
+	return d
 
 
 func from_dict(d: Dictionary) -> void:
@@ -138,6 +164,10 @@ func from_dict(d: Dictionary) -> void:
 	_target_speed = float(d.get("target_speed", base_speed))
 	_target_gust = float(d.get("target_gust", gustiness))
 	_ramp = float(d.get("ramp", 1.0))
+	var pd: Variant = d.get("pattern")
+	if pattern != null and pd is Dictionary:
+		pattern.from_dict(pd)
+	_sync_pattern()
 
 
 func _apply_ramp() -> void:
@@ -145,6 +175,22 @@ func _apply_ramp() -> void:
 	base_from = wrapf(_start_from + diff * _ramp, 0.0, TAU)
 	base_speed = lerpf(_start_speed, _target_speed, _ramp)
 	gustiness = lerpf(_start_gust, _target_gust, _ramp)
+
+
+## Tells the pattern the wind's direction and speed now, without moving it, so that velocity_at is
+## right before the next step.
+func _sync_pattern() -> void:
+	if pattern != null:
+		pattern.step(0.0, base_from, base_speed)
+
+
+func _wobbled_from() -> float:
+	var g: float = gustiness
+	return (
+		base_from
+		+ deg_to_rad(config.shift_amp_deg) * g * _noise[0].get_noise_1d(t * config.shift_freq_hz)
+		+ deg_to_rad(config.osc_amp_deg) * g * _noise[1].get_noise_1d(t * config.osc_freq_hz)
+	)
 
 
 ## Seconds the air takes to reach p from the origin along the wind.

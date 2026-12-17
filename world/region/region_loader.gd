@@ -17,6 +17,7 @@ static var wind_map: WindMap
 static var current_field: CurrentField
 static var _current_region: RegionData  # the region current_field was read for
 static var _wind_field: Callable = Callable()
+static var _flow: IslandFlow  # #120: the island flow attached to _wind, or null
 static var _breeze_field: Callable = Callable()  # #74: the afternoon sea breeze
 static var _wind: Wind  # the wind the map's field is attached to
 static var _region: RegionData  # the region load_data last loaded
@@ -108,12 +109,32 @@ static func attach_wind(w: Wind) -> void:
 		w.extra_fields.insert(1 if _wind_field.is_valid() else 0, _breeze_field)
 
 
+## Issue #120: adds the bends and swirls of the region's islands to w, right after the wind map's
+## field and before the sea breeze (so after attach_wind). The caller steps it; null without a region.
+static func attach_island_flow(w: Wind) -> IslandFlow:
+	if w == null or _region == null:
+		return null
+	if _wind != w:
+		attach_wind(w)
+	if _flow != null:
+		w.extra_fields.erase(_flow.field)
+	_flow = IslandFlow.new(_region, w)
+	var at: int = 1 if w.pattern != null else 0
+	if _wind_field.is_valid():
+		at = w.extra_fields.find(_wind_field) + 1
+	w.extra_fields.insert(at, _flow.field)
+	return _flow
+
+
 static func detach_wind() -> void:
 	if _wind != null and _wind_field.is_valid():
 		_wind.extra_fields.erase(_wind_field)
 	if _wind != null and _breeze_field.is_valid():
 		_wind.extra_fields.erase(_breeze_field)
+	if _wind != null and _flow != null:
+		_wind.extra_fields.erase(_flow.field)
 	_wind = null
+	_flow = null
 	_wind_field = Callable()
 	_breeze_field = Callable()
 

@@ -2,10 +2,9 @@ class_name CurrentArrows
 extends RefCounted
 ## Chart overlay (#69): tidal current arrows over the passes, shown with the wind lines.
 ## Arrows every 70 px along each atoll pass (at its centre and outward while the baked jet is
-## strong) and on a 70 px grid (offset half a cell from the wind arrows) wherever the baked
-## current at peak flood is over PEAK_MIN_MPS. Each points where the water flows now
-## (Waves.current: the ebb reverses it), 10-30 px long for 0-2 kn, teal at opacity 0.5. Use
-## `draw` as a ChartView overlay and call `tick` every frame.
+## strong) and on a 70 px grid wherever the baked current at peak flood is over PEAK_MIN_MPS. Each
+## points where the water flows now (Waves.current: the ebb reverses it), 10-30 px long for 0-2 kn,
+## teal at opacity 0.5. Use `draw` as a ChartView overlay and call `tick` every frame.
 
 const REFRESH_S: float = 0.5
 const KN: float = 0.514444

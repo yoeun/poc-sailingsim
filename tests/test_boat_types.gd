@@ -170,7 +170,7 @@ func test_save_without_type_loads_the_sloop() -> void:
 	assert_eq(SaveGame.boat_type_id({}), &"sloop32")
 	assert_eq(SaveGame.boat_type_id({"boat_type": ""}), &"sloop32")
 	assert_eq(SaveGame.boat_type_id({"boat_type": "sloop32"}), &"sloop32")
-	assert_eq(SaveGame.SAVE_VERSION, 4)  # #110: 2, #111: 3, #114: 4
+	assert_eq(SaveGame.SAVE_VERSION, 5)  # #110: 2, #111: 3, #114: 4, #120: 5
 
 
 ## A type 0.8x the Sloop 32 (test only): the boat builds from it, sails 60 s under auto-sail,

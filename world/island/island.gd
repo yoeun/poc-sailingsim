@@ -85,6 +85,7 @@ var _docks: Array[DockData] = []
 var _keepouts: Array[Vector3] = []  # x, radius, z
 var _props: Dictionary = {}  # StringName -> Array[Transform3D]
 var _moored: Array[Node3D] = []
+var _mooring_points: Array[Vector2] = []  # world x, z of the buoys the village boats lie to
 var _ride_turn: int = 0  # #118: far moored boats take turns
 var _prepared: bool = false
 var _cold: bool = false  # #74: the loaded region is cold water (granite, not sand)
@@ -170,6 +171,7 @@ func build() -> void:
 			remove_child(c)
 			c.free()
 	_moored.clear()
+	_mooring_points.clear()
 	_props = {}
 	_keepouts.clear()
 	_docks.clear()
@@ -244,6 +246,11 @@ func shore_radius_at(theta: float) -> float:
 
 func docks() -> Array[DockData]:
 	return _docks
+
+
+## World x, z of the moorings this island built (its village's boats).
+func mooring_points() -> Array[Vector2]:
+	return _mooring_points
 
 
 ## Issue #91 (atolls): the nearest point of the reef surf band to world point p (y = 0), or
@@ -714,6 +721,8 @@ func _build_moorings(rng: RandomNumberGenerator) -> void:
 		)
 		_adopt(hull, "MooredContact%d" % placed.size())  # #90: a 3 × 9 m box
 		_moored.append(buoy)
+		var wp: Vector3 = _world * p
+		_mooring_points.append(Vector2(wp.x, wp.z))
 		_moored.append(boat)
 
 

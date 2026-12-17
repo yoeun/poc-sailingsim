@@ -954,6 +954,7 @@ METRICS = {
     "contract_pay_gap": _info_metric("contract_pay_gap"),
     "save_load_gap": m_save_load_gap,
     "passage_completed": _info_metric("passage_completed"),
+    "route_arrived": _info_metric("route_arrived"),  # #120
     "passage_wall_s": _info_metric("passage_wall_s"),
     "passage_end_diff": _info_metric("end_state_diff"),
     "warp_end_diff": _info_metric("warp_end_diff"),

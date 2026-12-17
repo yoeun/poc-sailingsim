@@ -58,14 +58,36 @@ const COURSE := Color("#7a4fd0")
 const COURSE_PX: float = 2.0
 const COURSE_DASH_PX: float = 8.0
 const DEST_BADGE_R: float = 10.0
-## Wind lines (#53).
-const WIND_LINE := Color(0x2b / 255.0, 0x4a / 255.0, 0x6a / 255.0, 0.45)
-const WIND_LINE_PX: float = 1.5
-const WIND_GRID_PX: float = 70.0
-const WIND_MIN_PX: float = 10.0
-const WIND_MAX_PX: float = 30.0
-const WIND_MAX_KN: float = 25.0
-const WIND_HEAD_PX: float = 5.0
+## Wind streaks (#120). Pixels are view pixels.
+const WIND_LINE := Color(0x2b / 255.0, 0x4a / 255.0, 0x6a / 255.0)
+const STREAK_AREA_PX2: float = 1200.0  # one streak per this much chart ...
+const STREAK_MAX: int = 1000  # ... up to this many
+const STREAK_LIFE_S := Vector2(2.0, 5.0)  # shortest, longest
+const STREAK_FADE_S: float = 0.4  # fading in, and out again
+const STREAK_PX_S_PER_KN: float = 2.6  # for looks: the real speed would seem frozen
+const STREAK_TAIL_S: float = 0.9  # a tail reaches back to where the head was this long ago
+## The lightest air's streaks move as fast as the wind whose tail is drawn this long, so the turn of
+## light air, as in an island's lee, still reads.
+const STREAK_MIN_PX: float = 16.0
+## When the main wind's own tail is longer than STREAK_LONG_PX, every tail is drawn shorter by one
+## scale: the one that keeps of the main wind's tail only STREAK_LONG_PART of what is beyond
+## STREAK_LONG_PX. All streaks are then also paler, by STREAK_LONG_FADE of what was cut. A gale's
+## streaks stay longer than a breeze's without covering the soundings, and stronger wind stays
+## longer and more opaque than the main wind beside it.
+const STREAK_LONG_PX: float = 30.0
+const STREAK_LONG_PART: float = 0.25
+const STREAK_LONG_FADE: float = 0.8
+## A streak in light air counts as less of one where new streaks look for room, down to this, so
+## light air gets more streaks: they are short and thin, and would leave a lee looking empty.
+const STREAK_LEAST_SHARE: float = 0.3
+const STREAK_GRID_PX: float = 25.0  # spacing of the wind samples
+## Local wind speed as a part of the main wind's: light, the same, strong, and how bold the head of a
+## streak is there.
+const STREAK_RATIO := Vector3(0.6, 1.0, 1.4)
+const STREAK_OPACITY := Vector3(0.68, 0.86, 1.0)
+const STREAK_HEAD_PX := Vector3(3.2, 4.0, 5.0)
+const STREAK_END: float = 0.5  # width at the end of the tail, part of the head's
+const WIND_GRID_PX: float = 70.0  # the current arrows' grid (#69)
 const CURRENT_LINE := Color(0x12 / 255.0, 0x8a / 255.0, 0x8c / 255.0, 0.5)  # tidal current (#69)
 ## Ice (#18): the zone's scattered cells (pale ice blue, alpha 0.35), thick cells (denser, 0.6),
 ## its edge line and the "Ice" label. The chart has one look, day and night, so no night variant.

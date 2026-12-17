@@ -305,3 +305,39 @@ func test_world_pill_and_hurricane_banner() -> void:
 	assert_true(world.get_node("Birds").get("stormy_source").call() == false)
 	w.set_kind_now(&"stormy")
 	assert_true(world.get_node("Birds").get("stormy_source").call(), "birds see the storm")
+
+
+## wind_varies() of a World with this mode and these flags. Where it varies, the pattern is the
+## first layer with the weather's kind; where not, neither the pattern nor the islands' flow is on,
+## so velocity_at is the wind from before #120 (test_wind's test_no_pattern_is_todays_wind). One
+## World at a time (they share the Seabed).
+func _varies(mode: StringName, region: bool, flags: Dictionary) -> bool:
+	Game.mode = mode
+	var world: Node = (load(WORLD_SCENE) as PackedScene).instantiate()
+	world.set("region_path", RegionIndex.default_path() if region else "")
+	for k: String in flags:
+		world.set(k, flags[k])
+	add_child(world)
+	var varies: bool = world.call("wind_varies")
+	var pat: WindPattern = Wind.main.pattern
+	assert_eq(pat != null, varies, "a pattern exactly when the wind varies")
+	assert_eq(world.get("island_flow") != null, varies, "the islands' flow too")
+	if pat != null:
+		assert_eq(Wind.main.extra_fields[0], pat.field, "the pattern is the first layer")
+		assert_eq(pat.kind(), Weather.main.target.id, "and has the weather's kind")
+	world.queue_free()
+	await wait_process_frames(1)
+	return varies
+
+
+## #120: on in the player's Cruise game; off in Learn, the menu, open water and test Worlds.
+func test_wind_varies_only_where_it_should() -> void:
+	var mode: StringName = Game.mode
+	var game: Dictionary = {"force_game_start": true}
+	assert_true(await _varies(&"cruise", true, game), "Cruise in a region")
+	assert_false(await _varies(&"learn", true, game), "Learn")
+	var menu: Dictionary = {"force_game_start": true, "attract": true}
+	assert_false(await _varies(&"cruise", true, menu), "the menu's background sail")
+	assert_false(await _varies(&"cruise", false, game), "open water")
+	assert_false(await _varies(&"cruise", true, {}), "a plain scenario or test World")
+	Game.mode = mode

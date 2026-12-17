@@ -255,9 +255,10 @@ func test_the_layer_is_drawn_under_the_boat_and_the_other_overlays() -> void:
 	var fc := FULL_CHART.instantiate() as FullChart
 	add_child_autofree(fc)
 	var before: Array[Callable] = fc.chart.overlays.duplicate()
+	var under: int = fc.chart.underlays.size()  # #120: the wind streaks are one already
 	fc.set_ice_field(f)
 	assert_eq(fc.chart.overlays, before, "the other overlays are as they were")
-	assert_eq(fc.chart.underlays.size(), 1)
+	assert_eq(fc.chart.underlays.size(), under + 1)
 	# One chart, a marker overlay and the ice underlay: the underlay draws first, and the boat
 	# (a built-in layer) after it.
 	var order: Array[String] = []
