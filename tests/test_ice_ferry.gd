@@ -40,6 +40,9 @@ func before_each() -> void:
 	_seed = Game.seed_text
 	_clock = Clock.to_dict()
 	_rate = Clock.day_rate
+	# #18's ice drift and the Harlow timetable were tuned for the two-hour day; #16 made the day
+	# one hour and the retune is its own ticket, so these cases state the rate they were written for.
+	Clock.day_rate = 12.0
 	_ice_hits = 0
 	_hull_hits = 0
 	_departures.clear()
