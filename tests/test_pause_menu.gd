@@ -3,7 +3,7 @@ extends GutTest
 const MENU_SCENE := preload("res://ui/menus/pause_menu.tscn")
 const WORLD_SCENE := preload("res://world/world.tscn")
 const DT: float = 1.0 / 60.0
-const TEST_IDS: Array[StringName] = [&"test_save", &"settings", &"test_tow"]
+const TEST_IDS: Array[StringName] = [&"test_save", &"settings", &"test_tow", &"test_debug"]
 
 var _menu: PauseMenu
 var _calls: int = 0
@@ -104,7 +104,7 @@ func test_sim_step_while_open_moves_no_clock() -> void:
 
 
 func test_registered_item_sorts_by_order_and_greys_when_disabled() -> void:
-	PauseMenu.register_item(&"settings", "PAUSE_CONTROLS", 40, _count)
+	PauseMenu.register_item(&"settings", "PAUSE_SETTINGS", 40, _count)
 	PauseMenu.register_item(
 		&"test_save",
 		"PAUSE_RESUME",
@@ -121,13 +121,18 @@ func test_registered_item_sorts_by_order_and_greys_when_disabled() -> void:
 	var i_settings: int = ids.find(&"settings")
 	assert_eq(i_resume, 0)
 	assert_eq(i_save, i_resume + 1)
-	assert_eq(i_settings, i_save + 1)
+	assert_gt(i_settings, i_save)
 	var b: Button = _top_button(&"test_save")
 	assert_true(b.disabled, "greyed")
 	var reason: Label = b.get_parent().get_node("Reason") as Label
 	assert_eq(reason.text, "Not while under way")
+	assert_false(reason.visible, "no reason under the row")
+	var footer: Label = _menu.get_node("Root/Center/Panel/Box/Reason") as Label
+	_top_button(&"resume").grab_focus()
+	assert_eq(footer.text, "", "no reason while an enabled item has focus")
 	b.grab_focus()
 	assert_eq(get_viewport().gui_get_focus_owner(), b, "a greyed item still takes focus")
+	assert_eq(footer.text, "Not while under way", "the reason under the list")
 	_press_key(KEY_ENTER)
 	assert_eq(_calls, 0, "A on a greyed item does nothing")
 	_top_button(&"settings").grab_focus()
@@ -182,8 +187,9 @@ func test_auto_sail_page_trim_toggle() -> void:
 	add_child_autofree(ap)
 	_menu.autopilot = ap
 	_menu.open()
-	_top_button(&"autosail").pressed.emit()
-	assert_eq(_menu.page_depth(), 2)
+	_top_button(&"boat").pressed.emit()
+	(_menu.current_page().item(&"autosail") as Button).pressed.emit()
+	assert_eq(_menu.page_depth(), 3)
 	var trim: CheckButton = _menu.current_page().item(&"auto_trim") as CheckButton
 	assert_true(trim.button_pressed)
 	trim.grab_focus()
@@ -199,37 +205,85 @@ func test_auto_sail_page_trim_toggle() -> void:
 	(_menu.current_page().item(&"auto_give_back") as Button).pressed.emit()
 	assert_true(ap.hand_tasks.is_empty())
 	_press_key(KEY_ESCAPE)
-	assert_eq(_menu.page_depth(), 1, "B goes back a page")
+	assert_eq(_menu.page_depth(), 2, "B goes back a page")
 	assert_true(_menu.is_open())
 
 
 func test_auto_sail_hidden_in_learn_and_learn_items_exact() -> void:
 	# Stand-ins for items later tickets register: Settings (#77) shows in Learn, Save (#57) and
 	# Call for a tow (#81) do not.
-	PauseMenu.register_item(&"settings", "PAUSE_CONTROLS", 40, _count)
+	PauseMenu.register_item(&"settings", "PAUSE_SETTINGS", 40, _count)
 	PauseMenu.register_item(&"test_save", "PAUSE_RESUME", 20, _count)
 	PauseMenu.register_item(&"test_tow", "PAUSE_RESUME", 80, _count)
 	Game.mode = &"learn"
 	_menu.open()
 	assert_eq(
 		_menu.item_ids(),
-		(
-			[&"resume", &"retry", &"brief", &"settings", &"controls", &"quit_lesson"]
-			as Array[StringName]
-		)
+		[&"resume", &"retry", &"brief", &"settings", &"quit_lesson"] as Array[StringName]
 	)
 	_menu.close()
 	Game.mode = &"cruise"
 	_menu.open()
 	var ids: Array[StringName] = _menu.item_ids()
-	assert_true(ids.has(&"autosail"))
+	assert_true(_menu.page_item_ids(PauseMenu.PAGE_BOAT).has(&"autosail"))
 	assert_true(ids.has(&"quit"))
 	assert_false(ids.has(&"retry"))
 
 
-func test_controls_opens_help_and_close_releases_it() -> void:
+func test_boat_and_debug_pages() -> void:
+	PauseMenu.register_item(
+		&"test_tow",
+		"PAUSE_TOW",
+		40,
+		_count,
+		func() -> bool: return false,
+		Callable(),
+		func() -> String: return "Not now",
+		PauseMenu.PAGE_BOAT
+	)
+	var ap := Autopilot.new()
+	add_child_autofree(ap)
+	_menu.autopilot = ap
 	_menu.open()
-	_top_button(&"controls").pressed.emit()
+	var ids: Array[StringName] = _menu.item_ids()
+	assert_false(ids.has(&"test_tow"), "boat items are not on the top page")
+	assert_false(ids.has(&"autosail"))
+	assert_true(ids.has(&"boat"))
+	assert_false(ids.has(&"debug"), "no Debug entry without debug items")
+	assert_false(ids.has(&"controls"), "Settings has the controls page")
+	_top_button(&"boat").pressed.emit()
+	assert_eq(_menu.page_depth(), 2)
+	assert_eq(_menu.current_page().ids()[0], &"test_tow", "order 40 before Auto-sail (60)")
+	_assert_no_dead_ends(_menu.current_page())
+	_menu.back()
+	assert_eq(_menu.page_depth(), 1)
+	_menu.close()
+	PauseMenu.register_item(
+		&"test_debug",
+		"DEBUG_WEATHER",
+		90,
+		_count,
+		Callable(),
+		Callable(),
+		Callable(),
+		PauseMenu.PAGE_DEBUG
+	)
+	_menu.open()
+	assert_true(_menu.item_ids().has(&"debug"))
+	_top_button(&"debug").pressed.emit()
+	assert_eq(_menu.current_page().ids(), [&"test_debug"] as Array[StringName])
+	_menu.close()
+
+
+func test_no_boat_entry_in_learn() -> void:
+	Game.mode = &"learn"
+	_menu.open()
+	assert_false(_menu.item_ids().has(&"boat"))
+
+
+func test_controls_page_opens_help_and_close_releases_it() -> void:
+	_menu.open()
+	_menu.open_settings(&"controls_pad", true)
 	assert_not_null(_menu.settings_screen, "#77: Settings > Controls")
 	assert_true(_menu.settings_screen.button_map)
 	_menu.settings_screen._input(_pad_x())

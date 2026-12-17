@@ -101,7 +101,7 @@ var emergencies: Emergencies  # #86: the boat's Emergencies (lesson C13 starts t
 var systems_overlay: SystemsOverlay  # #85: null in the attract scene
 var tow: Tow  # #81: tow offers, the tow, the hurricane rescue
 var heavy_weather: HeavyWeather  # #71: heel warnings, squall reef, shelter run
-var mob: MobPractice  # #65: pause menu > Throw a dummy overboard
+var mob: MobPractice  # #65: pause menu > Boat > Man overboard drill
 var traffic: Traffic  # #66: AI boats, the rules of the road, the collision warning
 var fog: FogOverlay  # #87: Learn only (off until the lesson or a checker turns it on)
 ## Issue #72: the Cruise skills logbook and its checkers (#67's channels, #68's fixes and
@@ -322,7 +322,8 @@ func _build_systems() -> void:
 		open_skip_page,
 		can_skip,
 		func() -> bool: return Game.mode != &"learn",
-		func() -> String: return tr("SKIP_ONLY_ANCHORED")
+		func() -> String: return tr("SKIP_ONLY_ANCHORED"),
+		PauseMenu.PAGE_BOAT
 	)
 	_add_fade()
 	_add_docking()

@@ -11,6 +11,10 @@ const ITEM_MIN_H: float = 44.0
 var item_variation: StringName = &"MenuItem"
 var reason_variation: StringName = &"MenuReason"
 var item_min_h: float = ITEM_MIN_H
+## false: a greyed button's reason is kept as its "reason" meta (and a hidden Reason label) for
+## the owner to show elsewhere, such as the pause menu's line under the list.
+var inline_reasons: bool = true:
+	set = set_inline_reasons
 var _items: Array[Control] = []  # focusable controls in order
 var _ids: Array[StringName] = []
 
@@ -19,8 +23,9 @@ func _init() -> void:
 	add_theme_constant_override(&"separation", 6)
 
 
-## A button that calls action when confirmed. A disabled button is greyed with reason under it,
-## keeps focus (so the reason can be read) and does nothing on A or click.
+## A button that calls action when confirmed. A disabled button is greyed with reason under it
+## (or only in its "reason" meta when inline_reasons is false), keeps focus (so the reason can
+## be read) and does nothing on A or click.
 func add_button(
 	id: StringName, text: String, action: Callable, enabled: bool = true, reason: String = ""
 ) -> Button:
@@ -46,10 +51,20 @@ func add_button(
 		r.text = reason
 		r.theme_type_variation = reason_variation
 		r.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		r.visible = inline_reasons
 		row.add_child(r)
+		b.set_meta(&"reason", reason)
 		add_child(row)
 	_add_item(id, b)
 	return b
+
+
+func set_inline_reasons(on: bool) -> void:
+	inline_reasons = on
+	for c: Control in _items:
+		var r: Node = c.get_parent().get_node_or_null(^"Reason") if c.get_parent() else null
+		if r is Label:
+			(r as Label).visible = on
 
 
 ## An on/off switch; on_toggled(bool) is called when the player flips it.

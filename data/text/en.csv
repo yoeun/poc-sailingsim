@@ -172,7 +172,8 @@ MSG_WHALE_AHEAD,Whale ahead: keep clear
 PAUSE_TITLE,Paused
 PAUSE_RESUME,Resume
 PAUSE_AUTOSAIL,Auto-sail
-PAUSE_CONTROLS,Controls
+PAUSE_BOAT,Boat
+PAUSE_DEBUG,Debug
 PAUSE_QUIT_MAIN,Quit to main menu
 PAUSE_QUIT_GAME,Quit game
 PAUSE_QUIT_CONFIRM,Quit? Unsaved progress is lost.
@@ -208,8 +209,8 @@ BOTTOM_CORAL,coral
 BOTTOM_ROCK,rock
 BOTTOM_WEED,weed
 BOTTOM_LAND,land
-DEBUG_WEATHER,Debug: weather
-DEBUG_TIME,Debug: time of day
+DEBUG_WEATHER,Weather
+DEBUG_TIME,Time of day
 DEBUG_WX_NOW,"Now: %s, next step %s at %s"
 DEBUG_WX_NEXT_STEP,Next step now
 DEBUG_WX_FORCE_HURRICANE,Force hurricane warning
@@ -731,7 +732,7 @@ LESSON_T1_CONTROLS_2,{main_trim} Trim the main   {jib_trim} Trim the jib
 LESSON_T1_STEP_SPEED,Sail at %.0f kn or more for %.0f s
 LESSON_T1_STEP_TACK,Tack
 LESSON_T1_FAIL_SPEED,Lost all speed in the tack
-PAUSE_MOB,Throw a dummy overboard
+PAUSE_MOB,Man overboard drill
 MOB_ONLY_WHEN,"Only when sailing with the main up and the engine off, away from docks and anchor"
 MSG_MOB_AUTO_OFF,Auto-sail off: get back to the dummy!
 MSG_MOB_DROPPED,Dummy overboard!

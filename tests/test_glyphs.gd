@@ -67,10 +67,10 @@ func test_help_from_pause_hides_the_panel_and_restores_focus() -> void:
 	var menu: PauseMenu = MENU_SCENE.instantiate() as PauseMenu
 	add_child_autofree(menu)
 	menu.open()
-	var controls: Button = menu.current_page().item(&"controls") as Button
+	var controls: Button = menu.current_page().item(&"settings") as Button
 	controls.grab_focus()
-	controls.pressed.emit()
-	# #77: Controls opens Settings > Controls; its Button map key (X) shows the help.
+	menu.open_settings(&"controls_pad", true)
+	# #77: Settings > Controls; its Button map key (X) shows the help.
 	var scr: SettingsScreen = menu.settings_screen
 	assert_not_null(scr)
 	assert_false(menu.panel_visible(), "pause panel hidden under the settings screen")
@@ -89,7 +89,7 @@ func test_help_from_pause_hides_the_panel_and_restores_focus() -> void:
 	scr.back_requested.emit()
 	await wait_process_frames(1)
 	assert_true(menu.panel_visible(), "pause panel shown again")
-	assert_eq(get_viewport().gui_get_focus_owner(), controls, "focus restored to Controls")
+	assert_eq(get_viewport().gui_get_focus_owner(), controls, "focus restored to Settings")
 	menu.close()
 	InputRouter.reset()
 	Clock.paused = false

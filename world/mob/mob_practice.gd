@@ -1,6 +1,6 @@
 class_name MobPractice
 extends Node
-## The Cruise crew-overboard practice (#65): pause menu > "Throw a dummy overboard" (Cruise
+## The Cruise crew-overboard practice (#65): pause menu > Boat > "Man overboard drill" (Cruise
 ## only; enabled while sailing with the main up and the engine off, not docked, anchored, towed,
 ## in an automated sequence or on a passage). Using it switches auto-sail off, and a seeded random
 ## 5-30 s later a DummyOverboard drops off the stern with an alarm. A MobChecker (logbook mode)
@@ -57,7 +57,8 @@ func _ready() -> void:
 		_menu_use,
 		can_start,
 		func() -> bool: return Game.mode != &"learn",
-		func() -> String: return tr("MOB_ONLY_WHEN")
+		func() -> String: return tr("MOB_ONLY_WHEN"),
+		PauseMenu.PAGE_BOAT
 	)
 	if not Events.towed.is_connected(_on_towed):
 		Events.towed.connect(_on_towed)
