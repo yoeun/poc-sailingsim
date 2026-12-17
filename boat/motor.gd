@@ -180,6 +180,8 @@ func _set_state(s: State) -> void:
 	if s != State.RUNNING:
 		labouring = false
 		stall_s = 0.0
+	if s == State.STOPPING or s == State.OFF:
+		cmd_set_step(_neutral_index())  # #138: a stopped engine leaves the lever in neutral
 	state_changed.emit(state)
 
 

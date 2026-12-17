@@ -157,6 +157,9 @@ func test_timings() -> void:
 	_run(m, 0.1)
 	assert_eq(m.state, Motor.State.OFF)
 	assert_true(_has_msg("MSG_ENGINE_OFF"))
+	assert_eq(m.step_index, NEUTRAL, "#138: stopping in gear returns the lever to neutral")
+	m.cmd_toggle()
+	assert_eq(m.state, Motor.State.STARTING, "restarts without touching the throttle")
 
 
 func test_lever_moves_with_engine_off_without_thrust() -> void:
