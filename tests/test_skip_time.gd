@@ -121,8 +121,10 @@ func test_refused_while_sailing_and_menu_item() -> void:
 	var pm: PauseMenu = _world.call("pause_menu")
 	assert_false(_world.call("can_skip"), "anchor up: no skip")
 	pm.open()
+	assert_false(pm.item_ids().has(&"skip_time"), "not on the top page")
+	pm.open_boat_page()
 	var b: Button = pm.current_page().item(&"skip_time") as Button
-	assert_not_null(b, "Skip time in the pause menu")
+	assert_not_null(b, "Skip time on the pause menu's Boat page")
 	assert_true(b.disabled, "greyed while sailing")
 	var reason: Label = b.get_parent().get_node("Reason") as Label
 	assert_eq(reason.text, tr("SKIP_ONLY_ANCHORED"))
@@ -133,9 +135,10 @@ func test_refused_while_sailing_and_menu_item() -> void:
 	assert_false(_world.call("can_skip"), "not while dragging")
 	_anchor()
 	pm.open()
+	pm.open_boat_page()
 	b = pm.current_page().item(&"skip_time") as Button
 	assert_false(b.disabled)
-	var ids: Array[StringName] = pm.item_ids()
+	var ids: Array[StringName] = pm.page_item_ids(PauseMenu.PAGE_BOAT)
 	assert_lt(ids.find(&"skip_time"), ids.find(&"autosail"), "order 50, before Auto-sail")
 	b.pressed.emit()
 	var page: MenuList = pm.current_page()

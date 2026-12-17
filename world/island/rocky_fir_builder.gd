@@ -352,7 +352,7 @@ static func _add_madrones(
 
 
 ## Harbour seals hauled out on the bare rock near the water line, heads half to the sea. #27:
-## the hauled-out seal (banana pose, belly at y = 0) near, its far LOD beyond
+## the hauled-out seal (head up, belly at y = 0) near, its far LOD beyond
 ## MarineMesh.LOD_SWITCH_M, gone at SEAL_FAR_M.
 static func _add_seals(
 	isl: Island, s: IslandShapes.RockyFirShape, rng: RandomNumberGenerator
@@ -360,11 +360,7 @@ static func _add_seals(
 	var mesh: ArrayMesh = MarineMesh.build(MarineMesh.Kind.SEAL_HAULED)
 	var far: ArrayMesh = MarineMesh.build_far(MarineMesh.Kind.SEAL_HAULED)
 	var lod_m: float = MarineMesh.LOD_SWITCH_M[MarineMesh.Kind.SEAL_HAULED]
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.roughness = 0.9  # #27: a matte coat, no sun sheen washing it out on the rock
-	mat.metallic_specular = 0.1
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var mat: StandardMaterial3D = MarineMesh.seal_coat()
 	var want: int = rng.randi_range(SEALS.x, SEALS.y)
 	var xforms: Array[Transform3D] = []
 	for i: int in want * 80:
@@ -383,7 +379,7 @@ static func _add_seals(
 		if not clear:
 			continue
 		var out := Vector3(cos(a), 0.0, sin(a))
-		# #27: side-on to the sea, heads half turned to it (the banana reads from a boat).
+		# #27: side-on to the sea, heads half turned to it (the raised head reads from a boat).
 		var turn: float = rng.randf_range(-1.0, 1.0)
 		var yaw: float = atan2(out.x, out.z) + PI + signf(turn) * (0.9 + absf(turn) * 0.6)
 		var b := Basis(Vector3.UP, yaw).scaled(Vector3.ONE * SEAL_SCALE)

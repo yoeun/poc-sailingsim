@@ -56,7 +56,8 @@ func _ready() -> void:
 		_menu_tow,
 		can_tow,
 		func() -> bool: return Game.mode != &"learn",
-		func() -> String: return tr("TOW_ONLY_WHEN")
+		func() -> String: return tr("TOW_ONLY_WHEN"),
+		PauseMenu.PAGE_BOAT
 	)
 	if not Events.docked.is_connected(_on_docked):
 		Events.docked.connect(_on_docked)

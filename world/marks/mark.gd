@@ -29,7 +29,7 @@ const C_ORANGE := Color(0.95, 0.42, 0.1)
 const DISCUS_DECK_Y: float = 0.45
 const FLOAT_TOP_Y: float = 0.32
 const SEAL_SCALE: float = 1.4
-const SEAL_AT_RAD: float = 0.3  # where on the deck rim it lies (it lies along the rim)
+const SEAL_AT_RAD: float = 2.6  # where on the deck rim it lies (it lies along the rim)
 const SEAL_RIM_M: float = 0.72
 const SEAL_LIFT_M: float = 0.02  # the hauled-out mesh has its belly at y = 0
 
@@ -115,14 +115,10 @@ func has_seal() -> bool:
 
 ## The hauled-out seal of #27 (near, and its far LOD beyond MarineMesh.LOD_SWITCH_M).
 func _add_seal() -> void:
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.roughness = 0.9  # a matte coat, as on Shaw Rocks
-	mat.metallic_specular = 0.1
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var mat: StandardMaterial3D = MarineMesh.seal_coat()
 	_seal = Node3D.new()
 	_seal.name = "Seal"
-	# Lying along the deck rim, clear of the mast (the banana pose is in the mesh).
+	# Lying along the deck rim, clear of the mast (the resting pose is in the mesh).
 	var b := Basis(Vector3.UP, -SEAL_AT_RAD)
 	var at := Vector3(cos(SEAL_AT_RAD), 0.0, sin(SEAL_AT_RAD)) * SEAL_RIM_M
 	_seal.transform = Transform3D(

@@ -53,13 +53,13 @@ const BLOW_SHAPES: Dictionary = {
 	&"orca":
 	{
 		"base_m": -0.6,
-		"core": 30,
-		"core_speed": Vector2(1.5, 4.4),
+		"core": 45,
+		"core_speed": Vector2(1.5, 5.2),
 		"core_damping": 7.0,
-		"core_size": Vector2(0.2, 0.4),
+		"core_size": Vector2(0.16, 0.34),
 		"core_grow": 1.8,
-		"core_life": 1.2,
-		"core_spread": 14.0,
+		"core_life": 1.6,
+		"core_spread": 7.0,
 		"mist": 14,
 		"mist_speed": Vector2(1.2, 2.0),
 		"mist_damping": 1.2,

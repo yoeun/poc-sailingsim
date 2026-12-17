@@ -135,11 +135,11 @@ func test_learn_mode() -> void:
 	assert_signal_not_emitted(_tow, "offered")
 	var pm: PauseMenu = _world.call("pause_menu")
 	pm.open()
-	assert_false(pm.item_ids().has(&"tow"), "no tow item in Learn")
+	assert_false(pm.page_item_ids(PauseMenu.PAGE_BOAT).has(&"tow"), "no tow item in Learn")
 	pm.close()
 	Game.mode = &"cruise"
 	pm.open()
-	assert_true(pm.item_ids().has(&"tow"), "the tow item in Cruise")
+	assert_true(pm.page_item_ids(PauseMenu.PAGE_BOAT).has(&"tow"), "the tow item in Cruise")
 	pm.close()
 
 

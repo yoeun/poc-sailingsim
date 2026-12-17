@@ -1,20 +1,13 @@
 extends GutTest
-## Issue #27: the marine mammals' art. Triangle budgets near and far, the crowd budget, the far
-## LOD wiring (animals and the hauled-out seals of Shaw Rocks), the orca's and humpback's colour
-## pattern, the blow shapes, and the behaviours unchanged by the visual poses.
+## Issues #27 and #115: the sea animals' art. Triangle budgets near and far, the crowd budget, the
+## far LOD wiring (animals and the hauled-out seals of Shaw Rocks), the pattern textures, the blow
+## shapes, and the behaviours unchanged by the visual poses.
 
 const BOAT_CONFIG: String = "res://data/boats/sloop32_physics.tres"
 const DT: float = 1.0 / 30.0
 ## The digest of a 10-minute forced run of an orca, a humpback, a seal and a turtle (horizontal
 ## positions at 1 mm, states and blow times every second), recorded on main before #27.
 const BEHAVIOUR_DIGEST: String = "399e5973a3b2bb8195cc73a9ca785789"
-
-const MAMMALS: Array[MarineMesh.Kind] = [
-	MarineMesh.Kind.SEAL,
-	MarineMesh.Kind.SEAL_HAULED,
-	MarineMesh.Kind.ORCA,
-	MarineMesh.Kind.HUMPBACK
-]
 
 var _boat: BoatPhysics
 var _saved_game_time: float = 0.0
@@ -106,15 +99,12 @@ func _behaviour_run() -> void:
 	assert_eq(digest, BEHAVIOUR_DIGEST, "the horizontal paths, states and blows are unchanged")
 
 
-## Each mammal's near and far mesh (both orca variants) within MarineMesh.TRIANGLES, the near at
+## Each animal's near and far mesh (both orca variants) within MarineMesh.TRIANGLES, the near at
 ## least 60% of its maximum, the far fewer with the same bounding box (within 10%).
 func test_triangle_budgets() -> void:
-	for kind: MarineMesh.Kind in MAMMALS:
+	for kind: MarineMesh.Kind in MarineMesh.FILES:
 		var budget: Array = MarineMesh.TRIANGLES[kind]
-		var variants: Array[int] = [MarineMesh.VARIANT_MALE]
-		if kind == MarineMesh.Kind.ORCA:
-			variants.append(MarineMesh.VARIANT_FEMALE)
-		for v: int in variants:
+		for v: int in (MarineMesh.FILES[kind] as Array).size():
 			var near: ArrayMesh = MarineMesh.build(kind, 1.0, v)
 			var far: ArrayMesh = MarineMesh.build_far(kind, 1.0, v)
 			var n: int = MarineMesh.triangle_count(near)
@@ -127,7 +117,9 @@ func test_triangle_budgets() -> void:
 			var a: AABB = near.get_aabb()
 			var b: AABB = far.get_aabb()
 			var tol: float = maxf(a.size.x, maxf(a.size.y, a.size.z)) * 0.1
-			for i: int in 3:
+			# The near fish's side fins stick out past the body; the far fish have none (#115).
+			var fish: bool = kind in FishSchools.KINDS
+			for i: int in [1, 2] if fish else [0, 1, 2]:
 				assert_almost_eq(b.size[i], a.size[i], a.size[i] * 0.1, what + " size %d" % i)
 				assert_almost_eq(b.get_center()[i], a.get_center()[i], tol, what + " centre %d" % i)
 
@@ -174,11 +166,7 @@ func _check_lod(a: Animal, kind: MarineMesh.Kind) -> void:
 func test_lod_switch() -> void:
 	Seabed.depth_override = func(_p: Vector2) -> float: return 60.0
 	var ml: MarineLife = _ml()
-	var kinds: Dictionary = {
-		&"orca": MarineMesh.Kind.ORCA,
-		&"humpback": MarineMesh.Kind.HUMPBACK,
-		&"harbor_seal": MarineMesh.Kind.SEAL,
-	}
+	var kinds: Dictionary = MarineLife.KINDS
 	for id: StringName in kinds:
 		var got: Array[Animal] = ml.force_spawn(id, Vector2(0.0, -400.0), 4)
 		assert_eq(got.size(), 4)
@@ -223,35 +211,124 @@ func test_shaw_rocks_seals() -> void:
 	RegionLoader.clear()
 
 
-## The orca is black and white in its real places: white on at least 15% of the near mesh's
-## triangles, black on at least 40%. The humpback's flukes are white underneath.
-func test_colour_patterns() -> void:
-	var orca: ArrayMesh = MarineMesh.build(MarineMesh.Kind.ORCA)
-	var cols: PackedColorArray = orca.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
-	var tris: int = cols.size() / 3
-	var white: int = 0
-	var black: int = 0
-	for i: int in tris:
-		var lum: float = cols[i * 3].get_luminance()
-		if lum > 0.8:
-			white += 1
-		elif lum < 0.1:
-			black += 1
-	gut.p("orca: %d white, %d black of %d" % [white, black, tris])
-	assert_gte(float(white) / tris, 0.15, "white")
-	assert_gte(float(black) / tris, 0.4, "black")
-	var whale: ArrayMesh = MarineMesh.build(MarineMesh.Kind.HUMPBACK)
-	var arr: Array = whale.surface_get_arrays(0)
+## #115: every kind with a pattern has UVs near and far, and the spawned animals' swim material
+## has that pattern; the orca male's and female's differ.
+func test_patterns_are_wired() -> void:
+	for kind: MarineMesh.Kind in MarineMesh.PATTERNS:
+		for v: int in (MarineMesh.PATTERNS[kind] as Array).size():
+			assert_not_null(MarineMesh.pattern(kind, v), "kind %d has its pattern" % kind)
+			for mesh: ArrayMesh in [
+				MarineMesh.build(kind, 1.0, v), MarineMesh.build_far(kind, 1.0, v)
+			]:
+				var uvs: Variant = mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]
+				assert_true(uvs != null and not (uvs as PackedVector2Array).is_empty(), "UVs")
+	Seabed.depth_override = func(_p: Vector2) -> float: return 60.0
+	var ml: MarineLife = _ml()
+	for id: StringName in MarineLife.KINDS:
+		var kind: MarineMesh.Kind = MarineLife.KINDS[id]
+		var got: Array[Animal] = ml.force_spawn(id, Vector2(0.0, -400.0), 2)
+		for a: Animal in got:
+			var mat := a.mesh_instance.mesh.surface_get_material(0) as ShaderMaterial
+			var v: int = mini(a.index, (MarineMesh.FILES[kind] as Array).size() - 1)
+			assert_eq(
+				mat.get_shader_parameter(&"pattern"), MarineMesh.pattern(kind, v), String(a.name)
+			)
+
+
+## #115: the swim shader writes its own fog, so every swim material must get the haze: a share of
+## the weather's for the animals, all of it for the fish, and all of it in Learn's thick fog.
+func test_haze_reaches_every_material() -> void:
+	var ml: MarineLife = _ml()
+	var keep: Weather = Weather.main
+	var w := Weather.new()
+	w.environment = Environment.new()
+	w.environment.fog_enabled = true
+	w.environment.fog_density = 0.002
+	Weather.main = w
+	ml._update_haze()
+	assert_gt(ml._mats.size(), 7, "a material per species, two for the orcas")
+	for m: ShaderMaterial in ml._mats:
+		var d: float = m.get_shader_parameter(&"haze_density")
+		assert_almost_eq(d, 0.002 * MarineLife.HAZE_SHARE, 1e-6, "thinned haze")
+	for m: ShaderMaterial in ml.fish._mats:
+		assert_almost_eq(float(m.get_shader_parameter(&"haze_density")), 0.002, 1e-6, "fish")
+	w.fog_overlay = 1.0
+	ml._update_haze()
+	assert_almost_eq(
+		float(ml._mats[0].get_shader_parameter(&"haze_density")), 0.002, 1e-6, "thick fog hides"
+	)
+	Weather.main = keep
+	w.free()
+
+
+## The drawn colour (pattern x vertex colour) and area of every triangle: [luminance, area,
+## centre, normal].
+func _surface(kind: MarineMesh.Kind, far: bool) -> Array[Array]:
+	var mesh: ArrayMesh = MarineMesh.build_far(kind) if far else MarineMesh.build(kind)
+	var img: Image = MarineMesh.pattern(kind).get_image()
+	if img.is_compressed():
+		img.decompress()
+	var arr: Array = mesh.surface_get_arrays(0)
 	var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var uvs: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
 	var ns: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
-	var wc: PackedColorArray = arr[Mesh.ARRAY_COLOR]
-	var length: float = float(MarineMesh.params(MarineMesh.Kind.HUMPBACK)["length"])
-	var under_white: int = 0
-	for i: int in vs.size() / 3:
-		var c: Vector3 = (vs[i * 3] + vs[i * 3 + 1] + vs[i * 3 + 2]) / 3.0
-		if c.z > length * 0.43 and ns[i * 3].y < -0.5 and wc[i * 3].get_luminance() > 0.8:
-			under_white += 1
-	assert_gte(under_white, 4, "white fluke undersides")
+	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	var out: Array[Array] = []
+	for t: int in idx.size() / 3:
+		var a: int = idx[t * 3]
+		var b: int = idx[t * 3 + 1]
+		var c: int = idx[t * 3 + 2]
+		# Four equal parts, so that a marking inside a large triangle counts.
+		for w: Vector3 in [Vector3(4, 1, 1), Vector3(1, 4, 1), Vector3(1, 1, 4), Vector3(2, 2, 2)]:
+			var k: Vector3 = w / 6.0
+			var uv: Vector2 = uvs[a] * k.x + uvs[b] * k.y + uvs[c] * k.z
+			var px := Vector2i(uv * Vector2(img.get_size()))
+			px = px.clamp(Vector2i.ZERO, img.get_size() - Vector2i.ONE)
+			var lum: float = img.get_pixelv(px).srgb_to_linear().get_luminance()
+			var area: float = (vs[b] - vs[a]).cross(vs[c] - vs[a]).length() / 8.0
+			out.append([lum, area, vs[a] * k.x + vs[b] * k.y + vs[c] * k.z, ns[a]])
+	return out
+
+
+## The orca is black and white in its real places, near and far: white on at least 15% of its
+## surface, black on at least 40%. The humpback's flukes are white underneath and dark on top,
+## and the reef shark's dorsal fin has a black tip.
+func test_colour_patterns() -> void:
+	for far: bool in [false, true]:
+		var white: float = 0.0
+		var black: float = 0.0
+		var total: float = 0.0
+		for s: Array in _surface(MarineMesh.Kind.ORCA, far):
+			total += s[1]
+			if s[0] > 0.7:
+				white += s[1]
+			elif s[0] < 0.1:
+				black += s[1]
+		gut.p("orca far=%s: %.2f white, %.2f black" % [far, white / total, black / total])
+		assert_gte(white / total, 0.15, "white")
+		assert_gte(black / total, 0.4, "black")
+		var length: float = float(MarineMesh.LENGTH_M[MarineMesh.Kind.HUMPBACK])
+		var under := Vector2.ZERO  # light area, all
+		var top := Vector2.ZERO
+		for s: Array in _surface(MarineMesh.Kind.HUMPBACK, far):
+			if (s[2] as Vector3).z < length * 0.46 or absf((s[2] as Vector3).x) < 0.5:
+				continue
+			var light: float = s[1] if s[0] > 0.6 else 0.0
+			if (s[3] as Vector3).y < -0.5:
+				under += Vector2(light, s[1])
+			elif (s[3] as Vector3).y > 0.5:
+				top += Vector2(light, s[1])
+		assert_gt(under.x, under.y * 0.5, "white fluke undersides")
+		assert_lt(top.x, top.y * 0.1, "dark fluke tops")
+		var tip_dark: bool = true
+		var tips: int = 0
+		for s: Array in _surface(MarineMesh.Kind.SHARK, far):
+			var at: Vector3 = s[2]
+			if at.y > 0.28 and absf(at.z) < 0.3:
+				tips += 1
+				tip_dark = tip_dark and s[0] < 0.1
+		assert_gt(tips, 0, "a dorsal fin tip")
+		assert_true(tip_dark, "the reef shark's black fin tip")
 
 
 ## An orca's blow is a small short puff, a humpback's a taller column; at most 150 particles a

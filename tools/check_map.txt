@@ -39,9 +39,11 @@ tests/test_autopilot.gd      ^data/(auto_config\.tres$|boats/)
 tests/test_boat_physics.gd   ^data/boats/
 tests/test_boat_types.gd     ^(data/boats/|sim/boat_types?\.gd$)
 tests/test_marine_life.gd    ^(world/wildlife/|data/species/|shaders/swim\.gdshader$|data/regions/)
+tests/test_marine_life.gd    ^assets/wildlife/
 tests/test_leg_planner.gd    ^(world/encounters/|data/encounter_config\.tres$|world/wildlife/|world/traffic/|world/marks/|data/regions/|data/species/|boat/(autopilot|anchor)\.gd$|world/docking/docking_sequence\.gd$)
 tests/test_route_buoys.gd    ^(world/marks/|world/encounters/encounter_config\.gd$|data/encounter_config\.tres$|data/regions/|world/region/(mark_data|region_data)\.gd$|ui/chart/|tools/bake_region\.gd$|data/text/en\.csv$)
 tests/test_marine_mesh.gd    ^(world/wildlife/|world/island/rocky_fir_builder\.gd$|data/species/|data/regions/)
+tests/test_marine_mesh.gd    ^(assets/wildlife/|shaders/swim\.gdshader$|world/marks/mark\.gd$)
 tests/test_audio.gd          ^(audio/|tools/audio/)
 tests/test_region_format.gd  ^(data/regions/|data/text/en\.csv$|world/wildlife/species/)
 tests/test_region.gd         ^data/regions/

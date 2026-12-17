@@ -211,3 +211,13 @@ func best_upwind_twa() -> float:
 ## The scenario's boat type's polar table (issue #7).
 func polar() -> PolarTable:
 	return BoatTypes.get_type(sc.boat_type).polar
+
+
+## The `share` percentile (0..1; 1 = the largest) of these times in microseconds, as ms.
+static func percentile_ms(usec: PackedInt32Array, share: float) -> float:
+	if usec.is_empty():
+		return 0.0
+	var sorted: PackedInt32Array = usec.duplicate()
+	sorted.sort()
+	var i: int = clampi(ceili(share * sorted.size()) - 1, 0, sorted.size() - 1)
+	return snappedf(float(sorted[i]) / 1000.0, 0.001)

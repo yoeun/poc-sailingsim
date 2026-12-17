@@ -50,7 +50,7 @@ const ARC: Dictionary = {
 		"under_s": 5.5,
 		"up": 0.15,
 		"down": -0.3,
-		"lift": -0.3,
+		"lift": -0.05,
 		"under": -2.2
 	},
 	&"orca":

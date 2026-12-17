@@ -4,7 +4,7 @@ extends QualityScript
 ## MarineLife.force_spawn. The look camera's bearing is fixed per still, so at each marker the
 ## boat is moved (at rest) to put the subject at that bearing and distance from the camera (the
 ## look camera sits LOOK_AHEAD_M ahead of the boat, back_m -8).
-## (1) 0 s: 158 m off Shaw Rocks' south shore, looking at a group of hauled-out seals
+## (1) 0 s: 98 m off Shaw Rocks' south shore, looking at a group of hauled-out seals
 ## ("seal_rocks"). (2) 15 s: 4 harbour seals 28 m ahead, 200 m off that shore, sent up to breathe
 ## ("seal_heads" when 3 are breathing). (3) 40 s: open water west of the islands, an orca pod
 ## 120 m west ("orca_near" just after the first blow, and the clip). (4) 80 s: a pod 300 m west
@@ -17,7 +17,7 @@ extends QualityScript
 const REGION: StringName = &"northwest"
 const SUMMER_DAYS: float = 120.0  # day 60 + 120: day 180
 const SHAW: StringName = &"shaw"
-const ROCKS_CAM_M: float = 150.0
+const ROCKS_CAM_M: float = 90.0  # #115: was 150
 const ROCKS_BEARING_DEG: float = 35.0  # the look camera's bearing at Shaw Rocks (stills 1, 2)
 const CLUSTER_M: float = 80.0
 const SEALS_AT_S: float = 15.0

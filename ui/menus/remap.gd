@@ -31,17 +31,30 @@ const MENU_ACTIONS: Array[StringName] = [&"ui_accept", &"ui_cancel", &"ui_tab_pr
 
 ## Tests: a table to use instead of InputMapTable.rows() (empty = the real table).
 static var rows_override: Array[Dictionary] = []
+## InputMapTable.rows() builds the whole table (new InputEvents) on every call, and the clash
+## check looks rows up thousands of times: build it once here, and index it by action.
+static var _real_rows: Array[Dictionary] = []
+static var _indexed: Array[Dictionary] = []
+static var _by_action: Dictionary = {}
 
 
 static func table() -> Array[Dictionary]:
-	return rows_override if not rows_override.is_empty() else InputMapTable.rows()
+	if not rows_override.is_empty():
+		return rows_override
+	if _real_rows.is_empty():
+		_real_rows = InputMapTable.rows()
+	return _real_rows
 
 
 static func row(action: StringName) -> Dictionary:
-	for r: Dictionary in table():
-		if r["action"] == action:
-			return r
-	return {}
+	var rows: Array[Dictionary] = table()
+	if not is_same(rows, _indexed):
+		_indexed = rows
+		_by_action.clear()
+		for r: Dictionary in rows:
+			if not _by_action.has(r["action"]):
+				_by_action[r["action"]] = r
+	return _by_action.get(action, {})
 
 
 static func group_of(r: Dictionary) -> StringName:
@@ -276,12 +289,20 @@ static func clash_count() -> int:
 	return clash_pairs().size()
 
 
-## Does this row clash with another in its list?
+## Does this row clash with another in its list? (Checks every pair: for many rows, take
+## clashing() once.)
 static func is_clashing(action: StringName, list: StringName) -> bool:
+	return clashing(list).has(action)
+
+
+## The actions of a list that clash with another one now (action -> true).
+static func clashing(list: StringName) -> Dictionary:
+	var out: Dictionary = {}
 	for p: Array in clash_pairs():
-		if p[0] == list and (p[1] == action or p[2] == action):
-			return true
-	return false
+		if p[0] == list:
+			out[p[1]] = true
+			out[p[2]] = true
+	return out
 
 
 static func _index(rows: Array[Dictionary], action: StringName) -> int:

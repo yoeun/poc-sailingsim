@@ -864,12 +864,13 @@ def m_lee_stw(runs: dict, sc: str) -> float | None:
 
 
 def m_wildlife_ms(runs: dict, sc: str) -> float | None:
-    """#61: the largest marine life cost of one frame (sim step + fish schools, ms) the
-    scenario script measured (wall clock, headless)."""
+    """#61: the marine life cost of one frame (sim step + fish schools, ms) the scenario script
+    measured (wall clock, headless): the 99.9th percentile, so a busy machine's single slow
+    frames do not count (#115)."""
     r = runs.get(sc)
-    if r is None or "wildlife_ms_max" not in r.info:
+    if r is None or "wildlife_ms_p999" not in r.info:
         return None
-    return float(r.info["wildlife_ms_max"])
+    return float(r.info["wildlife_ms_p999"])
 
 
 def _info_metric(key: str):

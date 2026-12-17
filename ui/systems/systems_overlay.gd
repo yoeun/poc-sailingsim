@@ -62,7 +62,16 @@ func _ready() -> void:
 	selected = _first_selectable()
 	if not InputRouter.command.is_connected(_on_command):
 		InputRouter.command.connect(_on_command)
-	PauseMenu.register_item(&"systems", "PAUSE_SYSTEMS", 15, open_from_pause)
+	PauseMenu.register_item(
+		&"systems",
+		"PAUSE_SYSTEMS",
+		15,
+		open_from_pause,
+		Callable(),
+		Callable(),
+		Callable(),
+		PauseMenu.PAGE_BOAT
+	)
 
 
 func _exit_tree() -> void:
