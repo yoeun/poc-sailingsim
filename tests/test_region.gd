@@ -184,3 +184,29 @@ func test_world_starts_in_the_region() -> void:
 	w.free()
 	assert_false(Seabed.has_region(), "a freed World leaves a clean Seabed")
 	_r = RegionLoader.load_region(RegionIndex.default_path())
+
+
+## Issue #126: every region's "Under sail" start is in clear water with room to sail on, on a
+## heading well off the prevailing wind.
+func test_sea_starts_are_clear_and_sailable() -> void:
+	for id: StringName in RegionIndex.main().ids():
+		var r: RegionData = RegionLoader.load_region(RegionIndex.path_for(id))
+		assert_ne(r.sea_start_position, Vector2.ZERO, "%s has a sea start" % id)
+		var s: Dictionary = SeaStart.spot(r)
+		var p: Vector2 = s["pos"]
+		var h: float = deg_to_rad(float(s["heading_deg"]))
+		var ahead := Vector2(sin(h), -cos(h))
+		var side := Vector2(-ahead.y, ahead.x)
+		var shallowest: float = INF
+		for a: int in 16:
+			for rr: float in [0.0, 150.0, 300.0]:
+				shallowest = minf(
+					shallowest, Seabed.depth(p + Vector2.from_angle(a * TAU / 16.0) * rr)
+				)
+		for i: int in 41:
+			for w: float in [-100.0, 0.0, 100.0]:
+				shallowest = minf(shallowest, Seabed.depth(p + ahead * 25.0 * i + side * w))
+		assert_gt(shallowest, 8.0, "%s: water around the start and 1 km ahead" % id)
+		var off: float = absf(angle_difference(h, deg_to_rad(r.prevailing_from_deg)))
+		assert_gt(rad_to_deg(off), 60.0, "%s: the start heading is not close to the wind" % id)
+	_r = RegionLoader.load_region(RegionIndex.default_path())
