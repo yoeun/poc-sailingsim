@@ -11,6 +11,9 @@ extends Control
 ## WeatherConfig.forecast_*) and the region's afternoon sea breeze (#74); never from what
 ## actually happens beyond the plan.
 ##
+## Issue #118: with big seas on each block also has its sea (the largest wave and where it comes from),
+## the hurricane line its height, and a sea of SwellConfig.alert_height_m or more its own line.
+##
 ## Two layouts: GRID (two rows of 4 cards; the trade screen's Services tab, 760 px modal) and
 ## LIST (8 rows on a panel; the full chart's right side). #89's Learn C11 start screen
 ## shows one and asks about blocks() (the same data the board draws).
@@ -28,6 +31,7 @@ const ALERT_PX: int = 15
 const ALERT_PAD: float = 6.0
 const GAP: float = 8.0
 const CARD_H: float = 106.0
+const CARD_SEA_H: float = 112.0  # with the sea line (#118)
 const ROW_H: float = 40.0
 const LIST_W: float = 440.0
 const ICON_PX: float = 30.0
@@ -58,6 +62,9 @@ func show_from(game_time: float) -> void:
 	data = blocks(w, game_time)
 	issued_at = block_start(game_time)
 	alert = hurricane_line(w, data)
+	var seas: String = high_seas_line(data, game_time)
+	if seas != "":
+		alert += ("\n" if alert != "" else "") + seas
 	var want := Vector2(0.0 if layout == Layout.GRID else LIST_W, board_height())
 	if custom_minimum_size != want:
 		custom_minimum_size = want
@@ -81,8 +88,12 @@ func title() -> String:
 func board_height() -> float:
 	var h: float = TITLE_H + alert_height()
 	if layout == Layout.GRID:
-		return h + CARD_H * 2.0 + GAP
+		return h + card_height() * 2.0 + GAP
 	return PAD * 2.0 + h + ROW_H * float(BLOCKS)
+
+
+static func card_height() -> float:
+	return CARD_SEA_H if Waves.swell != null else CARD_H
 
 
 func alert_height() -> float:
@@ -103,7 +114,8 @@ static func block_start(game_time: float) -> float:
 
 
 ## The forecast's blocks: { start, end (game s), kind, wind_from_deg, speed_kn, speed_lo,
-## speed_hi, gust_kn, squalls (bool) }. Block 0 is the current block (the step in force, forecast
+## speed_hi, gust_kn, squalls (bool) }, and sea_m (the largest wave) with big seas on (#118).
+## Block 0 is the current block (the step in force, forecast
 ## the same way as when it was ahead); a block the plan does not hold (a locked lesson weather)
 ## repeats the block before it.
 static func blocks(w: Weather, game_time: float, count: int = BLOCKS) -> Array[Dictionary]:
@@ -119,15 +131,22 @@ static func blocks(w: Weather, game_time: float, count: int = BLOCKS) -> Array[D
 	if not is_finite(wind0):
 		wind0 = w.plan.prevailing_from_deg
 	var prev: Dictionary = {"kind": w.target.id, "wind_from_deg": wind0}
+	var since: float = w.target_since  # #118: when the block's spell of weather began
 	for i in count:
 		var start: float = t0 + float(i) * s
 		var st: Dictionary = by_time.get(roundi(start), {})
 		if st.is_empty():
 			st = {"kind": prev["kind"], "wind_from_deg": prev["wind_from_deg"]}
 		st = st.duplicate()
+		if st["kind"] != prev["kind"]:
+			since = start
 		st["at_game_time"] = start
 		prev = st
-		out.append(make_block(w, w.plan.forecast_step(st), s))
+		var b: Dictionary = make_block(w, w.plan.forecast_step(st), s)
+		if Waves.swell != null:
+			var k: WeatherKind = w.kind(b["kind"])
+			b["sea_m"] = Swell.kind_height(k, since, Waves.swell.seed_value)
+		out.append(b)
 	return out
 
 
@@ -169,6 +188,8 @@ static func hurricane_line(w: Weather, bl: Array[Dictionary]) -> String:
 	if w == null:
 		return ""
 	if not bl.is_empty() and bl[0]["kind"] == WeatherPlan.HURRICANE:
+		if bl[0].has("sea_m"):
+			return tr_s("FORECAST_HURRICANE_NOW_SEA") % roundi(bl[0]["sea_m"])
 		return tr_s("FORECAST_HURRICANE_NOW")
 	var at: float = -1.0
 	if w.warning_active():
@@ -180,7 +201,36 @@ static func hurricane_line(w: Weather, bl: Array[Dictionary]) -> String:
 				break
 	if at < 0.0:
 		return ""
+	if Waves.swell != null:
+		for st: Dictionary in Swell.planned(w, Waves.swell.seed_value):
+			if absf(float(st["at"]) - at) < 1.0:
+				var sea: int = roundi(st["height_m"])
+				return (
+					tr_s("FORECAST_HURRICANE_SEA") % [WeatherPlan.day_of(at), clock_hhmm(at), sea]
+				)
 	return tr_s("FORECAST_HURRICANE") % [WeatherPlan.day_of(at), clock_hhmm(at)]
+
+
+## Issue #118: the first very high sea on the board and when it starts to build; "" when none.
+static func high_seas_line(bl: Array[Dictionary], now: float) -> String:
+	for i: int in bl.size():
+		var h: float = float(bl[i].get("sea_m", 0.0))
+		if h < Swell.cfg().alert_height_m:
+			continue
+		if i == 0:
+			return tr_s("FORECAST_HIGH_SEAS_NOW") % roundi(h)
+		var from: float = float(bl[i]["start"]) - Swell.cfg().lead_h * Swell.HOUR_S
+		return tr_s("FORECAST_HIGH_SEAS") % [roundi(h), clock_hhmm(maxf(from, now))]
+	return ""
+
+
+## "Seas to 9 m from E" (#118); "" with big seas off.
+static func sea_text(b: Dictionary) -> String:
+	if not b.has("sea_m"):
+		return ""
+	var h: float = b["sea_m"]
+	var m: String = "%.1f" % h if h < 5.0 else str(roundi(h))
+	return tr_s("FORECAST_SEAS") % [m, tr_s(dir_key(float(b["wind_from_deg"])))]
 
 
 ## The 8-point compass word key ("DIR_NE") for a direction in degrees.
@@ -255,9 +305,9 @@ func _draw() -> void:
 		var cw: float = floorf((iw - GAP * 3.0) / 4.0)
 		for i in data.size():
 			var p := Vector2(
-				o.x + float(i % 4) * (cw + GAP), y + float(floori(i / 4.0)) * (CARD_H + GAP)
+				o.x + float(i % 4) * (cw + GAP), y + float(floori(i / 4.0)) * (card_height() + GAP)
 			)
-			_draw_card(w, data[i], Rect2(p, Vector2(cw, CARD_H)))
+			_draw_card(w, data[i], Rect2(p, Vector2(cw, card_height())))
 	else:
 		for i in data.size():
 			_draw_row(w, data[i], Rect2(o.x, y + float(i) * ROW_H, iw, ROW_H), i % 2 == 0)
@@ -272,13 +322,22 @@ func _draw_card(w: Weather, b: Dictionary, r: Rect2) -> void:
 	draw_style_box(HudStyle.panel(CARD_BG, 8), r)
 	draw_string(bold, Vector2(x, top + 22.0), range_text(b), L, tw, 15, HudStyle.TEXT)
 	WeatherIcons.draw(self, b["kind"], Vector2(r.end.x - 24.0, top + 20.0), ICON_PX)
-	draw_string(med, Vector2(x, top + 44.0), kind_name(w, b["kind"]), L, tw, TEXT_PX, HudStyle.TEXT)
-	var dx: float = _draw_wind(b, Vector2(x, top + 64.0), TEXT_PX)
-	draw_string(med, Vector2(dx + 8.0, top + 64.0), speed_text(b), L, -1, TEXT_PX, HudStyle.TEXT)
-	draw_string(med, Vector2(x, top + 82.0), gust_text(b), L, tw, SMALL_PX, HudStyle.MUTED)
+	var sea: String = sea_text(b)
+	var dy: float = 18.0 if sea == "" else 16.0  # line pitch: one line more with big seas on
+	var ty: float = top + (44.0 if sea == "" else 40.0)
+	draw_string(med, Vector2(x, ty), kind_name(w, b["kind"]), L, tw, TEXT_PX, HudStyle.TEXT)
+	ty += dy + 2.0
+	var dx: float = _draw_wind(b, Vector2(x, ty), TEXT_PX)
+	draw_string(med, Vector2(dx + 8.0, ty), speed_text(b), L, -1, TEXT_PX, HudStyle.TEXT)
+	ty += dy
+	draw_string(med, Vector2(x, ty), gust_text(b), L, tw, SMALL_PX, HudStyle.MUTED)
+	if sea != "":
+		ty += dy
+		draw_string(med, Vector2(x, ty), sea, L, tw, SMALL_PX, HudStyle.TEXT)
 	if b["squalls"]:
 		var sq: String = tr("FORECAST_SQUALLS")
-		draw_string(bold, Vector2(x, top + 99.0), sq, L, tw, SMALL_PX, HudStyle.AMBER)
+		ty += dy - 1.0
+		draw_string(bold, Vector2(x, ty), sq, L, tw, SMALL_PX, HudStyle.AMBER)
 
 
 func _draw_row(w: Weather, b: Dictionary, r: Rect2, shade: bool) -> void:
@@ -298,9 +357,13 @@ func _draw_row(w: Weather, b: Dictionary, r: Rect2, shade: bool) -> void:
 	if b["squalls"]:
 		var sq: String = tr("FORECAST_SQUALLS")
 		draw_string(bold, Vector2(x + 106.0, name_y + 15.0), sq, L, 110.0, 12, HudStyle.AMBER)
-	_draw_wind(b, Vector2(x + 218.0, base), 14)
-	draw_string(med, Vector2(x + 278.0, base), speed_text(b), L, 70.0, 14, HudStyle.TEXT)
-	draw_string(med, Vector2(x + 344.0, base), gust_text(b), L, 70.0, 13, HudStyle.MUTED)
+	var sea: String = sea_text(b)
+	var wind_y: float = base if sea == "" else base - 7.0
+	_draw_wind(b, Vector2(x + 218.0, wind_y), 14)
+	draw_string(med, Vector2(x + 278.0, wind_y), speed_text(b), L, 70.0, 14, HudStyle.TEXT)
+	draw_string(med, Vector2(x + 344.0, wind_y), gust_text(b), L, 70.0, 13, HudStyle.MUTED)
+	if sea != "":
+		draw_string(med, Vector2(x + 218.0, wind_y + 16.0), sea, L, 190.0, 12, HudStyle.TEXT)
 
 
 ## The compass word then an arrow pointing where the wind blows to; returns the end x.

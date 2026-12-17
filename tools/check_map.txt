@@ -70,3 +70,7 @@ tests/test_scale_region.gd   ^(data/regions/|tools/layout_plans/|tools/(scale_re
 tests/test_save_relocate.gd  ^(data/regions/|tools/layout_plans/|world/region/layout_map\.gd$|world/save/|tests/fixtures/saves/|world/traffic/traffic\.gd$)
 tests/test_birds.gd          ^(world/wildlife/(birds|bird_flocks|bird_mesh)\.gd$|shaders/bird_flap\.gdshader$)
 tests/test_hud_redraw.gd    ^ui/(hud/|chart/chart_view\.gd$)
+# #118: the long waves, their shelter maps and the things that ride them.
+tests/test_swell.gd ^(sim/swell|sim/waves\.gd$|water/|shaders/ocean\.gdshader$|data/(swell|water)_config\.tres$|data/weather/|world/weather/|tests/fixtures/waves/)
+tests/test_big_seas_region.gd ^(data/regions/|data/swell_config\.tres$|tools/bake_swell\.gd$|sim/seabed\.gd$)
+tests/test_big_seas_world.gd ^(sim/swell|data/swell_config\.tres$|world/world\.gd$|world/docking/|boat/(camera_rig|autopilot)\.gd$|world/marks/mark\.gd$|world/traffic/ai_boat\.gd$)

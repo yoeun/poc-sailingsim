@@ -37,6 +37,19 @@ Calder Islands start, Sunny, 5 s runs, one step added at a time. GPU: median at 
 
 The shadow pass went from 323,788 to 3,788 triangles.
 
+## With big seas (#118)
+
+Measured on 2026-12-16 with the same probe, `--big-seas` added, 20 s a scene, while other sessions kept the Mac busy (load average about 8). The target holds.
+
+| Scene | Average / 95th |
+|---|---|
+| Calder Islands start, Sunny | 11.6 / 13.3 ms |
+| Calder Islands start, Hurricane 60 kn, sea scale 7 | 13.2 / 14.7 ms |
+| Port Calder entrance, Sunny | 12.1 / 14.0 ms |
+| Port Calder entrance, Stormy with rain, sea scale 5.5 | 13.2 / 14.8 ms |
+| Port Harlow, Stormy with rain, sea scale 5.5 | 12.8 / 14.2 ms |
+| First person at sea, Sunny | 8.8 / 11.1 ms |
+
 ## What we learned
 
 - The sea floor's triangles under deep water must stay. A low view enters the water over the shallows and reaches the floor far out under the deep; leaving the triangles out showed as pale, hard-edged holes. The floor shader skips the bottom colours instead where the sea over the pixel is opaque.

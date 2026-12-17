@@ -50,6 +50,7 @@ extends Resource
 @export var throttle_step: int = 2  # MotorConfig.steps index, 2 = neutral
 @export var ai_traffic: bool = false  # region AI boats (#66); encounters come from checkers
 @export var leg_encounters: bool = false  # #17: the leg planner runs in this lesson
+@export var big_seas: bool = false  # #118: the weather sets the wave height, as in Cruise
 @export var view: StringName = &"first_person"  # or &"boat_up" (K1's orbit uses its own camera)
 
 

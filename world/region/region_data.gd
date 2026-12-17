@@ -28,6 +28,8 @@ extends Resource
 @export var depth_path: String
 @export var bottom_path: String
 @export var shelter_path: String
+## Issue #118: shelter from long waves by direction (tools/bake_swell.gd); "" = open sea everywhere.
+@export var swell_shelter_path: String = ""
 @export var wind_map_path: String = ""  # #54
 @export var current_map_path: String = ""  # #69 (tools/bake_currents.gd)
 ## Issue #69: the tidal current at peak flood that tools/bake_currents.gd bakes (the ebb reverses

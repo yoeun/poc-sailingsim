@@ -4,6 +4,8 @@ extends Node3D
 ## behind the bow); north-up keeps it looking north. The right stick (or right mouse drag)
 ## orbits and moves the camera along an arc, low and close to high and far. R3 / C resets
 ## (routed by InputRouter).
+## Issue #118: with big seas on the rig goes up and down with the long waves under the boat, and the
+## camera rises over a crest that stands between it and the boat.
 ## It never dips below the water and shakes briefly on Events.camera_shake.
 ## FIRST_PERSON (#63) hands the camera to a FirstPersonRig child: the helm view, with the
 ## right stick turning the head, R3 tap / hold for ahead / the jib telltales.
@@ -32,6 +34,8 @@ const FOLLOW_RATE := 6.0  # 1/s, position smoothing
 const BOAT_UP_LAG_S := 1.5
 const LOOK_HEIGHT := 3.0
 const WATER_CLEARANCE := 1.5
+const SIGHT_SAMPLES := 6  # points along the sight line (#118)
+const SIGHT_FROM := 0.3  # ... from this share of the way: the hull hides the water nearer
 const RESET_TIME := 0.4
 const SHAKE_REROLL_S := 0.03
 const REDUCED_SHAKE_SCALE := 0.3
@@ -62,6 +66,7 @@ var _shake_reroll: float = 0.0
 var _shake_dir: Vector3 = Vector3.ZERO
 var _shake_offset: Vector3 = Vector3.ZERO
 var _rng := RandomNumberGenerator.new()
+var _lift: float = 0.0  # #118: m the camera stands higher to see over the crests
 
 
 func _ready() -> void:
@@ -269,10 +274,16 @@ func _place(delta: float) -> void:
 	else:
 		global_position = global_position.lerp(tp, 1.0 - exp(-FOLLOW_RATE * delta))
 		_yaw = wrapf(lerp_angle(_yaw, want, 1.0 - exp(-delta / BOAT_UP_LAG_S)), -PI, PI)
+	if Waves.swell != null:
+		global_position.y = Waves.swell_height(Vector2(tp.x, tp.z)) - Waves.tide_m
+	else:
+		global_position.y = 0.0
 	rotation = Vector3(0.0, rig_yaw(), 0.0)
 	var d: float = distance()
 	camera.position = Vector3(0.0, sin(pitch) * d, cos(pitch) * d)
 	camera.global_position += _shake_offset
+	if Waves.swell != null:
+		_see_over_crests(delta, Vector2(tp.x, tp.z))
 	var cp: Vector3 = camera.global_position
 	var floor_y: float = Waves.height(Vector2(cp.x, cp.z)) + WATER_CLEARANCE
 	if cp.y < floor_y:
@@ -283,3 +294,18 @@ func _place(delta: float) -> void:
 	var look_h: float = minf(LOOK_HEIGHT, camera.global_position.y - global_position.y)
 	camera.look_at(global_position + Vector3(0.0, maxf(look_h, 0.0), 0.0), Vector3.UP)
 	look_target.position = Vector3.ZERO
+
+
+## Issue #118: lifts the camera until its sight line to the boat clears the water between them, at
+## once as a crest comes and easing down after it.
+func _see_over_crests(delta: float, boat: Vector2) -> void:
+	var c: SwellConfig = Swell.cfg()
+	var cp: Vector3 = camera.global_position
+	var aim: float = Waves.height(boat) + c.camera_aim_m
+	var need: float = 0.0
+	for i: int in SIGHT_SAMPLES:
+		var s: float = lerpf(SIGHT_FROM, 1.0, float(i) / float(SIGHT_SAMPLES - 1))
+		var water: float = Waves.height(boat.lerp(Vector2(cp.x, cp.z), s))
+		need = maxf(need, aim + (water + c.camera_clear_m - aim) / s - cp.y)
+	_lift = maxf(need, _lift * exp(-delta / c.camera_ease_s))
+	camera.global_position.y += _lift

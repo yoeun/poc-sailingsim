@@ -29,6 +29,7 @@ const _SAVE_FLOATS: Array[String] = [
 	"vis_pitch",
 	"vis_wave_roll",
 	"vis_height_rate",
+	"vis_long",
 	"vis_pitch_rate",
 	"vis_wave_roll_rate",
 	"sog",
@@ -132,6 +133,8 @@ var vis_wave_roll: float = 0.0
 var vis_height_rate: float = 0.0
 var vis_pitch_rate: float = 0.0
 var vis_wave_roll_rate: float = 0.0
+var vis_long: float = 0.0  # the part of vis_height that is the long waves' (#118)
+var vis_long_rate: float = 0.0  # its speed, m/s (vis_height_rate is the rest's)
 
 # per sub-step force sums, boat frame
 var _fu: float = 0.0
@@ -527,6 +530,13 @@ func _step_visual(n: int, h: float) -> void:
 	var hp: float = Waves.height(pos - s * cfg.vis_side_y_m)
 	var hst: float = Waves.height(pos + s * cfg.vis_side_y_m)
 	var t_height: float = Waves.height(pos)
+	# #118: the hull goes up and down whole with a long wave; only the rest goes through the filter
+	# (its lag would leave the hull metres off a 100 ft sea).
+	var long_h: float = Waves.swell_height(pos) - Waves.tide_m if Waves.swell != null else 0.0
+	vis_height -= vis_long
+	t_height -= long_h
+	vis_long_rate = (long_h - vis_long) / (float(n) * h)
+	vis_long = long_h
 	var t_pitch: float = atan2(hb - hs, 2.0 * cfg.vis_bow_x_m)
 	var t_roll: float = atan2(hp - hst, 2.0 * cfg.vis_side_y_m)
 	var om: float = TAU / maxf(cfg.heave_period_s, 0.01)
@@ -539,6 +549,7 @@ func _step_visual(n: int, h: float) -> void:
 		vis_pitch += h * vis_pitch_rate
 		vis_wave_roll_rate += h * (k * (t_roll - vis_wave_roll) - c * vis_wave_roll_rate)
 		vis_wave_roll += h * vis_wave_roll_rate
+	vis_height += vis_long
 
 
 func to_dict() -> Dictionary:

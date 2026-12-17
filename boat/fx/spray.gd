@@ -187,7 +187,8 @@ static func burst_strength(bow_rel_vz: float, hs: float) -> float:
 static func bow_relative_vz(p: BoatPhysics, bow_x_m: float) -> float:
 	var f := Vector2(sin(p.heading), -cos(p.heading))
 	var bow: Vector2 = p.pos + f * bow_x_m
-	var vz: float = p.vis_height_rate + bow_x_m * cos(p.vis_pitch) * p.vis_pitch_rate
+	var vz: float = p.vis_height_rate + p.vis_long_rate
+	vz += bow_x_m * cos(p.vis_pitch) * p.vis_pitch_rate
 	return vz - Waves.velocity(bow).y
 
 

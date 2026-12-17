@@ -10,6 +10,7 @@ const RNG_WILDLIFE: int = 606
 const RNG_SQUALLS: int = 707
 const RNG_PLOT: int = 808  # #68: hand-bearing compass errors
 const RNG_BREAKDOWNS: int = 909  # #86: Cruise random breakdowns
+const RNG_SWELL: int = 1011  # #118: each hurricane's wave height
 
 var seed_text: String = "1234"
 var seed: int = 1234

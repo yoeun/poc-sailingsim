@@ -21,6 +21,7 @@ var target_heading: float = 0.0
 var helm_on: bool = false
 var main_aoa_deg: float = 15.0  # NAN = leave the main sheet alone
 var jib_aoa_deg: float = 14.0
+var big_seas: bool = false  # #118: World.big_seas, read when open_water() builds the World
 var _marks: Dictionary = {}  # this run's marks (the runner's also hold the telemetry run's)
 
 
@@ -57,6 +58,7 @@ func open_water(parent: Node, heading_deg: float, region: bool = false) -> void:
 		Seabed.depth_override = func(_p: Vector2) -> float: return OPEN_DEPTH_M
 	Waves.time = 0.0
 	world = (load(WORLD_SCENE) as PackedScene).instantiate()
+	world.set("big_seas", big_seas)
 	if not region:
 		world.set("region_path", "")
 	TriangleRun.apply_boat_type(world, sc.boat_type)  # issue #7

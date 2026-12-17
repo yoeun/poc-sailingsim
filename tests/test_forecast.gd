@@ -190,3 +190,51 @@ func test_board_layouts_fit() -> void:
 	list.show_from(Clock.game_time)
 	assert_eq(list.size.x, ForecastBoard.LIST_W)
 	assert_lt(list.size.y, 800.0 - 70.0 - 24.0 - 150.0, "clears the top strip and the tide table")
+
+
+# --- #118: the sea line ---
+
+
+func test_sea_lines_with_big_seas_on() -> void:
+	var w := _weather()
+	assert_eq(ForecastBoard.sea_text(ForecastBoard.blocks(w, Clock.game_time)[0]), "", "off: none")
+	Waves.start_swell(w, 5)
+	var from: float = Clock.game_time
+	for i: int in w.plan.steps.size():
+		w.plan.steps[i]["kind"] = &"cloudy"
+		w.plan.steps[i]["wind_from_deg"] = 90.0
+	var bl: Array[Dictionary] = ForecastBoard.blocks(w, from)
+	for b: Dictionary in bl:
+		assert_almost_eq(float(b["sea_m"]), w.kind(b["kind"]).sea_height_m, 1e-6)
+	assert_eq(ForecastBoard.high_seas_line(bl, from), "")
+	bl[5]["sea_m"] = 9.0
+	bl[5]["wind_from_deg"] = 90.0
+	assert_eq(ForecastBoard.sea_text(bl[5]), "Seas to 9 m from E")
+	var at: String = ForecastBoard.clock_hhmm(float(bl[5]["start"]) - 6.0 * H)
+	assert_eq(ForecastBoard.high_seas_line(bl, from), "Very high seas: 9 m, building from " + at)
+	bl[0]["sea_m"] = 9.0
+	assert_eq(ForecastBoard.high_seas_line(bl, from), "Very high seas now: 9 m")
+	Waves.stop_swell()
+
+
+func test_the_hurricane_on_the_board_is_the_one_that_comes() -> void:
+	var w := _weather()
+	Waves.start_swell(w, 5)
+	w.force_hurricane_warning()
+	var line: String = ForecastBoard.hurricane_line(w, ForecastBoard.blocks(w, Clock.game_time))
+	var at: float = w.warning_at
+	_step(w)
+	var told: float = float(ForecastBoard.blocks(w, Clock.game_time)[-1]["sea_m"])
+	while w.target.id != &"hurricane":
+		_step(w)
+	assert_almost_eq(Clock.game_time, at, 1.0)
+	var came: float = Waves.swell.target_height(w, Clock.game_time)
+	assert_eq(told, came)
+	assert_string_contains(line, "seas to %d m" % roundi(came))
+	assert_gt(came, 17.9)
+	var grid := ForecastBoard.new()
+	grid.size = Vector2(712.0, 10.0)
+	add_child_autofree(grid)
+	grid.show_from(Clock.game_time)
+	assert_lt(grid.custom_minimum_size.y, 330.0)
+	Waves.stop_swell()

@@ -527,7 +527,10 @@ func _place_camera() -> void:
 	var h: float = boat.heading
 	var fwd := Vector3(sin(h), 0.0, -cos(h))
 	var stbd := Vector3(cos(h), 0.0, sin(h))
-	var look: Vector3 = Vector3(bp.x, LOOK_UP_M, bp.z)
+	var long_y: float = 0.0  # #118: the cameras go up and down with the long waves
+	if Waves.swell != null:
+		long_y = Waves.swell_height(Vector2(bp.x, bp.z)) - Waves.tide_m
+	var look: Vector3 = Vector3(bp.x, LOOK_UP_M + long_y, bp.z)
 	var pos: Vector3
 	match _cam_kind:
 		&"top_down":

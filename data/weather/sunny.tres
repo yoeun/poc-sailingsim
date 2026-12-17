@@ -15,3 +15,5 @@ wind_kn = 11.0
 gustiness = 0.6
 fog_density = 0.0018
 lightning_per_min = 0.0
+sea_height_m = 1.2
+sea_period_s = 8.0

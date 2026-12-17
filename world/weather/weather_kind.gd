@@ -15,3 +15,8 @@ extends Resource
 @export var gustiness: float
 @export var fog_density: float
 @export var lightning_per_min: float
+## Issue #118: the sea this weather brings (Swell): the largest wave, trough to crest, and the period
+## of the long waves. sea_height_max_m > 0: each spell of it rolls a height between the two.
+@export var sea_height_m: float = 1.2
+@export var sea_height_max_m: float = 0.0
+@export var sea_period_s: float = 8.0

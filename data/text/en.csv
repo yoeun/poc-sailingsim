@@ -234,6 +234,11 @@ MSG_AUTO_SHELTER,Auto-sail: heading for shelter at %s
 FORECAST_TITLE,Forecast · issued %s
 FORECAST_HURRICANE,Hurricane warning: arrives Day %d about %s. Seek shelter in a harbour.
 FORECAST_HURRICANE_NOW,Hurricane now. Stay in a harbour until it has passed.
+FORECAST_HURRICANE_SEA,"Hurricane warning: arrives Day %d about %s, seas to %d m. Seek shelter in a harbour."
+FORECAST_HURRICANE_NOW_SEA,"Hurricane now, seas to %d m. Stay in a harbour until it has passed."
+FORECAST_HIGH_SEAS,"Very high seas: %d m, building from %s"
+FORECAST_HIGH_SEAS_NOW,Very high seas now: %d m
+FORECAST_SEAS,Seas to %s m from %s
 FORECAST_KN,%d–%d kn
 FORECAST_GUSTS,gusts %d
 FORECAST_SQUALLS,squalls likely

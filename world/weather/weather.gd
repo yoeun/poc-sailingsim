@@ -12,6 +12,7 @@ extends Node
 signal kind_changed(kind: WeatherKind)
 signal hurricane_warning(arrives_game_time: float)
 signal hurricane_arrived
+signal kind_forced  # #118: set_kind_now(), set_kind(): the long waves are there at once too
 
 const KN: float = 0.514444
 const CONFIG_PATH := "res://data/weather/weather_config.tres"  # tuning; regions set mix, wind
@@ -63,6 +64,9 @@ var warning_at: float = -1.0  # game time the announced hurricane arrives; -1 = 
 ## Issue #70: the wind direction (deg, from) of the plan step now in force (NAN = the plan's
 ## prevailing direction); the forecast board's current block shows it.
 var step_wind_from_deg: float = NAN
+## Issue #118: the game time of the plan step that brought the target kind (steps that keep the kind
+## keep it); NAN = not from the plan (the start, set by hand).
+var target_since: float = NAN
 # blended outputs (read by sky 15, rain 16, squalls 17, environment)
 var cloud_cover: float
 var overcast: float
@@ -176,6 +180,7 @@ func set_kind_now(id: StringName, wind_from_deg: float = NAN) -> void:
 	if k == null:
 		return
 	var changed: bool = k != target
+	target_since = NAN
 	current = k
 	target = k
 	blend = 1.0
@@ -189,15 +194,18 @@ func set_kind_now(id: StringName, wind_from_deg: float = NAN) -> void:
 		Wind.main.set_now(from, k.wind_kn * KN, k.gustiness)
 	_update_outputs()
 	_apply_environment()
+	kind_forced.emit()
 	if changed:
 		kind_changed.emit(k)
 		Events.weather_changed.emit(k.id)
 
 
-## Blends to this kind (debug K, the debug page); the wind keeps its direction.
+## Blends to this kind (debug K, the debug page); the wind keeps its direction. The long waves do not
+## wait for it (#118: they would take many minutes to build).
 func set_kind(id: StringName) -> void:
 	var from_deg: float = rad_to_deg(Wind.main.base_from) if Wind.main != null else NAN
 	_change_to(id, from_deg)
+	kind_forced.emit()
 
 
 ## Debug K: the next kind up the ladder (hurricane wraps to sunny).
@@ -211,7 +219,7 @@ func next_step_now() -> void:
 	if plan == null:
 		return
 	var s: Dictionary = _consume()
-	_change_to(s["kind"], float(s["wind_from_deg"]))
+	_change_to(s["kind"], float(s["wind_from_deg"]), float(s["at_game_time"]))
 
 
 ## Debug: the last planned step (24 game hours ahead) becomes a hurricane, with its warning.
@@ -254,6 +262,7 @@ func to_dict() -> Dictionary:
 		"locked": locked,
 		"warning_at": warning_at,
 		"step_wind_from_deg": step_wind_from_deg if is_finite(step_wind_from_deg) else -1.0,
+		"target_since": target_since if is_finite(target_since) else -1.0,
 	}
 
 
@@ -267,6 +276,8 @@ func from_dict(d: Dictionary) -> void:
 	warning_at = float(d.get("warning_at", -1.0))
 	var swd: float = float(d.get("step_wind_from_deg", -1.0))
 	step_wind_from_deg = swd if swd >= 0.0 else NAN
+	var since: float = float(d.get("target_since", -1.0))
+	target_since = since if since >= 0.0 else NAN
 	var p: Dictionary = d.get("plan", {})
 	if not p.is_empty():
 		if plan == null:
@@ -284,7 +295,7 @@ func _advance_plan() -> void:
 	while not plan.steps.is_empty() and Clock.game_time >= float(plan.steps[0]["at_game_time"]):
 		due = _consume()
 	if not due.is_empty():
-		_change_to(due["kind"], float(due["wind_from_deg"]))
+		_change_to(due["kind"], float(due["wind_from_deg"]), float(due["at_game_time"]))
 
 
 ## Takes the first plan step and rolls one more at the end (a hurricane only ever enters
@@ -299,7 +310,8 @@ func _consume() -> Dictionary:
 	return s
 
 
-func _change_to(id: StringName, wind_from_deg: float) -> void:
+## since: the plan step's game time (NAN: not from the plan).
+func _change_to(id: StringName, wind_from_deg: float, since: float = NAN) -> void:
 	var k: WeatherKind = kind(id)
 	if k == null:
 		return
@@ -315,6 +327,7 @@ func _change_to(id: StringName, wind_from_deg: float) -> void:
 	_from = _values_now()
 	current = target
 	target = k
+	target_since = since
 	blend = 0.0
 	kind_changed.emit(k)
 	Events.weather_changed.emit(k.id)

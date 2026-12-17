@@ -26,6 +26,7 @@ const STUB_DEPTH_M: float = 50.0  # no region loaded
 const OUTSIDE_DEPTH_M: float = 60.0  # outside the loaded region: 60 m of sand
 const DEPTH_OFFSET_M: float = 10.0  # the image stores depth below LAT + this, in cm
 const SHELTER_CELL_M: float = 64.0
+const SWELL_DIRS: int = 16  # #118: the swell shelter image has one map per compass direction
 
 ## Test and scenario hooks: when valid, depth()/bottom() return these instead.
 static var depth_override: Callable = Callable()  # func(p: Vector2) -> float
@@ -43,6 +44,8 @@ static var _bottom := PackedByteArray()
 static var _sw: int = 0
 static var _sh: int = 0
 static var _shelter := PackedFloat32Array()
+## Issue #118: SWELL_DIRS maps of _sw x _sh bytes, one after the other; empty = open sea.
+static var _swell := PackedByteArray()
 static var _datum: float = 0.0
 static var _depth_be := PackedByteArray()  # the image's samples, for the shader texture
 static var _depth_tex: ImageTexture
@@ -75,6 +78,13 @@ static func load_region(r: RegionData, with_patches: bool = true) -> void:
 		shelter_img.get_height(),
 		shelter_img.get_data()
 	)
+	if r.swell_shelter_path != "":
+		var swell_img: Image = _load_png(r.swell_shelter_path)
+		if swell_img == null:
+			push_warning("Seabed: region %s has no swell shelter: run tools/bake_swell.gd" % r.id)
+		else:
+			swell_img.convert(Image.FORMAT_L8)
+			set_swell_shelter(swell_img.get_data())
 	if with_patches:
 		for sp: SeabedPatch in r.patches:
 			_load_patch(sp)
@@ -165,13 +175,23 @@ static func set_maps(
 	_shelter.resize(sw * sh)
 	for i: int in sw * sh:
 		_shelter[i] = shelter[i] / 255.0
+	_swell = PackedByteArray()
 	_depth_tex = null
 	_shelter_tex = null
 	_patches = []
 	_patch_bounds = Rect2()
 
 
+## Installs the swell shelter (#118) after set_maps(): SWELL_DIRS maps of the shelter cells.
+static func set_swell_shelter(bytes: PackedByteArray) -> void:
+	if bytes.size() != _sw * _sh * SWELL_DIRS:
+		push_error("Seabed: swell shelter of the wrong size: run tools/bake_swell.gd")
+		return
+	_swell = bytes
+
+
 static func unload() -> void:
+	_swell = PackedByteArray()
 	region = null
 	_w = 0
 	_h = 0
@@ -322,6 +342,44 @@ static func shelter(p: Vector2) -> float:
 	var a: float = lerpf(_shelter[y0 * _sw + x0], _shelter[y0 * _sw + x1], tx)
 	var b: float = lerpf(_shelter[y1 * _sw + x0], _shelter[y1 * _sw + x1], tx)
 	return lerpf(a, b, ty)
+
+
+## Issue #118: shelter 0..1 (1 = open sea) from long waves from compass direction dir (0 = N, 4 = E;
+## SWELL_DIRS in all), bilinear between cell centres; 1 outside the region and without a map.
+static func swell_shelter(p: Vector2, dir: int) -> float:
+	if _swell.is_empty():
+		return 1.0
+	var fx: float = (p.x - _origin.x) / SHELTER_CELL_M - 0.5
+	var fy: float = (p.y - _origin.y) / SHELTER_CELL_M - 0.5
+	if fx < -0.5 or fy < -0.5 or fx > _sw - 0.5 or fy > _sh - 0.5:
+		return 1.0
+	var x0: int = clampi(floori(fx), 0, _sw - 1)
+	var y0: int = clampi(floori(fy), 0, _sh - 1)
+	var x1: int = mini(x0 + 1, _sw - 1)
+	var y1: int = mini(y0 + 1, _sh - 1)
+	var o: int = posmod(dir, SWELL_DIRS) * _sw * _sh
+	var tx: float = clampf(fx - x0, 0.0, 1.0)
+	var a: float = lerpf(_swell[o + y0 * _sw + x0], _swell[o + y0 * _sw + x1], tx)
+	var b: float = lerpf(_swell[o + y1 * _sw + x0], _swell[o + y1 * _sw + x1], tx)
+	return lerpf(a, b, clampf(fy - y0, 0.0, 1.0)) / 255.0
+
+
+## Issue #118: the swell shelter of two directions for the ocean shader (R and G, one per set of
+## long waves), or null without a map.
+static func swell_shelter_texture(dir_a: int, dir_b: int) -> ImageTexture:
+	if _swell.is_empty():
+		return null
+	var n: int = _sw * _sh
+	var a: int = posmod(dir_a, SWELL_DIRS) * n
+	var b: int = posmod(dir_b, SWELL_DIRS) * n
+	var bytes := PackedByteArray()
+	bytes.resize(n * 2)
+	for i: int in n:
+		bytes[i * 2] = _swell[a + i]
+		bytes[i * 2 + 1] = _swell[b + i]
+	return ImageTexture.create_from_image(
+		Image.create_from_data(_sw, _sh, false, Image.FORMAT_RG8, bytes)
+	)
 
 
 ## The depth image as an R16 texture for the ocean shaders (r × 655.35 = depth below LAT + 10 m).

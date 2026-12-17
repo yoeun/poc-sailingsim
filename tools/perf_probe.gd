@@ -9,6 +9,7 @@ extends Node
 ## --shot=path.png (one screenshot at the end), --fs (fullscreen at the Mac's native size).
 ## #117: --region=<id>, --pos=X,Z, --heading=DEG (where the boat lies; it is put back there every
 ## frame with --hold), --sea=SCALE (Waves.sea_scale, held), --view=first|north|boat, --no-traffic,
+## --big-seas (#118: the weather sets the wave height, as in Cruise),
 ## --ab=a,b,.. (interleaved A/B: each toggle off and on again AB_ROUNDS times in this one
 ## process, one "AB" line each with the medians and the saving), --gpu=a,b,.. (each toggle held
 ## AB_GPU_S with "MARK <name>" lines, for tools/perf_gpu.py and Metal's HUD log). With --preset
@@ -63,6 +64,7 @@ func _ready() -> void:
 		GraphicsApplier.apply_viewport(get_tree().root, Settings)
 	_world = (load("res://world/world.tscn") as PackedScene).instantiate()
 	_world.set("ai_traffic", not _args.has("no-traffic"))  # as in a Cruise game
+	_world.set("big_seas", _args.has("big-seas"))
 	add_child(_world)
 	await get_tree().process_frame
 	await get_tree().process_frame

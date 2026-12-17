@@ -47,6 +47,7 @@ static func load_data(r: RegionData) -> RegionData:
 	_region = r
 	apply_geo(r)
 	Waves.shelter_fn = Seabed.shelter
+	Waves.swell_shelter_fn = Seabed.swell_shelter
 	_load_wind_map(r)
 	_load_tide(r)
 	return r
@@ -146,6 +147,7 @@ static func clear() -> void:
 	ChartData.clear_cache()  # #52: the charts rebuild for the next region load
 	ChartBaseBaker.clear_cache()
 	Waves.shelter_fn = Callable()
+	Waves.swell_shelter_fn = Callable()
 	IslandShapes.set_high_water(0.0)
 
 

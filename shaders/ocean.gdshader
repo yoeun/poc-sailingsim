@@ -4,12 +4,15 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert, specular_schlick_ggx, depth_draw_always;
 
-uniform vec2 wave_dirs[4];
-uniform float wave_amp[4];
-uniform float wave_len[4];
-uniform float wave_k[4]; // TAU / wave_len and sqrt(G k), worked out once by the script (#117)
-uniform float wave_omega[4];
-uniform float wave_phase[4]; // Waves.wave_phase: continuous phases while the sea state changes
+const int WIND_WAVES = 4;
+const int MAX_WAVES = 8; // the wind waves, then two sets of two long waves (#118)
+uniform int wave_count = 4; // 4 = big seas off: exactly the sea from before
+uniform vec2 wave_dirs[8];
+uniform float wave_amp[8];
+uniform float wave_len[8];
+uniform float wave_k[8]; // TAU / wave_len and sqrt(G k), worked out once by the script (#117)
+uniform float wave_omega[8];
+uniform float wave_phase[8]; // Waves.wave_phase: continuous phases while the sea state changes
 uniform float steepness = 0.55;
 uniform float time = 0.0;
 uniform bool far = false;
@@ -25,6 +28,22 @@ uniform float tide_m = 0.0; // tide above MSL (#69)
 uniform bool shelter_tex_enabled = false;
 uniform sampler2D shelter_tex : filter_linear, repeat_disable; // lagoon shelter, 0..1
 uniform vec4 shelter_rect = vec4(0.0, 0.0, 1.0, 1.0);
+// Big seas (#118), Swell.depth_factor() and the rings of coarser cells round the near grid.
+uniform bool swell_tex_enabled = false;
+uniform sampler2D swell_tex : filter_linear, repeat_disable; // R, G: the shelter of each set
+uniform vec4 swell_rect = vec4(0.0, 0.0, 1.0, 1.0);
+uniform float swell_wind_amp = 0.0;
+uniform float swell_depth_share = 0.35;
+uniform float swell_trough_share = 0.4;
+uniform float swell_limit_power = 6.0;
+uniform vec2 wave_reach[8]; // per wave: distance from lod_centre where it starts to fade, and ends
+uniform vec2 lod_centre = vec2(0.0);
+uniform float swell_tint = 0.0; // a high crest is this much lighter, a deep trough darker ...
+uniform float swell_tint_m = 10.0; // ... in full this far above or below the still sea
+uniform bool ring = false; // a ring mesh: long waves only, smooth normals
+uniform float mesh_half_m = 300.0; // half the side of this mesh ...
+uniform float outer_cell_m = 0.0; // ... and the cell of the next one out, which its rim follows
+uniform vec3 hole = vec3(0.0); // centre x, z and half side of the finer mesh drawn inside a ring
 uniform float visibility_m = 12.0; // shallow water is see-through (WaterConfig.visibility_m)
 uniform float alpha_min = 0.35; // the clearest shallows (WaterConfig.alpha_min)
 
@@ -100,6 +119,8 @@ uniform float catpaw_cover = 0.55;
 
 const float TWO_PI = 6.2831853;
 
+varying vec2 v_rest; // the surface point's rest point (v_world.xz while big seas are off)
+
 varying vec3 v_world;
 varying float v_height;
 varying vec3 v_sheen_n; // view-space smooth (filtered) normal for the sun's sheen
@@ -127,8 +148,37 @@ float shelter_at(vec2 p) {
 	return 1.0;
 }
 
+// The shelter of each set of long waves at p (Seabed.swell_shelter).
+vec2 swell_shelter_at(vec2 p) {
+	if (swell_tex_enabled) {
+		vec2 uv = (p - swell_rect.xy) / swell_rect.zw;
+		if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) {
+			return vec2(1.0);
+		}
+		return texture(swell_tex, uv).rg;
+	}
+	return vec2(1.0);
+}
+
+// Factors on the two sets' amplitudes at p: shelter, and the depth limit on their sum.
+vec2 swell_factors(vec2 p, float depth) {
+	if (wave_count <= WIND_WAVES) {
+		return vec2(0.0);
+	}
+	vec2 sh = swell_shelter_at(p);
+	float total = (wave_amp[4] + wave_amp[5]) * sh.x + (wave_amp[6] + wave_amp[7]) * sh.y;
+	float lim = min(swell_depth_share * depth, swell_trough_share * depth - swell_wind_amp);
+	if (lim <= 0.0) {
+		return vec2(0.0);
+	}
+	return sh * pow(1.0 + pow(min(total / lim, 1e5), swell_limit_power), -1.0 / swell_limit_power);
+}
+
 // Amplitude of wave i at p after the lagoon shelter and shallow water (Waves.displacement).
-float wave_amp_at(int i, float shelter, float depth) {
+float wave_amp_at(int i, float shelter, float depth, vec2 swell) {
+	if (i >= WIND_WAVES) {
+		return wave_amp[i] * (i < 6 ? swell.x : swell.y);
+	}
 	float a = wave_amp[i] * shelter;
 	float wl = wave_len[i];
 	if (depth < wl * 0.5) {
@@ -144,8 +194,9 @@ void gerstner_vertex(vec2 p, out vec3 disp, out vec3 normal) {
 	vec3 tz = vec3(0.0, 0.0, 1.0);
 	float shelter = shelter_at(p);
 	float depth = water_depth(p);
-	for (int i = 0; i < 4; i++) {
-		float a = wave_amp_at(i, shelter, depth);
+	vec2 swell = vec2(0.0);
+	for (int i = 0; i < WIND_WAVES; i++) {
+		float a = wave_amp_at(i, shelter, depth, swell);
 		if (a <= 0.0) {
 			continue;
 		}
@@ -162,6 +213,57 @@ void gerstner_vertex(vec2 p, out vec3 disp, out vec3 normal) {
 	normal = normalize(cross(tz, tx));
 }
 
+// How far p is from the middle of the sea's meshes, as their square outlines measure it.
+float lod_distance(vec2 p) {
+	vec2 d = abs(p - lod_centre);
+	return max(d.x, d.y);
+}
+
+// Displacement at rest point p with big seas on: wind waves x wind (they fade out toward the near
+// grid's rim), each long wave out to where the cells get too coarse for it. Every mesh uses this
+// same function of p, so the rings agree where they meet.
+vec3 big_sea(vec2 p, float wind) {
+	vec3 disp = vec3(0.0);
+	float depth = water_depth(p);
+	float shelter = wind > 0.0 ? shelter_at(p) : 0.0;
+	vec2 swell = swell_factors(p, depth);
+	float ld = lod_distance(p);
+	for (int i = wind > 0.0 ? 0 : WIND_WAVES; i < wave_count; i++) {
+		float a = wave_amp_at(i, shelter, depth, swell);
+		a *= i < WIND_WAVES ? wind : 1.0 - smoothstep(wave_reach[i].x, wave_reach[i].y, ld);
+		if (a <= 0.0) {
+			continue;
+		}
+		vec2 d = wave_dirs[i];
+		float k = wave_k[i];
+		float f = k * dot(d, p) - wave_omega[i] * time + wave_phase[i];
+		float h = min(steepness / (4.0 * k), a) * cos(f);
+		disp += vec3(d.x * h, a * sin(f), d.y * h);
+	}
+	return disp;
+}
+
+// The next mesh out's surface at p: linear over its triangles (cells of c metres from the world's
+// origin, cut from their north-east to their south-west corner, GerstnerOcean.build_square_ring).
+vec3 coarse_sea(vec2 p, float c) {
+	vec2 q = floor(p / c + 1e-4);
+	vec2 f = p / c - q;
+	q *= c;
+	vec3 ne = big_sea(q + vec2(c, 0.0), 0.0);
+	vec3 sw = big_sea(q + vec2(0.0, c), 0.0);
+	if (f.x + f.y <= 1.0) {
+		vec3 nw = big_sea(q, 0.0);
+		return nw + f.x * (ne - nw) + f.y * (sw - nw);
+	}
+	vec3 se = big_sea(q + vec2(c), 0.0);
+	return se + (1.0 - f.x) * (sw - se) + (1.0 - f.y) * (ne - se);
+}
+
+// 1 on the near grid, falling to 0 just inside its rim, where its wind waves end (wave_reach[0]).
+float near_weight(vec2 p) {
+	return ring ? 0.0 : 1.0 - smoothstep(wave_reach[0].x, wave_reach[0].y, lod_distance(p));
+}
+
 // The displaced surface's analytic normal at rest point p, once as it is (full_n) and once
 // filtered (smooth_n), and the summed local wave amplitude, in one loop (#117: depth and shelter,
 // sampled once, come from the caller). Filtered: each wave's slope is weighted by how well the pixel
@@ -171,7 +273,7 @@ void gerstner_vertex(vec2 p, out vec3 disp, out vec3 normal) {
 // short crests running toward the camera stayed resolved far out and crossed into a lattice toward
 // the horizon (#107).
 void gerstner_surface(
-	vec2 p, vec2 dpx, vec2 dpy, float shelter, float depth,
+	vec2 p, vec2 dpx, vec2 dpy, float shelter, float depth, vec2 swell,
 	out vec3 smooth_n, out vec3 full_n, out float amp_sum
 ) {
 	vec3 tx = vec3(1.0, 0.0, 0.0);
@@ -180,12 +282,12 @@ void gerstner_surface(
 	vec3 ftz = tz;
 	amp_sum = 0.0;
 	float extent = max(length(dpx), length(dpy));
-	for (int i = 0; i < 4; i++) {
-		float a = wave_amp_at(i, shelter, depth);
+	for (int i = 0; i < wave_count; i++) {
+		float a = wave_amp_at(i, shelter, depth, swell);
 		if (a <= 0.0) {
 			continue;
 		}
-		amp_sum += a;
+		amp_sum += i < WIND_WAVES ? a : 0.0; // how rough it is: a long smooth swell is not
 		vec2 d = wave_dirs[i];
 		float k = wave_k[i];
 		float f = k * dot(d, p) - wave_omega[i] * time + wave_phase[i];
@@ -314,6 +416,19 @@ void vertex() {
 	if (far) {
 		v_height = 0.0;
 		v_world = wp;
+		v_rest = wp.xz;
+	} else if (wave_count > WIND_WAVES) {
+		vec3 disp;
+		vec2 rim = abs(VERTEX.xz);
+		if (outer_cell_m > 0.0 && max(rim.x, rim.y) > mesh_half_m - 0.1) {
+			disp = coarse_sea(wp.xz, outer_cell_m);
+		} else {
+			disp = big_sea(wp.xz, near_weight(wp.xz));
+		}
+		VERTEX += disp;
+		v_height = disp.y;
+		v_world = wp + disp;
+		v_rest = wp.xz;
 	} else {
 		vec3 disp;
 		vec3 normal;
@@ -322,10 +437,17 @@ void vertex() {
 		NORMAL = normal;
 		v_height = disp.y;
 		v_world = wp + disp;
+		v_rest = v_world.xz;
 	}
 }
 
 void fragment() {
+	if (ring) { // the finer mesh covers this part
+		vec2 in_hole = abs(v_rest - hole.xy);
+		if (max(in_hole.x, in_hole.y) < hole.z) {
+			discard;
+		}
+	}
 	float dist = length(v_world - CAMERA_POSITION_WORLD);
 	vec2 dpx = dFdx(v_world.xz);
 	vec2 dpy = dFdy(v_world.xz);
@@ -334,12 +456,13 @@ void fragment() {
 	float local_amp; // summed local wave amplitude
 	vec3 smooth_w;
 	vec3 full_w;
-	gerstner_surface(v_world.xz, dpx, dpy, shelter, dep, smooth_w, full_w, local_amp);
+	vec2 swell = swell_factors(v_world.xz, dep);
+	gerstner_surface(v_rest, dpx, dpy, shelter, dep, swell, smooth_w, full_w, local_amp);
 	float calm = 1.0 - smoothstep(calm_amp_lo_m, calm_amp_hi_m, local_amp);
 	// 1 where the wave normals are fully resolved, 0 where they have all faded to flat.
 	float detail = clamp(length(smooth_w.xz) / max(length(full_w.xz), 1e-4), 0.0, 1.0);
 	vec3 n = normalize((VIEW_MATRIX * vec4(smooth_w, 0.0)).xyz);
-	if (!far) {
+	if (!far && !ring) {
 		// Flat shading per triangle for the low-poly look, while the facets are big enough to
 		// read; smaller facets blend to the filtered smooth normal (no per-pixel facet flicker).
 		vec3 flat_n = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)));
@@ -361,6 +484,9 @@ void fragment() {
 		float squash_px = cell_m / max(max(length(dpx), length(dpy)), 1e-4);
 		float facet_w = smoothstep(facet_smooth_px, facet_full_px, facet_px);
 		facet_w *= smoothstep(facet_min_px, facet_min_px + 2.0, squash_px);
+		if (wave_count > WIND_WAVES) {
+			facet_w *= near_weight(v_rest); // no line where the ring's smooth shading begins
+		}
 		n = normalize(mix(n, flat_n, facet_w));
 	}
 	// Ripple detail and cat's-paws (#107): shading only, strength follows the local wind.
@@ -376,7 +502,14 @@ void fragment() {
 		ripple_v = (VIEW_MATRIX * vec4(-sl.x, 0.0, -sl.y, 0.0)).xyz;
 		n = normalize(n + ripple_v);
 	}
-	if (dot(n, VIEW) < 0.0) {
+	float facing = dot(n, VIEW);
+	if (wave_count > WIND_WAVES) {
+		// The rings are smooth under the wind waves' shading: the far side of a steep wave, which a
+		// real crest would hide, is shaded as just turning away (flipped, it drew dark specks).
+		if (facing < 0.02) {
+			n = normalize(n + VIEW * (0.02 - facing));
+		}
+	} else if (facing < 0.0) {
 		n = -n;
 	}
 	NORMAL = n;
@@ -391,12 +524,19 @@ void fragment() {
 	float tone_w = 1.0 - smoothstep(0.04, 0.15, max(length(dpx), length(dpy)) / tone_noise_m);
 	col *= 1.0 + tone_noise_amp * tone_w * (tn * 2.0 - 1.0);
 	float amp_sum = wave_amp[0] + wave_amp[1] + wave_amp[2] + wave_amp[3];
+	if (wave_count > WIND_WAVES) {
+		amp_sum += wave_amp[4] + wave_amp[5] + wave_amp[6] + wave_amp[7];
+	}
 	// Crests lighten softly (#93: a hard 25% white cut at 0.7 x the amplitude sum drew
 	// flat pale shapes that read as pasted-on decals, not foam).
 	if (!far && amp_sum > 0.0) {
 		// Only in a real sea: in a calm the crests of the tiny waves lit up as stray pale blobs.
 		float rough = smoothstep(crest_min_m, crest_full_m, amp_sum);
 		col = mix(col, vec3(1.0), 0.14 * rough * detail * smoothstep(0.55, 0.9, v_height / amp_sum) * smoothstep(0.35, 0.7, tn));
+	}
+	if (wave_count > WIND_WAVES) {
+		// Under a storm's flat light the slopes of a long wave hardly show; its height does.
+		col *= 1.0 + swell_tint * clamp(v_height / swell_tint_m, -1.0, 1.0);
 	}
 	col *= 1.0 - catpaw_dark * paw;
 	ALBEDO = col;

@@ -109,6 +109,8 @@ var contacts: int = 0  # contact episodes with this boat (tests)
 var speed_cap: float = INF  # m/s; #87: Traffic.speed_cap_mps (safe speed in fog)
 var harbour_hold: bool = false  # #11: waiting outside the harbour for a boat leaving (Traffic)
 
+var _far_y: float = NAN  # #118: the long waves' height under a far boat
+var _ride_turn: int = randi() % 3
 var _push: Vector2 = Vector2.ZERO  # contact push velocity (decays)
 var _probe_t: float = 0.0
 var _shoal: bool = false
@@ -759,11 +761,22 @@ func _build_visual() -> void:
 	_lights.build(type, data.length_m, data.trawl)
 
 
+## The water under the boat. Issue #118: with big seas on, a boat far from the camera rides the long
+## waves alone, worked out every few steps and in turns.
+func _water_y() -> float:
+	if Waves.is_far(pos):
+		_ride_turn += 1
+		if is_nan(_far_y) or _ride_turn % Swell.cfg().ride_every == 0:
+			_far_y = Waves.swell_height(pos)
+		return _far_y
+	_far_y = NAN
+	return Waves.tide_m if on_rails else Waves.height(pos)
+
+
 func _update_visual() -> void:
 	if _visual == null:
 		return
-	var y: float = Waves.height(pos) if not on_rails else Waves.tide_m
-	position = Vector3(pos.x, y, pos.y)
+	position = Vector3(pos.x, _water_y(), pos.y)
 	var heel: float = 0.0
 	if sailing and _sails != null:
 		var f: float = minf(1.0, (tws / KN) / maxf(cfg.heel_full_kn, 0.1))

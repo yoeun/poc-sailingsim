@@ -2,9 +2,13 @@ class_name GerstnerBackend
 extends WaveBackend
 ## The #34 sea: a few Gerstner waves from WaterConfig.components. The ocean shader
 ## (shaders/ocean.gdshader) uses the same formula, so what you see is what the hull floats on.
+## Issue #118: with Waves.swell set, its long waves follow the wind waves in the same sum. Their
+## crests move the water sideways by metres, so the rest point then comes from Newton steps on the
+## surface's own slopes (_sum); without them every query runs the code from before, bit for bit.
 
 const G := 9.81
 const HEIGHT_STEPS := 5
+const NEWTON_STEPS := 3  # with long waves
 
 # per-component cache (_ensure_cache)
 var _ck_cfg: WaterConfig
@@ -22,6 +26,20 @@ var _wl: PackedFloat64Array = PackedFloat64Array()
 var _k: PackedFloat64Array = PackedFloat64Array()
 var _omega: PackedFloat64Array = PackedFloat64Array()
 var _hcap: PackedFloat64Array = PackedFloat64Array()
+var _n_wind: int = 0  # components before the long waves
+var _ck_swell: Swell
+var _ck_version: int = -1
+var _swell: Swell  # Waves.swell while its waves have height, else null
+# _sum()'s results: displacement, height slopes, horizontal stretch
+var _la: PackedFloat64Array = PackedFloat64Array()
+var _ox: float = 0.0
+var _oy: float = 0.0
+var _oz: float = 0.0
+var _hx: float = 0.0
+var _hz: float = 0.0
+var _xx: float = 0.0
+var _xz: float = 0.0
+var _zz: float = 0.0
 
 
 func components() -> Array[Vector4]:
@@ -41,8 +59,13 @@ func _ensure_cache() -> void:
 		and c.wavelength_scale == _ck_len
 		and c.steepness == _ck_steep
 		and c.components == _ck_comps
+		and Waves.swell == _ck_swell
+		and (_ck_swell == null or _ck_swell.version == _ck_version)
 	):
 		return
+	_ck_swell = Waves.swell
+	_ck_version = _ck_swell.version if _ck_swell != null else -1
+	_swell = _ck_swell if _ck_swell != null and _ck_swell.amplitude() > 0.0 else null
 	_ck_cfg = c
 	_ck_scale = Waves.sea_scale
 	_ck_dir = Waves.sea_dir
@@ -63,30 +86,151 @@ func _ensure_cache() -> void:
 	for comp: Vector3 in c.components:
 		var d: Vector2 = Waves.sea_dir.rotated(comp.x).normalized()
 		var w := Vector4(d.x, d.y, comp.y * amp_mul, comp.z * len_mul)
-		_comps.append(w)
-		var k: float = TAU / w.w
-		_dx.append(w.x)
-		_dy.append(w.y)
-		_amp.append(w.z)
-		_wl.append(w.w)
-		_k.append(k)
-		_omega.append(sqrt(G * k))
-		_hcap.append(c.steepness / (4.0 * k))
+		_add_component(w, c)
+	_n_wind = _comps.size()
+	for i: int in Swell.SETS * Swell.PER_SET:
+		_add_component(_ck_swell.waves[i] if _ck_swell != null else Vector4(0, 1, 0, 1), c)
+
+
+func _add_component(w: Vector4, c: WaterConfig) -> void:
+	_comps.append(w)
+	var k: float = TAU / w.w
+	_dx.append(w.x)
+	_dy.append(w.y)
+	_amp.append(w.z)
+	_wl.append(w.w)
+	_k.append(k)
+	_omega.append(sqrt(G * k))
+	_hcap.append(c.steepness / (4.0 * k))
+
+
+## Each component's amplitude at rest point p into _la: shelter and depth, and for the long waves
+## each set's own shelter and Swell.depth_factor() (wave_amps() in ocean.gdshader).
+func _local(p: Vector2) -> void:
+	if _la.size() != _comps.size():
+		_la.resize(_comps.size())
+	var shelter: float = Waves.shelter_at(p)
+	var depth: float = Seabed.depth(p)
+	for i: int in _n_wind:
+		_la[i] = maxf(_amp[i] * shelter * Waves.shallow_factor(depth, _wl[i]), 0.0)
+	_local_long(p, depth)
+
+
+func _local_long(p: Vector2, depth: float) -> void:
+	var total: float = 0.0
+	for s: int in Swell.SETS:
+		var i0: int = _n_wind + s * Swell.PER_SET
+		var sh: float = 0.0
+		if _swell != null and _amp[i0] > 0.0:
+			sh = Waves.swell_shelter_at(p, _swell.dirs[s])
+		for i: int in range(i0, i0 + Swell.PER_SET):
+			_la[i] = _amp[i] * sh
+			total += _la[i]
+	if total <= 0.0:
+		return
+	var f: float = _swell.depth_factor(total, depth)
+	for i: int in range(_n_wind, _la.size()):
+		_la[i] *= f
+
+
+func local_amps(p: Vector2) -> PackedFloat64Array:
+	_ensure_cache()
+	_local(p)
+	return _la.duplicate()
+
+
+## The displaced surface at rest point q with every wave: _ox.._zz (as height_slope()).
+func _sum(q: Vector2, t: float) -> void:
+	_local(q)
+	_ox = 0.0
+	_oy = 0.0
+	_oz = 0.0
+	_hx = 0.0
+	_hz = 0.0
+	_xx = 0.0
+	_xz = 0.0
+	_zz = 0.0
+	for i: int in _la.size():
+		var a: float = _la[i]
+		if a <= 0.0:
+			continue
+		var dx: float = _dx[i]
+		var dz: float = _dy[i]
+		var k: float = _k[i]
+		var f: float = k * (dx * q.x + dz * q.y) - _omega[i] * t + Waves.phase(i)
+		var s: float = sin(f)
+		var c: float = cos(f)
+		var h: float = minf(_hcap[i], a)
+		_ox += dx * h * c
+		_oy += a * s
+		_oz += dz * h * c
+		var ac: float = a * k * c
+		_hx += dx * ac
+		_hz += dz * ac
+		var hs: float = h * k * s
+		_xx += dx * dx * hs
+		_xz += dx * dz * hs
+		_zz += dz * dz * hs
+
+
+## _rest() with long waves; leaves the surface there in _ox.._zz.
+func _solve(p: Vector2, t: float) -> Vector2:
+	var q: Vector2 = p
+	_sum(q, t)
+	for i: int in NEWTON_STEPS:
+		var rx: float = q.x + _ox - p.x
+		var rz: float = q.y + _oz - p.y
+		var ja: float = 1.0 - _xx
+		var jd: float = 1.0 - _zz
+		var det: float = maxf(ja * jd - _xz * _xz, 0.05)
+		q -= Vector2(jd * rx + _xz * rz, _xz * rx + ja * rz) / det
+		_sum(q, t)
+	return q
+
+
+func swell_height(p: Vector2, t: float) -> float:
+	_ensure_cache()
+	if _swell == null:
+		return 0.0
+	if _la.size() != _comps.size():
+		_la.resize(_comps.size())
+	var q: Vector2 = p
+	var y: float = 0.0
+	for step: int in 2:
+		_local_long(q, Seabed.depth(q))
+		var ox: float = 0.0
+		var oz: float = 0.0
+		y = 0.0
+		for i: int in range(_n_wind, _la.size()):
+			var a: float = _la[i]
+			if a <= 0.0:
+				continue
+			var f: float = _k[i] * (_dx[i] * q.x + _dy[i] * q.y) - _omega[i] * t + Waves.phase(i)
+			y += a * sin(f)
+			if step == 0:
+				var h: float = minf(_hcap[i], a) * cos(f)
+				ox += _dx[i] * h
+				oz += _dy[i] * h
+		q = p - Vector2(ox, oz)
+	return y
 
 
 func displacement(p: Vector2, t: float) -> Vector3:
 	_ensure_cache()
+	if _swell != null:
+		_sum(p, t)
+		return Vector3(_ox, _oy, _oz)
 	return _disp(p, t)
 
 
-## displacement() without the cache check (callers check once).
+## displacement() of the wind waves alone, without the cache check (callers check once).
 func _disp(p: Vector2, t: float) -> Vector3:
 	var shelter: float = Waves.shelter_at(p)
 	var depth: float = Seabed.depth(p)
 	var ox: float = 0.0
 	var oy: float = 0.0
 	var oz: float = 0.0
-	for i in _comps.size():
+	for i in _n_wind:
 		var wl: float = _wl[i]
 		var a: float = _amp[i] * shelter
 		if depth < wl * 0.5:
@@ -105,6 +249,8 @@ func _disp(p: Vector2, t: float) -> Vector3:
 
 func rest_point(p: Vector2, t: float) -> Vector2:
 	_ensure_cache()
+	if _swell != null:
+		return _solve(p, t)
 	return _rest(p, t)
 
 
@@ -119,6 +265,9 @@ func _rest(p: Vector2, t: float) -> Vector2:
 
 func height(p: Vector2, t: float) -> float:
 	_ensure_cache()
+	if _swell != null:
+		_solve(p, t)
+		return _oy
 	return _disp(_rest(p, t), t).y
 
 
@@ -126,6 +275,10 @@ func height(p: Vector2, t: float) -> float:
 ## in one loop (the tangents and the normal as gerstner_vertex in ocean.gdshader).
 func height_slope(p: Vector2, t: float) -> Vector3:
 	_ensure_cache()
+	if _swell != null:
+		_solve(p, t)
+		var m: Vector3 = Vector3(-_xz, _hz, 1.0 - _zz).cross(Vector3(1.0 - _xx, _hx, -_xz))
+		return Vector3(_oy, -m.x / m.y, -m.z / m.y)
 	var q: Vector2 = _rest(p, t)
 	var shelter: float = Waves.shelter_at(q)
 	var depth: float = Seabed.depth(q)
@@ -136,7 +289,7 @@ func height_slope(p: Vector2, t: float) -> Vector3:
 	var xx: float = 0.0
 	var xz: float = 0.0
 	var zz: float = 0.0
-	for i in _comps.size():
+	for i in _n_wind:
 		var wl: float = _wl[i]
 		var a: float = _amp[i] * shelter
 		if depth < wl * 0.5:
@@ -162,11 +315,10 @@ func height_slope(p: Vector2, t: float) -> Vector3:
 
 func velocity(p: Vector2, t: float) -> Vector3:
 	_ensure_cache()
-	var shelter: float = Waves.shelter_at(p)
-	var depth: float = Seabed.depth(p)
+	_local(p)
 	var out := Vector3.ZERO
-	for i in _comps.size():
-		var a: float = _amp[i] * shelter * Waves.shallow_factor(depth, _wl[i])
+	for i in _la.size():
+		var a: float = _la[i]
 		if a <= 0.0:
 			continue
 		var om: float = _omega[i]

@@ -31,7 +31,7 @@ default (the game, tests and bake tools use it when given no id).
 | `water_palette` | Ocean colours by depth, `deep` / `mid` / `shallow` / `sand` (Color), and `visibility_m` (water clarity). A missing key keeps the shader default. |
 | `sky_palette` | `grey` (0..1): the clear-sky colours mixed this far toward the overcast greys, the fog with them; `fog_scale`: the weather's fog density times this (#74); {} = #47's sky. |
 | `patches` | `SeabedPatch` list: finer seabed (default 0.5 m per pixel) for dive sites, wrecks and harbour detail. |
-| `depth_path`, `bottom_path`, `shelter_path`, `wind_map_path`, `current_map_path`, `generator_version` | Written by the bake. |
+| `depth_path`, `bottom_path`, `shelter_path`, `swell_shelter_path`, `wind_map_path`, `current_map_path`, `generator_version` | Written by the bake. |
 | `layout_version`, `layout_moves` | Written only by `tools/scale_region.gd` (#114): the layout's version (1 = as first built) and one entry per move, `{to, factor, centre, attach_m, islands: {id: {from, to}}}`. `LayoutMap` maps an older position through them (old saves, tests). |
 
 ## Recipe
@@ -51,9 +51,12 @@ default (the game, tests and bake tools use it when given no id).
    /Applications/Godot.app/Contents/MacOS/Godot --headless --path . -s tools/bake_region.gd -- --region=<id>
    ```
 
-   The bake writes `data/regions/<id>/{depth,bottom,shelter}.png`, `patches/<patch>_*.png`,
+   The bake writes `data/regions/<id>/{depth,bottom,shelter,swell_shelter}.png`, `patches/<patch>_*.png`,
    `wind.exr` and `currents.exr`, gives every PNG a "keep" `.import` file (the game reads their
    bytes) and saves the region file with the paths, docks, marks and generator version.
+   `swell_shelter.png` (#118) is the shelter from the weather's long waves, one map for each of 16
+   directions. Every dock, berth and mooring gets calm water in it whatever the direction; a new
+   one needs a new bake. `tools/bake_swell.gd` (same arguments) bakes this image alone.
 5. Run the Godot import (`... --headless --path . --import`) so the game sees the new files: the
    EXR maps are imported as Image resources, because exported builds have no EXR reader.
 6. Review the chart (F2 debug menu, "Save chart base PNG") and a `region_tour`-style quality

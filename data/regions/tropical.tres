@@ -863,6 +863,7 @@ marks = Array[ExtResource("4_il8py")]([SubResource("Resource_h2h6x"), SubResourc
 depth_path = "res://data/regions/tropical/depth.png"
 bottom_path = "res://data/regions/tropical/bottom.png"
 shelter_path = "res://data/regions/tropical/shelter.png"
+swell_shelter_path = "res://data/regions/tropical/swell_shelter.png"
 wind_map_path = "res://data/regions/tropical/wind.exr"
 current_map_path = "res://data/regions/tropical/currents.exr"
 shelf_run_m = 800.0

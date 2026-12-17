@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"big_seas"
+course = &"script"
+script_path = "res://tests/quality/scripts/big_seas.gd"
+rubric = Array[String](["Water", "Overall"])
+issues = Array[int]([118])
+weather = &"sunny"
+wind_kn = 11.0
+wind_from_deg = 75.0
+duration_s = 196.0
+stills = Array[Dictionary]([{"name": "sunny_chase", "camera": &"chase", "t": 32.0, "game_time_h": 11.0, "hud": false}, {"name": "sunny_top", "camera": &"top_down", "t": 36.0, "game_time_h": 11.0, "hud": false}, {"name": "rain_chase", "camera": &"chase", "t": 72.0, "game_time_h": 11.0, "hud": false}, {"name": "rain_top", "camera": &"top_down", "t": 76.0, "game_time_h": 11.0, "hud": false}, {"name": "stormy_chase", "camera": &"chase", "t": 112.0, "game_time_h": 11.0, "hud": false}, {"name": "stormy_top", "camera": &"top_down", "t": 116.0, "game_time_h": 11.0, "hud": false}, {"name": "hurricane_chase", "camera": &"chase", "t": 132.0, "game_time_h": 11.0, "hud": false}, {"name": "hurricane_top", "camera": &"top_down", "t": 156.0, "game_time_h": 11.0, "hud": false}, {"name": "harbour_stormy", "camera": &"chase", "t": 190.0, "game_time_h": 11.0, "hud": false}])
+judge_notes = "#118, big seas: the weather sets the wave height. The same 32 ft sloop lies with bare poles (main down, jib rolled away) in open water near the Calder Islands at 11:00 in Sunny (waves to 4 ft: a gentle ocean swell), Rain (9 ft), Stormy (30 ft) and Hurricane (100 ft), each seen from the chase camera (*_chase) and from high up (*_top); then at Port Calder's entrance in Stormy (harbour_stormy). In the chase stills of a storm a crest may stand near the camera or the boat may lie in a trough with a wall of water behind it: that is wanted. Check: the Hurricane's waves clearly tower over the 32 ft boat and the four seas can be ordered by size; the sea has no visible line, seam, crack or step at about 300 m round the boat or farther out, where coarser meshes begin; far waves fade into the haze without a hard edge; the harbour still reads as calm water."

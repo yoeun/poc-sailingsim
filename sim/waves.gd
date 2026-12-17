@@ -27,6 +27,13 @@ static var current_fn: Callable = Callable()
 ## t = 40 min sent the waves racing and the measured period off by a second). Empty = zeros.
 static var wave_phase: PackedFloat64Array = PackedFloat64Array()
 static var phase_anchor: Vector2 = Vector2.ZERO
+## Issue #118, big seas: the long waves the weather brings, on top of the wind waves; null = off.
+static var swell: Swell
+## func(p: Vector2, dir: int) -> float in 0..1: the shelter from long waves that come from compass
+## direction dir (0 = N, 4 = E, 16 in all); empty = 1.0.
+static var swell_shelter_fn: Callable = Callable()
+## The centre of the near grid (GerstnerOcean; INF = not drawn): is_far() things ride swell_height().
+static var view_centre: Vector2 = Vector2.INF
 static var _backend: WaveBackend
 static var _backend_name: StringName = &""
 
@@ -74,7 +81,8 @@ static func render_node() -> Node3D:
 	return backend().render_node()
 
 
-## Per wave: dir.x, dir.y, amplitude (m), wavelength (m), after sea_scale and the knobs.
+## Per wave: dir.x, dir.y, amplitude (m), wavelength (m), after sea_scale and the knobs: the four
+## wind waves, then Swell's two sets of two long waves (#118; amplitude 0 when off or faded out).
 ## Shelter and shallow-water factors are per point and not included. Read only (cached).
 static func components_now() -> Array[Vector4]:
 	return backend().components()
@@ -84,6 +92,18 @@ static func components_now() -> Array[Vector4]:
 static func shelter_at(p: Vector2) -> float:
 	if shelter_fn.is_valid():
 		return clampf(float(shelter_fn.call(p)), 0.0, 1.0)
+	return 1.0
+
+
+## Each wave's amplitude at rest point p, shelter and depth included (as components_now()).
+static func local_amps(p: Vector2) -> PackedFloat64Array:
+	return backend().local_amps(p)
+
+
+## Shelter from long waves from compass direction dir (0..15) at p (#118).
+static func swell_shelter_at(p: Vector2, dir: int) -> float:
+	if swell_shelter_fn.is_valid():
+		return clampf(float(swell_shelter_fn.call(p, dir)), 0.0, 1.0)
 	return 1.0
 
 
@@ -100,6 +120,19 @@ static func rest_point(p: Vector2) -> Vector2:
 ## Water surface height (m) above world point p = (x, z): the waves on top of the tide.
 static func height(p: Vector2) -> float:
 	return backend().height(p, time) + tide_m
+
+
+## Issue #118: the tide and the long waves alone above p, cheaply (one fixed-point step): for things
+## far from the camera, where the drawn sea has no wind waves.
+static func swell_height(p: Vector2) -> float:
+	return backend().swell_height(p, time) + tide_m
+
+
+## Beyond the near grid (#118, big seas only): ride swell_height() there.
+static func is_far(p: Vector2) -> bool:
+	if swell == null or view_centre.x == INF:
+		return false
+	return p.distance_to(view_centre) > Swell.cfg().ride_far_m
 
 
 ## (height, dh/dx, dh/dz) of the surface above world point p: height() and its slope in one query,
@@ -135,6 +168,32 @@ static func update_sea_state(dt: float, tws_mps: float, wind_from: float) -> voi
 		_rebase_phase(before, components_now())
 
 
+## Issue #118: big seas on: the long waves of w's weather, at their full height from the first step.
+## seed_value: Game.rng_seed(Game.RNG_SWELL). stop_swell() (the World's end) turns them off.
+static func start_swell(w: Weather, seed_value: int) -> void:
+	swell = Swell.new(w.kinds, seed_value)
+	w.kind_forced.connect(swell.snap)
+
+
+static func stop_swell() -> void:
+	swell = null
+
+
+## Issue #118: steps the long waves by dt game seconds toward the sea the weather asks for, with
+## their phases continuous at phase_anchor. Nothing when big seas are off.
+static func update_swell(dt: float, w: Weather) -> void:
+	if swell == null or w == null:
+		return
+	var from: float = w.step_wind_from_deg
+	if not is_finite(from):
+		from = rad_to_deg(Wind.main.base_from) if Wind.main != null else 0.0
+	var before: Array[Vector4] = swell.waves.duplicate()
+	var v: int = swell.version
+	swell.tick(dt, swell.target_height(w, Clock.game_time), from)
+	if swell.version != v:
+		_rebase_phase(before, swell.waves, cfg().components.size())
+
+
 ## Phase offset of component i (0 when none).
 static func phase(i: int) -> float:
 	return wave_phase[i] if i < wave_phase.size() else 0.0
@@ -145,11 +204,12 @@ static func reset_phase() -> void:
 	wave_phase = PackedFloat64Array()
 
 
-static func _rebase_phase(old: Array[Vector4], now: Array[Vector4]) -> void:
+## first: the component index of old[0] (the long waves follow the wind waves).
+static func _rebase_phase(old: Array[Vector4], now: Array[Vector4], first: int = 0) -> void:
 	if old.size() != now.size():
 		return
-	if wave_phase.size() != now.size():
-		wave_phase.resize(now.size())
+	while wave_phase.size() < first + now.size():
+		wave_phase.append(0.0)
 	var p: Vector2 = phase_anchor
 	for i in now.size():
 		var a: Vector4 = old[i]
@@ -160,7 +220,7 @@ static func _rebase_phase(old: Array[Vector4], now: Array[Vector4]) -> void:
 		var kb: float = TAU / b.w
 		var fa: float = ka * (a.x * p.x + a.y * p.y) - sqrt(G * ka) * time
 		var fb: float = kb * (b.x * p.x + b.y * p.y) - sqrt(G * kb) * time
-		wave_phase[i] = fposmod(wave_phase[i] + fa - fb, TAU)
+		wave_phase[first + i] = fposmod(wave_phase[first + i] + fa - fb, TAU)
 
 
 ## Amplitude factor for a wave of the given length in water of the given depth.

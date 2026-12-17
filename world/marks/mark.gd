@@ -50,6 +50,8 @@ var _lamp_nodes: Array[Node3D] = []
 var _lamp_mats: Array[ShaderMaterial] = []
 var _omni: OmniLight3D
 var _heave: float = 0.0
+var _long: float = 0.0  # #118: the long waves' height, taken as it is; _heave is the rest
+var _rides_long: bool = false
 var _tilt := Vector2.ZERO
 var _settled: bool = false
 var _unspent: float = 0.0  # s since the last bob
@@ -212,7 +214,7 @@ func tick(dt: float, t: float, lit: bool, cam: Vector3, reduced_flashes: bool) -
 		if cam.x == INF or d < _cfg.bob_full_rate_m:  # no camera (headless): always
 			_bob(_unspent)
 		elif d >= _cfg.bob_range_m:
-			_lie_flat(_unspent)
+			_ride_far(d)
 		else:
 			turn += 1
 			if turn % BOB_EVERY == 0 or not _settled:
@@ -228,8 +230,33 @@ func tick(dt: float, t: float, lit: bool, cam: Vector3, reduced_flashes: bool) -
 
 
 func _bob(dt: float) -> void:
-	var hs: Vector3 = Waves.height_slope(Vector2(position.x, position.z))
-	_ride(dt, hs.x, Vector2(hs.y, hs.z))
+	var p := Vector2(position.x, position.z)
+	var hs: Vector3 = Waves.height_slope(p)
+	if Waves.swell != null:
+		_take_long(true, Waves.swell_height(p) - Waves.tide_m)
+	_ride(dt, hs.x - _long, Vector2(hs.y, hs.z))
+
+
+## Beyond bob_range_m: flat, or with big seas on (#118) on the long waves out to
+## SwellConfig.buoy_range_m, every few frames and in turns.
+func _ride_far(d: float) -> void:
+	if Waves.swell == null or d >= Swell.cfg().buoy_range_m:
+		_take_long(false, 0.0)
+		_lie_flat(_unspent)
+		return
+	turn += 1
+	if turn % Swell.cfg().ride_every == 0 or not _settled:
+		_take_long(true, Waves.swell_height(Vector2(position.x, position.z)) - Waves.tide_m)
+		_ride(_unspent, Waves.tide_m, Vector2.ZERO)
+
+
+## The long waves' part of the height. Where the mark starts or stops following them the difference
+## goes to _heave, whose low-pass eases it away.
+func _take_long(on: bool, h: float) -> void:
+	if on != _rides_long:
+		_heave += _long - h
+		_rides_long = on
+	_long = h
 
 
 ## Beyond bob_range_m: the bob dies away, then the mark follows the tide alone (no wave query).
@@ -253,7 +280,7 @@ func _ride(dt: float, h: float, slope: Vector2) -> void:
 	var lim: float = deg_to_rad(_cfg.max_tilt_deg)
 	var b := Basis(Vector3.BACK, clampf(atan(_tilt.x), -lim, lim))
 	b = Basis(Vector3.RIGHT, clampf(-atan(_tilt.y), -lim, lim)) * b
-	transform = Transform3D(b, Vector3(position.x, _heave, position.z))
+	transform = Transform3D(b, Vector3(position.x, _heave + _long, position.z))
 
 
 ## Lamp brightness 0..1 (0 hides it).

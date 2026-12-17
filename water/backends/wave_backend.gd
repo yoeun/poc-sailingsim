@@ -70,6 +70,16 @@ func components() -> Array[Vector4]:
 	return []
 
 
+## Each component's amplitude at rest point p, shelter and depth included.
+func local_amps(_p: Vector2) -> PackedFloat64Array:
+	return PackedFloat64Array()
+
+
+## The long waves' height alone above p (#118), one fixed-point step; a backend without them: 0.
+func swell_height(_p: Vector2, _t: float) -> float:
+	return 0.0
+
+
 ## Significant wave height (m) of the sea this backend draws, before shelter and depth.
 func significant_height() -> float:
 	return 0.0

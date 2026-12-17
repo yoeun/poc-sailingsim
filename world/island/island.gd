@@ -85,6 +85,7 @@ var _docks: Array[DockData] = []
 var _keepouts: Array[Vector3] = []  # x, radius, z
 var _props: Dictionary = {}  # StringName -> Array[Transform3D]
 var _moored: Array[Node3D] = []
+var _ride_turn: int = 0  # #118: far moored boats take turns
 var _prepared: bool = false
 var _cold: bool = false  # #74: the loaded region is cold water (granite, not sand)
 var _build_queued: bool = false
@@ -101,9 +102,14 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
-	for n: Node3D in _moored:
-		var w: Vector3 = n.global_position
-		n.position.y = Waves.height(Vector2(w.x, w.z))
+	_ride_turn += 1
+	for i: int in _moored.size():
+		var n: Node3D = _moored[i]
+		var w := Vector2(n.global_position.x, n.global_position.z)
+		if not Waves.is_far(w):
+			n.position.y = Waves.height(w)
+		elif (_ride_turn + i) % Swell.cfg().ride_every == 0:  # #118
+			n.position.y = Waves.swell_height(w)
 	if _floating_root != null:
 		update_floating()
 

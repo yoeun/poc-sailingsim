@@ -113,6 +113,9 @@ var ai_traffic: bool = false
 ## Issue #17: run the leg planner (encounters on harbour legs) even when this is not the player's
 ## Cruise game (quality scenarios); set before the World enters the tree.
 var leg_encounters: bool = false
+## Issue #118: big seas (the weather sets the wave height) even when this is not the player's Cruise
+## game (quality scenarios, the frame-time probe); set before the World enters the tree.
+var big_seas: bool = false
 var leg_planner: LegPlanner  # #17; off (held) unless Cruise or leg_encounters
 var docking: DockingSequence  # #55: docking, the docked state, moorings
 var manual_docking: ManualDocking  # #83: Learn only (secure by hand, moorings); else null
@@ -337,6 +340,7 @@ func _build_systems() -> void:
 	_add_mob()
 	_add_traffic()
 	_add_leg_planner()
+	_add_big_seas()
 	if Game.mode == &"learn" and not attract:
 		_add_fog()
 	_add_logbook()
@@ -358,9 +362,11 @@ func _apply_start() -> void:
 	_load_d = {}
 	if lesson != null:
 		lesson_runner = LearnSetup.apply(self, lesson, lesson_ui)
+	Waves.update_swell(0.0, weather)  # #118: the first picture has its sea
 
 
 func _exit_tree() -> void:
+	Waves.stop_swell()
 	PauseMenu.unregister_item(&"skip_time")
 	if SaveGame.owner == self:
 		SaveGame.clear_registry()
@@ -501,6 +507,7 @@ func _inner_step(dt: float) -> void:
 	var sf: Vector2 = Wind.main.speed_from_at(_boat.physics.pos)
 	Waves.phase_anchor = _boat.physics.pos
 	Waves.update_sea_state(dt, sf.x, sf.y)
+	Waves.update_swell(dt * Clock.day_rate, weather)  # #118: its changes run on game time
 	traffic.tick(dt)
 	_boat.sim_step(dt)
 	docking.tick(dt)
@@ -614,6 +621,7 @@ func skip_to(target: float) -> String:
 		Clock.skip_game_seconds(step)
 		weather.tick(step / maxf(Clock.day_rate, 1e-6))
 		Wind.main.finish_ramp()
+		Waves.update_swell(step, weather)
 		if skip_hook.is_valid():
 			skip_hook.call(step)
 		traffic.on_skip(step)
@@ -1008,6 +1016,14 @@ func _add_leg_planner() -> void:
 	)
 	add_child(leg_planner)
 	leg_planner.setup()
+
+
+## Issue #118: big seas in the player's Cruise game, with big_seas, or in a lesson that asks for them.
+func _add_big_seas() -> void:
+	Waves.stop_swell()
+	var cruise: bool = lesson == null and Game.mode == &"cruise" and is_game_world()
+	if big_seas or cruise or (lesson != null and lesson.big_seas):
+		Waves.start_swell(weather, Game.rng_seed(Game.RNG_SWELL))
 
 
 ## Issue #72: the skills logbook in Cruise (red right returning's warnings, #67, run in

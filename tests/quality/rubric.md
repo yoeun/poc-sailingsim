@@ -14,6 +14,7 @@ try when the line fails (the judge never sees them).
 - (-) The hull sits in the water: no floating above it, no clipping deeper than the waterline.
 - (-) Spray and wake follow the hull.
 - (-) Where an island is in view, the shoreline meets the water cleanly.
+- (#118) Big seas: long ocean waves roll under the wind waves in their right size for the weather, the largest tower over the boat, and the harbour stays calm; no line or crack where the coarser sea meshes begin.
 - (-) Where shallow water is in view, its colours read as sand and reef, the sea floor shows through it and the lagoon is calm.
 Knobs: WaterConfig amp_scale (0.4-1.2), wavelength_scale (0.6-1.2), wind_exponent (1.5-2.0).
 

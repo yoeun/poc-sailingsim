@@ -624,6 +624,7 @@ marks = Array[ExtResource("4_2ftep")]([SubResource("Mark_cedar_r2"), SubResource
 depth_path = "res://data/regions/northwest/depth.png"
 bottom_path = "res://data/regions/northwest/bottom.png"
 shelter_path = "res://data/regions/northwest/shelter.png"
+swell_shelter_path = "res://data/regions/northwest/swell_shelter.png"
 wind_map_path = "res://data/regions/northwest/wind.exr"
 current_map_path = "res://data/regions/northwest/currents.exr"
 current_flood_mps = 0.1

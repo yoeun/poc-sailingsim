@@ -3,7 +3,8 @@ extends SceneTree
 ##   godot --headless -s tools/bake_region.gd -- --region=<id>
 ## (no --region: the first region in data/regions/index.tres). Reads res://data/regions/<id>.tres,
 ## writes res://data/regions/<id>/{depth,bottom,shelter}.png, each seabed patch's images in
-## <id>/patches/ (#73), wind.exr through tools/bake_wind.gd and currents.exr through
+## <id>/patches/ (#73), swell_shelter.png through tools/bake_swell.gd (#118), wind.exr through
+## tools/bake_wind.gd and currents.exr through
 ## tools/bake_currents.gd; fills the harbour docks and the generator version and saves the region
 ## file again. Every PNG gets a "keep" .import file (the game reads the bytes). Run the Godot
 ## import afterwards so the game sees new files. Never run at game start: the game only reads the
@@ -37,6 +38,7 @@ const HEAD_MIN_DEPTH_M: float = 1.5  # a head's top stays at least this deep (be
 const HEAD_CORAL_M: float = 0.25  # coral where a head rises more than this
 const KEEP_IMPORT: String = '[remap]\n\nimporter="keep"\n'
 const WIND_BAKE: GDScript = preload("res://tools/bake_wind.gd")
+const SWELL_BAKE: GDScript = preload("res://tools/bake_swell.gd")
 const CURRENT_BAKE: GDScript = preload("res://tools/bake_currents.gd")
 
 var _r: RegionData
@@ -104,7 +106,11 @@ func bake(id: String) -> int:
 	_fill_docks()
 	_fill_marks()
 	_r.generator_version = IslandShapes.VERSION
-	var err: int = ResourceSaver.save(_r, path)
+	var err: int = SWELL_BAKE.bake_region(_r)  # #118: from the new images, docks and moorings
+	if err != OK:
+		return err
+	_r.swell_shelter_path = SWELL_BAKE.path_for(_r)
+	err = ResourceSaver.save(_r, path)
 	if err != OK:
 		return err
 	err = WIND_BAKE.bake_region(_r, path)  # #54: the wind map from the new images
