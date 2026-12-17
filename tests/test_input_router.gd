@@ -194,6 +194,8 @@ func test_glyphs() -> void:
 	assert_eq(Glyphs.pad_kind("Xbox Wireless Controller"), &"xbox")
 	assert_eq(Glyphs.pad_kind("Steam Deck"), &"deck")
 	assert_eq(Glyphs.pad_kind("8BitDo Pro 2"), &"xbox")
+	if not FirstLaunchCard.is_deck():
+		assert_eq(Glyphs.pad_kind("Steam Virtual Gamepad"), &"xbox", "Steam on a Mac: not a Deck")
 	var ps: Array[StringName] = Glyphs.names_for_action(&"engine", &"playstation")
 	assert_eq(ps, [&"ps_cross"] as Array[StringName])
 	assert_not_null(Glyphs.texture(&"ps_cross"))

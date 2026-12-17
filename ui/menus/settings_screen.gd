@@ -62,6 +62,7 @@ var _refresh_queued: bool = false
 var _help_focus: StringName = &""
 var _last_focus: StringName = &""
 var _note: Label
+var _clashing: Dictionary = {}  # the page's clashing actions (action -> true), found once a build
 
 
 func _ready() -> void:
@@ -103,11 +104,32 @@ func open_page(p: StringName, focus_id: StringName = &"") -> void:
 		_focus_row(rows[0])
 
 
-## L1 / R1: the previous / next page (the Controls tab has two, Gamepad then Keyboard & mouse).
+## L1 / R1: the previous / next page. The Controls tab has two lists; the one for the device
+## in use comes first (controls_order()).
 func next_page(dir: int) -> void:
-	var i: int = PAGES.find(page)
 	Cues.play(&"ui_click")
-	open_page(PAGES[posmod(i + dir, PAGES.size())])
+	open_page(page_after(page, dir))
+
+
+## The page L1 (dir -1) / R1 (dir 1) goes to from `p`.
+func page_after(p: StringName, dir: int) -> StringName:
+	var order: Array[StringName] = controls_order()
+	var j: int = order.find(p)
+	if j >= 0 and j + dir >= 0 and j + dir < order.size():
+		return order[j + dir]
+	var t: int = TABS.find(tab_of(p))
+	var nt: StringName = TABS[posmod(t + dir, TABS.size())]
+	if nt == &"controls":
+		return order[0] if dir > 0 else order[order.size() - 1]
+	return nt
+
+
+## The Controls tab's lists, the one for the device in use first: Keyboard & mouse after a key
+## or mouse press (not on a Deck), else Gamepad.
+func controls_order() -> Array[StringName]:
+	if not deck and InputRouter.last_device() == Glyphs.DEVICE_KEYBOARD:
+		return [&"controls_keys", &"controls_pad"]
+	return [&"controls_pad", &"controls_keys"]
 
 
 func tab_of(p: StringName) -> StringName:
@@ -407,7 +429,11 @@ func _build_rows() -> void:
 		_rows_box.remove_child(c)
 		c.queue_free()
 	rows.clear()
-	for spec: Dictionary in page_spec(page):
+	var specs: Array[Dictionary] = page_spec(page)
+	_clashing.clear()
+	if String(page).begins_with("controls"):
+		_clashing = Remap.clashing(Remap.KEYS if page == &"controls_keys" else Remap.PAD)
+	for spec: Dictionary in specs:
 		var c: Control = _make_row(spec)
 		if c == null:
 			continue
@@ -464,7 +490,7 @@ func _make_option(spec: Dictionary, label: String, desc: String) -> SettingsRows
 
 func _make_binding(spec: Dictionary, label: String, desc: String) -> SettingsRows.Binding:
 	var b := SettingsRows.Binding.new(spec["id"], label, desc)
-	var clash: bool = Remap.is_clashing(spec["action"], spec["list"])
+	var clash: bool = _clashing.has(spec["action"])
 	b.setup(spec["action"], spec["list"], spec["note"], spec["glyph"], clash)
 	if spec["kind"] == &"fixed":
 		b.focus_mode = Control.FOCUS_NONE
@@ -820,8 +846,7 @@ func _build_frame() -> void:
 		b.theme_type_variation = &"SettingsTab"
 		b.toggle_mode = true
 		b.focus_mode = Control.FOCUS_NONE
-		var first: StringName = &"controls_pad" if t == &"controls" else t
-		b.pressed.connect(_on_tab_clicked.bind(first))
+		b.pressed.connect(_on_tab_clicked.bind(t))
 		tabs.add_child(b)
 		_tabs.append(b)
 	tabs.add_child(_glyph_rect(&"ui_tab_next"))
@@ -936,9 +961,9 @@ func _layout() -> void:
 		_modal.position = (vp - _modal.size) * 0.5
 
 
-func _on_tab_clicked(p: StringName) -> void:
+func _on_tab_clicked(t: StringName) -> void:
 	Cues.play(&"ui_click")
-	open_page(p)
+	open_page(controls_order()[0] if t == &"controls" else t)
 
 
 func _update_tabs() -> void:
