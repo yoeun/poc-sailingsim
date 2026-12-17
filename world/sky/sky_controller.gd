@@ -34,6 +34,9 @@ const GREY_CLOUD := Color(0.58, 0.6, 0.64)
 const MOON_CLOUD := Color(0.3, 0.36, 0.55)
 
 static var main: SkyController
+## Optional: (colors_for's Dictionary) -> Dictionary, applied to every sky and fog colour. The
+## clay look sets it for its time-of-day grade; invalid = the sky as keyed.
+static var color_filter: Callable = Callable()
 
 ## Real-time count of shader refreshes (the radiance throttle test reads it).
 var radiance_updates: int = 0
@@ -127,7 +130,12 @@ func colors_for(
 		h += MOON_HORIZON * dark
 	z.a = 1.0
 	h.a = 1.0
-	return {"zenith": z, "horizon": h, "sun": Celestial.sun_color(elevation_deg), "fog": h}
+	var c: Dictionary = {
+		"zenith": z, "horizon": h, "sun": Celestial.sun_color(elevation_deg), "fog": h
+	}
+	if color_filter.is_valid():  # the clay look's time-of-day grade (world/clay_look.gd)
+		c = color_filter.call(c)
+	return c
 
 
 ## The fog (and horizon) colour for this state: what Weather puts in the Environment.

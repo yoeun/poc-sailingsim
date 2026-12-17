@@ -32,18 +32,23 @@ const RIM_TINT: float = 0.6
 const DIFFUSE: BaseMaterial3D.DiffuseMode = BaseMaterial3D.DIFFUSE_BURLEY
 ## Light: a warm sun with wide soft shadows; a cool, lifted ambient.
 ## Grading by the time of day (game hour): cool blue mornings, neutral midday, warm late
-## afternoons, lilac dusk. Each key: hour, sun tint, ambient (shade) tint, fog tint, saturation.
+## afternoons, lilac dusk. Each key: hour, sun tint, ambient (shade) tint, fog tint, saturation,
+## sky cool share (SkyController.color_filter).
 ## The tints multiply what Celestial and Weather set (their low sun is already golden, so the
 ## morning key cools it). Between keys the values blend linearly, wrapping round midnight.
 const GRADE: Array[Array] = [
-	[5.5, Color(0.86, 0.86, 1.04), Color(0.66, 0.74, 1.1), Color(0.78, 0.86, 1.1), 0.92],
-	[8.0, Color(0.86, 0.94, 1.12), Color(0.70, 0.82, 1.08), Color(0.86, 0.94, 1.06), 0.98],
-	[10.5, Color(0.95, 0.98, 1.04), Color(0.76, 0.82, 1.04), Color(0.95, 0.98, 1.03), 1.05],
-	[13.0, Color(1.0, 0.98, 0.95), Color(0.80, 0.80, 1.0), Color(1.0, 1.0, 1.0), 1.08],
-	[15.5, Color(1.0, 0.92, 0.82), Color(0.78, 0.74, 1.0), Color(1.0, 0.95, 0.94), 1.12],
-	[18.0, Color(1.0, 0.94, 0.88), Color(0.80, 0.70, 0.96), Color(1.0, 0.90, 0.93), 1.12],
-	[20.0, Color(1.0, 1.0, 1.0), Color(0.74, 0.76, 1.0), Color(0.90, 0.92, 1.0), 1.0],
+	[5.5, Color(0.62, 0.76, 1.22), Color(0.60, 0.72, 1.16), Color(0.70, 0.82, 1.16), 0.9, 0.85],
+	[8.0, Color(0.80, 0.90, 1.16), Color(0.64, 0.78, 1.14), Color(0.78, 0.90, 1.12), 0.94, 0.6],
+	[10.0, Color(0.92, 0.97, 1.06), Color(0.74, 0.82, 1.06), Color(0.93, 0.97, 1.04), 1.03, 0.15],
+	[13.0, Color(1.0, 0.98, 0.95), Color(0.80, 0.80, 1.0), Color(1.0, 1.0, 1.0), 1.08, 0.0],
+	[15.5, Color(1.0, 0.92, 0.82), Color(0.78, 0.74, 1.0), Color(1.0, 0.95, 0.94), 1.12, 0.0],
+	[18.0, Color(1.0, 0.94, 0.88), Color(0.80, 0.70, 0.96), Color(1.0, 0.90, 0.93), 1.12, 0.0],
+	[20.0, Color(1.0, 1.0, 1.0), Color(0.74, 0.76, 1.0), Color(0.90, 0.92, 1.0), 1.0, 0.2],
 ]
+## The sky's cool colours for the grade's last column (0 = the sky as keyed, 1 = these): the
+## sky's dawn keys are the same as its sunset ones; the clay morning pulls them blue.
+const SKY_COOL_HORIZON := Color(0.70, 0.82, 0.98)
+const SKY_COOL_ZENITH := Color(0.30, 0.48, 0.82)
 const SUN_ENERGY: float = 1.45  # x the sun's own energy
 ## No PCSS (light_angular_distance 0): even 0.6 degrees blurred every cast shadow away.
 const SUN_ANGLE_DEG: float = 0.0
@@ -134,6 +139,7 @@ func _enter_tree() -> void:
 func _exit_tree() -> void:
 	if main == self:
 		main = null
+		SkyController.color_filter = Callable()  # a static: the next World starts unfiltered
 	if get_tree().node_added.is_connected(_on_node_added):
 		get_tree().node_added.disconnect(_on_node_added)
 
@@ -158,14 +164,22 @@ func set_on(v: bool) -> void:
 		_apply_environment()
 		_apply_sun()
 		_convert_tree(get_tree().root)
+		_set_sky_filter(true)
 		if not get_tree().node_added.is_connected(_on_node_added):
 			get_tree().node_added.connect(_on_node_added)
 	else:
 		if get_tree().node_added.is_connected(_on_node_added):
 			get_tree().node_added.disconnect(_on_node_added)
 		_restore_materials()
+		_set_sky_filter(false)
 		_restore_environment()
 		_restore_sun()
+
+
+func _set_sky_filter(v: bool) -> void:
+	SkyController.color_filter = ClayLook.filter_sky if v else Callable()
+	if SkyController.main != null and is_instance_valid(SkyController.main):
+		SkyController.main.update_now()
 
 
 func _process(_delta: float) -> void:
@@ -262,7 +276,7 @@ func _restore_environment() -> void:
 		world_environment.camera_attributes = _attrs_orig
 
 
-## The grade at game hour h: [sun tint, ambient tint, fog tint, saturation].
+## The grade at game hour h: [sun tint, ambient tint, fog tint, saturation, sky cool share].
 static func grade_at(h: float) -> Array:
 	var n: int = GRADE.size()
 	var i: int = n - 1
@@ -280,7 +294,28 @@ static func grade_at(h: float) -> Array:
 		(a[2] as Color).lerp(b[2] as Color, t),
 		(a[3] as Color).lerp(b[3] as Color, t),
 		lerpf(float(a[4]), float(b[4]), t),
+		lerpf(float(a[5]), float(b[5]), t),
 	]
+
+
+## SkyController.color_filter while on: the sky's zenith and horizon (and so the fog) pulled
+## toward the cool colours by the grade's sky share, keeping their brightness (night stays dark).
+static func filter_sky(c: Dictionary) -> Dictionary:
+	var k: float = float(grade_at(Clock.time_of_day())[4])
+	if k <= 0.0:
+		return c
+	var out: Dictionary = c.duplicate()
+	out["zenith"] = _cool(c["zenith"] as Color, SKY_COOL_ZENITH, k)
+	out["horizon"] = _cool(c["horizon"] as Color, SKY_COOL_HORIZON, k)
+	out["fog"] = _cool(c["fog"] as Color, SKY_COOL_HORIZON, k)
+	return out
+
+
+static func _cool(c: Color, target: Color, k: float) -> Color:
+	var t: Color = target * (c.get_luminance() / maxf(target.get_luminance(), 1e-4))
+	var r: Color = c.lerp(t, k)
+	r.a = 1.0
+	return r
 
 
 ## Re-tints the light Weather and Celestial set, by the time of day's grade. A value that differs
