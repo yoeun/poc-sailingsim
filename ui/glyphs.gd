@@ -20,12 +20,15 @@ const MOUSE_TEXT: Dictionary = {
 static var _cache: Dictionary = {}
 
 
-## &"deck", &"playstation" or &"xbox" from Input.get_joy_name(). On a Steam Deck (feature tag
-## "steamdeck") every pad shows Deck glyphs, since Steam Input passes it through as one.
+## &"deck", &"playstation" or &"xbox" from Input.get_joy_name(). On a Steam Deck every pad
+## shows Deck glyphs, since Steam Input passes it through as one. Elsewhere (a Mac running
+## Steam) Steam's virtual gamepad is an Xbox-style pad, not a Deck.
 static func pad_kind(joy_name: String) -> StringName:
 	var n: String = joy_name.to_lower()
-	if OS.has_feature("steamdeck") or n.contains("steam deck") or n.contains("steam virtual"):
+	if FirstLaunchCard.is_deck() or n.contains("steam deck"):
 		return DEVICE_DECK
+	if n.contains("steam virtual"):
+		return DEVICE_XBOX
 	if n.contains("xbox"):  # "Xbox Wireless Controller" must not match "wireless controller"
 		return DEVICE_XBOX
 	for w: String in PS_WORDS:

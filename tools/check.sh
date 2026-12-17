@@ -57,7 +57,7 @@ GUT_SHARD_lessons_c13="test_lessons_coastal_c13"
 # #109: cast off from every dock and mooring under auto-sail, one region per shard (long).
 GUT_SHARD_cast_off="test_auto_clear"
 GUT_SHARD_cast_off_n="test_auto_clear_north"
-GUT_SHARD_solo="test_seabed_real test_birds test_wind_map test_region_format test_hull_contact"
+GUT_SHARD_solo="test_seabed_real test_birds test_wind_map test_region_format test_hull_contact test_controls_speed"
 
 ncpu() { sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4; }
 

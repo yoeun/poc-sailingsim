@@ -371,6 +371,34 @@ func test_tabs_switch_with_l1_r1_and_b_goes_back() -> void:
 	assert_eq(backs[0], 1)
 
 
+func test_controls_tab_opens_on_the_list_for_the_device_in_use() -> void:
+	var scr: SettingsScreen = _screen()
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_E
+	key.pressed = true
+	InputRouter._track_device(key)
+	scr.open_page(&"hud")
+	scr.next_page(1)
+	assert_eq(scr.page, &"controls_keys", "keyboard in use: Keyboard & mouse first")
+	scr.next_page(1)
+	assert_eq(scr.page, &"controls_pad")
+	scr.next_page(1)
+	assert_eq(scr.page, &"accessibility")
+	scr.next_page(-1)
+	assert_eq(scr.page, &"controls_pad", "back into the tab: its last list")
+	scr._on_tab_clicked(&"controls")
+	assert_eq(scr.page, &"controls_keys", "a click on the tab: the keyboard list")
+	var pad := InputEventJoypadButton.new()
+	pad.button_index = JOY_BUTTON_A
+	pad.pressed = true
+	InputRouter._track_device(pad)
+	scr._on_tab_clicked(&"controls")
+	assert_eq(scr.page, &"controls_pad", "pad in use: Gamepad first")
+	scr.deck = true
+	InputRouter._track_device(key)
+	assert_eq(scr.controls_order()[0], &"controls_pad", "a Deck always starts on Gamepad")
+
+
 func test_picking_a_preset_on_the_screen_writes_every_key() -> void:
 	var scr: SettingsScreen = _screen()
 	var preset := scr.row(&"preset") as SettingsRows.Option
