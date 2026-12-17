@@ -190,6 +190,11 @@ func test_bow_wave_follows_speed_through_water() -> void:
 	_p.stw = 7.0 * KN
 	d.update_targets()
 	assert_almost_eq(d.layer_volume_db(&"bow_wave"), _cue(&"bow_wave").volume_db, 0.01)
+	_p.stw = 6.5 * KN  # #135: boosted to 13 kn shown, the hull rush grows 4 dB past its full
+	_p.boost = 2.0
+	d.update_targets()
+	assert_almost_eq(d.layer_volume_db(&"hull_rush"), _cue(&"hull_rush").volume_db + 4.0, 0.05)
+	_p.boost = 1.0
 
 
 func test_engine_layer_off_and_running() -> void:

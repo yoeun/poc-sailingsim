@@ -69,7 +69,7 @@ func squall_ahead() -> bool:
 	return (
 		squalls != null
 		and physics != null
-		and squalls.nearest_ahead(physics.pos, physics.heading) != null
+		and squalls.nearest_ahead(physics.pos, physics.heading, physics.boost) != null
 	)
 
 
@@ -101,6 +101,7 @@ func shoal_ahead(depth_m: float = SHOAL_DEPTH_M) -> bool:
 ## arrival circle) when auto-sail has one, else along the heading for `max_m`.
 func _corridor(max_m: float) -> Array:
 	var p: Vector2 = physics.pos
+	max_m *= physics.boost  # #135: as far ahead in time as unboosted
 	if autopilot != null and autopilot.enabled and autopilot.destination_kind != &"":
 		var to: Vector2 = autopilot.destination - p
 		return [to.normalized(), minf(max_m, to.length() - ARRIVE_M)]
@@ -204,10 +205,10 @@ func _warp_rules() -> Array:
 func traffic_near() -> bool:
 	if traffic == null or physics == null:
 		return false
-	var lim: float = Clock.config.warp_traffic_m
-	var close: float = Clock.config.warp_traffic_cpa_m
+	var lim: float = Clock.config.warp_traffic_m * physics.boost  # #135: the same time ahead
+	var close: float = Clock.config.warp_traffic_cpa_m * physics.boost
 	var p: Vector2 = physics.pos
-	var v: Vector2 = physics.world_velocity()
+	var v: Vector2 = physics.shown_world_velocity()
 	for b: AiBoat in traffic.boats():
 		if b.state == AiBoat.State.DOCKED:
 			continue

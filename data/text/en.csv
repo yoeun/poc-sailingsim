@@ -686,6 +686,7 @@ PASSAGE_ALARM_ANCHOR,Anchor down
 PASSAGE_STOPPED,Passage stopped
 PASSAGE_FACTOR,×%d
 WARP_FACTOR,×%d
+WARP_CHIP_BLOCKED,×%d · %s
 WARP_REFUSED,Can't speed up time: %s
 WARP_NOT_HERE,Time warp is not available here
 WARP_CHART_ONLY,×8 and ×16 only on the chart

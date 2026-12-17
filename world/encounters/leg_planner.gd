@@ -259,7 +259,7 @@ func is_day() -> bool:
 
 
 func sog_kn() -> float:
-	return boat.world_velocity().length() / KN if boat != null else 0.0
+	return boat.shown_world_velocity().length() / KN if boat != null else 0.0
 
 
 func boat_pos() -> Vector2:
@@ -282,7 +282,7 @@ func eta_s() -> float:
 	var e: Vector2 = leg_end()
 	if not e.is_finite():
 		return INF
-	return boat_pos().distance_to(e) / maxf(boat.world_velocity().length(), 0.1)
+	return boat_pos().distance_to(e) / maxf(boat.shown_world_velocity().length(), 0.1)
 
 
 ## Issue #18: the contact ice's zone has a cell within warn_m of p (`warn`: the quiet reason) or
@@ -451,7 +451,7 @@ func _buoy_coming() -> bool:
 	if boat == null or last_kind == &"buoy":
 		return false
 	var p: Vector2 = boat.pos
-	var v: Vector2 = boat.world_velocity()
+	var v: Vector2 = boat.shown_world_velocity()
 	for g: Dictionary in buoy_groups:
 		if g["inside"] or (not is_day() and not g["lit"]):
 			continue

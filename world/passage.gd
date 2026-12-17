@@ -164,7 +164,7 @@ func _start_rules() -> Array:
 		[func() -> bool: return weather != null and weather.is_stormy(), "PASSAGE_TOO_ROUGH"],
 		[func() -> bool: return ice != null and ice.zone.contains(p.pos), "PASSAGE_ICE_START"],  # #18
 		[
-			func() -> bool: return shallow_near(p.pos, Clock.config.passage_stop_shoal_m),
+			func() -> bool: return shallow_near(p.pos, Clock.config.passage_stop_shoal_m * p.boost),
 			"PASSAGE_SHALLOW_NEAR"
 		],
 		[

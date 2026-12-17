@@ -960,6 +960,7 @@ METRICS = {
     "warp_end_diff": _info_metric("warp_end_diff"),
     "warp_wall_s": _info_metric("warp_wall_s"),
     "warp_drop_squall": _info_metric("warp_drop_squall"),
+    "boost_ground_ratio": _info_metric("boost_ground_ratio"),  # #135
     "ice_handover": _info_metric("ice_handover"),
     "ice_handover_dist_m": _info_metric("ice_handover_dist_m"),
     "ice_contacts_auto": _info_metric("ice_contacts_auto"),

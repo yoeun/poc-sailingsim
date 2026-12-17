@@ -52,7 +52,8 @@ GUT_SHARD_physics="test_swell test_big_seas_region test_boat_physics test_wind_p
 	test_sail_coeffs test_motor test_anchor test_grounding test_hull_state test_boat_controls
 	test_squalls test_wake_spray test_hull_mesh test_seabed test_wind test_sea_detail
 	test_marine_life test_marine_mesh test_docking test_heave_to test_mob test_livery
-	test_daysailer26 test_cruiser40 test_boatyard test_ice_drift test_ice_contact test_varied_wind_world"
+	test_daysailer26 test_cruiser40 test_boatyard test_ice_drift test_ice_contact test_varied_wind_world
+	test_ground_boost"
 GUT_SHARD_triangle="test_triangle test_region test_island test_sky_controller test_sun test_skip_time test_tow
 	test_lightning test_clock test_time_config test_geo_util test_snapshot test_weather
 	test_northwest test_marks test_mark_lights test_marina test_mooring test_services test_passage

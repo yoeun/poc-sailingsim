@@ -14,7 +14,7 @@ signal view_mode_changed(mode: ViewMode)
 
 enum ViewMode { BOAT_UP, NORTH_UP, FIRST_PERSON }
 
-const DEFAULT_PITCH := 0.30  # rad above the horizon (17 deg, horizon in the top third)
+const DEFAULT_PITCH := 0.20  # rad above the horizon (11 deg; #135: about 5 m up, 23 m back)
 const DEFAULT_DISTANCE := 32.0
 const MIN_PITCH := 0.08
 const MAX_PITCH := 1.48

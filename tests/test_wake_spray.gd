@@ -107,6 +107,12 @@ func test_bow_wave_scales() -> void:
 	assert_almost_eq(BowWave.length_at(7.0 * KN), 8.0, 1e-4)
 	assert_almost_eq(BowWave.height_at(7.0 * KN), 0.4, 1e-4)
 	assert_almost_eq(BowWave.height_at(3.0 * KN), 0.1, 1e-4)
+	# #135: above 7 kn (a Cruise game's boosted speeds) it keeps growing, to 1.6x at 13 kn.
+	assert_gt(BowWave.length_at(10.0 * KN), 8.0, "longer at 10 kn")
+	assert_almost_eq(BowWave.length_at(13.0 * KN), 12.8, 1e-4)
+	assert_almost_eq(BowWave.height_at(13.0 * KN), 0.64, 1e-4)
+	assert_eq(HullFoam.amount(0.0), 0.0, "no hull foam at rest")
+	assert_eq(HullFoam.amount(10.0 * KN), 1.0, "full hull foam at 10 kn")
 
 
 func test_telltale_states() -> void:

@@ -99,7 +99,7 @@ func test_arc() -> void:
 	rig.pitch = CameraRig.MAX_PITCH
 	assert_almost_eq(rig.distance(), 120.0, 0.001)
 	rig.pitch = CameraRig.DEFAULT_PITCH
-	assert_almost_eq(rig.distance(), 30.66, 0.5)
+	assert_almost_eq(rig.distance(), 23.09, 0.5)  # #135: the lower chase view
 
 
 func test_water_clamp() -> void:

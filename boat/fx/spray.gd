@@ -217,7 +217,9 @@ func _fire() -> void:
 	var tw: Vector2 = Wind.main.velocity_at(physics.pos) if Wind.main != null else Vector2.ZERO
 	var aw: Vector2 = tw - bv  # apparent wind (velocity of the air relative to the boat)
 	var vel: Vector3 = (
-		emit_dir * speed + Vector3(bv.x, 0.0, bv.y) + Vector3(aw.x, 0.0, aw.y) * WIND_CARRY
+		emit_dir * speed
+		+ Vector3(bv.x, 0.0, bv.y) * physics.boost
+		+ Vector3(aw.x, 0.0, aw.y) * WIND_CARRY
 	)
 	var k: float = vel.length() / speed * lerpf(0.8, 1.2, _strength)
 	var ratio: float = lerpf(MIN_RATIO, 1.0, _strength)

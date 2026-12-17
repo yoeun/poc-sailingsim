@@ -222,3 +222,35 @@ func test_save_has_no_warp_and_old_saves_rescale() -> void:
 	assert_almost_eq(c.deadline - Clock.game_time, 7200.0, 1e-6)
 	assert_almost_eq(offer.allowed_game_s, 2000.0, 1e-6)
 	assert_almost_eq(float(econ.cargo[-1]["fresh_h_left"]), 20.0, 1e-6)
+
+
+## Issue #135: the warp chip is on the HUD in Cruise even at ×1, with the warp_down and warp_up
+## button chips beside the factor; when warp cannot go up it says why; never in Learn.
+func test_warp_chip_always_on_with_keys_and_reason() -> void:
+	Game.mode = &"cruise"
+	var device: StringName = InputRouter.last_device()
+	InputRouter.set(&"_last_device", Glyphs.DEVICE_KEYBOARD)
+	var w := TimeWarp.new()
+	var chip := WarpChip.new()
+	add_child_autofree(chip)
+	chip.warp = w
+	chip.refresh()
+	assert_true(chip.wanted(), "shown at ×1 in Cruise")
+	assert_eq(chip.factor_text, tr("WARP_FACTOR") % 1)
+	for a: StringName in [&"warp_down", &"warp_up"]:
+		assert_ne(HudStyle.chip_text(a, InputRouter.last_device()), "", "%s has a glyph" % a)
+	var text_only: float = chip.text_w(chip.factor_text, &"bold", WarpChip.FONT_PX)
+	var chips: float = chip.chip_size(&"warp_down").x + chip.chip_size(&"warp_up").x
+	assert_gt(chip.size.x, text_only + chips, "both button chips fit beside the factor")
+	InputRouter.set(&"_last_device", Glyphs.DEVICE_XBOX)
+	assert_eq(chip.keys()[0], &"cam_reset", "a pad: hold R3 to cycle the warp")
+	assert_ne(HudStyle.chip_text(&"cam_reset", Glyphs.DEVICE_XBOX), "", "R3 has a glyph")
+	InputRouter.set(&"_last_device", device)
+	w._on_overpowered(true)
+	chip._reason_in = 0
+	chip.refresh()
+	assert_eq(chip.reason, tr("WARP_REASON_OVERPOWERED"))
+	assert_string_contains(chip.factor_text, tr("WARP_REASON_OVERPOWERED"), "says why")
+	Game.mode = &"learn"
+	assert_false(chip.wanted(), "never in Learn")
+	w.free()

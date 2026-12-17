@@ -107,6 +107,15 @@ var extra_mass_kg: float = 0.0
 var resistance_factor: float = 1.0
 ## Cargo in the hold (#56, Economy): kg added to the surge and sway inertia (mass only).
 var cargo_mass_kg: float = 0.0
+## Issue #135 (GroundBoost): the position update covers this many times the ground; every force,
+## u, v, sog and stw stay real. The shown_* values are what the screens show (speedo, chart).
+var boost: float = 1.0
+var shown_sog: float:
+	get:
+		return sog * boost
+var shown_stw: float:
+	get:
+		return stw * boost
 # outputs, updated every sub-step
 var sog: float = 0.0
 var cog: float = 0.0
@@ -157,6 +166,11 @@ func starboard() -> Vector2:
 
 func world_velocity() -> Vector2:
 	return u * forward() + v * starboard()
+
+
+## The velocity over ground the boat really covers (world_velocity times the boost, #135).
+func shown_world_velocity() -> Vector2:
+	return world_velocity() * boost
 
 
 ## Velocity made good toward dest, m/s.
@@ -266,7 +280,7 @@ func _substep(h: float) -> void:
 		heel = signf(heel) * knock
 		if heel * heel_rate > 0.0:
 			heel_rate = 0.0
-	pos += h * (u * f + v * s)
+	pos += h * boost * (u * f + v * s)
 	var vel: Vector2 = world_velocity()
 	sog = vel.length()
 	if sog > 1e-9:

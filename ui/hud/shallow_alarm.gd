@@ -74,7 +74,8 @@ static func shallow_ahead(physics: BoatPhysics) -> bool:
 		dir = vel.normalized()
 	var side := Vector2(-dir.y, dir.x)
 	var d: float = AHEAD_STEP_M
-	while d <= AHEAD_RANGE_M + 1e-3:
+	var reach: float = AHEAD_RANGE_M * maxf(physics.boost, 1.0)  # #135: the same warning time
+	while d <= reach + 1e-3:
 		var c: Vector2 = physics.pos + dir * d
 		for o: float in [0.0, -AHEAD_SIDE_M, AHEAD_SIDE_M]:
 			if Seabed.depth(c + side * o) < AHEAD_DEPTH_M:

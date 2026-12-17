@@ -16,6 +16,10 @@ const PS_WORDS: Array[String] = [
 const MOUSE_TEXT: Dictionary = {
 	"mouse_left": "LMB", "mouse_middle": "MMB", "mouse_4": "M4", "mouse_5": "M5"
 }
+## Punctuation keys as their symbol, not their name (#135: the warp chip's "-" and "=").
+const KEY_TEXT: Dictionary = {
+	"key_minus": "-", "key_equal": "=", "key_comma": ",", "key_period": ".", "key_slash": "/"
+}
 
 static var _cache: Dictionary = {}
 
@@ -86,6 +90,8 @@ static func fallback_text(glyph: StringName) -> String:
 	var s: String = String(glyph)
 	if MOUSE_TEXT.has(s):
 		return MOUSE_TEXT[s]
+	if KEY_TEXT.has(s):
+		return KEY_TEXT[s]
 	for p: String in ["key_", "xbox_", "deck_", "ps_"]:
 		if s.begins_with(p):
 			return s.substr(p.length()).to_upper()

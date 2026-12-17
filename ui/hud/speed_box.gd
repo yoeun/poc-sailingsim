@@ -36,8 +36,8 @@ func refresh() -> void:
 		sog_text = "—"
 		vmg_text = "—"
 	else:
-		sog_text = format_kn(p.sog)
-		vmg_text = format_vmg(p.vmg_to(hud.destination()) if has_dest else 0.0, has_dest)
+		sog_text = format_kn(p.shown_sog)  # #135: the speed over the ground the boat covers
+		vmg_text = format_vmg(p.vmg_to(hud.destination()) * p.boost if has_dest else 0.0, has_dest)
 	redraw_if_changed()
 
 

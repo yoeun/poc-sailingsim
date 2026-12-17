@@ -5,7 +5,7 @@ extends Node3D
 ## child moves the control targets before each physics step; its Motor adds thrust and prop
 ## wash; its Anchor adds the rode tension; its SailRig draws the sails, MotorFx the exhaust and
 ## foam, AnchorVisual the rode, anchor, buoy and anchor ball, NavLights the navigation lights
-## (#62), WakeTrail, BowWave and Spray the water effects, Wheel and Flag the moving
+## (#62), WakeTrail, BowWave, HullFoam (#135) and Spray the water effects, Wheel and Flag the moving
 ## details and CockpitDetail the close-up cockpit (#63). Its Autopilot (auto-sail) runs
 ## first each tick and drives the others through their command APIs. BoatProps holds the fenders
 ## and dock lines; `docking` (#55, World sets it) drives the boat kinematically around the
@@ -160,6 +160,11 @@ func _add_water_fx() -> void:
 	bow.physics = physics
 	bow.boat = self
 	add_child(bow)
+	var foam := HullFoam.new()  # #135: foam sliding past the hull
+	foam.name = "HullFoam"
+	foam.physics = physics
+	foam.boat = self
+	add_child(foam)
 	var spray := Spray.new()
 	spray.name = "Spray"
 	spray.physics = physics

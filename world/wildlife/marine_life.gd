@@ -326,7 +326,7 @@ func boat_fwd() -> Vector2:
 
 
 func boat_vel() -> Vector2:
-	return boat.world_velocity() if boat != null else Vector2.ZERO
+	return boat.shown_world_velocity() if boat != null else Vector2.ZERO
 
 
 ## The stem (x, z).

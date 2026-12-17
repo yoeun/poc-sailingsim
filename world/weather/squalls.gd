@@ -202,9 +202,9 @@ static func edge_distance(p: Vector2, c: SquallCell) -> float:
 
 
 ## The nearest cell within the warn distance and +-45 degrees of the heading that the boat is not
-## inside yet, else null.
-func nearest_ahead(pos: Vector2, heading: float) -> SquallCell:
-	return _nearest(pos, heading, config.warn_distance_m)
+## inside yet, else null. `scale` stretches the warn distance (#135: the ground boost).
+func nearest_ahead(pos: Vector2, heading: float, scale: float = 1.0) -> SquallCell:
+	return _nearest(pos, heading, config.warn_distance_m * scale)
 
 
 func _nearest(pos: Vector2, heading: float, within_m: float) -> SquallCell:

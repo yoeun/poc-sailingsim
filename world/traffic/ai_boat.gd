@@ -109,6 +109,7 @@ var in_channel: bool = false
 var in_harbour: bool = false
 var contacts: int = 0  # contact episodes with this boat (tests)
 var speed_cap: float = INF  # m/s; #87: Traffic.speed_cap_mps (safe speed in fog)
+var boost: float = 1.0  # #135: ground covered per unit of speed (Traffic sets it); vel includes it
 var ice_t: float = 1.0  # #18: s since it looked at the ice (starts due: its first step looks)
 var ice_slow: bool = false  # #18: it was in or just before the zone when it last looked
 var harbour_hold: bool = false  # #11: waiting outside the harbour for a boat leaving (Traffic)
@@ -305,7 +306,7 @@ func step_rails(dt: float) -> void:
 		_update_visual()
 		return
 	state = State.UNDERWAY
-	var left: float = maxf(_nominal_mps(), 1.0) * dt
+	var left: float = maxf(_nominal_mps(), 1.0) * dt * boost
 	while left > 0.0 and state == State.UNDERWAY:
 		var tgt: Vector2 = route[wp]
 		var d: float = pos.distance_to(tgt)
@@ -318,7 +319,7 @@ func step_rails(dt: float) -> void:
 			left -= d
 			_reached()
 	speed = _nominal_mps() if is_moving() else 0.0
-	vel = Vector2(sin(heading), -cos(heading)) * speed
+	vel = Vector2(sin(heading), -cos(heading)) * speed * boost
 	_update_visual()
 
 
@@ -644,9 +645,9 @@ func _integrate(dt: float) -> void:
 		vel = _glide_v + _push  # _glide_home moved the boat already
 		pos += _push * dt
 	else:
-		vel = fwd * speed + _push
+		vel = fwd * speed * boost + _push
 		if data.feels_current and is_moving() and Seabed.has_region():
-			vel += Waves.current(pos)  # #11: the tide carries the boat; steering corrects for it
+			vel += Waves.current(pos) * boost  # #11: the tide carries the boat (steering corrects)
 		pos += vel * dt
 	twa = angle_difference(heading, wind_from)
 

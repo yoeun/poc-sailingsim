@@ -44,6 +44,7 @@ var docking: DockingSequence = null
 var warning: CollisionWarning
 var auto: AutoTraffic
 var harbours := PackedVector2Array()  # marina basin centres (the slow zone)
+var ground_boost: GroundBoost = null  # #135: the boats' ground boost (null: 1.0)
 ## Every finished encounter: { a, b, role_a, role_b, min_m, ok, t } (quality report).
 var encounter_log: Array[Dictionary] = []
 ## The last encounter the player was in: { other, role, min_m, by_hand } (GiveWayChecker).
@@ -148,6 +149,8 @@ func tick(dt: float) -> void:
 		elif b.ice_slow:
 			b.ice_slow = false
 		b.harbour_hold = _must_hold(b)
+		if ground_boost != null:  # #135: 1.0 in the harbour slow zones, fading out from them
+			b.boost = ground_boost.factor_at(b.pos, harbours, cfg.harbour_m)
 		_timetable(b)
 		b.on_rails = rails and b.pos.distance_to(p_pos) > cfg.rails_m
 		if b.on_rails:
@@ -696,7 +699,7 @@ func player_vessel() -> Dictionary:
 	var wf: float = Wind.main.speed_from_at(p.pos).y if Wind.main != null else 0.0
 	return {
 		"pos": p.pos,
-		"vel": p.world_velocity(),
+		"vel": p.shown_world_velocity(),
 		"heading": p.heading,
 		"kind": Colregs.Kind.POWER if power else Colregs.Kind.SAIL,
 		"tack": 0 if power else (1 if p.twa >= 0.0 else -1),

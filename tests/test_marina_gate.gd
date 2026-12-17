@@ -209,3 +209,40 @@ func test_basin_speed_limit_and_no_damage() -> void:
 	_place(_gate.entrance, 0.0, 0.0)
 	_world.call("sim_step", DT)
 	assert_true(hc.damage_enabled, "outside it does")
+
+
+## Issue #135: motoring out of the basin with the ground boost on, the boost is 1.0 inside the
+## breakwater (already on the first step after a stale value), rises without a jump and reaches
+## the full 2.0 by ground_boost_fade_m past the gate.
+func test_ground_boost_fades_out_of_the_basin() -> void:
+	var gb: GroundBoost = _world.get("ground_boost")
+	gb.on = true
+	var pos: Vector2 = _gate.gate_c - _gate.out_dir * 15.0
+	var psi: float = DockPath.bearing(pos, _gate.gate_c)
+	_place(pos, psi, 3.0)
+	_p.boost = 2.0  # stale, as after a load
+	_world.call("sim_step", DT)
+	assert_true(_gate.in_basin, "starts inside the breakwater")
+	assert_eq(_p.boost, 1.0, "1.0 from the first step in the basin")
+	assert_almost_eq(_p.pos.distance_to(pos), 3.0 * KN * DT, 1e-3, "an unboosted first step")
+	var fade_m: float = Clock.config.ground_boost_fade_m
+	var last: float = 1.0
+	var jump: float = 0.0
+	var boosted_in_basin: bool = false
+	var dropped: bool = false
+	var t: float = 0.0
+	while t < 120.0 and _p.pos.distance_to(_gate.gate_c) < fade_m + 20.0:
+		_p.u = 5.0 * KN
+		_p.heading = psi
+		_world.call("sim_step", 0.1)
+		t += 0.1
+		boosted_in_basin = boosted_in_basin or (_gate.in_basin and _p.boost != 1.0)
+		dropped = dropped or _p.boost < last - 1e-9
+		jump = maxf(jump, absf(_p.boost - last))
+		last = _p.boost
+	gb.on = false
+	gut.p("out %.0f m from the gate after %.1f s, largest step %.4f" % [fade_m + 20.0, t, jump])
+	assert_false(boosted_in_basin, "1.0 inside the breakwater")
+	assert_false(dropped, "never drops on the way out")
+	assert_eq(last, Clock.config.ground_boost, "the full boost past the fade")
+	assert_lt(jump, 0.03, "no jump")

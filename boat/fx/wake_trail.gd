@@ -129,7 +129,7 @@ func _process(_delta: float) -> void:
 	var transom := Vector2(t.x, t.z)
 	if Clock.sim_time < _now:  # clock went back (snapshot restore)
 		clear()
-	advance(Clock.sim_time, transom, physics.stw)
+	advance(Clock.sim_time, transom, physics.shown_stw)
 	update_tint()
 	_rebuild(transom)
 
@@ -152,11 +152,11 @@ func _rebuild(transom: Vector2) -> void:
 		alphas.append(alpha_at(i))
 		widths.append(width_at(i))
 	var head_alpha: float = alphas[n - 1]
-	if physics.stw < MIN_STW_MPS:
+	if physics.shown_stw < MIN_STW_MPS:
 		head_alpha = 0.0
 	pts.append(transom)
 	alphas.append(head_alpha)
-	widths.append(width_at_speed(physics.stw, _base_width()))
+	widths.append(width_at_speed(physics.shown_stw, _base_width()))
 	if pts.size() < 2:
 		return
 	# A grid ACROSS cells wide: every vertex sits on the sea under it, so wave facets between

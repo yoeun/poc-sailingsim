@@ -69,7 +69,7 @@ func refresh() -> void:
 		title = NavUtil.place_name(ap.destination_kind, ap.destination_id)
 		var dist: float = p.pos.distance_to(ap.destination)
 		var eta: float = NavUtil.eta_real_s(
-			dist, NavUtil.vmg_to(p.pos, p.world_velocity(), ap.destination)
+			dist, NavUtil.vmg_to(p.pos, p.shown_world_velocity(), ap.destination)
 		)
 		sub = distance_text(dist)
 		if NavUtil.eta_minutes(eta) >= 0:

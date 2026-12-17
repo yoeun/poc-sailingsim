@@ -120,6 +120,8 @@ var leg_encounters: bool = false
 ## (quality scenarios, tests); set before the World enters the tree.
 var varied_wind: bool = false
 var island_flow: IslandFlow  # #120: the islands' bends and swirls; null unless wind_varies()
+var ground_boost_on: bool = false  # #135: the ground boost outside the player's Cruise game too
+var ground_boost: GroundBoost  # #135: how much ground the boat (and the traffic) covers
 ## Issue #118: big seas (the weather sets the wave height) even when this is not the player's Cruise
 ## game (quality scenarios, the frame-time probe); set before the World enters the tree.
 var big_seas: bool = false
@@ -203,6 +205,11 @@ func wind_varies() -> bool:
 	if region == null or attract:
 		return false
 	return varied_wind or (lesson == null and Game.mode == &"cruise" and is_game_world())
+
+
+## Issue #135: the boat covers more ground in the player's Cruise game (or with ground_boost_on).
+func boosts_ground() -> bool:
+	return ground_boost_on or (lesson == null and Game.mode == &"cruise" and is_game_world())
 
 
 func _launched_as_game() -> bool:
@@ -359,6 +366,7 @@ func _build_systems() -> void:
 	_add_emergencies()
 	_add_mob()
 	_add_traffic()
+	ground_boost = GroundBoost.attach(self, boosts_ground() and not attract)
 	_add_ice_field()
 	_add_leg_planner()
 	_add_big_seas()
@@ -553,6 +561,7 @@ func _inner_step(dt: float) -> void:
 	# #120: local speed sets the wave height; where the wind varies the main wind turns the sea
 	Waves.update_sea_state(dt, sf.x, Wind.main.main_from() if wind_varies() else sf.y)
 	Waves.update_swell(dt * Clock.day_rate, weather)  # #118: its changes run on game time
+	ground_boost.apply()  # #135: before anything moves
 	traffic.tick(dt)
 	if ice_field != null:
 		ice_field.step(dt)  # #18

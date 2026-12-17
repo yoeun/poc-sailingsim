@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"cruise_boost"
+course = &"script"
+script_path = "res://tests/quality/scripts/cruise_boost.gd"
+weather = &"sunny"
+wind_kn = 14.0
+wind_from_deg = 75.0
+time_of_day_h = 10.0
+duration_s = 100.0
+rubric = Array[String](["Wake and spray", "HUD", "Overall"])
+stills = Array[Dictionary]([{"name": "boost_chase", "camera": &"chase", "t": 50.0, "settle_s": 8.0}, {"name": "boost_beam", "camera": &"chase", "t": 70.0, "settle_s": 8.0, "yaw_deg": 70.0, "zoom": 0.6, "hud": false}])
+judge_notes = "#135, a Cruise game's ground boost: the tropical region, 14 kn from 075 deg, Sunny, 10:00, auto-sail toward Palm Cay's dock from 3 km off. The boat covers twice the ground (the speedo shows about twice the speed through the water, 10-13 kn), so the water next to the hull should read as fast. 'boost_chase' is the default chase view (lowered in #135: about 5 m up, about 24 m back): a clear bow wave, a long wide wake, and short white foam streaks along both sides of the hull at the waterline; the HUD's top right shows the time warp chip left of the clock pill: a key chip for slower ('-'), 'x1', a key chip for faster ('='), on a plain dark panel. 'boost_beam' is closer and from off the starboard quarter, no HUD: the foam streaks along the hull and the bow wave should be clearly visible, not floating above the water. Score Wake and spray on whether the bow wave, foam and wake read as a boat moving fast through the water."

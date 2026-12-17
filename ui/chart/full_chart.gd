@@ -561,7 +561,7 @@ func info_lines() -> Array[String]:
 	)
 	var dist: float = pos.distance_to(p)
 	out.append(tr("CHART_DISTANCE") % NavUtil.format_distance(dist))
-	var vel: Vector2 = physics.world_velocity()
+	var vel: Vector2 = physics.shown_world_velocity()  # #135
 	var eta: float = NavUtil.eta_real_s(dist, NavUtil.vmg_to(pos, vel, p))
 	if is_inf(eta):
 		out.append(tr("CHART_ETA_NONE"))

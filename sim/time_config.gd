@@ -16,6 +16,10 @@ extends Resource
 @export var warp_shoal_depth_m: float = 5.0  # the corridor ahead (passage's SHOAL_DEPTH_M)
 @export var warp_drop_flash_s: float = 1.0  # the chip shows amber "×1" this long after a drop
 @export var warp_hidden_3d_from: int = 8  # at this factor and above the 3D view is off
+## Ground boost (#135): in the player's Cruise game the boat covers this many times the ground
+## (GroundBoost), fading to 1.0 over ground_boost_fade_m toward docks, basins and moorings.
+@export var ground_boost: float = 2.0
+@export var ground_boost_fade_m: float = 150.0
 @export var weather_step_game_h: float = 3.0
 @export var skip_targets: Array[StringName] = [&"sunrise", &"midday", &"sunset", &"nightfall"]
 @export var start_time_game_h: float = 8.0

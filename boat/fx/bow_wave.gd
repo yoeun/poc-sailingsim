@@ -8,6 +8,10 @@ const KN: float = 0.514444
 const START_KN: float = 3.0
 const FULL_KN: float = 7.0
 const FADE_IN_KN: float = 0.5  # fades in over 3.0-3.5 kn instead of popping
+## #135: above FULL_KN (the boosted speeds of a Cruise game) it keeps growing, to OVER_GROW
+## more length and height at OVER_FULL_KN; up to FULL_KN it is as before.
+const OVER_FULL_KN: float = 13.0
+const OVER_GROW: float = 0.6
 const LENGTH_M := Vector2(3.0, 8.0)
 const HEIGHT_M := Vector2(0.1, 0.4)
 const HALF_ANGLE_DEG: float = 35.0  # clears the hull's flare (half beam 1.5 m at 3 m aft)
@@ -37,12 +41,19 @@ static func speed_factor(stw_mps: float) -> float:
 	return clampf((stw_mps / KN - START_KN) / (FULL_KN - START_KN), 0.0, 1.0)
 
 
+## 0 up to FULL_KN, 1 at OVER_FULL_KN and above (#135).
+static func over_factor(stw_mps: float) -> float:
+	return clampf((stw_mps / KN - FULL_KN) / (OVER_FULL_KN - FULL_KN), 0.0, 1.0)
+
+
 static func length_at(stw_mps: float) -> float:
-	return lerpf(LENGTH_M.x, LENGTH_M.y, speed_factor(stw_mps))
+	var grow: float = 1.0 + OVER_GROW * over_factor(stw_mps)
+	return lerpf(LENGTH_M.x, LENGTH_M.y, speed_factor(stw_mps)) * grow
 
 
 static func height_at(stw_mps: float) -> float:
-	return lerpf(HEIGHT_M.x, HEIGHT_M.y, speed_factor(stw_mps))
+	var grow: float = 1.0 + OVER_GROW * over_factor(stw_mps)
+	return lerpf(HEIGHT_M.x, HEIGHT_M.y, speed_factor(stw_mps)) * grow
 
 
 static func strength(stw_mps: float) -> float:
@@ -54,7 +65,7 @@ func _process(_delta: float) -> void:
 	if physics == null or boat == null:
 		return
 	update_tint()
-	var stw: float = physics.stw
+	var stw: float = physics.shown_stw  # #135: the speed the player sees
 	var a0: float = strength(stw)
 	visible = a0 > 0.0
 	if not visible:

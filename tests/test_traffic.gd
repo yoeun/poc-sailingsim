@@ -499,3 +499,24 @@ func test_run_clear_truth() -> void:
 	var h: float = atan2((b - a).x, -(b - a).y)
 	assert_true(ClearCrossing.run_clear(mid, h, 400.0, 1.8), "along a main route's open water")
 	Seabed.unload()
+
+
+## Issue #135: with the ground boost an AI boat under way covers 2x the ground and its vel says
+## so (the CPA maths compare like with like); in a harbour slow zone it moves as before.
+func test_ground_boost_moves_ai_boats_and_spares_the_harbour() -> void:
+	_player(0.0, 6.0, true)
+	var t: Traffic = _traffic()
+	var gb := GroundBoost.new()
+	gb.on = true
+	t.ground_boost = gb
+	var b: AiBoat = t.spawn_encounter(&"head_on_power", {"distance_m": 3000.0})
+	var from: Vector2 = b.pos
+	t.tick(STEP)
+	assert_eq(b.boost, Clock.config.ground_boost, "open water: the full boost")
+	assert_almost_eq(b.pos.distance_to(from), 2.0 * b.speed * STEP, 1e-3, "2x the ground")
+	assert_almost_eq(b.vel.length(), 2.0 * b.speed, 1e-3, "vel includes the boost")
+	t.harbours = PackedVector2Array([b.pos])
+	from = b.pos
+	t.tick(STEP)
+	assert_eq(b.boost, 1.0, "1.0 in the harbour slow zone")
+	assert_almost_eq(b.pos.distance_to(from), b.speed * STEP, 1e-3, "as before in the harbour")

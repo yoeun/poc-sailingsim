@@ -81,7 +81,7 @@ func boat_heading_m() -> float:
 func boat_stw_kn() -> float:
 	if fc == null or fc.physics == null:
 		return 0.0
-	return fc.physics.stw / KN
+	return fc.physics.shown_stw / KN  # #135: DR runs at the speed the boat covers
 
 
 ## A soft dashed preview line in view pixels.

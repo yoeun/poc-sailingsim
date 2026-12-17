@@ -22,6 +22,7 @@ var helm_on: bool = false
 var main_aoa_deg: float = 15.0  # NAN = leave the main sheet alone
 var jib_aoa_deg: float = 14.0
 var big_seas: bool = false  # #118: World.big_seas, read when open_water() builds the World
+var ground_boost: bool = false  # #135: World.ground_boost_on, read when open_water() builds it
 var _marks: Dictionary = {}  # this run's marks (the runner's also hold the telemetry run's)
 
 
@@ -63,6 +64,7 @@ func open_water(
 	Waves.time = 0.0
 	world = (load(WORLD_SCENE) as PackedScene).instantiate()
 	world.set("big_seas", big_seas)
+	world.set("ground_boost_on", ground_boost)  # #135
 	world.set("varied_wind", sc.varied_wind)  # #120
 	if not region:
 		world.set("region_path", "")

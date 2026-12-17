@@ -25,6 +25,10 @@ const BOW_FULL_KN: float = 7.0
 const RUSH_FULL_KN: float = 8.0
 const FIZZ_FROM_KN: float = 5.0
 const FIZZ_FULL_KN: float = 8.0
+## #135: hull rush and wake fizz keep growing above their full speed, up to OVER_GAIN more
+## (+4 dB) at OVER_FULL_KN (a Cruise game's boosted speeds); up to the full speed as before.
+const OVER_FULL_KN: float = 13.0
+const OVER_GAIN: float = 0.585
 const SLAP_HEEL_FULL_DEG: float = 25.0
 const SURF_RANGE_M: float = 600.0
 ## Sails: flutter by luff factor (scaled in by AWS up to LUFF_AWS_FULL_KN); flogging cracks
@@ -223,10 +227,13 @@ func _wind_targets(a: Dictionary) -> void:
 
 
 func _water_targets(a: Dictionary) -> void:
-	var stw: float = physics.stw / KN
+	var stw: float = physics.shown_stw / KN  # #135: the speed the player sees
+	var over: float = (
+		OVER_GAIN * clampf((stw - RUSH_FULL_KN) / (OVER_FULL_KN - RUSH_FULL_KN), 0.0, 1.0)
+	)
 	a[&"bow_wave"] = clampf((stw - BOW_FROM_KN) / (BOW_FULL_KN - BOW_FROM_KN), 0.0, 1.0)
-	a[&"hull_rush"] = clampf((stw - BOW_FROM_KN) / (RUSH_FULL_KN - BOW_FROM_KN), 0.0, 1.0)
-	a[&"wake_fizz"] = clampf((stw - FIZZ_FROM_KN) / (FIZZ_FULL_KN - FIZZ_FROM_KN), 0.0, 1.0)
+	a[&"hull_rush"] = clampf((stw - BOW_FROM_KN) / (RUSH_FULL_KN - BOW_FROM_KN), 0.0, 1.0) + over
+	a[&"wake_fizz"] = clampf((stw - FIZZ_FROM_KN) / (FIZZ_FULL_KN - FIZZ_FROM_KN), 0.0, 1.0) + over
 	var heel: float = clampf(absf(rad_to_deg(physics.heel)) / SLAP_HEEL_FULL_DEG, 0.0, 1.0)
 	a[&"water_slap"] = clampf(0.5 * Waves.sea_scale, 0.0, 1.0) * (0.6 + 0.4 * heel)
 
