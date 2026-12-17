@@ -5,7 +5,7 @@ extends Node
 ## F10 toggles it live. It changes only how things are drawn, never the simulation:
 ## - every StandardMaterial3D turns matte (full roughness, a faint broad sheen, Burley diffuse)
 ##   with a soft rim, so faces read as painted clay;
-## - the sun turns warm with wide soft shadows (PCSS: light_angular_distance), the ambient
+## - the sun turns warm with crisp cast shadows (no PCSS), the ambient
 ##   light turns cool lilac and brighter, so shadows are coloured and lifted, never grey;
 ## - strong SSAO plus SSIL (contact shading and light bounced between surfaces), AgX
 ##   tonemapping, a soft bloom, a gentle desaturation, pastel sky-tinted fog;
@@ -32,10 +32,11 @@ const DIFFUSE: BaseMaterial3D.DiffuseMode = BaseMaterial3D.DIFFUSE_BURLEY
 ## Light: a warm sun with wide soft shadows; a cool, lifted ambient.
 const SUN_TINT := Color(1.0, 0.9, 0.78)
 const SUN_ENERGY: float = 1.45  # x the sun's own energy
-const SUN_ANGLE_DEG: float = 0.6  # apparent size: wider = softer shadow edges (PCSS)
+## No PCSS (light_angular_distance 0): even 0.6 degrees blurred every cast shadow away.
+const SUN_ANGLE_DEG: float = 0.0
 const SHADOW_BLUR: float = 1.5
 const AMBIENT_TINT := Color(0.74, 0.72, 1.0)  # lilac-blue shadows
-const AMBIENT_BOOST: float = 0.7
+const AMBIENT_BOOST: float = 0.6
 ## Share of the ambient light taken from the sky (blue from above, warm horizon from the sides):
 ## the forms get a soft top-to-side gradient, as under a Blender world light. The sky's
 ## radiance map is already drawn (64 px), so this costs next to nothing.
@@ -69,12 +70,12 @@ const DOF_AMOUNT: float = 0.04
 const SEA_LIFT := Color(0.90, 0.94, 0.98)
 const SEA_LIFT_SHARE: float = 0.08
 const SEA_SATURATION: float = 1.1
-const SPARKLE: float = 6.0
+const SPARKLE: float = 1.5
 ## The sea takes more of the sun's shadow than in the standard look (WaterConfig 0.6).
 const SEA_SHADOW: float = 0.9
 ## Edge bevel for the shared low-poly builders (LowPoly.bevel_m), set before the World builds.
 const BEVEL_M: float = 0.06
-const SPARKLE_COS: float = 0.985
+const SPARKLE_COS: float = 0.997
 
 static var main: ClayLook
 
