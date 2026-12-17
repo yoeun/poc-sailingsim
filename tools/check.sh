@@ -41,6 +41,7 @@ GUT_SHARD_physics="test_swell test_big_seas_region test_boat_physics test_waves_
 GUT_SHARD_triangle="test_triangle test_region test_island test_sky_controller test_sun
 	test_skip_time test_tow test_lightning test_clock test_time_config test_geo_util test_snapshot test_weather
 	test_northwest test_marks test_mark_lights test_marina test_mooring test_services test_passage test_lesson_runner
+	test_time_warp
 	test_traffic test_northern_traffic test_manual_docking test_command_wheel test_boat_systems test_emergencies
 	test_ice_world"
 GUT_SHARD_misc="test_hud_redraw test_hud_layout test_hud_overlaps test_hud_night test_event_bar test_fps_counter test_glyphs

@@ -9,6 +9,6 @@ name_key = "GOOD_FRUIT"
 base_price = 6.0
 weight_kg = 20.0
 volume_m3 = 0.04
-spoil_game_h = 48.0
+spoil_game_h = 96.0
 needs_ice = false
 contract_only = false

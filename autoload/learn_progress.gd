@@ -260,6 +260,7 @@ func open_lesson(lesson_id: StringName) -> void:
 	Clock.set_start(0, l.time_of_day_h)
 	Clock.paused = false
 	Clock.passage_factor = 1
+	Clock.warp_factor = 1  # #16
 	return_course = l.course
 	_change(MENU_STAGE_SCENE if l.menu_only else WORLD_LOADING_SCENE)
 

@@ -123,11 +123,11 @@ func test_time_panel_day_rate_applies_at_once() -> void:
 	var panel := TimePanel.new()
 	add_child_autofree(panel)
 	assert_eq(panel.editor.resource, Clock.config, "edits the live TimeConfig")
-	assert_true(panel.editor.set_text(&"cruise_day_rate", "24"))
+	assert_true(panel.editor.set_text(&"cruise_day_rate", "12"))  # #16: the default is 24
 	var g0: float = Clock.game_time
 	for i: int in 3600:
 		Clock.advance(1.0 / 60.0)
-	assert_almost_eq(Clock.game_time - g0, 1440.0, 0.01)
+	assert_almost_eq(Clock.game_time - g0, 720.0, 0.01)
 	cfg.cruise_day_rate = rate_before
 	Game.mode = mode_before
 	Clock.set_mode(Game.mode)

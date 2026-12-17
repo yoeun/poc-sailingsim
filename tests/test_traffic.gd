@@ -427,6 +427,7 @@ func test_three_give_way_encounters_tick_the_skill() -> void:
 func test_save_and_load_restore_every_boat() -> void:
 	var region := load(RegionIndex.default_path()) as RegionData
 	var fleet := region.traffic as TrafficFleet
+	Game.set_seed("11")  # this seed saves mid-encounter: the locked roles must come back too
 	Clock.game_time = 8.0 * 3600.0 - 60.0
 	var a: Traffic = _traffic()
 	a.player_fn = func() -> Dictionary: return {}

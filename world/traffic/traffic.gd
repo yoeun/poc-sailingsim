@@ -918,7 +918,19 @@ func to_dict() -> Dictionary:
 	for b: AiBoat in _boats:
 		if not b.encounter:
 			out[String(b.id)] = b.to_dict()
-	return {"boats": out, "rng": str(_rng.state), "rules_t": _rules_t}
+	var enc: Array = []
+	for e: Dictionary in _encounters.values():
+		var c: Dictionary = e.duplicate()
+		c["a"] = str(e["a"])
+		c["b"] = str(e["b"])
+		enc.append(c)
+	return {
+		"boats": out,
+		"rng": str(_rng.state),
+		"rules_t": _rules_t,
+		"encounters": enc,  # the roles each pair locked in; a reload must not re-pick them
+		"ended": _ended.duplicate(),
+	}
 
 
 func from_dict(d: Dictionary) -> void:
@@ -936,5 +948,19 @@ func from_dict(d: Dictionary) -> void:
 		_rng.state = int(str(d["rng"]))
 	_rules_t = float(d.get("rules_t", 0.0))
 	_encounters.clear()
+	for e: Dictionary in d.get("encounters", []):
+		var c: Dictionary = e.duplicate()
+		c["a"] = StringName(str(e["a"]))
+		c["b"] = StringName(str(e["b"]))
+		c["role_a"] = int(e["role_a"])
+		c["role_b"] = int(e["role_b"])
+		c["min_m"] = float(e["min_m"])
+		c["by_hand"] = bool(e["by_hand"])
+		c["t"] = float(e["t"])
+		_encounters[_key(c["a"], c["b"])] = c
+	_ended.clear()
+	var ended: Dictionary = d.get("ended", {})
+	for key: Variant in ended:
+		_ended[str(key)] = float(ended[key])
 	warning.active = false
 	auto.active = false

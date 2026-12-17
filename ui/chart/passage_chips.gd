@@ -4,7 +4,8 @@ extends Control
 ## chips_row): the start button's glyph and "Passage", then one chip per speed (×2 ×4 ×8 ×16),
 ## the selected one filled purple. The factor chip (top centre, `top` true): "×8", 15 px bold,
 ## white on purple, shown only while a passage runs. Hidden outside Cruise and when
-## TimeConfig.passage_allowed is false (Learn never shows the row).
+## TimeConfig.passage_allowed is false (Learn never shows the row). #16: while no passage runs
+## the row lights the live time warp factor instead.
 
 const PURPLE := Color("#7a4fd0")
 const CHIP_H: float = 30.0
@@ -87,8 +88,10 @@ func _draw() -> void:
 		return
 	var x: float = 0.0
 	x = _chip(f, x, _label(), OFF_BG, HudStyle.TEXT)
+	# #16: with no passage running the live warp factor is lit (none at ×1)
+	var lit: int = passage.factor if passage.active else Clock.warp_factor
 	for sp: int in Clock.config.passage_speeds:
-		var on: bool = sp == passage.factor
+		var on: bool = sp == lit
 		x = _chip(f, x + GAP, factor_text(sp), PURPLE if on else OFF_BG, Color.WHITE)
 
 

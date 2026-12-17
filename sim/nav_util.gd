@@ -76,11 +76,11 @@ static func format_distance(m: float) -> String:
 
 
 ## Whole real minutes for an ETA (ceil), -1 for none. eta_real is sim seconds; during a passage
-## (#80) a real minute holds Clock.passage_factor of them.
+## (#80) or time warp (#16) a real minute holds Clock.steps_per_frame() of them.
 static func eta_minutes(eta_real: float) -> int:
 	if is_inf(eta_real) or is_nan(eta_real):
 		return -1
-	return ceili(eta_real / 60.0 / float(maxi(1, Clock.passage_factor)))
+	return ceili(eta_real / 60.0 / float(Clock.steps_per_frame()))
 
 
 ## The name a destination is shown with: docks by their island ("Palm Cay"; with_dock adds

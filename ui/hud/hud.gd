@@ -25,6 +25,7 @@ const HOLD_TARGETS: Dictionary = {
 	&"systems_overlay": &"mode_chip",
 	&"dock_hold": &"docking",
 	&"secure": &"alongside",
+	&"warp_cycle": &"clock",  # #16: on the warp chip while it shows (_on_hold_progress)
 }
 const TOP_STRIP: Array[StringName] = [
 	&"compass", &"mode_chip", &"events", &"shelter", &"objective", &"docking", &"alongside", &"mob"
@@ -39,6 +40,7 @@ const CHART_KEEP: Array[StringName] = [
 	&"docking",
 	&"alongside",
 	&"mob",
+	&"warp",
 	&"clock",
 	&"weather",
 	&"gust",
@@ -87,6 +89,7 @@ var anchor_panel: AnchorPanel
 var event_bar: EventBar
 var hold_ring: HoldRing
 var look_indicator: LookIndicator
+var warp_chip: WarpChip  # #16: time warp factor
 var clock_pill: ClockPill
 var weather_pill: WeatherPill
 var shelter_banner: ShelterBanner
@@ -140,6 +143,7 @@ func _ready() -> void:
 	engine_pill = _add(&"engine", EnginePill.new())
 	event_bar = _add(&"events", EventBar.new())
 	anchor_panel = _add(&"anchor", AnchorPanel.new(), slot_left_panel)
+	warp_chip = _add(&"warp", WarpChip.new(), slot_top_right)  # #16: left of the clock
 	clock_pill = _add(&"clock", ClockPill.new(), slot_top_right)
 	weather_pill = _add(&"weather", WeatherPill.new(), slot_top_right)
 	objective_pill = _add(
@@ -385,6 +389,7 @@ func _update() -> void:
 	wind_rose.visible = has_boat and show_rose
 	compass.visible = has_boat and show_compass
 	weather_pill.visible = has_boat and Weather.main != null
+	warp_chip.visible = has_boat and warp_chip.wanted()
 	mob_pill.visible = has_boat and mob_pill.wanted()
 	shelter_banner.visible = has_boat and shelter_banner.wanted() and not mob_pill.visible
 	docking_banner.visible = (
@@ -678,6 +683,8 @@ func _on_hold_progress(cmd: StringName, f: float) -> void:
 	if not HOLD_TARGETS.has(cmd):
 		return
 	var t: StringName = HOLD_TARGETS[cmd]
+	if t == &"clock" and warp_chip.visible:
+		t = &"warp"
 	if t == &"anchor" and not anchor_panel.visible:
 		t = &"speed"
 	hold_ring.target = t

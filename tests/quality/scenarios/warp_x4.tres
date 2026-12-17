@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Scenario" format=3]
+
+[ext_resource type="Script" path="res://tests/quality/scenario.gd" id="1_sc"]
+
+[resource]
+script = ExtResource("1_sc")
+id = &"warp_x4"
+course = &"script"
+script_path = "res://tests/quality/scripts/warp_x4.gd"
+weather = &"sunny"
+wind_kn = 12.0
+wind_from_deg = 75.0
+time_of_day_h = 10.0
+duration_s = 330.0
+rubric = Array[String](["HUD"])
+stills = Array[Dictionary]([{"name": "warp_hud", "camera": &"chase", "at": "hud", "settle_s": 1.0}])
+judge_notes = "#16, time warp: the tropical region, 12 kn from 075 deg, Sunny, 10:00. The boat sails on auto-sail toward Palm Cay's dock at x4 time warp in the normal 3D chase view (the simulation runs four steps a frame). 'warp_hud' is the chase view 2 sim minutes in: top right, left of the clock pill, a small purple chip reading 'x4' (15 px bold, white on purple, the passage factor chip's look), then the clock pill (game time and 'Day 1') and the weather pill; the objective pill (Palm Cay, distance, ETA in real minutes) top centre. Score HUD on whether the x4 chip is readable next to the clock and does not overlap the weather pill or the objective pill."

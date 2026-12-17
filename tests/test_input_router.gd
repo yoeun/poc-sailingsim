@@ -100,6 +100,13 @@ func test_hold() -> void:
 	_hold(JOY_BUTTON_X, 2.1)
 	assert_eq(_cmds, [&"main_hoist_drop"] as Array[StringName])
 	assert_almost_eq(_times[0], 2.0, DT * 1.01)
+	# #16: R3 tap still resets the camera; held it cycles time warp.
+	_cmds.clear()
+	_hold(JOY_BUTTON_RIGHT_STICK, 0.1)
+	assert_eq(_cmds, [&"camera_reset"] as Array[StringName])
+	_cmds.clear()
+	_hold(JOY_BUTTON_RIGHT_STICK, 1.0)
+	assert_eq(_cmds, [&"warp_cycle"] as Array[StringName])
 
 
 func test_between() -> void:
@@ -178,6 +185,9 @@ func test_automated() -> void:
 	assert_eq(_cmds.size(), 0)
 	_hold(JOY_BUTTON_B, 0.1)
 	assert_eq(_cmds, [&"cancel_sequence"] as Array[StringName])
+	_cmds.clear()
+	_hold(JOY_BUTTON_RIGHT_STICK, 1.0)  # #16: no time warp while automated
+	assert_false(_cmds.has(&"warp_cycle"))
 
 
 func test_held_time() -> void:

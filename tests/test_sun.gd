@@ -91,12 +91,12 @@ func test_sunrise_and_sunset_match_the_formula() -> void:
 	)
 
 
-func test_sunrise_to_sunrise_takes_two_real_hours() -> void:
+func test_sunrise_to_sunrise_takes_one_real_hour() -> void:
 	var t1: float = SunCalc.next_event_game_time(0.0, &"sunrise")
 	var t2: float = SunCalc.next_event_game_time(t1, &"sunrise")
 	assert_almost_eq(t1, SunCalc.event_hour(1, &"sunrise") * 3600.0, 1e-6)
 	var real_s: float = (t2 - t1) / Clock.config.cruise_day_rate
-	assert_almost_eq(real_s, 7200.0, 72.0, "7,200 real seconds +-1% at day rate 12")
+	assert_almost_eq(real_s, 3600.0, 36.0, "3,600 real seconds +-1% at day rate 24 (#16)")
 
 
 func test_noon_elevation_at_the_equinox() -> void:

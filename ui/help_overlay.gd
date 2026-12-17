@@ -80,6 +80,8 @@ static func _label_for(ctx: int, r: Dictionary) -> String:
 		&"cam_reset":
 			if ctx == InputRouter.Context.FIRST_PERSON:
 				return "ACT_LOOK_AHEAD"
+			if InputRouter.route(ctx, action).get("hold", &"") == &"warp_cycle":
+				return "CMD_WARP_CYCLE"  # #16: tap resets the camera, hold cycles warp
 	var route: Dictionary = InputRouter.route(ctx, action)
 	if route.is_empty():
 		return ""
